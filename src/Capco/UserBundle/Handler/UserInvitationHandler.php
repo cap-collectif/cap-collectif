@@ -5,6 +5,7 @@ namespace Capco\UserBundle\Handler;
 use Capco\AppBundle\Entity\UserGroup;
 use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\Mailer\SendInBlue\SendInBluePublisher;
+use Capco\AppBundle\Manager\ContributionManager;
 use Capco\AppBundle\Repository\Organization\PendingOrganizationInvitationRepository;
 use Capco\AppBundle\Repository\UserInviteRepository;
 use Capco\AppBundle\Toggle\Manager;
@@ -18,7 +19,8 @@ class UserInvitationHandler
         private readonly PendingOrganizationInvitationRepository $organizationInvitationRepository,
         private readonly Manager $manager,
         private readonly EntityManagerInterface $em,
-        private readonly SendInBluePublisher $sendInBluePublisher
+        private readonly SendInBluePublisher $sendInBluePublisher,
+        private readonly ContributionManager $contributionManager
     ) {}
 
     public function handleUserOrganizationInvite(User $user): void
@@ -27,7 +29,8 @@ class UserInvitationHandler
             return;
         }
 
-        $user->confirmAccount();
+        $this->contributionManager->confirmAndPublish(contributor: $user, confirm: static fn (User $confirmedUser) => $confirmedUser->confirmAccount());
+        $this->contributionManager->publishContributions(contributor: $user);
         if ($user->isConsentInternalCommunication()) {
             $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['email' => $user->getEmail()]);
         }
@@ -60,7 +63,8 @@ class UserInvitationHandler
             $user->addRole(UserRole::ROLE_ADMIN);
         }
 
-        $user->confirmAccount();
+        $this->contributionManager->confirmAndPublish(contributor: $user, confirm: static fn (User $confirmedUser) => $confirmedUser->confirmAccount());
+        $this->contributionManager->publishContributions(contributor: $user);
         if ($user->isConsentInternalCommunication()) {
             $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['email' => $user->getEmail()]);
         }

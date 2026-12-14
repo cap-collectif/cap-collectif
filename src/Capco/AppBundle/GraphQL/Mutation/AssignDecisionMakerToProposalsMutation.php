@@ -13,6 +13,7 @@ use Capco\AppBundle\Repository\ProposalDecisionMakerRepository;
 use Capco\AppBundle\Security\ProposalAnalysisRelatedVoter;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
@@ -43,7 +44,13 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
         $decisionMaker = $decisionMakerId
             ? $this->globalIdResolver->resolve($decisionMakerId, $viewer)
             : null;
+        if (null !== $decisionMakerId && '' !== $decisionMakerId && null === $decisionMaker) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
         $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        if (null === $proposals) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
 
         // revoke decisionMaker to proposals
         if (!$decisionMaker && !empty($proposalIds)) {

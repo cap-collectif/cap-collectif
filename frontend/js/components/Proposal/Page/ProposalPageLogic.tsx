@@ -20,6 +20,7 @@ import ProposalPageVotes from './Votes/ProposalPageVotes'
 import ProposalPageBlog from './Blog/ProposalPageBlog'
 import ProposalPageFollowers from './Followers/ProposalPageFollowers'
 import ProposalDraftAlert from './ProposalDraftAlert'
+import ProposalPageAlert from './ProposalPageAlert'
 import ProposalVoteBasketWidget from '../Vote/ProposalVoteBasketWidget'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import { dispatchNavBarEvent } from '@shared/navbar/NavBar.utils'
@@ -33,6 +34,13 @@ export type Props = {
   isAuthenticated: boolean
   platformLocale: string
 }
+
+export const getBreadcrumbProposalTitle = (
+  isTrashedContentHidden: boolean,
+  title: string | null | undefined,
+  formatMessage: (descriptor: { id: string }) => string,
+): string => (isTrashedContentHidden ? formatMessage({ id: 'global.anonymous' }) : title || '')
+
 export const PageContainer = styled.div`
   background: ${colors.pageBgc};
 `
@@ -94,11 +102,10 @@ const FRAGMENT = graphql`
       ...ProposalPageTabs_step
       ...ProposalVoteBasketWidget_step @arguments(token: $participantToken)
     }
-    proposal: proposalFromSlug(slug: $proposalSlug, participantToken: $participantToken) {
+    proposal: proposalFromSlug(slug: $proposalSlug, participantToken: $participantToken, emailToken: $emailToken) {
       ...ProposalPageAside_proposal @arguments(stepId: $stepId, isAuthenticated: $isAuthenticated)
       ...ProposalDraftAlert_proposal
-      ...ProposalPageMainContent_proposal
-        @arguments(isAuthenticated: $isAuthenticated, token: $participantToken)
+      ...ProposalPageMainContent_proposal @arguments(isAuthenticated: $isAuthenticated, token: $participantToken)
       ...ProposalPageAlert_proposal
       ...ProposalPageTabs_proposal
       ...ProposalPageVotes_proposal
@@ -120,6 +127,8 @@ const FRAGMENT = graphql`
       ... on Proposal {
         id
         title
+        trashed
+        trashedStatus
         supervisor {
           id
         }
@@ -161,6 +170,7 @@ export const ProposalPageLogic = ({ queryRef, isAuthenticated, platformLocale }:
   const footerSize = document.getElementsByTagName('footer')[0]?.offsetHeight
   const bodyHeight = document.getElementsByTagName('body')[0]?.offsetHeight
   const proposal = query?.proposal
+  const isTrashedContentHidden = proposal?.trashed && proposal?.trashedStatus === 'INVISIBLE'
   const step = query?.step || null
   const currentVotableStep = proposal?.currentVotableStep || null
   const viewer = query?.viewer || null
@@ -194,9 +204,9 @@ export const ProposalPageLogic = ({ queryRef, isAuthenticated, platformLocale }:
       { title: intl.formatMessage({ id: 'global.project.label' }), href: '/projects' },
       { title: proposal?.project?.title, href: proposal?.project?.url || '' },
       { title: step?.title || proposal?.form?.step?.title, href: step?.url || proposal?.form?.step?.url },
-      { title: proposal?.title, href: '' },
+      { title: getBreadcrumbProposalTitle(isTrashedContentHidden, proposal?.title, intl.formatMessage), href: '' },
     ])
-  }, [step, proposal, intl])
+  }, [step, proposal, intl, isTrashedContentHidden])
 
   useEffect(() => {
     if (show !== 'SHOWED') setShow(viewer && isMobile && hasAnalysis ? 'TRUE' : 'FALSE')
@@ -210,29 +220,22 @@ export const ProposalPageLogic = ({ queryRef, isAuthenticated, platformLocale }:
     setShowRequirementsModal(true)
   }
 
-
   if (showRequirementsModal && voteId) {
-    return (
-      <ParticipationWorkflow stepId={step.id} contributionId={voteId} />
-    )
+    return <ParticipationWorkflow stepId={step.id} contributionId={voteId} />
   }
-
 
   return (
     <>
-      {showVotesWidget && <ProposalVoteBasketWidget step={step} viewer={viewer} />}
-      <Box bg="white" pt={[0, 5]}>
-        <ProposalDraftAlert proposal={proposal} message="draft-visible-by-you" />
-      </Box>
-      <Tab.Container
-        id="proposal-page-tabs"
-        activeKey={tabKey}
-        onSelect={key => setTabKey(key)}
-        className="tabs__container"
-      >
+      {!isTrashedContentHidden && showVotesWidget && <ProposalVoteBasketWidget step={step} viewer={viewer} />}
+      {!isTrashedContentHidden && (
+        <Box bg="white" pt={[0, 5]}>
+          <ProposalDraftAlert proposal={proposal} message="draft-visible-by-you" display="draft" />
+        </Box>
+      )}
+      {isTrashedContentHidden ? (
         <PageContainer id={`proposal-${proposal?.id || ''}`}>
           <ProposalPageHeader
-            hasAnalysingButton={hasAnalysis && !isAnalysing && !isMobile}
+            hasAnalysingButton={false}
             onAnalysisClick={() => setIsAnalysing(true)}
             proposal={proposal}
             step={step}
@@ -240,55 +243,75 @@ export const ProposalPageLogic = ({ queryRef, isAuthenticated, platformLocale }:
             platformLocale={platformLocale}
             triggerRequirementsModal={triggerRequirementsModal}
           />
-          <ProposalPageTabs proposal={proposal} step={step} tabKey={tabKey} votesCount={votesCount} />
-          <Tab.Content animation={false}>
-            <Tab.Pane eventKey="content">
-              <ProposalPageBody className="d-flex">
-                <ProposalPageMainContent
-                  proposal={proposal}
-                  goToBlog={() => {
-                    window.scrollTo({
-                      top: 0,
-                      behavior: 'smooth',
-                    })
-                    setTabKey('blog')
-                  }}
-                  isAnalysing={(proposal && isAnalysing && hasAnalysis) || false}
-                />
-                {proposal && (
-                  <ProposalPageAside
-                    proposal={proposal}
-                    isAnalysing={(proposal && isAnalysing && hasAnalysis) || isMobile}
-                    isAuthenticated={isAuthenticated}
-                  />
-                )}
-              </ProposalPageBody>
-            </Tab.Pane>
-            <Tab.Pane eventKey="votes">
-              {proposal?.currentVotableStep?.canDisplayBallot ? (
-                <ProposalPageVotes proposal={proposal} setGlobalVotesCount={setVotesCount} />
-              ) : null}
-            </Tab.Pane>
-            <Tab.Pane eventKey="blog">
-              <ProposalPageBody className="d-flex">
-                <ProposalPageBlog proposal={proposal} />
-                {proposal && (
-                  <ProposalPageAside
-                    proposal={proposal}
-                    isAnalysing={(proposal && isAnalysing && hasAnalysis) || isMobile}
-                    isAuthenticated={isAuthenticated}
-                    isActualityTab
-                  />
-                )}
-              </ProposalPageBody>
-            </Tab.Pane>
-            <Tab.Pane eventKey="followers">
-              <ProposalPageFollowers proposal={proposal} pageAdmin={false} />
-            </Tab.Pane>
-          </Tab.Content>
+          {proposal && <ProposalPageAlert proposal={proposal} />}
         </PageContainer>
-      </Tab.Container>
-      {hasAnalysis && !isMobile && proposal && tabKey === 'content' && (
+      ) : (
+        <Tab.Container
+          id="proposal-page-tabs"
+          activeKey={tabKey}
+          onSelect={key => setTabKey(key)}
+          className="tabs__container"
+        >
+          <PageContainer id={`proposal-${proposal?.id || ''}`}>
+            <ProposalPageHeader
+              hasAnalysingButton={hasAnalysis && !isAnalysing && !isMobile}
+              onAnalysisClick={() => setIsAnalysing(true)}
+              proposal={proposal}
+              step={step}
+              viewer={viewer}
+              platformLocale={platformLocale}
+              triggerRequirementsModal={triggerRequirementsModal}
+            />
+            <ProposalPageTabs proposal={proposal} step={step} tabKey={tabKey} votesCount={votesCount} />
+            <Tab.Content animation={false}>
+              <Tab.Pane eventKey="content">
+                <ProposalPageBody className="d-flex">
+                  <ProposalPageMainContent
+                    proposal={proposal}
+                    goToBlog={() => {
+                      window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth',
+                      })
+                      setTabKey('blog')
+                    }}
+                    isAnalysing={(proposal && isAnalysing && hasAnalysis) || false}
+                  />
+                  {proposal && (
+                    <ProposalPageAside
+                      proposal={proposal}
+                      isAnalysing={(proposal && isAnalysing && hasAnalysis) || isMobile}
+                      isAuthenticated={isAuthenticated}
+                    />
+                  )}
+                </ProposalPageBody>
+              </Tab.Pane>
+              <Tab.Pane eventKey="votes">
+                {proposal?.currentVotableStep?.canDisplayBallot ? (
+                  <ProposalPageVotes proposal={proposal} setGlobalVotesCount={setVotesCount} />
+                ) : null}
+              </Tab.Pane>
+              <Tab.Pane eventKey="blog">
+                <ProposalPageBody className="d-flex">
+                  <ProposalPageBlog proposal={proposal} />
+                  {proposal && (
+                    <ProposalPageAside
+                      proposal={proposal}
+                      isAnalysing={(proposal && isAnalysing && hasAnalysis) || isMobile}
+                      isAuthenticated={isAuthenticated}
+                      isActualityTab
+                    />
+                  )}
+                </ProposalPageBody>
+              </Tab.Pane>
+              <Tab.Pane eventKey="followers">
+                <ProposalPageFollowers proposal={proposal} pageAdmin={false} />
+              </Tab.Pane>
+            </Tab.Content>
+          </PageContainer>
+        </Tab.Container>
+      )}
+      {!isTrashedContentHidden && hasAnalysis && !isMobile && proposal && tabKey === 'content' && (
         <PanelContainer isAnalysing={isAnalysing} scrollY={scrollY} bottom={bottom} hasVoteBar={showVotesWidget}>
           <ProposalAnalysisPanel
             viewer={viewer}
@@ -298,7 +321,9 @@ export const ProposalPageLogic = ({ queryRef, isAuthenticated, platformLocale }:
           />
         </PanelContainer>
       )}
-      <ProposalAnalysisOnMobileModal show={show === 'TRUE' || false} onClose={() => setShow('SHOWED')} />
+      {!isTrashedContentHidden && (
+        <ProposalAnalysisOnMobileModal show={show === 'TRUE' || false} onClose={() => setShow('SHOWED')} />
+      )}
     </>
   )
 }

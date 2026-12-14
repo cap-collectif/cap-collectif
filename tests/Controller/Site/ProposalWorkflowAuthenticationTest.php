@@ -5,6 +5,8 @@ namespace Capco\Tests\Controller\Site;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\Enum\ContributionCompletionStatus;
+use Capco\AppBundle\Enum\ProposalPublicationStatus;
 use Capco\Tests\Mailer\EmailWebTestCase;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Symfony\Component\BrowserKit\Cookie;
@@ -83,6 +85,68 @@ final class ProposalWorkflowAuthenticationTest extends EmailWebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testParticipantEmailConfirmationKeepsProposalFiledWithPriorModerationUnpublished(): void
+    {
+        [$participant, $proposal] = $this->proposal(isProposalModerationEnabled: true);
+        $step = $proposal->getStep();
+        self::assertNotNull($step);
+
+        self::assertTrue($this->submit(proposal: $proposal, emailToken: 'proposal-only-token')['changeProposalContent']['participantAuthenticationRequired']);
+        $this->assertAuthenticationEmail(participant: $participant);
+
+        $this->browser->request(method: 'GET', uri: $this->confirmationUrl);
+        self::assertResponseStatusCodeSame(expectedCode: 302);
+        $validated = $this->graphql(query: 'mutation($input:ValidateContributionInput!){validateContribution(input:$input){redirectUrl}}', variables: ['input' => [
+            'contributionId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()),
+            'token' => base64_encode(string: $participant->getToken()),
+        ]]);
+        self::assertNotEmpty($validated['validateContribution']['redirectUrl']);
+
+        $this->em->clear();
+        $proposal = $this->em->find(className: Proposal::class, id: $proposal->getId());
+        self::assertInstanceOf(Proposal::class, $proposal);
+        self::assertFalse($proposal->isPublished());
+        self::assertSame(ProposalPublicationStatus::MODERATED, $proposal->getPublicationStatus());
+    }
+
+    public function testParticipantEmailConfirmationPublishesProposalFiledBeforePriorModerationWasActivated(): void
+    {
+        [$participant, $proposal] = $this->proposal(isProposalModerationEnabled: false);
+        $step = $proposal->getStep();
+        self::assertNotNull($step);
+        self::assertTrue($this->submit(proposal: $proposal, emailToken: 'proposal-only-token')['changeProposalContent']['participantAuthenticationRequired']);
+        $this->assertAuthenticationEmail(participant: $participant);
+        $step->setIsProposalModerationEnabled(isProposalModerationEnabled: true);
+        $this->em->flush();
+
+        $this->browser->request(method: 'GET', uri: $this->confirmationUrl);
+        self::assertResponseStatusCodeSame(expectedCode: 302);
+        $validated = $this->graphql(query: 'mutation($input:ValidateContributionInput!){validateContribution(input:$input){redirectUrl}}', variables: ['input' => [
+            'contributionId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()),
+            'token' => base64_encode(string: $participant->getToken()),
+        ]]);
+        self::assertNotEmpty($validated['validateContribution']['redirectUrl']);
+
+        $this->em->clear();
+        $proposal = $this->em->find(className: Proposal::class, id: $proposal->getId());
+        self::assertInstanceOf(Proposal::class, $proposal);
+        self::assertTrue($proposal->isPublished());
+        self::assertSame(ProposalPublicationStatus::PUBLISHED, $proposal->getPublicationStatus());
+    }
+
+    public function testParticipantWorkflowDoesNotCompleteOrPublishTheProposalBeforeEmailConfirmation(): void
+    {
+        [$participant, $proposal] = $this->proposal(isProposalModerationEnabled: true);
+        $step = $proposal->getStep();
+        self::assertNotNull($step);
+
+        self::assertTrue($this->submit(proposal: $proposal, emailToken: 'proposal-only-token')['changeProposalContent']['participantAuthenticationRequired']);
+        self::assertSame(ContributionCompletionStatus::MISSING_REQUIREMENTS, $proposal->getCompletionStatus());
+        self::assertFalse($proposal->isPublished());
+        self::assertSame(ProposalPublicationStatus::UNPUBLISHED, $proposal->getPublicationStatus());
+        $this->assertAuthenticationEmail(participant: $participant);
+    }
+
     public function testSavingIncompleteDraftDoesNotRequireAuthenticationEmail(): void
     {
         [, $proposal] = $this->proposal();
@@ -138,12 +202,13 @@ final class ProposalWorkflowAuthenticationTest extends EmailWebTestCase
     }
 
     /** @return array{Participant, Proposal} */
-    private function proposal(): array
+    private function proposal(bool $isProposalModerationEnabled = false): array
     {
         $participant = (new Participant())->setToken(bin2hex(random_bytes(32)))->setEmail('workflow-proof@example.test')->setUsername('Participant');
         $participant->setConsentInternalCommunication(true);
         $form = $this->em->find(ProposalForm::class, 'proposalForm4');
         $form->getStep()->setEndAt(new \DateTime('+1 year'));
+        $form->getStep()->setIsProposalModerationEnabled(isProposalModerationEnabled: $isProposalModerationEnabled);
         $form->getStep()->getRequirements()->clear();
         $form->getStep()->setPrivate(false);
         $form->getStep()->getProject()->setVisibility(2);

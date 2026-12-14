@@ -9,3 +9,6 @@ DeleteProposalInput:
             participantToken:
                 type: 'String'
                 description: 'The participant token'
+            emailToken:
+                type: 'String'
+                description: 'The proposal email token'

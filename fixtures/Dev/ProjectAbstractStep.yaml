@@ -1,4 +1,14 @@
 Capco\AppBundle\Entity\Steps\ProjectAbstractStep:
+    priorModerationEmailProjectStep:
+        id: priorModerationEmailProjectStep
+        step: '@priorModerationEmailStep'
+        project: '@priorModerationEmailProject'
+        position: 1
+    priorModerationProjectStep:
+        id: priorModerationProjectStep
+        step: '@priorModerationStep'
+        project: '@priorModerationProject'
+        position: 1
     pas1:
         id: pas1
         step: '@cstep1'

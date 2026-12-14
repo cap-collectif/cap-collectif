@@ -153,15 +153,26 @@ class ConfirmationController extends Controller
             return $response;
         }
 
-        $user->setEmail($user->getNewEmailToConfirm());
-        $user->setNewEmailConfirmationToken(null);
-        $user->setNewEmailToConfirm(null);
-
         // We must confirm the user, in case he isn't verified yet
         // it happen when a user update his email without
         // confirming his first email.
         if (!$user->isEmailConfirmed()) {
-            $this->confirmUser($user);
+            $newEmail = $user->getNewEmailToConfirm();
+            $this->confirmUser(
+                user: $user,
+                confirm: static function (User $confirmedUser) use ($newEmail): void {
+                    $confirmedUser->setEmail(email: $newEmail);
+                    $confirmedUser->setNewEmailConfirmationToken(token: null);
+                    $confirmedUser->setNewEmailToConfirm(email: null);
+                    $confirmedUser->setConfirmationToken(confirmationToken: null);
+                    $confirmedUser->setEnabled(enabled: true);
+                    $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
+                }
+            );
+        } else {
+            $user->setEmail($user->getNewEmailToConfirm());
+            $user->setNewEmailConfirmationToken(null);
+            $user->setNewEmailToConfirm(null);
         }
 
         $this->em->flush();
@@ -280,30 +291,57 @@ class ConfirmationController extends Controller
 
         if ($existingParticipant) {
             $existingParticipant->mergeAnonymizationActivity($participant);
-            $proposal = $participant->getProposals()->first();
-
-            if ($proposal) {
-                $proposal->setParticipant($existingParticipant);
-
-                foreach ($proposal->getResponses() as $proposalResponse) {
-                    $proposalResponse->setContributor($existingParticipant);
+            if ($participant->isEmailConfirmed()) {
+                $proposal = $participant->getProposals()->first();
+                if ($proposal) {
+                    $proposal->setParticipant(participant: $existingParticipant);
+                    foreach ($proposal->getResponses() as $proposalResponse) {
+                        $proposalResponse->setContributor($existingParticipant);
+                    }
                 }
+                SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $existingParticipant, source: $participant, removeSource: true);
+                $this->contributionManager->publishContributions(contributor: $existingParticipant);
+
+                return $response;
             }
 
-            SkippedOptionalRequirementsHelper::flush($this->em, $existingParticipant, $participant, removeSource: true);
+            $this->contributionManager->confirmAndPublish(
+                contributor: $participant,
+                confirm: function (Participant $confirmedParticipant) use ($existingParticipant): void {
+                    $proposal = $confirmedParticipant->getProposals()->first();
+                    if ($proposal) {
+                        $existingParticipant->addProposal(proposal: $proposal);
+                        foreach ($proposal->getResponses() as $proposalResponse) {
+                            $proposalResponse->setContributor($existingParticipant);
+                        }
+                    }
+                    SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $existingParticipant, source: $confirmedParticipant, removeSource: true);
+                }
+            );
+            $this->contributionManager->publishContributions(contributor: $existingParticipant);
 
             return $response;
         }
 
-        $participant->setEmail($participant->getNewEmailToConfirm());
-        $participant->setNewEmailConfirmationToken(null);
-        $participant->setNewEmailToConfirm(null);
+        if ($participant->isEmailConfirmed()) {
+            $participant->setEmail(email: $participant->getNewEmailToConfirm());
+            $participant->setNewEmailConfirmationToken(newEmailConfirmationToken: null);
+            $participant->setNewEmailToConfirm(newEmailToConfirm: null);
+            $this->em->flush();
 
-        if (!$participant->isEmailConfirmed()) {
-            $participant->setConfirmationToken(null);
+            return $response;
         }
 
-        $this->em->flush();
+        $this->contributionManager->confirmAndPublish(
+            contributor: $participant,
+            confirm: static function (Participant $confirmedParticipant): void {
+                $confirmedParticipant->setEmail(email: $confirmedParticipant->getNewEmailToConfirm());
+                $confirmedParticipant->setNewEmailConfirmationToken(newEmailConfirmationToken: null);
+                $confirmedParticipant->setNewEmailToConfirm(newEmailToConfirm: null);
+                $confirmedParticipant->setConfirmationToken(confirmationToken: null);
+            }
+        );
+        $this->contributionManager->publishContributions(contributor: $participant);
 
         return $response;
     }
@@ -386,17 +424,19 @@ class ConfirmationController extends Controller
     /**
      * Handle the confirmation of a user logic.
      */
-    private function confirmUser(User $user): bool
+    private function confirmUser(User $user, ?callable $confirm = null): bool
     {
-        // We publish the user's contributions
+        $hasPublishedPendingContributions = $this->contributionManager->confirmAndPublish(
+            contributor: $user,
+            confirm: $confirm ?? static function (User $confirmedUser): void {
+                $confirmedUser->setConfirmationToken(confirmationToken: null);
+                $confirmedUser->setEnabled(enabled: true);
+                $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
+            }
+        );
         $hasPulishedContributions = $this->contributionManager->publishContributions($user);
 
-        // We can confirm by email the user
-        $user->setConfirmationToken(null);
-        $user->setEnabled(true);
-        $user->setConfirmedAccountAt(new \DateTime());
-
-        return $hasPulishedContributions;
+        return $hasPulishedContributions || $hasPublishedPendingContributions;
     }
 
     private function reconcileParticipantContributions(Request $request, User $user): void
@@ -419,8 +459,12 @@ class ConfirmationController extends Controller
             $this->replyReconcilier->reconcile($participant, $user);
         }
 
-        $this->proposalReconcillier->reconcile($participant, $user);
+        $wasParticipantUnconfirmed = !$participant->isEmailConfirmed();
+        $transferredProposalIds = $this->proposalReconcillier->reconcile(participant: $participant, contributorTarget: $user);
         $this->votesReconcilier->reconcile($participant, $user);
         $this->vocalContributionReconcilier->reconcile($participant, $user);
+        if ($wasParticipantUnconfirmed) {
+            $this->contributionManager->publishPendingModerationProposalIds(proposalIds: $transferredProposalIds);
+        }
     }
 }

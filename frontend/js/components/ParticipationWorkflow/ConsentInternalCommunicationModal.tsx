@@ -20,7 +20,7 @@ type FormValues = {
 }
 
 const ConsentInternalCommunicationModal = () => {
-  const { contributionUrl } = useParticipationWorkflow()
+  const { contributionUrl, successMessage } = useParticipationWorkflow()
   const intl = useIntl()
 
   const [isAuthenticated, linkColor] = useSelector((state: GlobalState) => {
@@ -39,7 +39,7 @@ const ConsentInternalCommunicationModal = () => {
   const getRedirectUrl = () => {
     return buildToastUrl(contributionUrl, {
       variant: 'success',
-      message: 'your-participation-is-confirmed',
+      message: successMessage,
     })
   }
   const redirectUrl = getRedirectUrl()
@@ -47,7 +47,10 @@ const ConsentInternalCommunicationModal = () => {
   const redirectOnSubscribtion = () => {
     window.location.href = buildToastUrl(contributionUrl, {
       variant: 'success',
-      message: 'thank-you-you-are-subscribed-to-newsletter',
+      message:
+        successMessage === 'your-participation-is-confirmed'
+          ? 'thank-you-you-are-subscribed-to-newsletter'
+          : successMessage,
     })
   }
 
@@ -117,7 +120,12 @@ const ConsentInternalCommunicationModal = () => {
             textAlign={isMobile ? 'left' : 'center'}
             fontSize={CapUIFontSize.Headline}
           >
-            {intl.formatMessage({ id: 'vote_step.participation_validated' })}
+            {intl.formatMessage({
+              id:
+                successMessage === 'your-participation-is-confirmed'
+                  ? 'vote_step.participation_validated'
+                  : successMessage,
+            })}
           </Text>
           <Text color="neutral-gray.700" fontSize={CapUIFontSize.BodySmall} mt={1} lineHeight="s">
             {intl.formatMessage({ id: 'participation-workflow.consent_internal_communication.helpText' })}

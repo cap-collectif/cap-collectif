@@ -1,0 +1,9 @@
+{% if proposal.step|default(null) and proposal.step.project|default(null) and proposal.step.project.title|default(null) and proposal.step.title|default(null) %}
+    {% set previewKey = 'front.proposal-vote.confirmation-preview' %}
+    {% set preview = previewKey|trans({'{projectTitle}': proposal.step.project.title, '{stepTitle}': proposal.step.title}, 'CapcoAppBundle', user_locale) %}
+    {% if preview and preview != previewKey %}
+        <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;opacity:0;">
+            {{ preview }}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+        </div>
+    {% endif %}
+{% endif %}

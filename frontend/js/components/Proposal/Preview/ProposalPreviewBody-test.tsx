@@ -2,6 +2,8 @@
 import * as React from 'react'
 import { shallow } from 'enzyme'
 import { ProposalPreviewBody } from './ProposalPreviewBody'
+import ProposalPreviewUser from './ProposalPreviewUser'
+import TagsList from '../../Ui/List/TagsList'
 import { $refType, $fragmentRefs } from '../../../mocks'
 import { features } from '../../../redux/modules/default'
 
@@ -70,5 +72,24 @@ describe('<ProposalPreviewBody />', () => {
     const props = { ...defaultProps, proposal: { ...defaultProps.proposal, isArchived: true } }
     const wrapper = shallow(<ProposalPreviewBody {...props} />)
     expect(wrapper).toMatchSnapshot()
+  })
+
+  it('hides proposal actions and details when trashed content is hidden', () => {
+    const props = {
+      ...defaultProps,
+      proposal: { ...defaultProps.proposal, trashed: true, trashedStatus: 'INVISIBLE' },
+    }
+
+    const wrapper = shallow(<ProposalPreviewBody {...props} />)
+
+    expect(wrapper.find(ProposalPreviewUser).prop('proposal')).toBe(props.proposal)
+    expect(wrapper.find(TagsList).exists()).toBe(false)
+    expect(wrapper.find('.proposal__buttons').exists()).toBe(false)
+  })
+
+  it('keeps the email token on the anonymous unpublished proposal link', () => {
+    const wrapper = shallow(<ProposalPreviewBody {...defaultProps} emailToken="email-token" />)
+
+    expect(wrapper.find('a').prop('href')).toBe(`${defaultProps.proposal.url}?token=email-token`)
   })
 })

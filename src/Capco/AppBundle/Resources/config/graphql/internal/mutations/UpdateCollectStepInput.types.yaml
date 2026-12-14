@@ -111,6 +111,12 @@ UpdateCollectStepInput:
             isVocalContributionEnabled:
                 type: 'Boolean'
                 description: 'Whether or not vocal contributions are enabled.'
+            isProposalModerationEnabled:
+                type: 'Boolean'
+                description: 'Whether proposals are moderated before publication.'
+            confirmPublishPendingProposals:
+                type: 'Boolean'
+                description: 'Confirms publishing pending proposals when prior moderation is disabled.'
             preventProposalEdit:
                 type: 'Boolean!'
                 description: 'Whether or not proposal edit is disabled after the step is closed.'

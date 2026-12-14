@@ -2191,6 +2191,14 @@ input ChangeProposalPublicationStatusInput {
 
   """The proposal id"""
   proposalId: ID!
+
+  """The moderation timestamp displayed when the decision was started."""
+  expectedModeratedAt: DateTime
+
+  """
+  The proposal update timestamp displayed when the decision was started.
+  """
+  expectedUpdatedAt: DateTime
   clientMutationId: String
 }
 
@@ -2570,6 +2578,11 @@ type CollectStep implements NodeSlug & Node & Step & ProposalStep & RequirementS
     """(ROLE_SUPER_ADMIN only) Select also unpublished proposals."""
     includeUnpublished: Boolean = false
 
+    """
+    Exclude proposals pending prior moderation while retaining other unpublished proposals.
+    """
+    excludePendingModeration: Boolean
+
     """The global progress status of the proposal."""
     progressStatus: ProposalProgressState
 
@@ -2596,6 +2609,8 @@ type CollectStep implements NodeSlug & Node & Step & ProposalStep & RequirementS
 
     """Returns the first `n` elements from the list."""
     first: Int = 100
+    participantToken: String
+    emailToken: String
   ): ProposalConnection
 
   """
@@ -2717,6 +2732,12 @@ type CollectStep implements NodeSlug & Node & Step & ProposalStep & RequirementS
 
   """Whether or not vocal contributions are enabled."""
   isVocalContributionEnabled: Boolean!
+
+  """Whether proposals are moderated before publication."""
+  isProposalModerationEnabled: Boolean!
+
+  """Whether the viewer can change prior proposal moderation."""
+  viewerCanChangePriorModeration: Boolean!
 
   """
   Whether or not users can edit their proposal after the step is closed.
@@ -6774,6 +6795,9 @@ input DeleteProposalInput {
 
   """The participant token"""
   participantToken: String
+
+  """The proposal email token"""
+  emailToken: String
   clientMutationId: String
 }
 
@@ -10852,6 +10876,9 @@ enum NotPublishedReason {
 
   """Author account isn't confirmed yet."""
   WAITING_AUTHOR_CONFIRMATION
+
+  """Contribution is waiting for prior moderation."""
+  WAITING_MODERATION
 }
 
 """A user without account."""
@@ -13125,6 +13152,11 @@ type Project implements Node & UniformResourceLocatable & UniformResourceAdminLo
     """(ROLE_SUPER_ADMIN only) Select also unpublished proposals."""
     includeUnpublished: Boolean = false
 
+    """
+    Exclude proposals pending prior moderation while retaining other unpublished proposals.
+    """
+    excludePendingModeration: Boolean
+
     """The global progress status of the proposal."""
     progressStatus: ProposalProgressState
 
@@ -13156,6 +13188,8 @@ type Project implements Node & UniformResourceLocatable & UniformResourceAdminLo
 
     """Returns the first `n` elements from the list."""
     first: Int = 100
+    participantToken: String
+    emailToken: String
   ): ProposalConnection
 
   """Expose Primary Key, do not use it, except for testing purpose."""
@@ -13210,6 +13244,17 @@ type Project implements Node & UniformResourceLocatable & UniformResourceAdminLo
     first: Int = 100
   ): Int!
   tabs: [ProjectTab!]!
+
+  """Public, privacy-preserving cards for proposals in the trash."""
+  publicProposalTrash(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """Returns the first `n` elements from the list."""
+    first: Int = 100
+  ): PublicProposalTrashEntryConnection!
 
   """Slug of a project"""
   slug: String!
@@ -14002,6 +14047,20 @@ type Proposal implements Node & Publishable & UniformResourceLocatable & Trashab
   """The update user."""
   updatedBy: User
 
+  """The administrator who last moderated this proposal."""
+  moderatedBy: User
+
+  """The date of the last moderation decision."""
+  moderatedAt: DateTime
+
+  """Whether the viewer can change this proposal status."""
+  viewerCanChangeStatus: Boolean!
+
+  """
+  Whether this proposal requires a moderation decision before publication.
+  """
+  requiresPriorModeration: Boolean!
+
   """
   The status of the last step (by position) where the proposal has one, otherwise its collect status.
   """
@@ -14553,6 +14612,11 @@ type ProposalForm implements Node & UniformResourceLocatable {
     """(ROLE_SUPER_ADMIN only) Select also unpublished proposals."""
     includeUnpublished: Boolean = false
 
+    """
+    Exclude proposals pending prior moderation while retaining other unpublished proposals.
+    """
+    excludePendingModeration: Boolean
+
     """The global progress status of the proposal."""
     progressStatus: ProposalProgressState
 
@@ -14579,6 +14643,8 @@ type ProposalForm implements Node & UniformResourceLocatable {
 
     """Returns the first `n` elements from the list."""
     first: Int = 100
+    participantToken: String
+    emailToken: String
   ): ProposalConnection
 
   """The URL to this resource."""
@@ -14980,6 +15046,9 @@ enum ProposalPublicationStatus {
   """Visible by author only."""
   UNPUBLISHED
 
+  """Awaiting prior moderation."""
+  MODERATED
+
   """Proposal archived."""
   ARCHIVED
 }
@@ -15334,6 +15403,11 @@ interface ProposalStep implements NodeSlug {
     """(ROLE_SUPER_ADMIN only) Select also unpublished proposals."""
     includeUnpublished: Boolean = false
 
+    """
+    Exclude proposals pending prior moderation while retaining other unpublished proposals.
+    """
+    excludePendingModeration: Boolean
+
     """The global progress status of the proposal."""
     progressStatus: ProposalProgressState
 
@@ -15360,6 +15434,8 @@ interface ProposalStep implements NodeSlug {
 
     """Returns the first `n` elements from the list."""
     first: Int = 100
+    participantToken: String
+    emailToken: String
   ): ProposalConnection
 
   """
@@ -15648,6 +15724,38 @@ enum ProposalsState {
 
   """Show only archived proposals"""
   ARCHIVED
+
+  """Show only proposals awaiting prior moderation"""
+  TO_MODERATE
+}
+
+type PublicProposalTrashEntry {
+  hidden: Boolean!
+  isOpinion: Boolean!
+  visibleProposal: Proposal
+  authorName: String
+  date: DateTime!
+  reason: String
+}
+
+"""A connection to a list of items."""
+type PublicProposalTrashEntryConnection {
+  totalCount: Int!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Information to aid in pagination."""
+  edges: [PublicProposalTrashEntryEdge]
+}
+
+"""An edge in a connection."""
+type PublicProposalTrashEntryEdge {
+  """The item at the end of the edge."""
+  node: PublicProposalTrashEntry!
+
+  """A cursor for use in pagination."""
+  cursor: String!
 }
 
 """Entities that can be published."""
@@ -15835,7 +15943,7 @@ type Query {
   ): GlobalDistrictConnection!
 
   """Lookup a proposal from its unique slug."""
-  proposalFromSlug(slug: String!, participantToken: String): Proposal
+  proposalFromSlug(slug: String!, participantToken: String, emailToken: String): Proposal
 
   """Lookup pages."""
   pages: [Page!]!
@@ -19066,6 +19174,11 @@ type SelectionStep implements NodeSlug & Node & Step & ProposalStep & Requiremen
     """(ROLE_SUPER_ADMIN only) Select also unpublished proposals."""
     includeUnpublished: Boolean = false
 
+    """
+    Exclude proposals pending prior moderation while retaining other unpublished proposals.
+    """
+    excludePendingModeration: Boolean
+
     """The global progress status of the proposal."""
     progressStatus: ProposalProgressState
 
@@ -19092,6 +19205,8 @@ type SelectionStep implements NodeSlug & Node & Step & ProposalStep & Requiremen
 
     """Returns the first `n` elements from the list."""
     first: Int = 100
+    participantToken: String
+    emailToken: String
   ): ProposalConnection
 
   """
@@ -21302,6 +21417,14 @@ input UpdateCollectStepInput {
 
   """Whether or not vocal contributions are enabled."""
   isVocalContributionEnabled: Boolean
+
+  """Whether proposals are moderated before publication."""
+  isProposalModerationEnabled: Boolean
+
+  """
+  Confirms publishing pending proposals when prior moderation is disabled.
+  """
+  confirmPublishPendingProposals: Boolean
 
   """Whether or not proposal edit is disabled after the step is closed."""
   preventProposalEdit: Boolean!
@@ -25449,6 +25572,9 @@ input ValidateContributionInput {
 type ValidateContributionPayload {
   """The url to redirect to if contribution is validated."""
   redirectUrl: String!
+
+  """The validated proposal when the contribution is a proposal."""
+  proposal: Proposal
   clientMutationId: String
 }
 

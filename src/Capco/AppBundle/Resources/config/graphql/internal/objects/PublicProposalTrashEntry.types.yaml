@@ -1,0 +1,16 @@
+PublicProposalTrashEntry:
+    type: object
+    config:
+        fields:
+            hidden:
+                type: 'Boolean!'
+            isOpinion:
+                type: 'Boolean!'
+            visibleProposal:
+                type: 'InternalProposal'
+            authorName:
+                type: 'String'
+            date:
+                type: 'DateTime!'
+            reason:
+                type: 'String'

@@ -795,6 +795,9 @@ enum NotPublishedReason {
 
   """Author account isn't confirmed yet."""
   WAITING_AUTHOR_CONFIRMATION
+
+  """Contribution is waiting for prior moderation."""
+  WAITING_MODERATION
 }
 
 """An official response"""

@@ -77,6 +77,8 @@ services:
 
     Capco\AppBundle\Manager\ContributionManager:
         public: true
+        bind:
+            $publisher: '@swarrot.publisher'
 
     Capco\AppBundle\Toggle\Manager:
         public: true

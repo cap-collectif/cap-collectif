@@ -56,7 +56,8 @@ class ProposalVoter extends AbstractOwnerableVoter
         }
 
         return match ($attribute) {
-            self::CHANGE_STATUS, self::EDIT, self::SELECT_PROPOSAL, self::UNSELECT_PROPOSAL, self::CHANGE_PROPOSAL_NOTATION, self::CHANGE_PROPOSAL_PROGRESS_STEPS => self::isAdminOrOwnerOrMember($subject->getProject(), $viewer),
+            self::CHANGE_STATUS => self::canChangeStatus(proposal: $subject, viewer: $viewer),
+            self::EDIT, self::SELECT_PROPOSAL, self::UNSELECT_PROPOSAL, self::CHANGE_PROPOSAL_NOTATION, self::CHANGE_PROPOSAL_PROGRESS_STEPS => self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer),
             self::CHANGE_CONTENT => self::canChangeContent($subject, $viewer),
             self::CREATE_PROPOSAL_FUSION, self::UPDATE_PROPOSAL_FUSION => self::canFusion($subject, $viewer),
             default => false,
@@ -70,6 +71,20 @@ class ProposalVoter extends AbstractOwnerableVoter
         }
 
         return $proposal->viewerCanUpdate($viewer) && $proposal->canContribute($viewer);
+    }
+
+    private static function canChangeStatus(Proposal $proposal, User $viewer): bool
+    {
+        if ($proposal->isAwaitingEmailConfirmationForPriorModeration()) {
+            return false;
+        }
+
+        if (!$proposal->requiresPriorModeration()) {
+            return self::isAdminOrOwnerOrMember(ownerable: $proposal->getProject(), viewer: $viewer);
+        }
+
+        return $viewer->isAdmin()
+            || ($viewer->isOnlyProjectAdmin() && $proposal->getProject()->getOwner() === $viewer);
     }
 
     private static function canFusion(array $proposals, User $viewer): bool

@@ -205,6 +205,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         'proposal_undraftAt' => 'undraftAt',
         'proposal_trashedAt' => 'trashedAt',
         'proposal_trashedReason' => 'trashedReason',
+        'proposal_moderatedBy' => 'moderatedBy.email',
         'proposal_link' => 'url',
         'proposal_author_id' => 'author.id',
         'proposal_author_username' => 'author.username',
@@ -647,7 +648,10 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         } else {
             $val = $proposal;
             foreach ($arr as $a) {
-                if (isset($val[$a])) {
+                if (\is_object(value: $val)) {
+                    $val = (array) $val;
+                }
+                if (\is_array(value: $val) && isset($val[$a])) {
                     $val = $val[$a];
                 } else {
                     $val = '';
@@ -1605,7 +1609,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
             {
               node(id: "{$proposalStep->getId()}") {
                 ... on ProposalStep {
-                  proposals(orderBy: {field: CREATED_AT, direction: ASC}, includeUnpublished: true, first: {$PROPOSALS_PER_PAGE}{$proposalAfter}, trashedStatus: null, includeDraft: true) {
+                  proposals(orderBy: {field: CREATED_AT, direction: ASC}, includeUnpublished: true, excludePendingModeration: true, first: {$PROPOSALS_PER_PAGE}{$proposalAfter}, trashedStatus: null, includeDraft: true) {
                     totalCount
                     pageInfo {
                       startCursor
@@ -1632,6 +1636,9 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
                         undraftAt
                         trashedAt
                         trashedReason
+                        moderatedBy {
+                          email
+                        }
                         url
                         author {
                           ...authorInfos

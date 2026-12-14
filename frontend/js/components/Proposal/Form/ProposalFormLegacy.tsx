@@ -34,7 +34,7 @@ import { validateProposalContent } from '../Admin/ProposalAdminContentForm'
 import WYSIWYGRender from '@shared/form/WYSIWYGRender'
 import type { ResponsesInReduxForm } from '~/components/Form/Form.type'
 import { isInterpellationContextFromProposal, isInterpellationContextFromStep } from '~/utils/interpellationLabelHelper'
-import { isProposalLikeObjectType } from '@shared/constants/proposalStepObjectType'
+import { getContributionObjectTypeTranslationKey, isProposalLikeObjectType } from '@shared/constants/proposalStepObjectType'
 import formatSubmitResponses from '~/utils/form/formatSubmitResponses'
 import formatInitialResponsesValues from '~/utils/form/formatInitialResponsesValues'
 import renderResponses from '~/components/Form/RenderResponses'
@@ -50,6 +50,7 @@ import { toast } from '~/components/DesignSystem/Toast'
 import { mapOpenPopup } from '~/components/Proposal/Map/Map.events'
 import CookieMonster from '@shared/utils/CookieMonster'
 import { CONTRIBUTION_ID_URL_PARAM } from '~/components/ParticipationWorkflow/ParticipationWorkflow'
+import { getProposalCreationSuccessMessage } from './ProposalForm'
 const getAvailableDistrictsQuery = graphql`
   query ProposalFormLegacyAvailableDistrictsForLocalisationQuery(
     $proposalFormId: ID!
@@ -286,10 +287,12 @@ export const onSubmit = (
 
       const createdProposal = response.createProposal.proposal
       window.removeEventListener('beforeunload', onUnload)
-      const message =
-        createdProposal && isInterpellationContextFromProposal(createdProposal)
-          ? 'interpellation.create.redirecting'
-          : 'proposal.create.redirecting'
+      const message = getProposalCreationSuccessMessage(
+        createdProposal?.publicationStatus === 'MODERATED',
+        Boolean(createdProposal && isInterpellationContextFromProposal(createdProposal)),
+        proposalForm.objectType,
+        `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.create.redirecting`,
+      )
       toast({
         variant: 'success',
         content: intl.formatHTMLMessage({

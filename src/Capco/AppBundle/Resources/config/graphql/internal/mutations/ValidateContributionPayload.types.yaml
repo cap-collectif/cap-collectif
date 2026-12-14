@@ -5,3 +5,6 @@ ValidateContributionPayload:
             redirectUrl:
                 type: 'String!'
                 description: 'The url to redirect to if contribution is validated.'
+            proposal:
+                type: 'InternalProposal'
+                description: 'The validated proposal when the contribution is a proposal.'

@@ -70,7 +70,7 @@ class ValidateContributionMutation implements MutationInterface
     ) {}
 
     /**
-     * @return array{'redirectUrl': string, 'errorCode'?: null|string}
+     * @return array{'redirectUrl': string, 'proposal'?: Proposal, 'errorCode'?: null|string}
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
@@ -118,7 +118,10 @@ class ValidateContributionMutation implements MutationInterface
 
         $this->em->flush();
 
-        return ['redirectUrl' => $redirectUrl];
+        return [
+            'redirectUrl' => $redirectUrl,
+            'proposal' => $contribution instanceof Proposal ? $contribution : null,
+        ];
     }
 
     private function getVocalContribution(string $contributionId, ?User $viewer, ?Participant $participant): VocalContribution
@@ -219,7 +222,10 @@ class ValidateContributionMutation implements MutationInterface
             $contributor->recordValidatedParticipation();
         }
 
-        if ($contribution instanceof Publishable) {
+        if (
+            $contribution instanceof Publishable
+            && !($contribution instanceof Proposal && $contribution->requiresPriorModeration())
+        ) {
             $contribution->setPublishedAt(new \DateTime());
         }
 
@@ -228,7 +234,10 @@ class ValidateContributionMutation implements MutationInterface
             $this->replyCounterIndexer->syncIndex($contribution);
         }
 
-        if ($contribution instanceof Proposal) {
+        if (
+            $contribution instanceof Proposal
+            && !$contribution->isAwaitingEmailConfirmationForPriorModeration()
+        ) {
             $messageBody = json_encode(['proposalId' => $contribution->getId()]);
             if (false === $messageBody) {
                 throw new UserError('Could not encode proposalId.');

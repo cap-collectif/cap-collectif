@@ -39,6 +39,8 @@ Capco\AppBundle\Entity\Proposal:
         isDraft:
             groups: [Proposals, ElasticsearchProposal]
             serialized_name: draft
+        requiresPriorModeration:
+            groups: [ElasticsearchProposal]
         proposalForm:
             groups: [Proposals, ElasticsearchProposal]
         progressSteps:

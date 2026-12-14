@@ -54,6 +54,13 @@ class ProposalAnalysisRelatedVoter extends AbstractOwnerableVoter
             return false;
         }
 
+        if ($subject->isWaitingForPriorModeration()) {
+            return self::REVISE === $attribute
+                && $subject->isPendingPriorModerationDecision()
+                && !$subject->isArchived()
+                && $viewer->isAdmin();
+        }
+
         return match ($attribute) {
             self::VIEW, self::REVISE => $this->canSee($subject, $viewer),
             self::ANALYSE => $this->canAnalyse($subject, $viewer),

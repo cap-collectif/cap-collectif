@@ -5,6 +5,7 @@ namespace Capco\Tests\Mutation;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalComment;
 use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\GraphQL\Mutation\AddCommentMutation;
 use Capco\Tests\IdentityWebTestCase;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 
@@ -58,6 +59,47 @@ final class AddCommentMutationTest extends IdentityWebTestCase
         yield 'comments disabled' => ['disabled', "Can't add a comment to a not commentable."];
 
         yield 'new comments closed' => ['closed', "Comment's are not longer accepted"];
+    }
+
+    public function testPublicCannotCommentOnAProposalAwaitingPriorModeration(): void
+    {
+        $form = $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []);
+        $form->setCommentable(true);
+        $step = $form->getStep();
+        self::assertNotNull($step);
+        $step->setIsProposalModerationEnabled(true);
+        $proposal = (new Proposal())
+            ->setProposalForm(proposalForm: $form)
+            ->setAuthor(author: $this->account())
+            ->setTitle(title: 'Pending moderation target')
+            ->setBody(body: 'Private pending content')
+            ->setDraft(draft: false)
+            ->setCommentable(commentable: true)
+        ;
+        $this->em->persist($proposal);
+        $this->em->flush();
+        $proposalId = $proposal->getId();
+        $this->em->clear();
+        $proposal = $this->em->getRepository(Proposal::class)->find(id: $proposalId);
+        self::assertInstanceOf(Proposal::class, $proposal);
+        self::assertTrue($proposal->requiresPriorModeration());
+        self::assertFalse($proposal->isPublished());
+
+        $result = $this->graphql(
+            query: 'mutation($input: AddCommentInput!) { addComment(input: $input) { userErrors { message } commentEdge { node { id } } } }',
+            variables: [
+                'input' => [
+                    'commentableId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposalId),
+                    'body' => 'Public comment must not be created',
+                    'authorName' => 'Anonymous author',
+                    'authorEmail' => 'author@gmail.com',
+                ],
+            ]
+        )['addComment'];
+
+        self::assertSame([['message' => AddCommentMutation::ERROR_NOT_FOUND_COMMENTABLE]], $result['userErrors']);
+        self::assertNull($result['commentEdge']);
+        self::assertCount(0, $this->em->getRepository(ProposalComment::class)->findBy(criteria: ['proposal' => $proposalId]));
     }
 
     /** @dataProvider authenticatedCommenters */

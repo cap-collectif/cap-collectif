@@ -5,6 +5,8 @@ namespace Capco\Tests\Mutation;
 use Capco\AppBundle\CapcoAppBundleMessagesTypes;
 use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
+use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
 use Capco\AppBundle\Entity\Steps\CollectStep;
@@ -22,6 +24,7 @@ use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use PHPUnit\Framework\TestCase;
@@ -43,6 +46,93 @@ use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
  */
 class CreateProposalMutationTest extends TestCase
 {
+    public function testCreateProposalDoesNotIncreasePublicParticipantCountBeforeDeferredPriorModerationStarts(): void
+    {
+        $proposalFormId = 'proposalForm1';
+        $step = $this->createMock(CollectStep::class);
+        $step->method('getId')->willReturn('collectStep1');
+        $step->method('isProposalModerationEnabled')->willReturn(true);
+        $project = $this->createMock(Project::class);
+        $step->method('getProject')->willReturn($project);
+
+        $proposalForm = $this->createMock(ProposalForm::class);
+        $proposalForm->method('getStep')->willReturn($step);
+
+        $proposal = $this->createMock(Proposal::class);
+        $proposal->method('getId')->willReturn('proposal1');
+        $proposal->method('requiresPriorModeration')->willReturn(true);
+        $proposal->method('isAwaitingEmailConfirmationForPriorModeration')->willReturn(true);
+
+        $participant = $this->createMock(Participant::class);
+        $participant->method('isConsentInternalCommunication')->willReturn(true);
+        $participant->method('getUsername')->willReturn('Participant');
+
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('transactional')->willReturnCallback(static fn (callable $callback) => $callback());
+        $em->expects($this->once())->method('refresh')->with($step, LockMode::PESSIMISTIC_WRITE);
+        $em->expects($this->once())->method('flush');
+
+        $proposalRepository = $this->createMock(ProposalRepository::class);
+        $proposalRepository
+            ->method('findCreatedSinceIntervalByAuthor')
+            ->with($participant, 'PT1M', 'participant')
+            ->willReturn([])
+        ;
+        $proposalRepository
+            ->method('getProposalCountByStepAndContributor')
+            ->with($step, $participant)
+            ->willReturn(1)
+        ;
+
+        $participantHelper = $this->createMock(ParticipantHelper::class);
+        $participantHelper->method('getOrCreateParticipant')->with('participant-token')->willReturn($participant);
+
+        $participantRequirements = $this->createMock(ParticipantIsMeetingRequirementsResolver::class);
+        $participantRequirements->method('__invoke')->willReturn(true);
+
+        $participantRepository = $this->createMock(ParticipantRepository::class);
+        $participantRepository
+            ->method('findWithContributionsByProjectAndParticipant')
+            ->with($project, $participant)
+            ->willReturn(false)
+        ;
+
+        $participantsTotalCount = $this->createMock(ProjectParticipantsTotalCountCacheHandler::class);
+        $participantsTotalCount->expects($this->never())->method('incrementTotalCount');
+
+        $mutation = new class(logger: $this->createMock(LoggerInterface::class), globalIdResolver: $this->createMock(GlobalIdResolver::class), em: $em, formFactory: $this->createMock(FormFactoryInterface::class), proposalFormRepository: $this->createMock(ProposalFormRepository::class), redisStorageHelper: $this->createMock(RedisStorageHelper::class), proposalFormProposalsDataLoader: $this->createMock(ProposalFormProposalsDataLoader::class), indexer: $this->createMock(Indexer::class), toggleManager: $this->createMock(Manager::class), responsesFormatter: $this->createMock(ResponsesFormatter::class), proposalRepository: $proposalRepository, publisher: $this->createMock(Publisher::class), participantIsMeetingRequirementsResolver: $participantRequirements, viewerIsMeetingRequirementsResolver: $this->createMock(ViewerIsMeetingRequirementsResolver::class), participantHelper: $participantHelper, participantRepository: $participantRepository, participantsTotalCountCacheHandler: $participantsTotalCount, tokenGenerator: $this->createMock(TokenGeneratorInterface::class)) extends CreateProposalMutation {
+            public ProposalForm $proposalForm;
+            public Proposal $proposal;
+
+            /** @param array<string, mixed> $values */
+            protected function getProposalForm(
+                array $values,
+                ?ContributorInterface $contributor = null
+            ): ProposalForm {
+                return $this->proposalForm;
+            }
+
+            /** @param array<string, mixed> $values */
+            protected function createAndIndexProposal(
+                array $values,
+                ProposalForm $proposalForm,
+                bool $draft,
+                string $formType,
+                ContributorInterface $contributor
+            ): Proposal {
+                return $this->proposal;
+            }
+        };
+        $mutation->proposalForm = $proposalForm;
+        $mutation->proposal = $proposal;
+
+        $mutation(input: new Argument(rawArguments: ['input' => [
+            'proposalFormId' => $proposalFormId,
+            'participantToken' => 'participant-token',
+            'title' => 'A moderated proposal',
+        ]]));
+    }
+
     public function testCreateProposalPublishesCreationMessage(): void
     {
         $proposalId = 'proposal1';
@@ -62,6 +152,8 @@ class CreateProposalMutationTest extends TestCase
         $viewer->method('getUsername')->willReturn('viewer');
 
         $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('transactional')->willReturnCallback(static fn (callable $callback) => $callback());
+        $em->expects($this->once())->method('refresh')->with($step, LockMode::PESSIMISTIC_WRITE);
         $em->expects($this->once())->method('flush');
 
         $proposalRepository = $this->createMock(ProposalRepository::class);

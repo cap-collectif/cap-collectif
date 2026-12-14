@@ -73,11 +73,13 @@ class ProposalSearch extends Search
         }
         $boolQuery->addFilter(new Term(['project.id' => ['value' => $project->getId()]]));
         $this->excludeMissingRequirementsProposals($boolQuery);
+        $this->restrictPendingModeration(query: $boolQuery);
 
         $this->applyInaplicableFilters($boolQuery, $providedFilters);
         $stateTerms = [];
 
         $filters = $this->getFilters($providedFilters);
+        $this->excludePendingModeration(boolQuery: $boolQuery, filters: $filters);
 
         foreach ($filters as $key => $value) {
             $term = new Term([$key => ['value' => $value]]);
@@ -93,6 +95,7 @@ class ProposalSearch extends Search
         }
 
         if (\count($stateTerms) > 0) {
+            $stateTerms[] = $this->getPendingModerationQuery();
             $subBoolQuery = new BoolQuery();
             foreach ($stateTerms as $stateTerm) {
                 $subBoolQuery->addShould($stateTerm);
@@ -147,6 +150,7 @@ class ProposalSearch extends Search
     ): ElasticsearchPaginatedResult {
         $boolQuery = new BoolQuery();
         $this->excludeMissingRequirementsProposals($boolQuery);
+        $this->restrictPendingModeration(query: $boolQuery);
 
         $reference = $providedFilters['reference'] ?? null;
         if ($term && $reference) {
@@ -175,6 +179,7 @@ class ProposalSearch extends Search
         $this->applyInaplicableFilters($boolQuery, $providedFilters);
         $stateTerms = [];
         $filters = $this->getFilters($providedFilters);
+        $this->excludePendingModeration(boolQuery: $boolQuery, filters: $filters);
         foreach ($filters as $key => $value) {
             if ('proposalAnalysts.analyst.id' === $key) {
                 foreach ($value as $analyst) {
@@ -224,6 +229,7 @@ class ProposalSearch extends Search
             $boolQuery->addMust($subBoolQuery);
         }
         if (\count($stateTerms) > 0) {
+            $stateTerms[] = $this->getPendingModerationQuery();
             $subBoolQuery = new BoolQuery();
             foreach ($stateTerms as $stateTerm) {
                 $subBoolQuery->addShould($stateTerm);
@@ -769,6 +775,9 @@ class ProposalSearch extends Search
         if (isset($providedFilters['includeDraft']) && true === $providedFilters['includeDraft']) {
             unset($filters['draft'], $filters['published']);
         }
+        if (true === ($providedFilters['excludePendingModeration'] ?? false)) {
+            $filters['excludePendingModeration'] = true;
+        }
         if (isset($providedFilters['analysts'])) {
             $filters['proposalAnalysts.analyst.id'] = $providedFilters['analysts'];
         }
@@ -804,7 +813,7 @@ class ProposalSearch extends Search
 
                 case ProposalsState::TRASHED:
                     $filters['draft'] = false;
-                    $filters['published'] = true;
+                    unset($filters['published']);
                     $filters['trashed'] = true;
                     $filters['archived'] = false;
 
@@ -823,6 +832,16 @@ class ProposalSearch extends Search
                     $filters['published'] = true;
                     $filters['trashed'] = false;
                     $filters['archived'] = true;
+
+                    break;
+
+                case ProposalsState::TO_MODERATE:
+                    $filters['requiresPriorModeration'] = true;
+                    $filters['author.isEmailConfirmed'] = true;
+                    $filters['draft'] = false;
+                    $filters['published'] = false;
+                    $filters['trashed'] = false;
+                    $filters['archived'] = false;
 
                     break;
             }
@@ -853,6 +872,49 @@ class ProposalSearch extends Search
                 $boolQuery->addMustNot($existsFilter);
             }
         }
+    }
+
+    /**
+     * Removes only proposals that are awaiting a prior-moderation decision.
+     * Other unpublished states, especially moderation refusals, remain selectable for exports.
+     *
+     * @param array<string, mixed> $filters
+     */
+    private function excludePendingModeration(BoolQuery $boolQuery, array &$filters): void
+    {
+        if (true !== ($filters['excludePendingModeration'] ?? false)) {
+            return;
+        }
+
+        unset($filters['excludePendingModeration']);
+
+        $boolQuery->addMustNot(args: $this->getPendingModerationQuery());
+    }
+
+    private function restrictPendingModeration(BoolQuery $query): void
+    {
+        $viewer = $this->tokenStorage->getToken()?->getUser();
+        if ($viewer instanceof User && $viewer->isAdmin()) {
+            return;
+        }
+
+        $hiddenPending = $this->getPendingModerationQuery();
+        if ($viewer instanceof User) {
+            $hiddenPending->addMustNot(args: new Term(term: ['author.id' => ['value' => $viewer->getId()]]));
+        }
+        $query->addMustNot(args: $hiddenPending);
+    }
+
+    private function getPendingModerationQuery(): BoolQuery
+    {
+        $pendingModerationQuery = new BoolQuery();
+        $pendingModerationQuery->addMust(args: new Term(term: ['requiresPriorModeration' => ['value' => true]]));
+        $pendingModerationQuery->addMust(args: new Term(term: ['published' => ['value' => false]]));
+        $pendingModerationQuery->addMust(args: new Term(term: ['draft' => ['value' => false]]));
+        $pendingModerationQuery->addMust(args: new Term(term: ['trashed' => ['value' => false]]));
+        $pendingModerationQuery->addMust(args: new Term(term: ['archived' => ['value' => false]]));
+
+        return $pendingModerationQuery;
     }
 
     private function excludeMissingRequirementsProposals(BoolQuery $boolQuery): void

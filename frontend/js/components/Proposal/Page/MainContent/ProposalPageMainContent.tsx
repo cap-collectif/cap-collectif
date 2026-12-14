@@ -5,6 +5,7 @@ import styled from 'styled-components'
 import type { ProposalPageMainContent_proposal } from '~relay/ProposalPageMainContent_proposal.graphql'
 import ProposalPageFusionInformations from './ProposalPageFusionInformations'
 import ProposalPageDescription from './ProposalPageDescription'
+import ProposalDraftAlert from '../ProposalDraftAlert'
 import ProposalPageLocalisation from './ProposalPageLocalisation'
 import ProposalPageNews from './ProposalPageNews'
 import ProposalPageDiscussions from './ProposalPageDiscussions'
@@ -33,31 +34,43 @@ const ProposalPageMainContentContainer = styled.div`
   }
 `
 export const ProposalPageMainContent = ({ proposal, goToBlog, isAnalysing }: Props) => {
+  const isTrashedContentHidden = proposal?.trashed && proposal?.trashedStatus === 'INVISIBLE'
+
   return (
     <ProposalPageMainContentContainer id={proposal ? 'ProposalPageMainContent' : 'ProposalPageMainContentLoading'}>
-      <ProposalPageFusionInformations proposal={proposal} />
-      <ProposalPageOfficialAnswer proposal={proposal} />
-      <ProposalPageDescription proposal={proposal} />
-      <ProposalPageLocalisation proposal={proposal} />
-      <ProposalPageCustomSections proposal={proposal} />
-      {proposal && <ProposalPageMainAside proposal={proposal} display={isAnalysing} />}
-      <ProposalPageNews proposal={proposal} goToBlog={goToBlog} />
-      <ProposalPageDiscussions proposal={proposal} />
+      {!isTrashedContentHidden && (
+        <>
+          <ProposalPageFusionInformations proposal={proposal} />
+          <ProposalPageOfficialAnswer proposal={proposal} />
+          <ProposalDraftAlert proposal={proposal} display="moderation" mb={6} />
+          <ProposalPageDescription proposal={proposal} />
+          <ProposalPageLocalisation proposal={proposal} />
+          <ProposalPageCustomSections proposal={proposal} />
+          {proposal && <ProposalPageMainAside proposal={proposal} display={isAnalysing} />}
+          <ProposalPageNews proposal={proposal} goToBlog={goToBlog} />
+          <ProposalPageDiscussions proposal={proposal} />
+        </>
+      )}
     </ProposalPageMainContentContainer>
   )
 }
 export default createFragmentContainer(ProposalPageMainContent, {
   proposal: graphql`
-    fragment ProposalPageMainContent_proposal on Proposal @argumentDefinitions(isAuthenticated: { type: "Boolean!" }, token: {type: "String"}) {
+    fragment ProposalPageMainContent_proposal on Proposal
+    @argumentDefinitions(isAuthenticated: { type: "Boolean!" }, token: { type: "String" }) {
+      trashed
+      trashedStatus
       ...ProposalPageFusionInformations_proposal
       ...ProposalPageOfficialAnswer_proposal
+      ...ProposalDraftAlert_proposal
       ...ProposalPageDescription_proposal
       ...ProposalPageLocalisation_proposal
       ...ProposalPageCustomSections_proposal
       ...ProposalPageMainAside_proposal @arguments(stepId: $stepId, isAuthenticated: $isAuthenticated)
       ...ProposalPageNews_proposal @arguments(isAuthenticated: $isAuthenticated)
       ...ProposalPageDiscussions_proposal
-      ...ProposalVoteButtonWrapperFragment_proposal @arguments(stepId: $stepId, isAuthenticated: $isAuthenticated, token: $token)
+      ...ProposalVoteButtonWrapperFragment_proposal
+        @arguments(stepId: $stepId, isAuthenticated: $isAuthenticated, token: $token)
       ...ProposalPageComments_proposal
       ...ProposalReportButton_proposal @arguments(isAuthenticated: $isAuthenticated)
     }

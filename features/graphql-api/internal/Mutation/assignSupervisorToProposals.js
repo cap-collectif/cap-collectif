@@ -84,7 +84,7 @@ describe('mutations.assignSupervisorToProposals', () => {
       AssignSupervisorToProposalsMutation,
       {
         input: {
-          proposalIds: ['UG9ycG9zYWw6cHJvcG9zYWwxMTA=', 'UG9ycG9zYWw6cHJvcG9zYWwxMDk='],
+          proposalIds: [toGlobalId('Proposal', 'proposal110'), toGlobalId('Proposal', 'proposal109')],
           supervisorId: 'VXNlcjp1c2VyNg==',
         },
       },
@@ -99,7 +99,7 @@ describe('mutations.assignSupervisorToProposals', () => {
       AssignSupervisorToProposalsMutation,
       {
         input: {
-          proposalIds: ['UG9ycG9zYWw6cHJvcG9zYWwxMTA=', 'UG9ycG9zYWw6cHJvcG9zYWwxMDk='],
+          proposalIds: [toGlobalId('Proposal', 'proposal110'), toGlobalId('Proposal', 'proposal109')],
           supervisorId: null,
         },
       },

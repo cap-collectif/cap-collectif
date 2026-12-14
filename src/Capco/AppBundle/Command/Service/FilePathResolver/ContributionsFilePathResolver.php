@@ -17,6 +17,11 @@ class ContributionsFilePathResolver extends AbstractFilePathResolver
         return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName($step, ExportVariantsEnum::FULL));
     }
 
+    public function getRestrictedFullExportPath(AbstractStep $step): string
+    {
+        return substr(string: $this->getFullExportPath(step: $step), offset: 0, length: -4) . '_without_pending.csv';
+    }
+
     public function getGroupedExportPath(AbstractStep $step): string
     {
         return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName($step, ExportVariantsEnum::GROUPED));

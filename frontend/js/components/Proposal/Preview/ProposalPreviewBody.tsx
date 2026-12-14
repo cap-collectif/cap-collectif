@@ -29,15 +29,18 @@ type Props = {
   step: ProposalPreviewBody_step | null | undefined
   viewer: ProposalPreviewBody_viewer | null | undefined
   participant: ProposalPreviewBody_participant | null | undefined
+  emailToken?: string | null
   isSPA?: boolean
 }
 
 const Route = ({
   proposal,
   step,
+  emailToken,
 }: {
   proposal: ProposalPreviewBody_proposal
   step: ProposalPreviewBody_step | null | undefined
+  emailToken?: string | null
 }) => {
   // @ts-ignore legacy won't be fixed
   const { projectSlug } = useParams()
@@ -46,6 +49,7 @@ const Route = ({
     <Link
       to={{
         pathname: `/project/${projectSlug || ''}/${url}/${proposal.slug}`,
+        ...(emailToken ? { search: `?token=${encodeURIComponent(emailToken)}` } : {}),
         state: {
           currentVotableStepId: proposal.currentVotableStep?.id,
           stepUrl: step?.url.replace(getBaseUrl(), ''),
@@ -63,12 +67,17 @@ const Route = ({
 const renderProposalTitle = (
   proposal: ProposalPreviewBody_proposal,
   step: ProposalPreviewBody_step | null | undefined,
+  emailToken?: string | null,
   isSPA?: boolean,
 ) => {
+  const proposalUrl = emailToken
+    ? `${proposal.url}${proposal.url.includes('?') ? '&' : '?'}token=${encodeURIComponent(emailToken)}`
+    : proposal.url
+
   return isSPA ? (
-    <Route proposal={proposal} step={step} />
+    <Route proposal={proposal} step={step} emailToken={emailToken} />
   ) : (
-    <a href={proposal.url}>
+    <a href={proposalUrl}>
       <Card.Title tagName="h4">
         <Truncate lines={3}>{translateContent(proposal.title)}</Truncate>
       </Card.Title>
@@ -76,8 +85,11 @@ const renderProposalTitle = (
   )
 }
 
-export const ProposalPreviewBody = ({ proposal, step, viewer, participant, isSPA }: Props) => {
+export const ProposalPreviewBody = ({ proposal, step, viewer, participant, emailToken, isSPA }: Props) => {
   const intl = useIntl()
+  const themesEnabled = useFeatureFlag('themes')
+  const districtsEnabled = useFeatureFlag('districts')
+  const isContentHidden = isTrashedContentHidden(proposal)
   const summary =
     proposal.summaryOrBodyExcerpt && isPredefinedTraductionKey(proposal.summaryOrBodyExcerpt)
       ? intl.formatMessage({
@@ -90,58 +102,65 @@ export const ProposalPreviewBody = ({ proposal, step, viewer, participant, isSPA
       <div className="flex-1">
         <ProposalPreviewUser proposal={proposal} />
         <hr />
-        {isTrashedContentHidden(proposal) ? (
+        {isContentHidden ? (
           <Heading as="h4" fontSize={pxToRem(16)} fontWeight={CapUIFontWeight.Semibold} lineHeight="1.2" m={0} mb={2}>
             <FormattedMessage id="proposal.show.trashed.contentDeleted" />
           </Heading>
         ) : (
           <React.Fragment>
-            {renderProposalTitle(proposal, step, isSPA)}
+            {renderProposalTitle(proposal, step, emailToken, isSPA)}
             <p className="excerpt small">
               <WYSIWYGRender value={summary} />
             </p>
           </React.Fragment>
         )}
-        <TagsList>
-          {useFeatureFlag('themes') && showThemes && proposal.theme && (
-            <Tag icon="cap cap-tag-1-1 icon--blue">{proposal.theme.title}</Tag>
-          )}
-          {proposal.category && <Tag icon="cap cap-tag-1-1 icon--blue">{proposal.category.name}</Tag>}
-          {useFeatureFlag('districts') && proposal.district && (
-            <Tag icon="cap cap-marker-1-1 icon--blue">{proposal.district.name}</Tag>
-          )}
-          {step && (
-            <ProposalDetailEstimation showNullEstimation={step && step.voteType === 'BUDGET'} proposal={proposal} />
-          )}
-          {/* @ts-ignore legacy won't be fixed */}
-          <ProposalDetailLikers proposal={proposal} />
-        </TagsList>
+        {!isContentHidden && (
+          <TagsList>
+            {themesEnabled && showThemes && proposal.theme && (
+              <Tag icon="cap cap-tag-1-1 icon--blue">{proposal.theme.title}</Tag>
+            )}
+            {proposal.category && <Tag icon="cap cap-tag-1-1 icon--blue">{proposal.category.name}</Tag>}
+            {districtsEnabled && proposal.district && (
+              <Tag icon="cap cap-marker-1-1 icon--blue">{proposal.district.name}</Tag>
+            )}
+            {step && (
+              <ProposalDetailEstimation showNullEstimation={step && step.voteType === 'BUDGET'} proposal={proposal} />
+            )}
+
+            <ProposalDetailLikers proposal={proposal} />
+          </TagsList>
+        )}
       </div>
-      <Flex className="proposal__buttons mt-15">
-        {step && proposal.currentVotableStep && step.id === proposal.currentVotableStep.id && !proposal.isArchived && (
-          <ProposalPreviewVote step={step} viewer={viewer} proposal={proposal} participant={participant} />
-        )}
-        {step && step.project && step.project.opinionCanBeFollowed ? (
-          <ProposalFollowButton proposal={proposal} isAuthenticated={!!viewer} />
-        ) : null}
-      </Flex>
-      {step &&
-        step.canDisplayBallot &&
-        step.voteThreshold !== null &&
-        typeof step.voteThreshold !== 'undefined' &&
-        step.voteThreshold > 0 && (
-          <div
-            style={{
-              marginTop: '20px',
-            }}
-          >
-            <ProposalVoteThresholdProgressBar
-              proposal={proposal}
-              step={step}
-              showPoints={(proposal.currentVotableStep && proposal.currentVotableStep.votesRanking) || false}
-            />
-          </div>
-        )}
+      {!isContentHidden && (
+        <>
+          <Flex className="proposal__buttons mt-15">
+            {step &&
+              proposal.currentVotableStep &&
+              step.id === proposal.currentVotableStep.id &&
+              !proposal.isArchived && <ProposalPreviewVote step={step} viewer={viewer} proposal={proposal} participant={participant} />}
+            {step && step.project && step.project.opinionCanBeFollowed ? (
+              <ProposalFollowButton proposal={proposal} isAuthenticated={!!viewer} />
+            ) : null}
+          </Flex>
+          {step &&
+            step.canDisplayBallot &&
+            step.voteThreshold !== null &&
+            typeof step.voteThreshold !== 'undefined' &&
+            step.voteThreshold > 0 && (
+              <div
+                style={{
+                  marginTop: '20px',
+                }}
+              >
+                <ProposalVoteThresholdProgressBar
+                  proposal={proposal}
+                  step={step}
+                  showPoints={(proposal.currentVotableStep && proposal.currentVotableStep.votesRanking) || false}
+                />
+              </div>
+            )}
+        </>
+      )}
     </Card.Body>
   )
 }

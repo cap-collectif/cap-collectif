@@ -14,6 +14,7 @@ import memoize from 'lodash/memoize'
 import styled from 'styled-components'
 import { isUrl } from '~/services/Validator'
 import ChangeProposalContentMutation from '~/mutations/ChangeProposalContentMutation'
+import ChangeProposalPublicationStatusMutation from '~/mutations/ChangeProposalPublicationStatusMutation'
 import UpdateProposalFusionMutation from '~/mutations/UpdateProposalFusionMutation'
 import component from '../../Form/Field'
 import AlertForm from '../../Alert/AlertForm'
@@ -43,6 +44,7 @@ import Text from '~ui/Primitives/Text'
 import AppBox from '~ui/Primitives/AppBox'
 import Heading from '~ui/Primitives/Heading'
 import Tooltip from '~ds/Tooltip/Tooltip'
+import { toast } from '~ds/Toast'
 import {
   fbRegEx,
   linkedInRegEx,
@@ -90,6 +92,8 @@ type FormValues = {
 type RelayProps = {
   readonly proposal: ProposalAdminContentForm_proposal$data
 }
+type ModerationAction = 'PUBLISHED' | 'TRASHED'
+type ProposalConflict = { id: string; values?: Record<string, string> }
 type Props = ReduxFormFormProps &
   RelayProps & {
     readonly themes: Array<{
@@ -101,6 +105,8 @@ type Props = ReduxFormFormProps &
     readonly isAdmin: boolean
     readonly responses: ResponsesInReduxForm
     readonly dispatch: Dispatch
+    readonly onModerationAction?: (publicationStatus: ModerationAction) => void
+    readonly onProposalConflict?: (conflict: ProposalConflict) => void
   }
 const formName = 'proposal-admin-edit'
 const RevisionButton = styled(Button)`
@@ -402,6 +408,8 @@ const validate = (values: FormValues, { proposal, features, intl }: Props) => {
 
 type State = {
   showEditFusionModal: boolean
+  isPublishingModeratedProposal: boolean
+  hasPublishedModeratedProposal: boolean
 }
 export class ProposalAdminContentForm extends React.Component<Props, State> {
   constructor() {
@@ -409,6 +417,67 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
     super()
     this.state = {
       showEditFusionModal: false,
+      isPublishingModeratedProposal: false,
+      hasPublishedModeratedProposal: false,
+    }
+  }
+
+  publishModeratedProposal = async () => {
+    const { proposal, intl, onProposalConflict } = this.props
+    this.setState({ isPublishingModeratedProposal: true })
+
+    try {
+      const response = await ChangeProposalPublicationStatusMutation.commit({
+        input: {
+          proposalId: proposal.id,
+          publicationStatus: 'PUBLISHED',
+          expectedModeratedAt: proposal.moderatedAt,
+          expectedUpdatedAt: proposal.updatedAt,
+        },
+        author: proposal.author,
+        authorEmail: proposal.authorEmail,
+      })
+
+      if (!response.changeProposalPublicationStatus?.proposal) {
+        throw new Error('Mutation "changeProposalPublicationStatus" failed.')
+      }
+
+      this.setState({ hasPublishedModeratedProposal: true })
+    } catch (error) {
+      if (error.message === 'admin.proposal.moderation.already-moderated') {
+        onProposalConflict?.({
+          id: error.message,
+          values: {
+            administrator: error.extensions?.moderatedBy ?? '',
+            date: intl.formatDate(error.extensions?.moderatedAt, {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+            }),
+            time: intl.formatTime(error.extensions?.moderatedAt, {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            }),
+          },
+        })
+
+        return
+      }
+
+      if (error.message === 'admin.proposal.moderation.updated-since-displayed') {
+        onProposalConflict?.({ id: error.message })
+
+        return
+      }
+
+      toast({
+        variant: 'danger',
+        position: 'top',
+        content: intl.formatMessage({ id: 'global.error.server.form' }),
+      })
+    } finally {
+      this.setState({ isPublishingModeratedProposal: false })
     }
   }
 
@@ -429,6 +498,7 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
       change,
       responses,
       dispatch,
+      onModerationAction,
     } = this.props
     const { form } = proposal
     const { categories } = proposal.form
@@ -438,7 +508,7 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
         <FormattedMessage id="global.optional" />
       </span>
     )
-    const { showEditFusionModal } = this.state
+    const { showEditFusionModal, isPublishingModeratedProposal } = this.state
 
     const hasEmail = !!proposal.authorEmail
     const isParticipant = proposal.author?.__typename === 'Participant'
@@ -903,6 +973,35 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
           </Flex>
           <>
             <Flex spacing={4} className="box-content__toolbar">
+              {proposal.viewerCanChangeStatus &&
+                proposal.requiresPriorModeration &&
+                proposal.publicationStatus === 'MODERATED' &&
+                proposal.moderatedAt === null && (
+                  <>
+                    <Button
+                      id="proposal_admin_content_publish"
+                      bsStyle="primary"
+                      type="button"
+                      disabled={isPublishingModeratedProposal}
+                      onClick={this.publishModeratedProposal}
+                    >
+                      <FormattedMessage id="global.publish" />
+                    </Button>
+                    <Button
+                      id="proposal_admin_content_trash"
+                      type="button"
+                      onClick={() => onModerationAction?.('TRASHED')}
+                    >
+                      <FormattedMessage id="move.contribution.to.trash" />
+                    </Button>
+                  </>
+                )}
+              {this.state.hasPublishedModeratedProposal && (
+                <span id="proposal_admin_content_published_success" className="text-success">
+                  <i className="cap cap-check-bubble" aria-hidden="true" />{' '}
+                  <FormattedMessage id="admin.proposal.published" />
+                </span>
+              )}
               <SubmitButton
                 type="submit"
                 id="proposal_admin_content_save"
@@ -1027,6 +1126,10 @@ export default createFragmentContainer(container, {
       ...ProposalFusionEditModal_proposal
       ...ProposalRevision_proposal @include(if: $proposalRevisionsEnabled)
       id
+      requiresPriorModeration
+      viewerCanChangeStatus
+      moderatedAt
+      updatedAt
       estimation
       likers {
         id
@@ -1050,6 +1153,10 @@ export default createFragmentContainer(container, {
         id
         displayName
         username
+        ... on User {
+          isEmailConfirmed
+          isViewer
+        }
       }
       authorEmail
       theme {

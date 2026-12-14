@@ -4,7 +4,6 @@ namespace Capco\AppBundle\GraphQL\Resolver\Project;
 
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\GraphQL\DataLoader\Project\ProjectProposalsDataLoader;
-use Capco\UserBundle\Entity\User;
 use GraphQL\Executor\Promise\Promise;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
@@ -27,25 +26,7 @@ class ProjectProposalsResolver implements QueryInterface
             ]);
         }
 
-        // We need viewer in key for correct results
-        if ($viewer && $viewer instanceof User && $viewer->isAdmin()) {
-            return $this->dataLoader->load(compact('args', 'project', 'viewer'));
-        }
-
-        // We need viewer in key for correct results
-        if (!$project->isPublic()) {
-            return $this->dataLoader->load(compact('args', 'project', 'viewer'));
-        }
-
-        // We need viewer in key for correct results
-        if ($project->getFirstCollectStep() && $project->getFirstCollectStep()->isPrivate()) {
-            return $this->dataLoader->load(compact('args', 'project', 'viewer'));
-        }
-
-        // We can consider nullable viewer for a reusable cache key.
-        $viewer = null;
-
-        // Null visibility will avoid private proposals
+        // The visibility of proposals awaiting moderation depends on the viewer.
         return $this->dataLoader->load(compact('args', 'project', 'viewer'));
     }
 

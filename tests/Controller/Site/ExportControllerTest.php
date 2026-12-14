@@ -7,6 +7,7 @@ use Capco\AppBundle\Command\ExportAnalysisCSVCommand;
 use Capco\AppBundle\Command\Service\FilePathResolver\ContributionsFilePathResolver;
 use Capco\AppBundle\Command\Service\FilePathResolver\ParticipantsFilePathResolver;
 use Capco\AppBundle\Entity\Event;
+use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Message\ExportOnDemandMessage;
 use Capco\AppBundle\Message\ExportReadyEmailMessage;
 use Capco\AppBundle\Repository\AbstractStepRepository;
@@ -134,6 +135,105 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
         yield 'event author' => ['user@test.com', 'event1', 51, 'lbrunet@cap-collectif.com'];
 
         yield 'event with anonymous registration' => ['admin@test.com', 'event4', 3, 'jpec@benkyou.com'];
+    }
+
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     *
+     * @dataProvider pendingExportRoles
+     *
+     * @phpunit-status compliant
+     *
+     * @phpunit-reason Checks real HTTP authorization and the selected files while restoring both files afterward.
+     *
+     * @param list<string> $restrictedUsers
+     */
+    public function testPendingModerationExportIsRestrictedByRole(string $stepId, array $restrictedUsers, string $deniedUser): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $em = self::getContainer()->get(id: EntityManagerInterface::class);
+        $step = $em->getRepository(CollectStep::class)->find($stepId);
+        self::assertNotNull($step);
+        $resolver = self::getContainer()->get(id: ContributionsFilePathResolver::class);
+        $fullPath = $resolver->getFullExportPath($step);
+        $restrictedPath = $resolver->getRestrictedFullExportPath($step);
+        $previous = [];
+        foreach ([$fullPath, $restrictedPath, $resolver->getSimplifiedExportPath($step), $resolver->getGroupedExportPath($step)] as $path) {
+            $previous[$path] = file_exists(filename: $path) ? file_get_contents(filename: $path) : null;
+        }
+        $url = self::getContainer()->get(id: 'router')->generate('app_project_download', [
+            'projectSlug' => $step->getProject()->getSlug(),
+            'stepSlug' => $step->getSlug(),
+            'fromEmail' => 'true',
+        ]);
+
+        try {
+            if (!is_dir(filename: \dirname(path: (string) $fullPath))) {
+                mkdir(directory: \dirname(path: (string) $fullPath), permissions: 0777, recursive: true);
+            }
+            file_put_contents(filename: $fullPath, data: 'CONFIDENTIAL_PENDING');
+            file_put_contents(filename: $restrictedPath, data: 'RESTRICTED_EXPORT');
+            $usersAndPaths = [['userAdmin', $fullPath]];
+            foreach ($restrictedUsers as $id) {
+                $usersAndPaths[] = [$id, $restrictedPath];
+            }
+            foreach ($usersAndPaths as [$userId, $expectedPath]) {
+                $user = $em->getRepository(User::class)->find($userId);
+                self::assertInstanceOf(User::class, $user);
+                $client->loginUser(user: $user);
+                $client->request(method: Request::METHOD_GET, uri: $url);
+                self::assertResponseIsSuccessful();
+                $response = $client->getResponse();
+                self::assertInstanceOf(BinaryFileResponse::class, $response);
+                self::assertSame($expectedPath, $response->getFile()->getPathname());
+            }
+            $transport = new InMemoryTransport();
+            self::getContainer()->set(id: 'test.messenger.transport.async', service: $transport);
+            $user = $em->getRepository(User::class)->find($restrictedUsers[0]);
+            self::assertInstanceOf(User::class, $user);
+            $client->loginUser(user: $user);
+            $onDemandUrl = self::getContainer()->get(id: 'router')->generate('app_project_download', [
+                'projectSlug' => $step->getProject()->getSlug(),
+                'stepSlug' => $step->getSlug(),
+            ]);
+            $client->request(method: Request::METHOD_GET, uri: $onDemandUrl);
+            $response = $client->getResponse();
+            if ($response instanceof BinaryFileResponse) {
+                self::assertSame($restrictedPath, $response->getFile()->getPathname());
+            } else {
+                self::assertSame(202, $response->getStatusCode());
+                $messages = $transport->getSent();
+                self::assertNotEmpty($messages);
+                $message = $messages[0]->getMessage();
+                self::assertInstanceOf(ExportOnDemandMessage::class, $message);
+                self::assertSame($restrictedPath, $message->getFilePath());
+            }
+
+            $user = $em->getRepository(User::class)->find($deniedUser);
+            self::assertInstanceOf(User::class, $user);
+            $client->loginUser(user: $user);
+            $client->request(method: Request::METHOD_GET, uri: $url);
+            self::assertResponseStatusCodeSame(expectedCode: 403);
+        } finally {
+            foreach ($previous as $path => $contents) {
+                if (null === $contents) {
+                    @unlink(filename: (string) $path);
+                } else {
+                    file_put_contents(filename: (string) $path, data: $contents);
+                }
+            }
+        }
+    }
+
+    /** @return iterable<string, array{string, list<string>, string}> */
+    public static function pendingExportRoles(): iterable
+    {
+        yield 'project owner' => ['collectStepProjectWithOwner', ['userTheo'], 'userKiroule'];
+
+        yield 'organisation members' => ['collectstepOrga2', ['valerieMassonDelmotte', 'ChristopheCassou'], 'userTheo'];
     }
 
     /**

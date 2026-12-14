@@ -26,7 +26,7 @@ export const ORDER_BY: {
   LEAST_MESSAGES_RECEIVED: 'least-messages-received',
 }
 export type SortValues = $Values<typeof ORDER_BY>
-export type ProposalsStateValues = 'ALL' | 'PUBLISHED' | 'TRASHED' | 'DRAFT' | 'ARCHIVED'
+export type ProposalsStateValues = 'ALL' | 'PUBLISHED' | 'TRASHED' | 'DRAFT' | 'ARCHIVED' | 'TO_MODERATE'
 export type ProposalsCategoryValues = 'ALL' | 'NONE' | Uuid
 export type ProposalsDistrictValues = 'ALL' | 'NONE' | Uuid
 export type ProposalsThemeValues = 'ALL' | 'NONE' | Uuid

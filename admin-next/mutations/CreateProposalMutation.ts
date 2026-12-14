@@ -99,7 +99,7 @@ const commit = ({ variables, stepId }: CommitOptions): Promise<CreateProposalMut
           newEdge.setLinkedRecord(newProposal, 'node')
           draftsConnection.setLinkedRecords([newEdge, ...existingEdges], 'edges')
         }
-      } else {
+      } else if (newProposal.getValue('publicationStatus') === 'PUBLISHED') {
         // For published proposals, add to the proposals connection
         const connectionPattern = `client:${stepId}:__ProposalsList_proposals_connection`
         const source = environment.getStore().getSource()

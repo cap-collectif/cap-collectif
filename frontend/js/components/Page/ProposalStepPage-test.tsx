@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { shallow } from 'enzyme'
 import { ProposalStepPageRendered } from './ProposalStepPage'
+import UnpublishedProposalListView from '../Proposal/List/UnpublishedProposalListView'
 import { features } from '~/redux/modules/default'
 import { $fragmentRefs } from '~/mocks'
 
@@ -44,5 +45,25 @@ describe('<ProposalStepPage />', () => {
   it('renders correctly with invalid GeoJson', () => {
     const wrapper = shallow(<ProposalStepPageRendered {...props} />)
     expect(wrapper).toMatchSnapshot()
+  })
+
+  it('renders unpublished proposals for an anonymous participant', () => {
+    const wrapper = shallow(
+      <ProposalStepPageRendered
+        {...props}
+        isAuthenticated={false}
+        participant={{} as never}
+        step={{
+          ...props.step,
+          kind: 'collect',
+          viewerProposalsUnpublished: {
+            totalCount: 1,
+            edges: [{ node: { id: 'pending-proposal', notPublishedReason: 'WAITING_MODERATION' } }],
+          },
+        }}
+      />,
+    )
+
+    expect(wrapper.find(UnpublishedProposalListView)).toHaveLength(1)
   })
 })

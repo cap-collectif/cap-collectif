@@ -209,6 +209,7 @@ export const deleteProposal = (
   dispatch: Dispatch,
   intl: IntlShape,
   isAuthenticated: boolean,
+  emailToken?: string | null,
 ): Promise<void> => {
   dispatch(deleteRequest())
   const participantToken = CookieMonster.getParticipantCookie()
@@ -217,6 +218,7 @@ export const deleteProposal = (
     input: {
       proposalId,
       participantToken: isAuthenticated ? undefined : participantToken,
+      emailToken: isAuthenticated ? undefined : emailToken ?? undefined,
     },
   })
     .then(response => {

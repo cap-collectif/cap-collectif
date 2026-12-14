@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Resolver\Proposal;
 
 use Capco\AppBundle\Entity\Proposal;
+use Capco\AppBundle\Enum\ProposalPublicationStatus;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\UserBundle\Entity\User;
@@ -77,7 +78,25 @@ class ProposalAccessResolver implements QueryInterface
      */
     private function resolveAuthorRestrictions(Proposal $proposal): array
     {
+        if (
+            $proposal->isWaitingForPriorModeration()
+            && ProposalPublicationStatus::MODERATED === $proposal->getPublicationStatus()
+            && !$proposal->isArchived()
+        ) {
+            return ['canEdit' => true, 'canDelete' => !($proposal->getStep()?->getPreventProposalDelete() ?? true)];
+        }
+
         $step = $proposal->getStep();
+
+        if (
+            $proposal->requiresPriorModeration()
+            && ProposalPublicationStatus::PUBLISHED === $proposal->getPublicationStatus()
+        ) {
+            return [
+                'canEdit' => false,
+                'canDelete' => $proposal->isDraft() || !$step->getPreventProposalDelete(),
+            ];
+        }
 
         return [
             'canEdit' => $proposal->isDraft() || !$step->getPreventProposalEdit(),

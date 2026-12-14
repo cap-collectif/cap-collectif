@@ -232,4 +232,50 @@ class DeleteProposalMutationTest extends TestCase
 
         $this->deleteProposalMutation->__invoke($arguments, $user);
     }
+
+    public function testAnonymousAuthorCanDeletePendingProposalWithEmailToken(): void
+    {
+        $proposalId = 'UHJvcG9zYWw6cHJvcG9zYWwxNA==';
+        $proposal = $this->createMock(Proposal::class);
+        $proposalForm = $this->createMock(ProposalForm::class);
+        $step = $this->createMock(CollectStep::class);
+        $author = $this->createMock(Participant::class);
+
+        $proposal->method('getId')->willReturn('proposal14');
+        $proposal->method('getAuthor')->willReturn($author);
+        $proposal->method('getSupervisor')->willReturn(null);
+        $proposal->method('getDecisionMaker')->willReturn(null);
+        $proposal->method('getProposalForm')->willReturn($proposalForm);
+        $proposalForm->method('getStep')->willReturn($step);
+
+        $this->globalIdResolver
+            ->method('resolve')
+            ->with($proposalId, null, self::callback(fn (\ArrayObject $options) => true === $options['disable_acl']))
+            ->willReturn($proposal)
+        ;
+
+        $this->proposalAccessResolver
+            ->expects($this->once())
+            ->method('__invoke')
+            ->with(
+                $proposal,
+                self::callback(
+                    fn (Argument $arguments) => null === $arguments->offsetGet(offset: 'participantToken')
+                        && 'email-token' === $arguments->offsetGet(offset: 'emailToken')
+                ),
+                null
+            )
+            ->willReturn(['canDelete' => true])
+        ;
+
+        $arguments = new Argument(rawArguments: [
+            'input' => [
+                'proposalId' => $proposalId,
+                'participantToken' => null,
+                'emailToken' => 'email-token',
+            ],
+        ]);
+
+        $this->deleteProposalMutation->__invoke(arguments: $arguments);
+    }
 }

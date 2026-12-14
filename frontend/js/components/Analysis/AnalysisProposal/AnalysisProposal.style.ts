@@ -51,7 +51,9 @@ export const StateTag = styled.div`
 `
 export const ProposalListRowInformations = styled.div`
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
 
   p {
     margin: 0;

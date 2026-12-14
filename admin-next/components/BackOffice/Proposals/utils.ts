@@ -12,6 +12,7 @@ export const PUBLICATION_STATUS: Record<
   PUBLISHED: { label: 'global.published', color: 'success' },
   DRAFT: { label: 'proposal.state.draft', color: 'info' },
   UNPUBLISHED: { label: 'admin.fields.proposal.state.choices.unpublished', color: 'infoGray' },
+  MODERATED: { label: 'admin.proposal.state.to-moderate', color: 'infoGray' },
   ARCHIVED: { label: 'global-archived', color: 'infoGray' },
   TRASHED: { label: 'project.trash', color: 'danger' },
   TRASHED_NOT_VISIBLE: { label: 'admin.fields.proposal.state.choices.hidden_content', color: 'danger' },

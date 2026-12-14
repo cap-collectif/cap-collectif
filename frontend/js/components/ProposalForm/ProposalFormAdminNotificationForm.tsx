@@ -30,6 +30,11 @@ const formName = 'proposal-form-admin-notification'
 
 const validate = () => ({})
 
+const ModeratedOnCreateField = (props: React.ComponentProps<typeof component>) => {
+  const input = { ...props.input, checked: true }
+  return React.createElement(component, { ...props, input })
+}
+
 const onSubmit = (values: Record<string, any>, dispatch: Dispatch, props: Props) => {
   const { proposalForm } = props
   const inputs = values
@@ -54,6 +59,7 @@ export class ProposalFormAdminNotificationForm extends Component<Props> {
       organizationId,
     } = this.props
     const showEmailField: boolean = (isOnlyProjectAdmin || !!organizationId) ?? false
+    const isPriorModerationEnabled = this.props.proposalForm.step?.isProposalModerationEnabled ?? false
     return (
       <div className="box box-primary container-fluid mt-10">
         <div className="box-header">
@@ -80,13 +86,31 @@ export class ProposalFormAdminNotificationForm extends Component<Props> {
             >
               <FormattedMessage id="proposal_form.notifications.label" />
             </h4>
-            <Field name="onCreate" component={component} type="checkbox" id="proposal_form_notification_on_create">
+            <Field
+              name="onCreate"
+              component={isPriorModerationEnabled ? ModeratedOnCreateField : component}
+              type="checkbox"
+              id="proposal_form_notification_on_create"
+              {...(isPriorModerationEnabled ? { disabled: true } : {})}
+            >
               <FormattedMessage id="proposal_form.notifications.on_create" />
             </Field>
-            <Field name="onUpdate" component={component} type="checkbox" id="proposal_form_notification_on_update">
+            <Field
+              name="onUpdate"
+              component={component}
+              type="checkbox"
+              id="proposal_form_notification_on_update"
+              {...(isPriorModerationEnabled ? { disabled: true } : {})}
+            >
               <FormattedMessage id="global.modified" />
             </Field>
-            <Field name="onDelete" component={component} type="checkbox" id="proposal_form_notification_on_delete">
+            <Field
+              name="onDelete"
+              component={component}
+              type="checkbox"
+              id="proposal_form_notification_on_delete"
+              {...(isPriorModerationEnabled ? { disabled: true } : {})}
+            >
               <FormattedMessage id="global.deleted.feminine" />
             </Field>
             <h4
@@ -219,6 +243,9 @@ export default createFragmentContainer(intlContainer, {
   proposalForm: graphql`
     fragment ProposalFormAdminNotificationForm_proposalForm on ProposalForm {
       id
+      step {
+        isProposalModerationEnabled
+      }
       creator {
         email
       }

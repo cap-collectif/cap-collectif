@@ -11,6 +11,7 @@ use Capco\AppBundle\Entity\Interfaces\FollowerNotifiedOfInterface;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Form\ProposalType;
 use Capco\AppBundle\GraphQL\DataLoader\ProposalForm\ProposalFormProposalsDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
@@ -27,6 +28,7 @@ use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Util\ClassUtils;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -117,36 +119,63 @@ class CreateProposalMutation implements MutationInterface
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error], 'shouldTriggerWorkflow' => false];
         }
 
-        $proposal = $this->createAndIndexProposal(
-            $values,
-            $proposalForm,
-            $draft,
-            ProposalType::class,
-            $contributor
+        [$proposal, $project, $hasAlreadyParticipatedInThisProject, $shouldTriggerWorkflow] = $this->em->transactional(
+            func: function () use (
+                $proposalForm,
+                $values,
+                $draft,
+                $contributor,
+                $isViewerMeetingRequirementsOrIsParticipantMeetingRequirements
+            ): array {
+                $step = $proposalForm->getStep();
+                if ($step instanceof CollectStep) {
+                    $this->em->refresh($step, LockMode::PESSIMISTIC_WRITE);
+                }
+
+                $proposal = $this->createAndIndexProposal(
+                    values: $values,
+                    proposalForm: $proposalForm,
+                    draft: $draft,
+                    formType: ProposalType::class,
+                    contributor: $contributor
+                );
+                $shouldTriggerWorkflow = null;
+                if (!$isViewerMeetingRequirementsOrIsParticipantMeetingRequirements) {
+                    $proposal->setMissingRequirementsStatus();
+                    $shouldTriggerWorkflow = true;
+                } else {
+                    $proposal->setCompletedStatus();
+                }
+
+                if ($contributor instanceof Participant) {
+                    $contributor->setLastContributedAt(lastContributedAt: new \DateTime());
+                }
+
+                $project = $step?->getProject();
+                $hasAlreadyParticipatedInThisProject = true;
+                if ($contributor instanceof Participant && $project) {
+                    $hasAlreadyParticipatedInThisProject = $this->participantRepository
+                        ->findWithContributionsByProjectAndParticipant(project: $project, participant: $contributor)
+                    ;
+                }
+
+                $this->em->flush();
+
+                return [$proposal, $project, $hasAlreadyParticipatedInThisProject, $shouldTriggerWorkflow];
+            }
         );
-        $shouldTriggerWorkflow = null;
-        if (!$isViewerMeetingRequirementsOrIsParticipantMeetingRequirements) {
-            $proposal->setMissingRequirementsStatus();
-            $shouldTriggerWorkflow = true;
-        } else {
-            $proposal->setCompletedStatus();
-        }
 
         if ($contributor instanceof Participant && !$proposal->isDraft() && $isViewerMeetingRequirementsOrIsParticipantMeetingRequirements) {
             $contributor->recordValidatedParticipation();
         }
+        $this->indexProposal(proposal: $proposal, proposalForm: $proposalForm);
 
-        $project = $proposalForm->getStep()?->getProject();
-        $hasAlreadyParticipatedInThisProject = true;
-        if ($contributor instanceof Participant && $project) {
-            $hasAlreadyParticipatedInThisProject = $this->participantRepository
-                ->findWithContributionsByProjectAndParticipant($project, $contributor)
-            ;
-        }
-
-        $this->em->flush();
-
-        if ($contributor instanceof Participant && $project && !$draft) {
+        if (
+            $contributor instanceof Participant
+            && $project
+            && !$draft
+            && !$proposal->requiresPriorModeration()
+        ) {
             $this->participantsTotalCountCacheHandler->incrementTotalCount(
                 project: $project,
                 conditionCallBack: fn ($cachedItem) => $cachedItem->isHit()
@@ -164,7 +193,7 @@ class CreateProposalMutation implements MutationInterface
             throw new UserError('Could not encode proposalId.');
         }
 
-        if (false === $shouldTriggerWorkflow) {
+        if (!$draft && false === $shouldTriggerWorkflow && !$proposal->isAwaitingEmailConfirmationForPriorModeration()) {
             $this->publisher->publish(
                 CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
                 new Message($messageBody)
@@ -221,19 +250,28 @@ class CreateProposalMutation implements MutationInterface
             ->setAuthor($contributor)
             ->setEmailToken($this->tokenGenerator->generateToken())
             ->setProposalForm($proposalForm)
+            ->setRequiresPriorModeration(
+                requiresPriorModeration: $proposal->getStep()
+                && $proposal->getStep()->isProposalModerationEnabled()
+            )
         ;
 
         if ($contributor instanceof User) {
             $proposal->addFollower($follower);
         }
 
-        if (isset($values['publishedAt'])) {
+        if (
+            isset($values['publishedAt'])
+            && !$proposal->requiresPriorModeration()
+        ) {
             $publishedAt
                 = $values['publishedAt'] instanceof \DateTime
                     ? $values['publishedAt']
                     : new \DateTime($values['publishedAt']);
             unset($values['publishedAt']);
             $proposal->setPublishedAt($publishedAt);
+        } elseif (isset($values['publishedAt'])) {
+            unset($values['publishedAt']);
         }
 
         if (
@@ -267,12 +305,14 @@ class CreateProposalMutation implements MutationInterface
             $this->redisStorageHelper->recomputeUserCounters($contributor);
         }
 
-        // Synchronously index
+        return $proposal;
+    }
+
+    protected function indexProposal(Proposal $proposal, ProposalForm $proposalForm): void
+    {
         $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
         $this->indexer->finishBulk();
         $this->proposalFormProposalsDataLoader->invalidate($proposalForm);
-
-        return $proposal;
     }
 
     protected function fixValues(array $values, ProposalForm $proposalForm): array

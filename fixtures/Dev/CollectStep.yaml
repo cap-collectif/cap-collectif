@@ -1,4 +1,22 @@
 Capco\AppBundle\Entity\Steps\CollectStep:
+    priorModerationEmailStep:
+        id: priorModerationEmailStep
+        title: Pétitions modérées avec email
+        label: Dépôt
+        body: Dépôt soumis à modération
+        startAt: <identity((new \DateTime('2015-01-01')))>
+        endAt: <identity((new \DateTime('2060-01-01')))>
+        voteType: 0
+        isProposalModerationEnabled: true
+    priorModerationStep:
+        id: priorModerationStep
+        title: Dépôt modéré Cypress
+        label: Dépôt
+        body: Dépôt soumis à modération
+        startAt: <identity((new \DateTime('2015-01-01')))>
+        endAt: <identity((new \DateTime('2060-01-01')))>
+        voteType: 0
+        isProposalModerationEnabled: true
     collectstep1:
         id: collectstep1
         title: Collecte des propositions

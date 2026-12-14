@@ -182,6 +182,14 @@ exports[`<ProposalAdminStatusForm /> render correctly if unpublished 1`] = `
         type="radio-buttons"
       >
         <ToggleButton
+          value="UNPUBLISHED"
+        >
+          <FormattedMessage
+            id="admin.fields.proposal.state.choices.unpublished"
+            values={Object {}}
+          />
+        </ToggleButton>
+        <ToggleButton
           onClick={[Function]}
           value="PUBLISHED"
         >
@@ -216,14 +224,6 @@ exports[`<ProposalAdminStatusForm /> render correctly if unpublished 1`] = `
         >
           <FormattedMessage
             id="proposal.state.hidden_content"
-            values={Object {}}
-          />
-        </ToggleButton>
-        <ToggleButton
-          value="UNPUBLISHED"
-        >
-          <FormattedMessage
-            id="admin.fields.proposal.state.choices.unpublished"
             values={Object {}}
           />
         </ToggleButton>

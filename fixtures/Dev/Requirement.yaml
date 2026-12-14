@@ -1,4 +1,9 @@
 Capco\AppBundle\Entity\Requirement:
+    priorModerationEmailRequirement:
+        id: priorModerationEmailRequirement
+        type: EMAIL_VERIFIED
+        position: 1
+        step: '@priorModerationEmailStep'
     requirement1:
         id: requirement1
         type: CHECKBOX

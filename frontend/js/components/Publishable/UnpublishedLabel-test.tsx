@@ -3,7 +3,7 @@ import * as React from 'react'
 import ReactTestRenderer from 'react-test-renderer'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils'
-import UnpublishedLabel from './UnpublishedLabel'
+import UnpublishedLabel, { getUnpublishedLabelMessage } from './UnpublishedLabel'
 import { addsSupportForPortals, clearSupportForPortals, RelaySuspensFragmentTest } from '~/testUtils'
 import type { UnpublishedLabelTestQuery } from '~relay/UnpublishedLabelTestQuery.graphql'
 
@@ -110,5 +110,16 @@ describe('<UnpublishedLabel />', () => {
       testComponentTree = ReactTestRenderer.create(<TestUnpublishedLabel />)
       expect(testComponentTree).toMatchSnapshot()
     })
+  })
+})
+
+/** @jest-status compliant */
+describe('getUnpublishedLabelMessage', () => {
+  it('identifies a proposal awaiting moderation as awaiting validation', () => {
+    expect(getUnpublishedLabelMessage('WAITING_MODERATION')).toBe('front.proposal.awaiting-moderation')
+  })
+
+  it('identifies a moderated proposal awaiting publication as awaiting validation', () => {
+    expect(getUnpublishedLabelMessage(null, 'MODERATED')).toBe('front.proposal.awaiting-moderation')
   })
 })

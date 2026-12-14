@@ -145,6 +145,7 @@ exports[`<ProposalAdminContentForm /> render correctly 1`] = `
         },
         "title": "title-1",
         "twitterUrl": "https://twitter.com",
+        "updatedAt": null,
         "webPageUrl": "",
         "youtubeUrl": "",
       }
@@ -815,6 +816,7 @@ exports[`<ProposalAdminContentForm /> render correctly with estimation 1`] = `
         },
         "title": "title-1",
         "twitterUrl": "https://twitter.com",
+        "updatedAt": null,
         "webPageUrl": "",
         "youtubeUrl": "",
       }
@@ -1485,6 +1487,7 @@ exports[`<ProposalAdminContentForm /> render correctly with proposals revisions 
         },
         "title": "title-1",
         "twitterUrl": "https://twitter.com",
+        "updatedAt": null,
         "webPageUrl": "",
         "youtubeUrl": "",
       }

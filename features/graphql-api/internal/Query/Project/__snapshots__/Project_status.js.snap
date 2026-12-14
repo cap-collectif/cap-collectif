@@ -205,6 +205,18 @@ Object {
       Object {
         "node": Object {
           "status": "OPENED_PARTICIPATION",
+          "title": "Cypress moderation email confirmation",
+        },
+      },
+      Object {
+        "node": Object {
+          "status": "OPENED_PARTICIPATION",
+          "title": "Cypress prior moderation",
+        },
+      },
+      Object {
+        "node": Object {
+          "status": "OPENED_PARTICIPATION",
           "title": "Croissance, innovation, disruption",
         },
       },

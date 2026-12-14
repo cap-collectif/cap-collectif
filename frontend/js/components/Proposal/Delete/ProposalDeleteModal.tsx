@@ -19,6 +19,8 @@ type Props = {
 }
 export const ProposalDeleteModal = ({ proposal, show, isDeleting, dispatch, isAuthenticated }: Props) => {
   const intl = useIntl()
+  const emailToken =
+    typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.search).get('token')
 
   if (!proposal) return null
   return (
@@ -71,7 +73,7 @@ export const ProposalDeleteModal = ({ proposal, show, isDeleting, dispatch, isAu
             id="confirm-proposal-delete"
             isSubmitting={isDeleting}
             onSubmit={() => {
-              deleteProposal(proposal.id, dispatch, intl, isAuthenticated)
+              deleteProposal(proposal.id, dispatch, intl, isAuthenticated, emailToken)
             }}
             label="global.removeDefinitively"
             bsStyle="danger"

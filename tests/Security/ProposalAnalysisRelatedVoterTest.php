@@ -2,6 +2,9 @@
 
 namespace Capco\Tests\Security;
 
+use Capco\AppBundle\DBAL\Enum\OrganizationMemberRoleType;
+use Capco\AppBundle\Entity\Organization\Organization;
+use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalDecision;
@@ -31,6 +34,102 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
         foreach ([ProposalAnalysisRelatedVoter::ANALYSE, ProposalAnalysisRelatedVoter::EVALUATE, ProposalAnalysisRelatedVoter::VIEW, ProposalAnalysisRelatedVoter::REVISE, ProposalAnalysisRelatedVoter::DECIDE, ProposalAnalysisRelatedVoter::ASSIGN_SUPERVISOR, ProposalAnalysisRelatedVoter::ASSIGN_ANALYST, ProposalAnalysisRelatedVoter::ASSIGN_DECISION_MAKER] as $attribute) {
             self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [$attribute]));
         }
+    }
+
+    public function testProposalAwaitingEmailConfirmationCannotUseAnyAnalysisAction(): void
+    {
+        $admin = new User();
+        $admin->addRole(role: 'ROLE_ADMIN');
+        $proposal = (new Proposal())
+            ->setAuthor(author: (new User())->setConfirmationToken(confirmationToken: 'confirmation-token'))
+            ->setRequiresPriorModeration(requiresPriorModeration: true)
+        ;
+        $this->attachProposalToProject(proposal: $proposal, project: new Project());
+        $proposal->addAnalysts(analysts: [$admin]);
+        $proposal->setProposalDecisionMaker(proposalDecisionMaker: new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $admin));
+        $proposal->setSupervisor(proposalSupervisor: new ProposalSupervisor(proposal: $proposal, supervisor: $admin));
+
+        self::assertTrue($proposal->isAwaitingEmailConfirmationForPriorModeration());
+        self::assertFalse($proposal->isPendingPriorModerationDecision());
+        $voter = new ProposalAnalysisRelatedVoter();
+        foreach ([
+            ProposalAnalysisRelatedVoter::ANALYSE,
+            ProposalAnalysisRelatedVoter::EVALUATE,
+            ProposalAnalysisRelatedVoter::VIEW,
+            ProposalAnalysisRelatedVoter::REVISE,
+            ProposalAnalysisRelatedVoter::DECIDE,
+            ProposalAnalysisRelatedVoter::ASSIGN_SUPERVISOR,
+            ProposalAnalysisRelatedVoter::ASSIGN_ANALYST,
+            ProposalAnalysisRelatedVoter::ASSIGN_DECISION_MAKER,
+        ] as $attribute) {
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $admin), subject: $proposal, attributes: [$attribute]));
+        }
+    }
+
+    public function testPendingPriorModerationAllowsOnlyAdministratorsToRequestRevision(): void
+    {
+        $admin = new User();
+        $admin->addRole(role: 'ROLE_ADMIN');
+        $superAdmin = new User();
+        $superAdmin->addRole(role: 'ROLE_SUPER_ADMIN');
+        $owner = new User();
+        $project = new Project();
+        $project->setOwner(owner: $owner);
+        $proposal = (new Proposal())->setAuthor(author: (new User())->setConfirmationToken(confirmationToken: null))->setRequiresPriorModeration(requiresPriorModeration: true);
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
+        $proposal->addAnalysts(analysts: [$owner]);
+        $proposal->setProposalDecisionMaker(proposalDecisionMaker: new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $owner));
+        $proposal->setSupervisor(proposalSupervisor: new ProposalSupervisor(proposal: $proposal, supervisor: $owner));
+
+        self::assertTrue($proposal->isPendingPriorModerationDecision());
+        self::assertFalse($proposal->isAwaitingEmailConfirmationForPriorModeration());
+        $voter = new ProposalAnalysisRelatedVoter();
+        foreach ([$admin, $superAdmin] as $viewer) {
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $viewer), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::REVISE]));
+            foreach ([
+                ProposalAnalysisRelatedVoter::ANALYSE,
+                ProposalAnalysisRelatedVoter::EVALUATE,
+                ProposalAnalysisRelatedVoter::VIEW,
+                ProposalAnalysisRelatedVoter::DECIDE,
+                ProposalAnalysisRelatedVoter::ASSIGN_SUPERVISOR,
+                ProposalAnalysisRelatedVoter::ASSIGN_ANALYST,
+                ProposalAnalysisRelatedVoter::ASSIGN_DECISION_MAKER,
+            ] as $attribute) {
+                self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $viewer), subject: $proposal, attributes: [$attribute]));
+            }
+        }
+        foreach ([$owner, new User()] as $viewer) {
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $viewer), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::REVISE]));
+        }
+    }
+
+    public function testArchivedUnpublishedProposalCannotBeRevisedByAdministrator(): void
+    {
+        $admin = (new User())->addRole(role: 'ROLE_ADMIN');
+        $proposal = (new Proposal())
+            ->setAuthor(author: (new User())->setConfirmationToken(confirmationToken: null))
+            ->setRequiresPriorModeration(requiresPriorModeration: true)
+            ->setIsArchived(isArchived: true)
+        ;
+        $this->attachProposalToProject(proposal: $proposal, project: new Project());
+
+        self::assertTrue($proposal->isArchived());
+        self::assertTrue($proposal->isWaitingForPriorModeration());
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new ProposalAnalysisRelatedVoter())->vote(token: $this->token(user: $admin), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::REVISE]));
+    }
+
+    public function testOrganizationMemberCannotRequestRevisionWhileProposalIsPendingModeration(): void
+    {
+        $member = new User();
+        $organization = new Organization();
+        $membership = (new OrganizationMember())->setRole(role: OrganizationMemberRoleType::ADMIN)->setUser(user: $member)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
+        $project = (new Project())->setOwner(owner: $organization);
+        $proposal = (new Proposal())->setAuthor(author: (new User())->setConfirmationToken(confirmationToken: null))->setRequiresPriorModeration(requiresPriorModeration: true);
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
+
+        self::assertTrue($proposal->isPendingPriorModerationDecision());
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new ProposalAnalysisRelatedVoter())->vote(token: $this->token(user: $member), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::REVISE]));
     }
 
     public function testAdministratorsAndProjectOwnersCanViewAndRevise(): void

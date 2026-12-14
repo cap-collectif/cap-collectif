@@ -1507,6 +1507,20 @@ exports[`<ConsultationPropositionBox /> renders correctly with plan 1`] = `
                                                     "name": "publishableUntil",
                                                     "storageKey": null,
                                                   },
+                                                  Object {
+                                                    "abstractKey": null,
+                                                    "kind": "InlineFragment",
+                                                    "selections": Array [
+                                                      Object {
+                                                        "alias": null,
+                                                        "args": null,
+                                                        "kind": "ScalarField",
+                                                        "name": "publicationStatus",
+                                                        "storageKey": null,
+                                                      },
+                                                    ],
+                                                    "type": "Proposal",
+                                                  },
                                                 ],
                                                 "type": "Publishable",
                                               },
@@ -2609,7 +2623,7 @@ exports[`<ConsultationPropositionBox /> renders correctly with plan 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "03e0fccdb67662d719f01305fb37d9ca",
+            "cacheID": "76f2611e4fc0d9a649abbbc96b1cbce6",
             "id": null,
             "metadata": Object {},
             "name": "ConsultationPropositionBoxQuery",
@@ -3056,6 +3070,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UnpublishedOpinionList_consultation on Consultation {
@@ -4621,6 +4638,20 @@ exports[`<ConsultationPropositionBox /> renders correctly without plan 1`] = `
                                                     "name": "publishableUntil",
                                                     "storageKey": null,
                                                   },
+                                                  Object {
+                                                    "abstractKey": null,
+                                                    "kind": "InlineFragment",
+                                                    "selections": Array [
+                                                      Object {
+                                                        "alias": null,
+                                                        "args": null,
+                                                        "kind": "ScalarField",
+                                                        "name": "publicationStatus",
+                                                        "storageKey": null,
+                                                      },
+                                                    ],
+                                                    "type": "Proposal",
+                                                  },
                                                 ],
                                                 "type": "Publishable",
                                               },
@@ -5723,7 +5754,7 @@ exports[`<ConsultationPropositionBox /> renders correctly without plan 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "03e0fccdb67662d719f01305fb37d9ca",
+            "cacheID": "76f2611e4fc0d9a649abbbc96b1cbce6",
             "id": null,
             "metadata": Object {},
             "name": "ConsultationPropositionBoxQuery",
@@ -6170,6 +6201,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UnpublishedOpinionList_consultation on Consultation {

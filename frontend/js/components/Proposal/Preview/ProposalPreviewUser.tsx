@@ -51,7 +51,7 @@ export class ProposalPreviewUser extends React.Component<Props> {
             {/* @ts-ignore legacy won't be fixed */}
             <FormattedDate value={moment(date)} day="numeric" month="long" year="numeric" />
           </div>
-          <UnpublishedLabel publishable={proposal} />
+          {!proposal.trashed && <UnpublishedLabel publishable={proposal} />}
         </MediaBody>
       </Media>
     )

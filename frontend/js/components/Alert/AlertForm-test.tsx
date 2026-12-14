@@ -1,6 +1,7 @@
 /* eslint-env jest */
 import * as React from 'react'
 import { shallow } from 'enzyme'
+import { FormattedHTMLMessage } from 'react-intl'
 import { AlertForm } from './AlertForm'
 
 /**
@@ -55,6 +56,24 @@ describe('<AlertForm />', () => {
   it('render correctly the message with a custom error message', () => {
     const wrapper = shallow(<AlertForm {...customErrorMessageForm} />)
     expect(wrapper).toMatchSnapshot()
+  })
+  it('passes translation values for a structured server error', () => {
+    const wrapper = shallow(
+      <AlertForm
+        {...customErrorMessageForm}
+        errorMessage={{
+          id: 'admin.proposal.moderation.already-moderated',
+          values: { administrator: 'admin', date: '21/11/2026', time: '14:30' },
+        }}
+      />,
+    )
+
+    expect(wrapper.find(FormattedHTMLMessage).prop('id')).toBe('admin.proposal.moderation.already-moderated')
+    expect(wrapper.find(FormattedHTMLMessage).prop('values')).toEqual({
+      administrator: 'admin',
+      date: '21/11/2026',
+      time: '14:30',
+    })
   })
   it('render correctly the message for submit succeeded', () => {
     const wrapper = shallow(<AlertForm {...submitSucceededForm} />)

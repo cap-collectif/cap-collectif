@@ -4,6 +4,7 @@ namespace spec\Capco\AppBundle\GraphQL\Resolver\Publishable;
 
 use Capco\AppBundle\Entity\Interfaces\DraftableInterface;
 use Capco\AppBundle\Entity\NotPublishedReason;
+use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\GraphQL\Resolver\Publishable\PublishableNotPublishedReasonResolver;
 use Capco\AppBundle\Model\Publishable;
@@ -38,6 +39,19 @@ class PublishableNotPublishedReasonResolverSpec extends ObjectBehavior
         $publishable->isPublished()->willReturn(false);
         $publishable->getAuthor()->willReturn($author);
         $this->__invoke($publishable)->shouldReturn(NotPublishedReason::ACCOUNT_CONFIRMED_TOO_LATE);
+    }
+
+    public function it_resolves_prior_moderation_before_the_author_confirmation_reason(
+        Proposal $proposal,
+        User $author
+    ) {
+        $proposal->isPublished()->willReturn(false);
+        $proposal->isDraft()->willReturn(false);
+        $proposal->requiresPriorModeration()->willReturn(true);
+        $proposal->getAuthor()->willReturn($author);
+        $author->isEmailConfirmed()->willReturn(true);
+
+        $this->__invoke($proposal)->shouldReturn(NotPublishedReason::WAITING_MODERATION);
     }
 
     public function it_resolve_WAITING_AUTHOR_CONFIRMATION_if_step_is_null(

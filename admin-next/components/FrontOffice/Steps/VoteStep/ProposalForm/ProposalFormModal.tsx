@@ -24,6 +24,7 @@ import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import useIsMobile from '@shared/hooks/useIsMobile'
 import { openChartModal } from '@shared/register/ChartModal'
 import CookieMonster from '@shared/utils/CookieMonster'
+import { getProposalSuccessMessage } from '@components/ParticipationWorkflow/utils/getProposalSuccessMessage'
 import { isResponseValueEmpty } from '@shared/utils/isResponseValueEmpty'
 import { isWYSIWYGContentEmpty } from '@shared/utils/isWYSIWYGContentEmpty'
 import { mutationErrorToast, successToast } from '@shared/utils/toasts'
@@ -636,13 +637,25 @@ const ProposalFormModal: React.FC<Props> = props => {
           successToast(
             intl.formatMessage(
               {
-                id: `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.${
-                  isDraft ? 'draft-saved' : 'published-successfully'
-                }`,
+                id:
+                  proposal.publicationStatus === 'DRAFT' && !isDraft
+                    ? getProposalSuccessMessage(
+                        {
+                          publicationStatus: response.changeProposalContent.proposal.publicationStatus,
+                          form: proposalForm,
+                        },
+                        `front.contribution.${getContributionObjectTypeTranslationKey(
+                          proposalForm.objectType,
+                        )}.published-successfully`,
+                      )
+                    : `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.${
+                        isDraft ? 'draft-saved' : 'published-successfully'
+                      }`,
               },
               { title: response.changeProposalContent.proposal.title },
             ),
           )
+          window.dispatchEvent(new Event('proposal-personal-list-refresh'))
           props.onClose()
         }
       } else {
@@ -703,10 +716,14 @@ const ProposalFormModal: React.FC<Props> = props => {
             ).toPromise()
           }
 
+          if (createProposal.proposal.publicationStatus === 'MODERATED') {
+            window.dispatchEvent(new Event('proposal-personal-list-refresh'))
+          }
+
           const selectCreatedProposal = () =>
             window.dispatchEvent(new CustomEvent('proposal-selected', { detail: createProposal.proposalId?.id }))
 
-          if (!isDraft && createProposal.proposalId?.id) {
+          if (createProposal.proposal.publicationStatus === 'PUBLISHED' && createProposal.proposalId?.id) {
             if (isMobile) {
               createdProposalIdRef.current = createProposal.proposalId.id
             } else {
@@ -717,9 +734,12 @@ const ProposalFormModal: React.FC<Props> = props => {
           successToast(
             intl.formatMessage(
               {
-                id: `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.${
-                  isDraft ? 'draft-saved' : 'created-successfully'
-                }`,
+                id: getProposalSuccessMessage(
+                  { publicationStatus: createProposal.proposal.publicationStatus, form: proposalForm },
+                  `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.${
+                    isDraft ? 'draft-saved' : 'created-successfully'
+                  }`,
+                ),
               },
               { title: createProposal.proposal.title },
             ),

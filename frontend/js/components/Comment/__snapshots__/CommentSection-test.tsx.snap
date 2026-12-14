@@ -720,6 +720,20 @@ exports[`<CommentSection /> should render correctly 1`] = `
                                                     "name": "publishableUntil",
                                                     "storageKey": null,
                                                   },
+                                                  Object {
+                                                    "abstractKey": null,
+                                                    "kind": "InlineFragment",
+                                                    "selections": Array [
+                                                      Object {
+                                                        "alias": null,
+                                                        "args": null,
+                                                        "kind": "ScalarField",
+                                                        "name": "publicationStatus",
+                                                        "storageKey": null,
+                                                      },
+                                                    ],
+                                                    "type": "Proposal",
+                                                  },
                                                 ],
                                                 "type": "Publishable",
                                               },
@@ -965,6 +979,20 @@ exports[`<CommentSection /> should render correctly 1`] = `
                                         "kind": "ScalarField",
                                         "name": "publishableUntil",
                                         "storageKey": null,
+                                      },
+                                      Object {
+                                        "abstractKey": null,
+                                        "kind": "InlineFragment",
+                                        "selections": Array [
+                                          Object {
+                                            "alias": null,
+                                            "args": null,
+                                            "kind": "ScalarField",
+                                            "name": "publicationStatus",
+                                            "storageKey": null,
+                                          },
+                                        ],
+                                        "type": "Proposal",
                                       },
                                     ],
                                     "type": "Publishable",
@@ -1538,6 +1566,20 @@ exports[`<CommentSection /> should render correctly 1`] = `
                                                     "name": "publishableUntil",
                                                     "storageKey": null,
                                                   },
+                                                  Object {
+                                                    "abstractKey": null,
+                                                    "kind": "InlineFragment",
+                                                    "selections": Array [
+                                                      Object {
+                                                        "alias": null,
+                                                        "args": null,
+                                                        "kind": "ScalarField",
+                                                        "name": "publicationStatus",
+                                                        "storageKey": null,
+                                                      },
+                                                    ],
+                                                    "type": "Proposal",
+                                                  },
                                                 ],
                                                 "type": "Publishable",
                                               },
@@ -1791,6 +1833,20 @@ exports[`<CommentSection /> should render correctly 1`] = `
                                         "name": "publishableUntil",
                                         "storageKey": null,
                                       },
+                                      Object {
+                                        "abstractKey": null,
+                                        "kind": "InlineFragment",
+                                        "selections": Array [
+                                          Object {
+                                            "alias": null,
+                                            "args": null,
+                                            "kind": "ScalarField",
+                                            "name": "publicationStatus",
+                                            "storageKey": null,
+                                          },
+                                        ],
+                                        "type": "Proposal",
+                                      },
                                     ],
                                     "type": "Publishable",
                                   },
@@ -1947,7 +2003,7 @@ exports[`<CommentSection /> should render correctly 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "cbbc432754d04017213310c4c33ff80b",
+            "cacheID": "4277fabd994e016e764c89588de09bf1",
             "id": null,
             "metadata": Object {},
             "name": "CommentSectionQuery",
@@ -2249,6 +2305,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UnpublishedTooltip_publishable on Publishable {

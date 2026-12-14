@@ -38,6 +38,29 @@ const AddProposalVoteWithRankingMutation = /* GraphQL */ `
 
 describe('mutations.addProposalVote', () => {
   /**
+   * @jest-status compliant
+   * @jest-reason Ensures a direct authenticated API call cannot vote on a proposal awaiting prior moderation.
+   */
+  it('refuses a vote for a proposal awaiting moderation', async () => {
+    await global.runSQL(
+      'UPDATE proposal SET requires_prior_moderation = 1, published = 0, publishedAt = NULL, is_draft = 0, is_archived = 0, trashed_status = NULL, deleted_at = NULL WHERE id = "proposal2"',
+    )
+
+    await expect(
+      graphql(
+        AddProposalVoteMutation,
+        {
+          input: {
+            stepId: 'U2VsZWN0aW9uU3RlcDpzZWxlY3Rpb25zdGVwMQ==',
+            proposalId: 'UHJvcG9zYWw6cHJvcG9zYWwy',
+          },
+        },
+        'internal_user',
+      ),
+    ).rejects.toThrowError('proposal.vote.not-published')
+  })
+
+  /**
    * @jest-status non-compliant
    * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
    */

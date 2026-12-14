@@ -60,7 +60,7 @@ context('Projects', () => {
     it('should correctly sort by contributions AND filter by type at the same time', () => {
       ProjectsPage.applyModalFilter('#orderBy-POPULAR')
       ProjectsPage.applyModalFilter('#type-2')
-      ProjectsPage.assertProjectsCardLength(8)
+      ProjectsPage.assertProjectsCardLength(10)
       ProjectsPage.getNthProject(1).contains('Projet de loi Renseignement')
       cy.contains('Croissance, innovation, disruption').should('not.exist')
     })

@@ -33,6 +33,7 @@ use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Cache\Cache;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Util\ClassUtils;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
@@ -45,6 +46,7 @@ use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\Form;
 use Symfony\Component\Form\FormFactory;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
 
@@ -76,6 +78,7 @@ class ProposalMutationSpec extends ObjectBehavior
         ProposalAccessResolver $proposalAccessResolver,
         ParticipantAuthentication $participantAuthentication,
         ProposalWorkflowAuthentication $workflowAuthentication,
+        MessageBusInterface $messageBus,
     ) {
         $this->beConstructedWith(
             $logger,
@@ -100,7 +103,8 @@ class ProposalMutationSpec extends ObjectBehavior
             $tokenGenerator,
             $proposalAccessResolver,
             $participantAuthentication,
-            $workflowAuthentication
+            $workflowAuthentication,
+            $messageBus
         );
     }
 
@@ -158,6 +162,13 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $proposal->getId()->willReturn('proposal21');
         $proposal->isDraft()->willReturn(true);
+        $proposal->getModeratedAt()->willReturn(null);
+        $proposal->isWaitingForPriorModeration()->willReturn(false);
+        $proposal->requiresPriorModeration()->willReturn(false);
+        $step->isProposalModerationEnabled()->willReturn(false);
+        $em->refresh($step, LockMode::PESSIMISTIC_WRITE)->shouldBeCalled();
+        $proposal->setRequiresPriorModeration(requiresPriorModeration: false)->shouldBeCalled();
+        $em->transactional(func: \Prophecy\Argument::type(type: 'callable'))->will(static fn ($args) => $args[0]());
         $proposal->getAuthor()->willReturn($author);
         $proposal->getPublishedAt()->willReturn(null);
         $proposal->isTrashed()->willReturn(false);
@@ -328,6 +339,13 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $proposal->getId()->willReturn('proposal10');
         $proposal->isDraft()->willReturn(true);
+        $proposal->getModeratedAt()->willReturn(null);
+        $proposal->isWaitingForPriorModeration()->willReturn(false);
+        $proposal->requiresPriorModeration()->willReturn(false);
+        $step->isProposalModerationEnabled()->willReturn(false);
+        $em->refresh($step, LockMode::PESSIMISTIC_WRITE)->shouldBeCalled();
+        $proposal->setRequiresPriorModeration(requiresPriorModeration: false)->shouldBeCalled();
+        $em->transactional(func: \Prophecy\Argument::type(type: 'callable'))->will(static fn ($args) => $args[0]());
         $proposal->getAuthor()->willReturn($author);
         $proposal->getPublishedAt()->willReturn(null);
         $proposal->isTrashed()->willReturn(false);

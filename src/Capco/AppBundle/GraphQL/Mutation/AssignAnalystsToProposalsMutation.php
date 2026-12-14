@@ -14,6 +14,7 @@ use Capco\AppBundle\Security\ProposalAnalysisRelatedVoter;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
+use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
@@ -45,6 +46,9 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
         $proposalIds = $input->offsetGet('proposalIds');
         $analystIds = $input->offsetGet('analystIds');
         $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        if (null === $proposals) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
         $connection = $this->builder->connectionFromArray($proposals, $input);
         $connection->setTotalCount(\count($proposals));
 
@@ -69,6 +73,9 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
         $analysts = $analystIds
             ? $this->globalIdResolver->resolveTypeByIds($analystIds, $viewer, 'User')
             : null;
+        if (null === $analysts) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
 
         $newAssignations = self::getNewAssignations($proposals, $analysts);
 

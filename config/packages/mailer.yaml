@@ -7,7 +7,9 @@ services:
         autowire: true
         autoconfigure: true
         public: true
-    Capco\AppBundle\Mailer\MailerService: ~
+    Capco\AppBundle\Mailer\MailerService:
+        arguments:
+            $translator: '@translator.default'
     Capco\AppBundle\Mailer\Transport\LastMailerDeliveryDetails: ~
 
 when@prod:

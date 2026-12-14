@@ -327,6 +327,18 @@ Object {
         },
         Object {
           "node": Object {
+            "authors": Array [],
+            "owner": null,
+          },
+        },
+        Object {
+          "node": Object {
+            "authors": Array [],
+            "owner": null,
+          },
+        },
+        Object {
+          "node": Object {
             "authors": Array [
               Object {
                 "username": "admin",
@@ -587,7 +599,7 @@ Object {
           },
         },
       ],
-      "totalCount": 58,
+      "totalCount": 60,
     },
   },
 }
@@ -856,6 +868,18 @@ Object {
         },
         Object {
           "node": Object {
+            "publishedAt": "2015-01-01 00:00:00",
+            "title": "Cypress moderation email confirmation",
+          },
+        },
+        Object {
+          "node": Object {
+            "publishedAt": "2015-01-01 00:00:00",
+            "title": "Cypress prior moderation",
+          },
+        },
+        Object {
+          "node": Object {
             "publishedAt": "2017-06-19 13:00:00",
             "title": "Projet condition requise SMS",
           },
@@ -1041,7 +1065,7 @@ Object {
           },
         },
       ],
-      "totalCount": 58,
+      "totalCount": 60,
     },
   },
 }

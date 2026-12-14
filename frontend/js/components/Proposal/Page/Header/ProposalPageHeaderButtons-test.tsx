@@ -13,8 +13,12 @@ import { IntlProvider } from 'react-intl'
 import { openDeleteProposalModal } from '~/redux/modules/proposal'
 
 // Keep unrelated Relay modals outside this local permissions contract.
+jest.mock('~/components/Proposal/Report/ProposalReportButton', () => () => null)
+jest.mock('~/components/Utils/ShareButtonDropdown', () => () => null)
 jest.mock('../../Delete/ProposalDeleteModal', () => () => null)
 jest.mock('../../Edit/ProposalEditModal', () => () => <div role="dialog" aria-label="Edit proposal" />)
+jest.mock('~/components/Proposal/Vote/ProposalVoteButtonWrapperFragment', () => () => <button id="proposal-vote-btn">Vote</button>)
+jest.mock('~/components/Proposal/Vote/ProposalVoteModal', () => () => null)
 
 const proposal = {
   ' $refType': $refType,
@@ -71,6 +75,8 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
     canDelete: boolean,
     viewer: typeof authorViewer | null = authorViewer,
     open = true,
+    publicationStatus: 'DRAFT' | 'MODERATED' | 'PUBLISHED' = 'DRAFT',
+    votingStep = false,
   ) => {
     const dispatch = jest.fn()
     const store = createStore(() => ({ user: { user: null } }))
@@ -83,10 +89,10 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
             IntlProvider,
             { locale: 'en', messages: { 'global.edit': 'Edit', 'global.delete': 'Delete' } },
             <ProposalPageHeaderButtons
-              step={null}
+              step={votingStep ? ({ open: true } as any) : null}
               proposal={{
                 ...proposal,
-                publicationStatus: 'DRAFT',
+                publicationStatus,
                 canContactAuthor: false,
                 contribuable: open,
                 form: { ...proposal.form, contribuable: open },
@@ -118,6 +124,15 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
       expect(Boolean(button('Edit'))).toBe(canEdit)
       expect(Boolean(button('Delete'))).toBe(canDelete)
     })
+  })
+
+  it.each([
+    ['MODERATED', false],
+    ['DRAFT', false],
+    ['PUBLISHED', true],
+  ] as const)('shows the vote action for status %s: %s', (status, visible) => {
+    renderActions(true, false, authorViewer, true, status, true)
+    expect(Boolean(container.querySelector('#proposal-vote-btn'))).toBe(visible)
   })
 
   it('does not show author actions to another authenticated user', () => {

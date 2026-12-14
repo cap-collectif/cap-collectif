@@ -14,6 +14,8 @@ InternalQuery:
                         type: 'String!'
                     participantToken:
                         type: 'String'
+                    emailToken:
+                        type: 'String'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\QueryProposalFromSlugResolver", args, getUser())'
             pages:
                 description: 'Lookup pages.'

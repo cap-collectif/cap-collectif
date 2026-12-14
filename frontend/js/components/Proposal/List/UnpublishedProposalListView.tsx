@@ -4,15 +4,18 @@ import { Panel } from 'react-bootstrap'
 import { FormattedMessage } from 'react-intl'
 import type { UnpublishedProposalListView_step } from '~relay/UnpublishedProposalListView_step.graphql'
 import type { UnpublishedProposalListView_viewer } from '~relay/UnpublishedProposalListView_viewer.graphql'
+import type { ProposalList_participant$data } from '~relay/ProposalList_participant.graphql'
 import ProposalList from './ProposalList'
 
 type Props = {
   step: UnpublishedProposalListView_step
-  viewer: UnpublishedProposalListView_viewer
+  viewer?: UnpublishedProposalListView_viewer | null
+  participant?: ProposalList_participant$data | null
+  emailToken?: string | null
 }
 export class UnpublishedProposalListView extends React.Component<Props> {
   render() {
-    const { step, viewer } = this.props
+    const { step, viewer, participant, emailToken } = this.props
 
     if (
       !step.viewerProposalsUnpublished ||
@@ -40,7 +43,9 @@ export class UnpublishedProposalListView extends React.Component<Props> {
               id={
                 notPublishedReason === 'WAITING_AUTHOR_CONFIRMATION'
                   ? 'awaiting-publication-lowercase'
-                  : 'unpublished-lowercase'
+                  : notPublishedReason === 'WAITING_MODERATION'
+                    ? 'front.proposal.awaiting-moderation'
+                    : 'unpublished-lowercase'
               }
               values={{
                 num: step.viewerProposalsUnpublished.totalCount,
@@ -53,6 +58,8 @@ export class UnpublishedProposalListView extends React.Component<Props> {
             step={step}
             proposals={step.viewerProposalsUnpublished}
             viewer={viewer}
+            participant={participant}
+            emailToken={emailToken}
             view="GRID"
             id="proposals-unpublished-list"
           />
@@ -69,11 +76,13 @@ export default createFragmentContainer(UnpublishedProposalListView, {
   `,
   step: graphql`
     fragment UnpublishedProposalListView_step on ProposalStep
-    @argumentDefinitions(isAuthenticated: { type: "Boolean!" }) {
+    @argumentDefinitions(
+      participantToken: { type: "String" }
+      emailToken: { type: "String" }
+    ) {
       id
       ...ProposalList_step
-      viewerProposalsUnpublished(first: 100)
-        @include(if: $isAuthenticated)
+      viewerProposalsUnpublished(first: 100, participantToken: $participantToken, emailToken: $emailToken)
         @connection(key: "UnpublishedProposalListView_viewerProposalsUnpublished", filters: []) {
         totalCount
         ...ProposalList_proposals

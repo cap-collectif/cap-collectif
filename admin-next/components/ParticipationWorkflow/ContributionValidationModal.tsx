@@ -11,6 +11,7 @@ import VoteValidationSVG from './assets/VoteValidationSVG'
 import { useParticipationWorkflow } from './ParticipationWorkflowContext'
 import { CenteredLogoLayout } from './ModalLayoutHeader'
 import { buildToastUrl } from './utils/buildToastUrl'
+import { getProposalSuccessMessage } from './utils/getProposalSuccessMessage'
 
 type Props = {
   contributionId: string
@@ -20,7 +21,7 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
   const intl = useIntl()
   const token = CookieMonster.getParticipantCookie()
   const { commit } = useValidateContributionMutation()
-  const { contributionTypeName, returnUrl } = useParticipationWorkflow()
+  const { contributionTypeName, returnUrl, setSuccessMessage } = useParticipationWorkflow()
   const { totalSteps, currentStep, goToNextStep } = useMultiStepModal()
 
   const hasNextStep = totalSteps > currentStep + 1
@@ -75,6 +76,12 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
           return mutationErrorToast(intl)
         }
 
+        const successMessage = getProposalSuccessMessage(
+          response?.validateContribution?.proposal,
+          successTranslationKey,
+        )
+        setSuccessMessage(successMessage)
+
         await fakeTimer(800)
 
         if (hasNextStep) {
@@ -84,14 +91,25 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
 
         window.location.href = buildToastUrl(returnUrl ?? response?.validateContribution?.redirectUrl, {
           variant: 'success',
-          message: successTranslationKey,
+          message: successMessage,
         })
       },
       onError: () => {
         return mutationErrorToast(intl)
       },
     })
-  }, [commit, intl, contributionId, token, currentStep, successTranslationKey, hasNextStep, goToNextStep, returnUrl])
+  }, [
+    commit,
+    intl,
+    contributionId,
+    token,
+    currentStep,
+    successTranslationKey,
+    hasNextStep,
+    goToNextStep,
+    returnUrl,
+    setSuccessMessage,
+  ])
 
   return (
     <ModalLayout

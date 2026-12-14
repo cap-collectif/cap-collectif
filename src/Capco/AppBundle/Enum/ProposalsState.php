@@ -9,6 +9,7 @@ final class ProposalsState implements EnumType
     public const TRASHED = 'trashed';
     public const DRAFT = 'draft';
     public const ARCHIVED = 'archived';
+    public const TO_MODERATE = 'to_moderate';
 
     public static function isValid($value): bool
     {
@@ -17,7 +18,7 @@ final class ProposalsState implements EnumType
 
     public static function getAvailableTypes(): array
     {
-        return [self::ALL, self::PUBLISHED, self::TRASHED, self::DRAFT];
+        return [self::ALL, self::PUBLISHED, self::TRASHED, self::DRAFT, self::ARCHIVED, self::TO_MODERATE];
     }
 
     public static function getAvailableTypesToString(): string

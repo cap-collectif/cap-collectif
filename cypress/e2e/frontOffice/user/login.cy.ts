@@ -67,7 +67,7 @@ describe('Login', () => {
     cy.contains('resetting-check-email').should('be.visible')
     cy.contains('user@test.com').should('be.visible')
     cy.openMailTo('user@test.com')
-    cy.mailShouldContain('email-content-resetting-password')
+    cy.mailShouldContain('/resetting/reset/')
   })
 
   it('should show Turnstile CAPTCHA after 5 failed login attempts', () => {

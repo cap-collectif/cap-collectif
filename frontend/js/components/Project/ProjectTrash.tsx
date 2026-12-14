@@ -30,9 +30,9 @@ export class ProjectTrash extends React.Component<Props> {
               query ProjectTrashQuery(
                 $projectId: ID!
                 $isAuthenticated: Boolean!
+                $stepId: ID!
                 $cursor: String
                 $count: Int
-                $stepId: ID!
               ) {
                 project: node(id: $projectId) {
                   id
@@ -40,7 +40,7 @@ export class ProjectTrash extends React.Component<Props> {
                     comments(first: $count, after: $cursor, onlyTrashed: true) {
                       totalCount
                     }
-                    proposals(first: $count, after: $cursor, trashedStatus: TRASHED) {
+                    publicProposalTrash(first: $count, after: $cursor) {
                       totalCount
                     }
                   }
@@ -53,10 +53,9 @@ export class ProjectTrash extends React.Component<Props> {
             variables={{
               projectId,
               isAuthenticated,
+              stepId: '',
               count: TRASHED_PAGINATOR_COUNT,
               cursor: null,
-              // TODO fixme https://github.com/cap-collectif/platform/issues/7016
-              stepId: '',
             }}
             render={({
               error,
@@ -80,7 +79,7 @@ export class ProjectTrash extends React.Component<Props> {
 
               if (
                 (!project.comments || project.comments.totalCount === 0) &&
-                (!project.proposals || project.proposals.totalCount === 0)
+                (!project.publicProposalTrash || project.publicProposalTrash.totalCount === 0)
               ) {
                 return (
                   <div className="project__empty-block  text-center">

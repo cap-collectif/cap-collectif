@@ -1,0 +1,7 @@
+PublicProposalTrashEntryConnection:
+    type: relay-connection
+    config:
+        nodeType: PublicProposalTrashEntry!
+        connectionFields:
+            totalCount:
+                type: 'Int!'

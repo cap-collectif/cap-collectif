@@ -281,6 +281,7 @@ export const proposalVoteWorkflowMatrix = (kind: 'collect' | 'selection', step: 
 
             if (!requirement || !min) visit()
             expectBallot('DEF', ranked ? max : null)
+            ProposalVoteListPage.closeParticipationBallot()
             expectPublicTotals(ranked ? { D: 5, E: 4, F: 3 } : { D: 1, E: 1, F: 1 }, ranked)
             expectProjectTotals(6, 2)
             removeVote('D', anonymous)

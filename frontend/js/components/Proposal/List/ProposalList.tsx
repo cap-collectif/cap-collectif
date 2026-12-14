@@ -17,6 +17,7 @@ type Props = {
   proposals: ProposalList_proposals$data
   viewer: ProposalList_viewer$data | null | undefined
   participant: ProposalList_participant$data | null | undefined
+  emailToken?: string | null
   view?: ProposalViewMode
 }
 const classes = classNames({
@@ -25,7 +26,7 @@ const classes = classNames({
   opinion__list: true,
 })
 
-const renderProposals = (proposals, step, viewer, participant) => (
+const renderProposals = (proposals, step, viewer, participant, emailToken) => (
   <Row>
     <ul className={classes}>
       {proposals.edges &&
@@ -41,6 +42,7 @@ const renderProposals = (proposals, step, viewer, participant) => (
               viewer={viewer}
               isSPA={false}
               participant={participant}
+              emailToken={emailToken}
             />
           ))}
     </ul>
@@ -62,7 +64,7 @@ const getEmptyWordingProposalList = (step: ProposalList_step$data | null | undef
 
 export class ProposalList extends React.Component<Props> {
   render() {
-    const { step, proposals, viewer, view, participant } = this.props
+    const { step, proposals, viewer, view, participant, emailToken } = this.props
 
     if (proposals.totalCount === 0) {
       return (
@@ -81,14 +83,14 @@ export class ProposalList extends React.Component<Props> {
         {proposalsVisiblePublicly.edges && proposalsVisiblePublicly.edges.length > 0 && (
           <React.Fragment>
             {view === 'GRID'
-              ? renderProposals(proposalsVisiblePublicly, step, viewer, participant)
+              ? renderProposals(proposalsVisiblePublicly, step, viewer, participant, emailToken)
               : renderProposalListTableView(proposalsVisiblePublicly, step)}
           </React.Fragment>
         )}
         {proposalsVisibleOnlyByViewer.edges && proposalsVisibleOnlyByViewer.edges.length > 0 && (
           <VisibilityBox enabled participant={participant}>
             {view === 'GRID'
-              ? renderProposals(proposalsVisibleOnlyByViewer, step, viewer, participant)
+              ? renderProposals(proposalsVisibleOnlyByViewer, step, viewer, participant, emailToken)
               : renderProposalListTableView(proposalsVisibleOnlyByViewer, step)}
           </VisibilityBox>
         )}

@@ -21,11 +21,17 @@ trait PublishableTrait
         return $this->published;
     }
 
-    // We can only publish, never unpublish (= passing NULL)
     public function setPublishedAt(\DateTime $publishedAt): self
     {
         $this->published = true;
         $this->publishedAt = $publishedAt;
+
+        return $this;
+    }
+
+    public function unpublish(): self
+    {
+        $this->published = false;
 
         return $this;
     }

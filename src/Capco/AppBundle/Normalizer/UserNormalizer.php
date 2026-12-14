@@ -75,6 +75,7 @@ class UserNormalizer implements NormalizerInterface, SerializerAwareInterface, C
                     'id' => $object->getId(),
                     'username' => $object->getUsername(),
                     'email' => $object->getEmail(),
+                    'isEmailConfirmed' => $object->isEmailConfirmed(),
                     'enabled' => $object->isEnabled(),
                     'userType' => $object->getUserType()
                         ? ['id' => $object->getUserType()->getId()]

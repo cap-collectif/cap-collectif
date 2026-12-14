@@ -5,7 +5,9 @@ namespace Capco\AppBundle\Publishable;
 use Capco\AppBundle\Entity\Comment;
 use Capco\AppBundle\Entity\Interfaces\ContributionInterface;
 use Capco\AppBundle\Entity\Interfaces\DraftableInterface;
+use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Requirement;
+use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Enum\ContributionCompletionStatus;
 use Capco\AppBundle\Model\Publishable;
 use Capco\AppBundle\Toggle\Manager;
@@ -32,6 +34,15 @@ class DoctrineListener implements EventSubscriber
             return;
         }
 
+        if ($entity instanceof Proposal) {
+            $step = $entity->getStep();
+            $requiresPriorModeration = $step instanceof CollectStep && $step->isProposalModerationEnabled();
+            $entity->setRequiresPriorModeration(requiresPriorModeration: $requiresPriorModeration);
+            if ($requiresPriorModeration) {
+                $entity->unpublish();
+            }
+        }
+
         if ($entity->isPublished()) {
             return;
         }
@@ -56,6 +67,9 @@ class DoctrineListener implements EventSubscriber
 
         if (!$author || $author->isEmailConfirmed()) {
             if ($entity instanceof DraftableInterface && $entity->isDraft()) {
+                return;
+            }
+            if ($entity instanceof Proposal && $entity->requiresPriorModeration()) {
                 return;
             }
             $entity->setPublishedAt(new \DateTime());

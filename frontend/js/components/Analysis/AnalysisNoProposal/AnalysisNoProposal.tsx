@@ -29,6 +29,10 @@ const TYPE_STATE = {
     idWording: 'help.title.section.empty',
     variableWording: 'proposal.state.draft',
   },
+  TO_MODERATE: {
+    icon: ICON_NAME.messageBubble,
+    idWording: 'front.proposal.awaiting-moderation.empty',
+  },
   TRASHED: {
     icon: ICON_NAME.trash2,
     idWording: 'help.title.section.bin.empty',
@@ -50,7 +54,7 @@ const TYPE_STATE = {
 }
 type Props = {
   readonly state: $Keys<typeof TYPE_STATE>
-  readonly children: JSX.Element | JSX.Element[] | string
+  readonly children: React.ReactNode
 }
 
 const AnalysisNoProposal = ({ state, children }: Props) => {

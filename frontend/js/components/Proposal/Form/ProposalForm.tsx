@@ -158,6 +158,28 @@ const onUnload = e => {
 
 export const ILLUSTRATION_MAX_SIZE = '4000000'
 export const memoizeAvailableQuestions: any = memoize(() => {})
+
+export const getProposalCreationSuccessMessage = (
+  isWaitingForModeration: boolean,
+  isInterpellation: boolean,
+  objectType: string | null | undefined,
+  defaultMessage: string,
+) => {
+  if (isWaitingForModeration) {
+    if (isInterpellation) {
+      return 'front.contribution.interpellation.create.awaiting-moderation'
+    }
+
+    return `front.contribution.${getContributionObjectTypeTranslationKey(objectType)}.create.awaiting-moderation`
+  }
+
+  if (isInterpellation) {
+    return 'interpellation.create.redirecting'
+  }
+
+  return defaultMessage
+}
+
 export const ExternalLinks = styled.div<{ paddingY?: string }>`
   .form-group {
     max-width: 400px;
@@ -344,10 +366,12 @@ export const onSubmit = (
       }
       const createdProposal = response.createProposal.proposal
       window.removeEventListener('beforeunload', onUnload)
-      const message =
-        createdProposal && isInterpellationContextFromProposal(createdProposal)
-          ? 'interpellation.create.redirecting'
-          : `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.create.redirecting`
+      const message = getProposalCreationSuccessMessage(
+        createdProposal?.publicationStatus === 'MODERATED',
+        Boolean(createdProposal && isInterpellationContextFromProposal(createdProposal)),
+        proposalForm.objectType,
+        `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.create.redirecting`,
+      )
       toast({
         variant: 'success',
         content: intl.formatHTMLMessage({

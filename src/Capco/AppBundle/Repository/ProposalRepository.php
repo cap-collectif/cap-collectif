@@ -234,13 +234,34 @@ class ProposalRepository extends EntityRepository
 
     public function getUnpublishedByFormAndAuthor(ProposalForm $form, User $author): array
     {
-        return $this->createQueryBuilder('proposal')
-            ->andWhere('proposal.proposalForm = :form')
+        return $this->getUnpublishedByFormQueryBuilder(form: $form)
             ->andWhere('proposal.author = :author')
-            ->andWhere('proposal.published = false')
-            ->andWhere('proposal.draft = false')
-            ->setParameter('form', $form)
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    public function getUnpublishedByFormAndEmailToken(ProposalForm $form, string $emailToken): ?Proposal
+    {
+        return $this->getUnpublishedByFormQueryBuilder(form: $form)
+            ->andWhere('proposal.emailToken = :emailToken')
+            ->setParameter(key: 'emailToken', value: $emailToken)
+            ->orderBy(sort: 'proposal.createdAt', order: 'ASC')
+            ->addOrderBy(sort: 'proposal.id', order: 'ASC')
+            ->setMaxResults(maxResults: 1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+
+    /** @return array<int, Proposal> */
+    public function getUnpublishedByFormAndParticipantToken(ProposalForm $form, string $participantToken): array
+    {
+        return $this->getUnpublishedByFormQueryBuilder(form: $form)
+            ->innerJoin(join: 'proposal.participant', alias: 'participant')
+            ->andWhere('participant.token = :participantToken')
+            ->setParameter(key: 'participantToken', value: base64_decode(string: $participantToken) ?: $participantToken)
             ->getQuery()
             ->getResult()
         ;
@@ -1052,6 +1073,49 @@ class ProposalRepository extends EntityRepository
         ;
     }
 
+    public function getPublicTrashQueryBuilder(Project $project, bool $includePrivate = false): QueryBuilder
+    {
+        $query = $this->createQueryBuilder(alias: 'p')
+            ->leftJoin(join: 'p.author', alias: 'trashAuthor')
+            ->leftJoin(join: 'p.participant', alias: 'trashParticipant')
+            ->innerJoin(join: 'p.proposalForm', alias: 'form')
+            ->innerJoin(join: 'form.step', alias: 'collectStep')
+            ->innerJoin(join: 'collectStep.projectAbstractStep', alias: 'projectStep')
+            ->andWhere('projectStep.project = :project')
+            ->andWhere('p.trashedStatus IS NOT NULL')
+            ->andWhere('(p.published = true OR (p.requiresPriorModeration = true AND p.moderatedAt IS NOT NULL))')
+            ->andWhere('(p.requiresPriorModeration = false OR (trashAuthor.confirmationToken IS NULL AND trashParticipant.confirmationToken IS NULL))')
+            ->andWhere('p.draft = false')
+            ->andWhere('p.deletedAt IS NULL')
+            ->andWhere('p.isArchived = false')
+            ->andWhere('p.completionStatus <> :missingRequirements')
+            ->setParameter(key: 'project', value: $project)
+            ->setParameter(key: 'missingRequirements', value: ContributionCompletionStatus::MISSING_REQUIREMENTS)
+        ;
+        if (!$includePrivate) {
+            $query->andWhere('((collectStep.private = false AND collectStep.isEnabled = true) OR (p.published = true AND EXISTS (SELECT 1 FROM CapcoAppBundle:Selection selection JOIN selection.selectionStep selectionStep JOIN selectionStep.projectAbstractStep selectionProjectStep WHERE selection.proposal = p AND selectionStep.isEnabled = true AND selectionProjectStep.project = :project)))');
+        }
+
+        return $query;
+    }
+
+    /** @param list<Proposal> $proposals */
+    public function prefetchTrashSelections(array $proposals): void
+    {
+        if (!$proposals) {
+            return;
+        }
+
+        $this->createQueryBuilder(alias: 'p')
+            ->select('p', 'selection')
+            ->leftJoin(join: 'p.selections', alias: 'selection')
+            ->where(predicates: 'p IN (:proposals)')
+            ->setParameter(key: 'proposals', value: $proposals)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
     protected function getIsEnabledQueryBuilder(string $alias = 'proposal'): QueryBuilder
     {
         return $this->createQueryBuilder($alias)
@@ -1068,6 +1132,20 @@ class ProposalRepository extends EntityRepository
             ->leftJoin('p.proposalForm', 'pf')
             ->leftJoin('pf.step', 's')
             ->leftJoin('s.projectAbstractStep', 'pas')
+        ;
+    }
+
+    private function getUnpublishedByFormQueryBuilder(ProposalForm $form): QueryBuilder
+    {
+        return $this->createQueryBuilder(alias: 'proposal')
+            ->andWhere('proposal.proposalForm = :form')
+            ->andWhere('proposal.published = false')
+            ->andWhere('proposal.draft = false')
+            ->andWhere('proposal.trashedStatus IS NULL')
+            ->andWhere('proposal.deletedAt IS NULL')
+            ->andWhere('proposal.isArchived = false')
+            ->setParameter(key: 'form', value: $form)
+            ->orderBy(sort: 'proposal.id', order: 'ASC')
         ;
     }
 
@@ -1229,14 +1307,20 @@ class ProposalRepository extends EntityRepository
 
     private function qbProposalsByFormAndEvaluer(ProposalForm $form, User $user): QueryBuilder
     {
-        return $this->createQueryBuilder('proposal')
-            ->leftJoin('proposal.evaluers', 'group')
-            ->leftJoin('group.userGroups', 'userGroup')
+        $query = $this->createQueryBuilder(alias: 'proposal')
+            ->leftJoin(join: 'proposal.evaluers', alias: 'group')
+            ->leftJoin(join: 'group.userGroups', alias: 'userGroup')
             ->andWhere('proposal.proposalForm = :form')
             ->andWhere('userGroup.user = :user')
-            ->setParameter('form', $form)
-            ->setParameter('user', $user)
+            ->setParameter(key: 'form', value: $form)
+            ->setParameter(key: 'user', value: $user)
         ;
+
+        if (!$user->isAdmin()) {
+            $query->andWhere('(proposal.requiresPriorModeration = false OR proposal.published = true OR proposal.draft = true OR proposal.trashedStatus IS NOT NULL OR proposal.isArchived = true OR proposal.author = :user)');
+        }
+
+        return $query;
     }
 
     private function qbProposalsByFormAndParticipant(ProposalForm $form, Participant $participant): QueryBuilder

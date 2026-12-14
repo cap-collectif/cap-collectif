@@ -1,88 +1,75 @@
 /* eslint-env jest */
 import React from 'react'
 import { shallow } from 'enzyme'
+import { FormattedMessage } from 'react-intl'
 import { ProposalTrashedListPaginated } from './ProposalTrashedListPaginated'
-import { relayPaginationMock, $refType, $fragmentRefs } from '~/mocks'
+import ProposalPreview from '../Preview/ProposalPreview'
+import { relayPaginationMock } from '~/mocks'
 
-/**
- * @jest-status legacy
- * @jest-reason Uses the historical Enzyme renderer and component-tree or instance assertions instead of
- * public DOM behavior.
- */
 describe('<ProposalTrashedListPaginated />', () => {
-  const props = {
-    relay: { ...relayPaginationMock, hasMore: () => true },
-    project: {
-      ' $refType': $refType,
-      id: 'UHJvamVjdDpwcm9qZWN0MQ==',
-      proposals: {
-        totalCount: 3,
-        edges: [
-          {
-            node: {
-              id: 'proposal1',
-              ' $fragmentRefs': $fragmentRefs,
-            },
+  const visibleProposal = { id: 'visible' }
+  const project = {
+    firstCollectStep: { form: { objectType: 'PROPOSAL' } },
+    publicProposalTrash: {
+      totalCount: 2,
+      edges: [
+        { cursor: 'first', node: { visibleProposal, hidden: false, date: '2026-01-01' } },
+        {
+          cursor: 'second',
+          node: {
+            visibleProposal: null,
+            hidden: true,
+            authorName: 'Pseudo',
+            date: '2026-01-02',
+            reason: 'Motif public',
           },
-          {
-            node: {
-              id: 'proposal2',
-              ' $fragmentRefs': $fragmentRefs,
-            },
-          },
-          {
-            node: {
-              id: 'proposal3',
-              ' $fragmentRefs': $fragmentRefs,
-            },
-          },
-        ],
-        pageInfo: {
-          hasNextPage: true,
-          hasPreviousPage: false,
-          startCursor: null,
-          endCursor: null,
         },
-      },
-      firstCollectStep: {
-        form: {
-          objectType: 'PROPOSAL',
-        },
-      },
+      ],
     },
   }
-  it('render null', () => {
+
+  it('preserves the existing preview for visible cards and does not add a link for a masked card', () => {
+    const wrapper = shallow(<ProposalTrashedListPaginated relay={relayPaginationMock} project={project as any} />)
+    expect(wrapper.find(ProposalPreview)).toHaveLength(1)
+    expect(wrapper.find(ProposalPreview).prop('proposal')).toBe(visibleProposal)
+    expect(wrapper.find('div').someWhere(node => node.text() === 'Pseudo')).toBe(true)
+    expect(wrapper.find('p').text()).toContain('Motif public')
+    expect(wrapper.find('a')).toHaveLength(0)
+  })
+
+  it('uses the anonymous label and omits the reason when both are absent', () => {
+    const hidden = {
+      cursor: 'hidden',
+      node: { visibleProposal: null, hidden: true, authorName: null, date: '2026-01-02', reason: null },
+    }
     const wrapper = shallow(
       <ProposalTrashedListPaginated
         relay={relayPaginationMock}
-        project={{
-          ' $refType': $refType,
-          id: 'project1',
-          proposals: {
-            totalCount: 0,
-            edges: [],
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-            },
-          },
-          firstCollectStep: {
-            form: {
-              objectType: 'PROPOSAL',
-            },
-          },
-        }}
+        project={{ ...project, publicProposalTrash: { totalCount: 1, edges: [hidden] } } as any}
       />,
     )
-    expect(wrapper).toMatchSnapshot()
+    expect(wrapper.find(FormattedMessage).someWhere(node => node.prop('id') === 'global.anonymous')).toBe(true)
+    expect(wrapper.find(FormattedMessage).someWhere(node => node.prop('id') === 'admin.fields.reporting.body')).toBe(
+      false,
+    )
+    expect(wrapper.find('a')).toHaveLength(0)
   })
-  it('should render correctly', () => {
-    const wrapper = shallow(<ProposalTrashedListPaginated {...props} />)
-    expect(wrapper).toMatchSnapshot()
+
+  it('loads another page from the same connection', () => {
+    const loadMore = jest.fn()
+    const relay = { ...relayPaginationMock, hasMore: () => true, loadMore }
+    const wrapper = shallow(<ProposalTrashedListPaginated relay={relay as any} project={project as any} />)
     wrapper.find('#ProposalTrashedListPaginated-loadMore').simulate('click')
-    expect(wrapper).toMatchSnapshot()
-    expect(props.relay.loadMore).toMatchSnapshot()
+    expect(loadMore).toHaveBeenCalledWith(20, expect.any(Function))
+  })
+
+  it('does not render an empty connection', () => {
+    const wrapper = shallow(
+      <ProposalTrashedListPaginated
+        relay={relayPaginationMock}
+        project={{ ...project, publicProposalTrash: { totalCount: 0 } } as any}
+      />,
+    )
+    expect(wrapper.isEmptyRender()).toBe(true)
   })
 })

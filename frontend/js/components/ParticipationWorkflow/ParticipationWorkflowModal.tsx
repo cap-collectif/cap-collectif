@@ -11,7 +11,9 @@ import { ParticipationWorkflowModalQuery } from '~relay/ParticipationWorkflowMod
 import { useSelector } from 'react-redux'
 import type { GlobalState } from '~/types'
 import CookieMonster from '@shared/utils/CookieMonster'
-import ContributionValidationModal from '~/components/ParticipationWorkflow/ContributionValidationModal'
+import ContributionValidationModal, {
+  getContributionValidationSuccessMessage,
+} from '~/components/ParticipationWorkflow/ContributionValidationModal'
 import CheckboxesRequirementModal from '~/components/ParticipationWorkflow/CheckboxesRequirementModal'
 import FranceConnectRequirementModal from '~/components/ParticipationWorkflow/FranceConnectRequirementModal'
 import CaptchaModal from '~/components/ParticipationWorkflow/CaptchaModal'
@@ -161,6 +163,10 @@ export const QUERY = graphql`
         url
         requirementsUrl
         completionStatus
+        publicationStatus
+        form {
+          objectType
+        }
       }
       ... on VocalContribution {
         completionStatus
@@ -222,6 +228,7 @@ const ParticipationWorkflowModal: React.FC<Props> = ({
   const viewer = query?.viewer ?? null
   const participant = query?.participant ?? null
 
+  const [validatedSuccessMessage, setSuccessMessage] = React.useState<string | null>(null)
   const [username, setUsername] = React.useState(participant?.username || viewer?.username)
 
   const intl = useIntl()
@@ -229,6 +236,12 @@ const ParticipationWorkflowModal: React.FC<Props> = ({
   const { step, siteColors, contribution, siteImage } = query
 
   const logo = siteImage?.media ?? null
+  const successMessage =
+    validatedSuccessMessage ??
+    getContributionValidationSuccessMessage(
+      contribution?.__typename === 'Proposal' ? contribution : null,
+      'your-participation-is-confirmed',
+    )
   const contributionTypeName = contribution?.__typename as string
   // A vocal contribution is submitted from the homepage, which resumes this workflow from the URL parameters
   const isVocalContribution = isVocalContributionId || contributionTypeName === 'VocalContribution'
@@ -451,6 +464,8 @@ const ParticipationWorkflowModal: React.FC<Props> = ({
         ),
         contributionId: contributionGlobalId,
         contributionTypeName,
+        successMessage,
+        setSuccessMessage,
         captchaError,
         setCaptchaError,
         captchaStepIndex,

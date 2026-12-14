@@ -12,3 +12,9 @@ ChangeProposalPublicationStatusInput:
             proposalId:
                 type: 'ID!'
                 description: 'The proposal id'
+            expectedModeratedAt:
+                type: 'DateTime'
+                description: 'The moderation timestamp displayed when the decision was started.'
+            expectedUpdatedAt:
+                type: 'DateTime'
+                description: 'The proposal update timestamp displayed when the decision was started.'

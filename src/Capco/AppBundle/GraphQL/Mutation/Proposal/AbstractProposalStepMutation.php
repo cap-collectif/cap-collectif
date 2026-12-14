@@ -153,6 +153,7 @@ abstract class AbstractProposalStepMutation
     {
         if (
             $proposal
+            && !$proposal->isWaitingForPriorModeration()
             && (null === $this->project || $proposal->getProject() === $this->project)
             && (null === $this->step
                 || $proposal->getStep() === $this->step

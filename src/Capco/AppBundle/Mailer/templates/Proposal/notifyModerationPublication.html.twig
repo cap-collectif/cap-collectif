@@ -1,0 +1,79 @@
+{% extends "@CapcoMail/standardLayoutNew.html.twig" %}
+
+{% set logo = app_logo_url() %}
+{% set btnBg = capco_site_color_value('color.btn.bg') %}
+{% if btnBg is null %}{% set btnBg = '#1ABC9C' %}{% endif %}
+{% set btnText = capco_site_color_value('color.btn.text') %}
+{% if btnText is null %}{% set btnText = '#FFF' %}{% endif %}
+
+{% block preheader_mail %}
+    {% include '@CapcoMail/Proposal/moderationPreheader.html.twig' with {proposal: proposal} %}
+{% endblock %}
+
+{% block core_mail %}
+    <div>
+        {% if logo is not null %}
+            <img style="margin-bottom: 10px;" src="{{ logo }}" alt="logo {{ siteName }}" />
+        {% endif %}
+        <h1 style="font-size: 18px; margin: 0 0 8px 0; color: #2B2B2B;">
+            {{ 'front.proposal-vote.confirmation-title'|trans({}, 'CapcoAppBundle', user_locale) }}
+        </h1>
+        <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">
+            {% set greeting = 'hello-username'|trans({'username': username}, 'CapcoAppBundle', user_locale)|trim %}
+            {{ greeting }}{% if greeting|last not in [',', ':', '!', '?', '.'] %},{% endif %}
+        </p>
+        <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">
+            {% set introKey = 'admin.proposal.moderation.publication.confirmation-intro' %}
+            {% set intro = '' %}
+            {% if proposal.step|default(null) and proposal.step.project|default(null) and proposal.step.project.title|default(null) %}
+                {% set intro = introKey|trans({'{projectTitle}': proposal.step.project.title, '{objectType}': objectType|lower}, 'CapcoAppBundle', user_locale) %}
+            {% endif %}
+            {% if intro and intro != introKey %}
+                {{ intro }}
+            {% else %}
+                {{ ('front.contribution.' ~ objectType|lower ~ '.published-successfully')|trans({'{title}': proposal.title}, 'CapcoAppBundle', user_locale) }}
+            {% endif %}
+        </p>
+        {% include '@CapcoMail/Proposal/contributionCard.html.twig' with {proposal: proposal, cardUrl: proposalUrl} %}
+        <p style="margin: 20px 0;">
+            <a href="{{ proposalUrl }}" style="display: inline-block; color: {{ btnText }}; padding: 18px 24px; border-radius: 4px; background-color: {{ btnBg }}; font-weight: 600;">
+                {{ ('admin.proposal.moderation.publication.view-' ~ objectType|lower)|trans({}, 'CapcoAppBundle', user_locale) }}
+            </a>
+        </p>
+        {% if proposal.step and not proposal.step.preventProposalDelete %}
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#F7F7F8" style="margin-top:28px;background-color:#F7F7F8;border-radius:4px;">
+            <tr><td style="padding:16px;">
+            <h2 style="font-size: 16px; margin: 0 0 8px 0; color: #2B2B2B;">
+                {{ 'front.proposal-vote.confirmation-changed-mind'|trans({}, 'CapcoAppBundle', user_locale) }}
+            </h2>
+            <p style="line-height: 24px; color: #5E5E5E; font-size: 14px; margin: 0;">
+                {{ 'admin.proposal.moderation.publication.delete-help'|trans({'objectType': objectType|lower}, 'CapcoAppBundle', user_locale) }}
+            </p>
+            <p style="line-height: 24px; color: #5E5E5E; font-size: 14px; margin: 0;">
+                <a href="{{ proposalUrl }}">
+                    {{ ('admin.proposal.moderation.publication.delete-' ~ objectType|lower)|trans({}, 'CapcoAppBundle', user_locale) }}
+                </a>
+            </p>
+            </td></tr>
+        </table>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block footer_mail %}
+    {% set footerPlatform = user_locale|lower starts with 'fr' ? '« ' ~ platformName ~ ' »' : platformName %}
+    {% set footerKey = 'this-message-was-sent-because-you-participated-in-the-platform' %}
+    {% set footerText = footerKey|trans({'{platformName}': footerPlatform}, 'CapcoAppBundle', user_locale)|trim %}
+    {% if footerText and footerText != footerKey %}
+        <p style="margin:0 0 16px 0;">
+            {{ footerText }}{% if user_locale|lower starts with 'fr' and footerText|last not in ['.', '!', '?'] %}.{% endif %}
+        </p>
+    {% else %}
+        {{ embeddedFooter|default('')|raw }}
+    {% endif %}
+    <p style="margin:0;">
+        {{ 'email.propulsed.by'|trans({}, 'CapcoAppBundle', user_locale) | raw }}
+        <img src="{{ baseUrl ~ asset('capco-logo-mail.png') }}" alt="logo cap collectif" style="width:15px;height:15px;margin:0 2px 0 4px;vertical-align:middle;" />
+        {{ platformName }}
+    </p>
+{% endblock %}

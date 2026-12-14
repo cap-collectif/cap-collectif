@@ -18,6 +18,7 @@ use Capco\AppBundle\Entity\Responses\AbstractResponse;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
+use Capco\AppBundle\Enum\ContributionCompletionStatus;
 use Capco\AppBundle\Enum\ProposalFormObjectType;
 use Capco\AppBundle\Enum\ProposalPublicationStatus;
 use Capco\AppBundle\Enum\ProposalStatementState;
@@ -358,6 +359,23 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
      * @ORM\Column(name="is_archived", type="boolean", nullable=false)
      */
     private bool $isArchived = false;
+
+    /**
+     * @ORM\Column(name="requires_prior_moderation", type="boolean", options={"default" = false})
+     */
+    private bool $requiresPriorModeration = false;
+
+    /**
+     * @ORM\ManyToOne(targetEntity="Capco\UserBundle\Entity\User")
+     *
+     * @ORM\JoinColumn(name="moderated_by_id", referencedColumnName="id", onDelete="SET NULL", nullable=true)
+     */
+    private ?User $moderatedBy = null;
+
+    /**
+     * @ORM\Column(name="moderated_at", type="datetime", nullable=true)
+     */
+    private ?\DateTime $moderatedAt = null;
 
     /**
      * @ORM\Column(name="email_token", type="text", length=255, nullable=true)
@@ -784,6 +802,82 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         return $this->proposalForm ? $this->proposalForm->getStep() : null;
     }
 
+    public function requiresPriorModeration(): bool
+    {
+        return $this->requiresPriorModeration;
+    }
+
+    public function getRequiresPriorModeration(): bool
+    {
+        return $this->requiresPriorModeration();
+    }
+
+    public function setRequiresPriorModeration(bool $requiresPriorModeration): self
+    {
+        $this->requiresPriorModeration = $requiresPriorModeration;
+
+        return $this;
+    }
+
+    public function isAwaitingEmailConfirmationForPriorModeration(): bool
+    {
+        $author = $this->getAuthor();
+
+        return $this->requiresPriorModeration && (
+            ($author instanceof ContributorInterface && !$author->isEmailConfirmed())
+            || ($this->participant instanceof Participant && ContributionCompletionStatus::MISSING_REQUIREMENTS === $this->completionStatus)
+        );
+    }
+
+    public function isPendingPriorModerationDecision(): bool
+    {
+        return $this->requiresPriorModeration
+            && !$this->isAwaitingEmailConfirmationForPriorModeration()
+            && ProposalPublicationStatus::MODERATED === $this->getPublicationStatus()
+            && null === $this->moderatedAt;
+    }
+
+    public function canViewPendingModerationWithEmailToken(?string $token): bool
+    {
+        return null !== $this->participant
+            && !$this->isArchived()
+            && $this->isPendingPriorModerationDecision()
+            && null !== $this->emailToken
+            && '' !== $this->emailToken
+            && null !== $token
+            && '' !== $token
+            && hash_equals(known_string: $this->emailToken, user_string: $token);
+    }
+
+    public function isWaitingForPriorModeration(): bool
+    {
+        return $this->isAwaitingEmailConfirmationForPriorModeration() || $this->isPendingPriorModerationDecision();
+    }
+
+    public function getModeratedBy(): ?User
+    {
+        return $this->moderatedBy;
+    }
+
+    public function setModeratedBy(?User $moderatedBy): self
+    {
+        $this->moderatedBy = $moderatedBy;
+
+        return $this;
+    }
+
+    public function getModeratedAt(): ?\DateTime
+    {
+        return $this->moderatedAt;
+    }
+
+    public function setModeratedAt(?\DateTime $moderatedAt): self
+    {
+        $this->moderatedAt = $moderatedAt;
+
+        return $this;
+    }
+
     public function getResponsesQuestions(): Collection
     {
         return $this->proposalForm->getRealQuestions();
@@ -923,6 +1017,21 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             }
         }
 
+        // A first visible refusal has never been published but must remain accessible
+        // on public steps so that visitors can see the refusal and its reason.
+        if (
+            $this->requiresPriorModeration()
+            && null !== $this->getModeratedAt()
+            && Trashable::STATUS_VISIBLE === $this->getTrashedStatus()
+            && !$this->isDraft()
+            && !$this->isDeleted()
+            && !$this->isArchived()
+            && !$this->isPrivate()
+            && $this->getStep()?->canDisplay(user: $viewer)
+        ) {
+            return true;
+        }
+
         if ($this->isPublished()) {
             if (!$this->isDeleted()) {
                 return $this->getStep() ? $this->getStep()->canDisplay($viewer) : false;
@@ -931,7 +1040,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             return false;
         }
 
-        return $this->getAuthor() === $viewer;
+        return null !== $viewer && $this->getAuthor() === $viewer;
     }
 
     public function isPrivate(): bool
@@ -1512,7 +1621,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function isIndexable(): bool
     {
-        return !$this->isDeleted() && $this->getStep();
+        return !$this->isDeleted() && $this->getStep() && !$this->isAwaitingEmailConfirmationForPriorModeration();
     }
 
     public static function getElasticsearchPriority(): int
@@ -1703,6 +1812,10 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         }
 
         if (!$this->isPublished()) {
+            if ($this->requiresPriorModeration() && !$this->isAwaitingEmailConfirmationForPriorModeration()) {
+                return ProposalPublicationStatus::MODERATED;
+            }
+
             return ProposalPublicationStatus::UNPUBLISHED;
         }
 

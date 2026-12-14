@@ -101,7 +101,10 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
 
         $cacheKey = [
             'form' => $proposalForm->getId(),
+            'moderationVisibilityVersion' => 1,
             'args' => $args->getArrayCopy(),
+            'viewerId' => $viewer ? $viewer->getId() : null,
+            'viewerIsAdmin' => $viewer instanceof User && $viewer->isAdmin(),
         ];
 
         if (
@@ -175,6 +178,9 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
             return $emptyConnection;
         }
         $filters['restrictedViewerId'] = null;
+        if (true === $args->offsetGet(offset: 'excludePendingModeration')) {
+            $filters['excludePendingModeration'] = true;
+        }
 
         $organization = $form->getCreator() ? $form->getCreator()->getOrganization() : null;
         $direction = $ordersBy[0]['direction'] ?? 'DESC';

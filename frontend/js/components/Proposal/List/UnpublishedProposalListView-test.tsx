@@ -45,4 +45,28 @@ describe('<UnpublishedProposalListView />', () => {
     const wrapper = shallow(<UnpublishedProposalListView viewer={viewer} step={step} />)
     expect(wrapper).toMatchSnapshot()
   })
+
+  it('labels a proposal awaiting prior moderation for its author', () => {
+    const step = {
+      id: 'step1',
+      ' $fragmentRefs': $fragmentRefs,
+      ' $refType': $refType,
+      viewerProposalsUnpublished: {
+        ' $fragmentRefs': $fragmentRefs,
+        totalCount: 1,
+        edges: [
+          {
+            node: {
+              id: 'proposalAwaitingModeration',
+              notPublishedReason: 'WAITING_MODERATION',
+            },
+          },
+        ],
+      },
+    }
+
+    const wrapper = shallow(<UnpublishedProposalListView viewer={viewer} step={step} />)
+
+    expect(wrapper.find('FormattedMessage').at(1).prop('id')).toBe('front.proposal.awaiting-moderation')
+  })
 })

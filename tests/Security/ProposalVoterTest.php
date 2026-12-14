@@ -96,4 +96,28 @@ class ProposalVoterTest extends AuthorizationTestCase
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_CONTENT]));
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_STATUS]));
     }
+
+    /** @dataProvider projectManagers */
+    public function testNoAdministratorCanChangeStatusBeforeEmailConfirmation(bool $administrator): void
+    {
+        $viewer = new User();
+        $project = new Project();
+        if ($administrator) {
+            $viewer->addRole(role: 'ROLE_ADMIN');
+        } else {
+            $project->setOwner(owner: $viewer);
+        }
+        $proposal = (new Proposal())
+            ->setAuthor(author: (new User())->setConfirmationToken(confirmationToken: 'confirmation-token'))
+            ->setRequiresPriorModeration(requiresPriorModeration: true)
+        ;
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
+        $token = $this->createStub(TokenInterface::class);
+        $token->method('getUser')->willReturn($viewer);
+
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            (new ProposalVoter())->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS])
+        );
+    }
 }

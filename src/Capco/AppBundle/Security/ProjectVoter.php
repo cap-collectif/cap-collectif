@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\Security;
 
+use Capco\AppBundle\Entity\Organization\Organization;
 use Capco\AppBundle\Entity\Project;
 use Capco\UserBundle\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -11,6 +12,7 @@ class ProjectVoter extends AbstractOwnerableVoter
     final public const VIEW = 'view';
     final public const CREATE = 'create';
     final public const EDIT = 'edit';
+    final public const CHANGE_PRIOR_MODERATION = 'changePriorModeration';
     final public const DELETE = 'delete';
     final public const EXPORT = 'export';
     final public const CREATE_PROPOSAL_FROM_BO = 'createProposalFromBo';
@@ -24,6 +26,7 @@ class ProjectVoter extends AbstractOwnerableVoter
                 [
                     self::VIEW,
                     self::EDIT,
+                    self::CHANGE_PRIOR_MODERATION,
                     self::CREATE,
                     self::DELETE,
                     self::EXPORT,
@@ -48,6 +51,9 @@ class ProjectVoter extends AbstractOwnerableVoter
         return match ($attribute) {
             self::VIEW => self::canView($subject, $viewer),
             self::EDIT => self::canEdit($subject, $viewer),
+            self::CHANGE_PRIOR_MODERATION => $viewer->isAdmin()
+                || ($viewer->isProjectAdmin() && $subject->getOwner() === $viewer)
+                || ($subject->getOwner() instanceof Organization && $subject->getOwner()->isUserAdmin(user: $viewer)),
             self::CREATE => self::canCreate($viewer),
             self::DELETE => self::canDelete($subject, $viewer),
             self::EXPORT => self::canDownloadExport($subject, $viewer),

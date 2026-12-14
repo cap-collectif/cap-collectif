@@ -53,4 +53,23 @@ describe('<ProposalFormAdminNotificationForm />', () => {
     const wrapper = shallow(<ProposalFormAdminNotificationForm {...props} organizationId="organizationId" />)
     expect(wrapper).toMatchSnapshot()
   })
+
+  it('disables only proposal lifecycle notifications when prior moderation is enabled', () => {
+    const wrapper = shallow(
+      <ProposalFormAdminNotificationForm
+        {...props}
+        proposalForm={{
+          ...props.proposalForm,
+          step: { isProposalModerationEnabled: true },
+        }}
+      />,
+    )
+
+    expect(wrapper.find({ name: 'onCreate' }).prop('disabled')).toBe(true)
+    expect(wrapper.find({ name: 'onUpdate' }).prop('disabled')).toBe(true)
+    expect(wrapper.find({ name: 'onDelete' }).prop('disabled')).toBe(true)
+    expect(wrapper.find({ name: 'onCommentCreate' }).prop('disabled')).toBeUndefined()
+    expect(wrapper.find({ name: 'onProposalNewsCreate' }).prop('disabled')).toBeUndefined()
+  })
+
 })

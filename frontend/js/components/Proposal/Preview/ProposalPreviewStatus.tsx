@@ -48,6 +48,14 @@ export class ProposalPreviewStatus extends React.Component<Props> {
       )
     }
 
+    if (proposal.notPublishedReason === 'WAITING_MODERATION') {
+      return (
+        <Card.Status bgColor={status?.color || 'DEFAULT'}>
+          <FormattedMessage id="front.proposal.awaiting-moderation" />
+        </Card.Status>
+      )
+    }
+
     if (!status) {
       return null
     }
@@ -62,6 +70,7 @@ export default createFragmentContainer(ProposalPreviewStatus, {
       trashed
       trashedStatus
       trashedReason
+      notPublishedReason
       status(step: $stepId) @skip(if: $isProfileView) {
         name
         color

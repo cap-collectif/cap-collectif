@@ -26,14 +26,16 @@ exports[`<ProposalAdminPageTabs /> render correctly 1`] = `
     1-1
   </p>
   <Uncontrolled(Tabs)
-    defaultActiveKey={1}
+    activeKey={1}
     id="proposal-admin-page-tabs"
+    onSelect={[Function]}
   >
     <Tab
       eventKey={1}
       title="global.contenu"
     >
       <Relay(Connect(injectIntl(ReduxForm)))
+        onModerationAction={[Function]}
         proposal={
           Object {
             " $fragmentRefs": null,
@@ -141,7 +143,8 @@ exports[`<ProposalAdminPageTabs /> render correctly 1`] = `
       eventKey={6}
       title="global.state"
     >
-      <Relay(Connect(ReduxForm))
+      <Relay(injectIntl(Connect(ReduxForm)))
+        key="undefined-0"
         proposal={
           Object {
             " $fragmentRefs": null,

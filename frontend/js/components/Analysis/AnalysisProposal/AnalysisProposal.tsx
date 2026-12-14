@@ -2,7 +2,7 @@ import * as React from 'react'
 import { createFragmentContainer, graphql } from 'react-relay'
 import { FormattedDate, useIntl } from 'react-intl'
 import moment from 'moment'
-import { Box } from '@cap-collectif/ui'
+import { Box, Icon as CapIcon, CapUIIcon, CapUIIconSize } from '@cap-collectif/ui'
 import type { AnalysisProposal_proposal } from '~relay/AnalysisProposal_proposal.graphql'
 import AnalysisProposalContainer, {
   ProposalTag,
@@ -66,7 +66,24 @@ const AnalysisProposal = ({
   const isSelected = proposalSelected === proposal.id
   const hasActionDisplay = isSelected && isAdminView
   const isOpinion = proposal.form.objectType === 'OPINION'
+  const isWaitingModeration = proposal.publicationStatus === 'MODERATED' && !proposal.isArchived
+  const hasModerationDecision =
+    proposal.moderatedAt && ['PUBLISHED', 'TRASHED', 'TRASHED_NOT_VISIBLE'].includes(proposal.publicationStatus)
+  const showSubmissionDate =
+    isAdminView && !proposal.draft && ((isWaitingModeration && !proposal.trashed) || hasModerationDecision)
   const intl = useIntl()
+  const moderationDate = proposal.moderatedAt && new Date(proposal.moderatedAt)
+  const formattedDate =
+    moderationDate && intl.formatDate(moderationDate, { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const formattedTime = moderationDate && intl.formatTime(moderationDate, { hour: '2-digit', minute: '2-digit' })
+  const dateMessage = intl.messages['on-date-at-time']
+  const formattedModerationDate = !moderationDate
+    ? null
+    : typeof dateMessage === 'string' && dateMessage.includes('{date}') && /\{(?:heure|time)\}/.test(dateMessage)
+    ? intl
+        .formatMessage({ id: 'on-date-at-time' }, { date: formattedDate, heure: formattedTime, time: formattedTime })
+        .replace(/&nbsp;/g, '\u00a0')
+    : `${formattedDate} • ${formattedTime}`
   return (
     <AnalysisProposalContainer
       rowId={proposal.id}
@@ -77,10 +94,14 @@ const AnalysisProposal = ({
     >
       <ProposalInformationsContainer>
         <ProposalListRowHeader>
-          {(proposal.draft || proposal.trashed) && hasStateTag && (
+          {(proposal.draft || proposal.trashed || isWaitingModeration) && hasStateTag && (
             <StateTag>
               {intl.formatMessage({
-                id: proposal.draft ? 'admin.fields.proposal.draft' : 'admin.fields.proposal.isTrashed',
+                id: isWaitingModeration
+                  ? 'admin.proposal.state.to-moderate'
+                  : proposal.draft
+                  ? 'admin.fields.proposal.draft'
+                  : 'admin.fields.proposal.isTrashed',
               })}
             </StateTag>
           )}
@@ -122,7 +143,19 @@ const AnalysisProposal = ({
         <ProposalListRowInformations>
           <p>
             #{proposal.reference} • {getProposalAuthorDisplayName(proposal.author)}
-            {proposal.publishedAt && (
+            {showSubmissionDate && (proposal.undraftAt || proposal.createdAt) && (
+              <React.Fragment>
+                {' '}
+                • {intl.formatMessage({ id: 'admin.proposal.submitted-on' })}{' '}
+                <FormattedDate
+                  value={moment(proposal.undraftAt || proposal.createdAt)}
+                  day="numeric"
+                  month="long"
+                  year="numeric"
+                />
+              </React.Fragment>
+            )}
+            {proposal.publishedAt && !isWaitingModeration && !showSubmissionDate && (
               <React.Fragment>
                 {' '}
                 •{' '}
@@ -133,6 +166,44 @@ const AnalysisProposal = ({
               </React.Fragment>
             )}
           </p>
+          {proposal.moderatedBy && proposal.moderatedAt && (
+            <p>
+              {hasModerationDecision && (
+                <CapIcon
+                  name={proposal.publicationStatus === 'PUBLISHED' ? CapUIIcon.Check : CapUIIcon.Trash}
+                  size={CapUIIconSize.Sm}
+                  color={proposal.publicationStatus === 'PUBLISHED' ? 'green.500' : 'gray.600'}
+                  mr={1}
+                  aria-hidden
+                />
+              )}
+              {intl.formatMessage(
+                { id: 'admin.proposal.moderation.decision-by' },
+                {
+                  decision:
+                    proposal.publicationStatus === 'PUBLISHED'
+                      ? 'published'
+                      : proposal.publicationStatus === 'TRASHED'
+                      ? 'trashed'
+                      : proposal.publicationStatus === 'TRASHED_NOT_VISIBLE'
+                      ? 'hidden'
+                      : 'other',
+                },
+              )}{' '}
+              {proposal.moderatedBy.username} {formattedModerationDate}
+              {proposal.trashed && proposal.trashedReason && (
+                <>
+                  {' '}
+                  · {intl.formatMessage({ id: 'admin.fields.reporting.body' })} : <em>{proposal.trashedReason}</em>
+                </>
+              )}
+            </p>
+          )}
+          {proposal.trashed && proposal.trashedReason && !(proposal.moderatedBy && proposal.moderatedAt) && (
+            <p>
+              {intl.formatMessage({ id: 'admin.fields.reporting.body' })} : <em>{proposal.trashedReason}</em>
+            </p>
+          )}
         </ProposalListRowInformations>
 
         <AnalysisProposalListRowMeta>
@@ -351,6 +422,15 @@ export default createFragmentContainer(AnalysisProposal, {
       id
       title
       publishedAt
+      createdAt
+      undraftAt
+      publicationStatus
+      isArchived
+      moderatedBy {
+        username
+      }
+      moderatedAt
+      trashedReason
       url
       adminUrl @include(if: $isAdminView)
       draft

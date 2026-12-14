@@ -12,3 +12,6 @@ NotPublishedReason:
             WAITING_AUTHOR_CONFIRMATION:
                 value: !php/const Capco\AppBundle\Entity\NotPublishedReason::WAITING_AUTHOR_CONFIRMATION
                 description: "Author account isn't confirmed yet."
+            WAITING_MODERATION:
+                value: !php/const Capco\AppBundle\Entity\NotPublishedReason::WAITING_MODERATION
+                description: 'Contribution is waiting for prior moderation.'

@@ -15,6 +15,7 @@ use Capco\AppBundle\Repository\ProposalAnalystRepository;
 use Capco\AppBundle\Security\ProposalAnalysisRelatedVoter;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
@@ -48,6 +49,9 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
         $proposalIds = $input->offsetGet('proposalIds');
         $analystIds = $input->offsetGet('analystIds');
         $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        if (null === $proposals) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
         $connection = $this->builder->connectionFromArray($proposals, $input);
         $connection->setTotalCount(\count($proposals));
 
@@ -55,6 +59,9 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
             = $analystIds && \count($analystIds) > 0
                 ? $this->globalIdResolver->resolveTypeByIds($analystIds, $viewer, 'User')
                 : [];
+        if (null === $analysts) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
 
         foreach ($proposals as $proposal) {
             if (

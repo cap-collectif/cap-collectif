@@ -4,7 +4,7 @@ import type { IntlShape } from 'react-intl'
 import { FormattedMessage, injectIntl } from 'react-intl'
 import { createFragmentContainer, graphql } from 'react-relay'
 import { ToggleButton, Button, ButtonToolbar } from 'react-bootstrap'
-import { Field, reduxForm, formValueSelector, change } from 'redux-form'
+import { Field, reduxForm, formValueSelector, change, SubmissionError } from 'redux-form'
 import moment from 'moment'
 import AlertForm from '../../Alert/AlertForm'
 import component from '../../Form/Field'
@@ -23,6 +23,7 @@ type RelayProps = {
 type Props = RelayProps & {
   publicationStatus: string
   isSuperAdmin: boolean
+  canChangeStatus?: boolean
   pristine: boolean
   invalid: boolean
   valid: boolean
@@ -32,24 +33,93 @@ type Props = RelayProps & {
   dispatch: Dispatch
   handleSubmit: () => void
   intl: IntlShape
+  error?: string | { id: string; values?: Record<string, string> }
+  onProposalConflict?: (conflict: { id: string; values?: Record<string, string> }) => void
 }
 type FormValues = {
   publicationStatus: ProposalPublicationStatus
   trashedReason: string | null | undefined
 }
-const formName = 'proposal-admin-status'
+export const formName = 'proposal-admin-status'
 
-const onSubmit = (values: FormValues, dispatch: Dispatch, props: Props) => {
+export const isInitialModerationDecision = (proposal: RelayProps['proposal']) =>
+  proposal.requiresPriorModeration && proposal.publicationStatus === 'MODERATED' && proposal.moderatedAt === null
+
+const isModerationDecision = (proposal: RelayProps['proposal'], publicationStatus: ProposalPublicationStatus) =>
+  proposal.requiresPriorModeration && ['PUBLISHED', 'TRASHED', 'TRASHED_NOT_VISIBLE'].includes(publicationStatus)
+
+export const validateProposalAdminStatusForm = (values: FormValues, { proposal }: RelayProps) => {
+  const isModerationRefusal =
+    (isInitialModerationDecision(proposal) || proposal.form?.step?.isProposalModerationEnabled) &&
+    (values.publicationStatus === 'TRASHED' || values.publicationStatus === 'TRASHED_NOT_VISIBLE')
+
+  if (isModerationRefusal && !values.trashedReason?.trim()) {
+    return { trashedReason: 'admin.proposal.moderation.reason-required' }
+  }
+
+  return {}
+}
+
+export const onSubmit = async (values: FormValues, dispatch: Dispatch, props: Props) => {
   const input = {
     publicationStatus: values.publicationStatus,
     proposalId: props.proposal.id,
-    trashedReason: values.trashedReason || undefined,
+    trashedReason: values.trashedReason?.trim() || undefined,
+    expectedModeratedAt: isModerationDecision(props.proposal, values.publicationStatus)
+      ? props.proposal.moderatedAt
+      : undefined,
+    expectedUpdatedAt:
+      isModerationDecision(props.proposal, values.publicationStatus) && isInitialModerationDecision(props.proposal)
+        ? props.proposal.updatedAt
+        : undefined,
   }
-  return ChangeProposalPublicationStatusMutation.commit({
-    input,
-    author: props.proposal.author,
-    authorEmail: props.proposal.authorEmail,
-  })
+  try {
+    const response = await ChangeProposalPublicationStatusMutation.commit({
+      input,
+      author: props.proposal.author,
+      authorEmail: props.proposal.authorEmail,
+    })
+    return response
+  } catch (error) {
+    if (error.message === 'admin.proposal.moderation.already-moderated') {
+      const conflict = {
+        id: error.message,
+        values: {
+          administrator: error.extensions?.moderatedBy ?? '',
+          date: props.intl.formatDate(error.extensions?.moderatedAt, {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          }),
+          time: props.intl.formatTime(error.extensions?.moderatedAt, {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }),
+        },
+      }
+      if (props.onProposalConflict) {
+        props.onProposalConflict(conflict)
+
+        return
+      }
+      throw new SubmissionError({
+        _error: conflict,
+      })
+    }
+
+    if (error.message === 'admin.proposal.moderation.updated-since-displayed') {
+      const conflict = { id: error.message }
+      if (props.onProposalConflict) {
+        props.onProposalConflict(conflict)
+
+        return
+      }
+      throw new SubmissionError({ _error: conflict })
+    }
+
+    throw error
+  }
 }
 
 const onDelete = (proposalId: string) =>
@@ -65,6 +135,7 @@ export class ProposalAdminStatusForm extends Component<Props> {
   render() {
     const {
       isSuperAdmin,
+      canChangeStatus = isSuperAdmin,
       proposal,
       pristine,
       invalid,
@@ -76,8 +147,13 @@ export class ProposalAdminStatusForm extends Component<Props> {
       publicationStatus,
       dispatch,
       intl,
+      error,
     } = this.props
     const isAuthor = proposal.author.isViewer
+    const isModerationRefusal =
+      (isInitialModerationDecision(proposal) || proposal.form?.step?.isProposalModerationEnabled) &&
+      (publicationStatus === 'TRASHED' || publicationStatus === 'TRASHED_NOT_VISIBLE')
+    const isPendingModeration = proposal.requiresPriorModeration && publicationStatus === 'MODERATED'
     return (
       <div className="box box-primary container-fluid">
         <div className="box-header">
@@ -112,8 +188,28 @@ export class ProposalAdminStatusForm extends Component<Props> {
               id="publicationStatus"
               name="publicationStatus"
               component={component}
-              disabled={!isSuperAdmin && (publicationStatus === 'DELETED' || publicationStatus === 'UNPUBLISHED')}
+              disabled={
+                (publicationStatus === 'DELETED' && !isSuperAdmin) ||
+                (publicationStatus === 'MODERATED' && !canChangeStatus)
+              }
             >
+              {isInitialModerationDecision(proposal) ? (
+                <ToggleButton
+                  onClick={() => {
+                    dispatch(change(formName, 'trashedReason', proposal.trashedReason))
+                    dispatch(change(formName, 'publicationStatus', 'MODERATED'))
+                  }}
+                  value="MODERATED"
+                >
+                  <FormattedMessage id="admin.proposal.state.to-moderate" />
+                </ToggleButton>
+              ) : (
+                proposal.publicationStatus === 'UNPUBLISHED' && (
+                  <ToggleButton value="UNPUBLISHED">
+                    <FormattedMessage id="admin.fields.proposal.state.choices.unpublished" />
+                  </ToggleButton>
+                )
+              )}
               {isAuthor && (
                 <ToggleButton onClick={() => dispatch(change(formName, 'publicationStatus', 'DRAFT'))} value="DRAFT">
                   <FormattedMessage id="proposal.state.draft" />
@@ -145,11 +241,6 @@ export class ProposalAdminStatusForm extends Component<Props> {
               >
                 <FormattedMessage id="proposal.state.hidden_content" />
               </ToggleButton>
-              {publicationStatus === 'UNPUBLISHED' && (
-                <ToggleButton value="UNPUBLISHED">
-                  <FormattedMessage id="admin.fields.proposal.state.choices.unpublished" />
-                </ToggleButton>
-              )}
               {publicationStatus === 'DELETED' && (
                 <ToggleButton
                   onClick={() => dispatch(change(formName, 'publicationStatus', 'DELETED'))}
@@ -164,23 +255,38 @@ export class ProposalAdminStatusForm extends Component<Props> {
                 <Field
                   id="trashedReason"
                   name="trashedReason"
-                  label="Motif de la modération (facultatif)"
+                  label={
+                    isModerationRefusal ? (
+                      <FormattedMessage id="admin.proposal.moderation.reason-label" />
+                    ) : (
+                      'Motif de la modération (facultatif)'
+                    )
+                  }
+                  required={isModerationRefusal}
                   type="textarea"
                   component={component}
                 />
+                {isModerationRefusal && (
+                  <p>
+                    <FormattedMessage
+                      id="admin.proposal.moderation.reason-public-help"
+                      defaultMessage="Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur."
+                    />
+                  </p>
+                )}
               </div>
             )}
             {proposal.deletedAt && <p>Supprimé le {moment(proposal.deletedAt).format('ll')}</p>}
             <ButtonToolbar className="box-content__toolbar">
               <Button
-                disabled={pristine || invalid || submitting}
+                disabled={pristine || invalid || submitting || isPendingModeration}
                 type="submit"
                 bsStyle="primary"
                 id="proposal-change-state"
               >
                 <FormattedMessage id={submitting ? 'global.loading' : 'global.save'} />
               </Button>
-              {(isSuperAdmin || isAuthor) && !proposal.deletedAt && (
+              {(isSuperAdmin || isAuthor) && !proposal.deletedAt && !isPendingModeration && (
                 <Button
                   bsStyle="danger"
                   onClick={() => {
@@ -204,6 +310,7 @@ export class ProposalAdminStatusForm extends Component<Props> {
                 submitSucceeded={submitSucceeded}
                 submitFailed={submitFailed}
                 submitting={submitting}
+                errorMessage={error}
               />
             </ButtonToolbar>
           </form>
@@ -212,34 +319,51 @@ export class ProposalAdminStatusForm extends Component<Props> {
     )
   }
 }
-const componentIntl = injectIntl(ProposalAdminStatusForm)
-const form = reduxForm({
+export const StatusFormWithRedux = reduxForm({
   enableReinitialize: true,
   form: formName,
-})(componentIntl)
+  validate: validateProposalAdminStatusForm,
+})(ProposalAdminStatusForm)
 
-const mapStateToProps = (state: State, { proposal }: RelayProps) => ({
-  isSuperAdmin: !!(state.user.user && state.user.user.roles.includes('ROLE_SUPER_ADMIN')),
-  onSubmit,
-  initialValues: {
-    publicationStatus: proposal.publicationStatus,
-    trashedReason: proposal.trashedReason,
-  },
-  publicationStatus: formValueSelector(formName)(state, 'publicationStatus'),
-})
+export const mapStateToProps = (state: State, { proposal }: RelayProps) => {
+  const publicationStatus = formValueSelector(formName)(state, 'publicationStatus')
+
+  return {
+    isSuperAdmin: !!(state.user.user && state.user.user.roles.includes('ROLE_SUPER_ADMIN')),
+    canChangeStatus: !!(
+      state.user.user &&
+      (state.user.user.roles.includes('ROLE_ADMIN') || state.user.user.roles.includes('ROLE_SUPER_ADMIN'))
+    ),
+    onSubmit,
+    initialValues: {
+      publicationStatus: proposal.publicationStatus,
+      trashedReason: proposal.trashedReason,
+    },
+    publicationStatus: publicationStatus ?? proposal.publicationStatus,
+  }
+}
 
 // @ts-ignore
-const container = connect(mapStateToProps)(form)
-export default createFragmentContainer(container, {
+export const StatusFormWithConnect = connect(mapStateToProps)(StatusFormWithRedux)
+export const StatusFormWithIntl = injectIntl(StatusFormWithConnect)
+export default createFragmentContainer(StatusFormWithIntl, {
   proposal: graphql`
     fragment ProposalAdminStatusForm_proposal on Proposal {
       id
       publicationStatus
       trashedReason
+      requiresPriorModeration
+      form {
+        step {
+          isProposalModerationEnabled
+        }
+      }
+      moderatedAt
+      updatedAt
       deletedAt
       author {
         id
-        ...on User {
+        ... on User {
           isEmailConfirmed
           isViewer
         }

@@ -47,3 +47,15 @@ function array_map(array $value): array
 }
 
 array_map(value: []);
+
+function doctrineCalls(\Doctrine\Persistence\ObjectManager $manager, \Doctrine\Common\Collections\Collection $collection, object $entity): void
+{
+    $manager->persist($entity);
+    $manager->getRepository(Exporter::class);
+    $manager->remove($entity);
+    $manager->detach($entity);
+    $manager->refresh($entity);
+    $manager->contains($entity);
+    $collection->add($entity);
+    $manager->find(Exporter::class, 'id');
+}

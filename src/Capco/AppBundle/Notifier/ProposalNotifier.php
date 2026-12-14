@@ -5,6 +5,7 @@ namespace Capco\AppBundle\Notifier;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalAnalysis;
+use Capco\AppBundle\Enum\ProposalPublicationStatus;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalAdminUrlResolver;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalUrlResolver;
 use Capco\AppBundle\GraphQL\Resolver\User\UserUrlResolver;
@@ -20,6 +21,8 @@ use Capco\AppBundle\Mailer\Message\Proposal\ProposalAknowledgeCreateMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalAknowledgeUpdateMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalCreateAdminMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalDeleteAdminMessage;
+use Capco\AppBundle\Mailer\Message\Proposal\ProposalModerationPendingAdminMessage;
+use Capco\AppBundle\Mailer\Message\Proposal\ProposalModerationPublicationMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalOfficialAnswerMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalStatusChangeMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalUpdateAdminMessage;
@@ -57,7 +60,37 @@ class ProposalNotifier extends BaseNotifier
     public function onCreate(Proposal $proposal)
     {
         $author = $proposal->getAuthor();
-        if (!$proposal->isDraft() && $proposal->getProposalForm()->isNotifyingOnCreate()) {
+        if ($proposal->requiresPriorModeration()) {
+            if (
+                $author
+                && $author->isEmailConfirmed()
+                && ProposalPublicationStatus::MODERATED === $proposal->getPublicationStatus()
+            ) {
+                $this->mailer->createAndSendMessage(
+                    type: ProposalModerationPendingAdminMessage::class,
+                    element: $proposal,
+                    params: [
+                        'proposalURL' => $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack),
+                        'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
+                        'baseURL' => $this->getBaseUrl(),
+                        'siteName' => $this->getSiteName(),
+                        'siteURL' => $this->getSiteUrl(),
+                        'platformName' => $this->getSiteName(),
+                        'timezone' => $this->siteParams->getValue(key: 'global.timezone'),
+                    ],
+                    recipient: null,
+                    recipientEmail: $this->siteParams->getValue(key: 'admin.mail.notifications.receive_address')
+                );
+            }
+
+            return;
+        }
+
+        if (
+            !$proposal->isWaitingForPriorModeration()
+            && !$proposal->isDraft()
+            && $proposal->getProposalForm()->isNotifyingOnCreate()
+        ) {
             $this->mailer->createAndSendMessage(
                 ProposalCreateAdminMessage::class,
                 $proposal,
@@ -77,7 +110,12 @@ class ProposalNotifier extends BaseNotifier
             );
         }
 
-        if (!$proposal->isDraft() && $proposal->getProposalForm()->isAllowAknowledge() && null !== $author->getEmail()) {
+        if (
+            !$proposal->isWaitingForPriorModeration()
+            && !$proposal->isDraft()
+            && $proposal->getProposalForm()->isAllowAknowledge()
+            && null !== $author->getEmail()
+        ) {
             $stepUrl = $this->urlResolver->getStepUrl($proposal->getStep(), true);
             $confirmationUrl = null;
 
@@ -124,12 +162,17 @@ class ProposalNotifier extends BaseNotifier
         ?User $supervisor = null,
         ?User $decisionMaker = null
     ) {
+        if ($proposal->requiresPriorModeration()) {
+            return;
+        }
+
         if (
             $proposal->getProposalForm()->getNotificationsConfiguration()
             && $proposal
                 ->getProposalForm()
                 ->getNotificationsConfiguration()
                 ->isOnDelete()
+            && !$proposal->isWaitingForPriorModeration()
             && !$proposal->isDraft()
         ) {
             $this->mailer->createAndSendMessage(
@@ -152,10 +195,36 @@ class ProposalNotifier extends BaseNotifier
         $this->notifyAllAnalystsOnDelete($proposal, $supervisor, $decisionMaker);
     }
 
+    public function onModerationPublication(Proposal $proposal): void
+    {
+        $author = $proposal->getAuthor();
+        if (null === $author->getEmail()) {
+            return;
+        }
+
+        $this->mailer->createAndSendMessage(
+            type: ProposalModerationPublicationMessage::class,
+            element: $proposal,
+            params: [
+                'proposalURL' => $this->getModerationPublicationProposalUrl(proposal: $proposal),
+                'baseURL' => $this->getBaseUrl(),
+                'siteName' => $this->getSiteName(),
+                'siteURL' => $this->getSiteUrl(),
+                'platformName' => $this->getSiteName(),
+            ],
+            recipient: $author
+        );
+    }
+
     public function onUpdate(Proposal $proposal, \DateTimeInterface $updateDateTime)
     {
+        if ($proposal->requiresPriorModeration()) {
+            return;
+        }
+
         if (
-            !$proposal->isDraft()
+            !$proposal->isWaitingForPriorModeration()
+            && !$proposal->isDraft()
             && $proposal
                 ->getProposalForm()
                 ->getNotificationsConfiguration()
@@ -178,7 +247,11 @@ class ProposalNotifier extends BaseNotifier
             );
         }
 
-        if (!$proposal->isDraft() && $proposal->getProposalForm()->isAllowAknowledge()) {
+        if (
+            !$proposal->isWaitingForPriorModeration()
+            && !$proposal->isDraft()
+            && $proposal->getProposalForm()->isAllowAknowledge()
+        ) {
             $stepUrl = $this->urlResolver->getStepUrl($proposal->getStep(), true);
             $confirmationUrl = '';
             if (!$proposal->getAuthor()->isEmailConfirmed()) {
@@ -372,6 +445,19 @@ class ProposalNotifier extends BaseNotifier
                 $analyst
             );
         }
+    }
+
+    private function getModerationPublicationProposalUrl(Proposal $proposal): string
+    {
+        $proposalUrl = $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack);
+
+        if ($proposal->getAuthor() instanceof User) {
+            return $proposalUrl;
+        }
+
+        $separator = str_contains(haystack: $proposalUrl, needle: '?') ? '&' : '?';
+
+        return sprintf('%s%stoken=%s', $proposalUrl, $separator, $proposal->getEmailToken());
     }
 
     private function notifyAllAnalystsOnDelete(

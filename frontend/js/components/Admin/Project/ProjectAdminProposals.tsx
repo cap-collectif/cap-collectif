@@ -63,6 +63,7 @@ import AnalysisFilterTheme from '~/components/Analysis/AnalysisFilter/AnalysisFi
 import AnalysisProposal from '~/components/Analysis/AnalysisProposal/AnalysisProposal'
 import ImportButton from '~/components/Admin/Project/ImportButton/ImportButton'
 import ModalDeleteProposal from '~/components/Admin/Project/ModalDeleteProposal/ModalDeleteProposal'
+import { storeProposalModerationConflict } from '~/utils/proposalModerationConflict'
 // @ts-ignore
 import type { AnalysisProposal_proposal } from '~relay/AnalysisProposal_proposal.graphql'
 import useLoadingMachine from '~/utils/hooks/useLoadingMachine'
@@ -100,6 +101,13 @@ type HeaderProps = {
   readonly project: ProjectAdminProposals_project
   readonly themes: ProjectAdminProposals_themes
 }
+
+const hasPriorModerationStep = (project: ProjectAdminProposals_project): boolean =>
+  project.steps.some(step => {
+    const collectStep = step as typeof step & { readonly isProposalModerationEnabled?: boolean }
+
+    return step.__typename === 'CollectStep' && collectStep.isProposalModerationEnabled === true
+  })
 
 const displayToastsAfterStepAssignation = (
   stepsAdded: Uuid[],
@@ -867,6 +875,7 @@ export const ProjectAdminProposals = ({
 }: Props) => {
   const { parameters, dispatch } = useProjectAdminProposalsContext()
   const intl = useIntl()
+  const canModerateProposals = hasPriorModerationStep(project)
   const paperVotesEnabled = useFeatureFlag('paper_vote')
   const history = useHistory()
   const hasProposals = project.proposals?.totalCount > 0
@@ -946,6 +955,7 @@ export const ProjectAdminProposals = ({
   }, [loadAll, loading, relay, isToasting])
   const isInteractive =
     parameters.filters.state !== 'ALL' && !STATE_RESTRICTED.includes(parameters.filters.state) && !hasNoResultWithFilter
+  const emptyWording = getWordingEmpty(hasSelectedFilters, parameters.filters)
   return (
     <PickableList.Provider>
       <AnalysisPickableListContainer>
@@ -1079,6 +1089,16 @@ export const ProjectAdminProposals = ({
                   },
                 )}
               </InlineSelect.Choice>
+              {canModerateProposals && (
+                <InlineSelect.Choice value="TO_MODERATE">
+                  {intl.formatMessage(
+                    {
+                      id: 'admin.proposal.state.to-moderate',
+                    },
+                  )}{' '}
+                  ({project.proposalsToModerate?.totalCount})
+                </InlineSelect.Choice>
+              )}
               <InlineSelect.Choice value="DRAFT">
                 {intl.formatMessage(
                   {
@@ -1177,7 +1197,7 @@ export const ProjectAdminProposals = ({
                 })
             ) : (
               <AnalysisNoProposal state={hasSelectedFilters ? 'CONTRIBUTION' : parameters.filters.state}>
-                <FormattedMessage id={getWordingEmpty(hasSelectedFilters, parameters.filters)} tagName="p" />
+                {emptyWording && <FormattedMessage id={emptyWording} tagName="p" />}
               </AnalysisNoProposal>
             )}
           </PickableList.Body>
@@ -1190,6 +1210,10 @@ export const ProjectAdminProposals = ({
             show={!!proposalModalDelete}
             onClose={() => setProposalModalDelete(null)}
             parametersConnection={parameters}
+            onModerationConflict={(proposalAdminUrl, conflict) => {
+              storeProposalModerationConflict(proposalAdminUrl, conflict)
+              window.location.assign(proposalAdminUrl)
+            }}
           />
         )}
       </AnalysisPickableListContainer>
@@ -1243,6 +1267,7 @@ const container = createPaginationContainer(
           title
           label
           ... on CollectStep {
+            isProposalModerationEnabled
             votable
             votesRanking
             statuses {
@@ -1367,6 +1392,9 @@ const container = createPaginationContainer(
           totalCount
         }
         proposalsDraft: proposals(state: DRAFT) {
+          totalCount
+        }
+        proposalsToModerate: proposals(state: TO_MODERATE) {
           totalCount
         }
         proposalsTrashed: proposals(state: TRASHED) {

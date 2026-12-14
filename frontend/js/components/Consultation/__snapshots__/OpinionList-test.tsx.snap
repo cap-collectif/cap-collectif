@@ -463,6 +463,20 @@ exports[`<OpinionList /> renders correcty when not contribuable 1`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -1260,7 +1274,7 @@ exports[`<OpinionList /> renders correcty when not contribuable 1`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -1480,6 +1494,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -2014,6 +2031,20 @@ exports[`<OpinionList /> renders correcty with pagination disabled 1`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -2811,7 +2842,7 @@ exports[`<OpinionList /> renders correcty with pagination disabled 1`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -3031,6 +3062,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -3565,6 +3599,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 1`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -4362,7 +4410,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 1`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -4582,6 +4630,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -5116,6 +5167,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 2`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -5913,7 +5978,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 2`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -6133,6 +6198,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -6667,6 +6735,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 3`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -7464,7 +7546,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 3`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -7684,6 +7766,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -8218,6 +8303,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 4`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -9015,7 +9114,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 4`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -9235,6 +9334,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -9769,6 +9871,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 5`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -10566,7 +10682,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 5`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -10786,6 +10902,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -11320,6 +11439,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 6`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -12117,7 +12250,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 6`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -12337,6 +12470,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {
@@ -12871,6 +13007,20 @@ exports[`<OpinionList /> renders correcty with pagination enabled 7`] = `
                                                   "name": "publishableUntil",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "abstractKey": null,
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "publicationStatus",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Proposal",
+                                                },
                                               ],
                                               "type": "Publishable",
                                             },
@@ -13668,7 +13818,7 @@ exports[`<OpinionList /> renders correcty with pagination enabled 7`] = `
               ],
             },
             "params": Object {
-              "cacheID": "64f61683d125f606ab9019bf0a4f445b",
+              "cacheID": "9c8ed9e220946e0ea67e9594d874604b",
               "id": null,
               "metadata": Object {},
               "name": "OpinionListQuery",
@@ -13888,6 +14038,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UserAvatar_user on Node {

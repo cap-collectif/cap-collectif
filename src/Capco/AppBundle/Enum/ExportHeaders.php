@@ -73,6 +73,8 @@ class ExportHeaders
     public const EXPORT_PROPOSAL_UNDRAFT_AT = 'export_proposal_undraft_at';
     public const EXPORT_PROPOSAL_TRASHED_AT = 'export_proposal_trashed_at';
     public const EXPORT_PROPOSAL_TRASHED_REASON = 'export_proposal_trashed_reason';
+    public const EXPORT_PROPOSAL_MODERATED_BY = 'export_proposal_moderated_by';
+    public const EXPORT_PROPOSAL_MODERATED_AT = 'export_proposal_moderated_at';
     public const EXPORT_PROPOSAL_AUTHOR_USERNAME = 'export_proposal_author_username';
     public const EXPORT_PROPOSAL_AUTHOR_IS_EMAIL_CONFIRMED = 'export_proposal_author_is_email_confirmed';
     public const EXPORT_PROPOSAL_AUTHOR_EMAIL = 'export_proposal_author_email';
@@ -265,6 +267,7 @@ class ExportHeaders
     public const EXPORT_PROPOSAL_PUBLICATION_STATUS_ARCHIVED = 'export_proposal_publication_status_archived';
     public const EXPORT_PROPOSAL_PUBLICATION_STATUS_TRASHED_NOT_VISIBLE = 'export_proposal_publication_status_trashed_not_visible';
     public const EXPORT_PROPOSAL_PUBLICATION_STATUS_UNPUBLISHED = 'export_proposal_publication_status_unpublished';
+    public const EXPORT_PROPOSAL_PUBLICATION_STATUS_MODERATED = 'export_proposal_publication_status_moderated';
     public const EXPORT_PROPOSAL_PUBLICATION_STATUS_DRAFT = 'export_proposal_publication_status_draft';
     public const EXPORT_PROPOSAL_PUBLICATION_STATUS_DELETED = 'export_proposal_publication_status_deleted';
     public const EXPORT_PROPOSAL_PUBLICATION_STATUSES = [
@@ -273,6 +276,7 @@ class ExportHeaders
         ProposalPublicationStatus::ARCHIVED => self::EXPORT_PROPOSAL_PUBLICATION_STATUS_ARCHIVED,
         ProposalPublicationStatus::TRASHED_NOT_VISIBLE => self::EXPORT_PROPOSAL_PUBLICATION_STATUS_TRASHED_NOT_VISIBLE,
         ProposalPublicationStatus::UNPUBLISHED => self::EXPORT_PROPOSAL_PUBLICATION_STATUS_UNPUBLISHED,
+        ProposalPublicationStatus::MODERATED => self::EXPORT_PROPOSAL_PUBLICATION_STATUS_MODERATED,
         ProposalPublicationStatus::DRAFT => self::EXPORT_PROPOSAL_PUBLICATION_STATUS_DRAFT,
         ProposalPublicationStatus::DELETED => self::EXPORT_PROPOSAL_PUBLICATION_STATUS_DELETED,
     ];

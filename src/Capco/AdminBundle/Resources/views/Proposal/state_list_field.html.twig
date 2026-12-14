@@ -7,6 +7,8 @@
                 <span class="label label-danger">{{ 'global.deleted'|trans }}</span>
             {% elseif value == constant('Capco\\AppBundle\\Enum\\ProposalPublicationStatus::UNPUBLISHED') %}
                 <span class="label label-default">{{ 'admin.fields.proposal.state.choices.unpublished'|trans }}</span>
+            {% elseif value == constant('Capco\\AppBundle\\Enum\\ProposalPublicationStatus::MODERATED') %}
+                <span class="label label-default">{{ 'admin.proposal.state.to-moderate'|trans }}</span>
             {% elseif value == constant('Capco\\AppBundle\\Enum\\ProposalPublicationStatus::DRAFT') %}
                 <span class="label label-info">{{ 'proposal.state.draft'|trans }}</span>
             {% elseif value == constant('Capco\\AppBundle\\Enum\\ProposalPublicationStatus::PUBLISHED') %}

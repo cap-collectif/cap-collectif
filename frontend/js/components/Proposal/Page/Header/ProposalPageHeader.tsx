@@ -28,6 +28,7 @@ import { getBaseLocale, getBaseUrlFromStepUrl } from '~/utils/router'
 import ModalProposalIllustration from '~/components/Proposal/Page/Header/ModalProposalIllustration'
 import Image from '~ui/Primitives/Image'
 import useIsMobile from '@shared/hooks/useIsMobile'
+import DefaultImage from '~/components/Ui/Medias/DefaultImage'
 
 type Props = {
   title: string | null | undefined
@@ -290,6 +291,7 @@ export const ProposalPageHeader = ({
   triggerRequirementsModal,
 }: Props) => {
   const isMobile = useIsMobile()
+  const isTrashedContentHidden = proposal?.trashed && proposal?.trashedStatus === 'INVISIBLE'
   const date = proposal?.publishedAt ? proposal?.publishedAt : proposal?.createdAt
   const icon = shouldDisplayPictures ? proposal?.category?.icon : null
   const color = shouldDisplayPictures ? proposal?.category?.color || '#1E88E5' : '#C4C4C4'
@@ -370,7 +372,7 @@ export const ProposalPageHeader = ({
             platformLocale={platformLocale}
           />
           <div>
-            {hasAnalysingButton && (
+            {!isTrashedContentHidden && hasAnalysingButton && (
               <button type="button" id="side-analysis-open-button" onClick={onAnalysisClick}>
                 <Icon name={CapUIIcon.PieChart} size={CapUIIconSize.Sm} color="primary.base" />
                 {intl.formatMessage({
@@ -378,7 +380,8 @@ export const ProposalPageHeader = ({
                 })}
               </button>
             )}
-            {proposal?.form?.usingIllustration &&
+            {!isTrashedContentHidden &&
+              proposal?.form?.usingIllustration &&
               proposal.author.isViewer &&
               proposal.form.step &&
               proposal.form.step.state === 'CLOSED' && (
@@ -405,7 +408,13 @@ export const ProposalPageHeader = ({
               )}
           </div>
         </HeaderActions>
-        {proposal?.media?.url || proposal?.category?.categoryImage?.image?.url ? (
+        {isTrashedContentHidden ? (
+          <div className="default-header">
+            <DefaultImage>
+              <span />
+            </DefaultImage>
+          </div>
+        ) : proposal?.media?.url || proposal?.category?.categoryImage?.image?.url ? (
           <Cover src={proposal?.media?.url || proposal?.category?.categoryImage?.image?.url} alt="" loading="eager" />
         ) : (
           <div className="default-header">
@@ -423,17 +432,25 @@ export const ProposalPageHeader = ({
           </div>
         )}
         <Informations>
-          <h1>{proposal?.title}</h1>
+          {!isTrashedContentHidden && <h1>{proposal?.title}</h1>}
           <Skeleton placeholder={<AvatarPlaceholder />} isLoaded={proposal !== null}>
             <Flex direction="row">
-              <UserAvatar
-                user={proposal?.author}
-                aria-describedby="proposal_author"
-                role="img"
-                aria-label={intl.formatMessage({ id: 'global.project_carrier' })}
-              />
+              {!isTrashedContentHidden && (
+                <UserAvatar
+                  user={proposal?.author}
+                  aria-describedby="proposal_author"
+                  role="img"
+                  aria-label={intl.formatMessage({ id: 'global.project_carrier' })}
+                />
+              )}
               <About>
-                <div id="proposal_author">{getProposalAuthorDisplayName(proposal?.author)}</div>
+                <div id="proposal_author">
+                  {isTrashedContentHidden && !proposal?.author?.username ? (
+                    <FormattedMessage id="global.anonymous" />
+                  ) : (
+                    getProposalAuthorDisplayName(proposal?.author)
+                  )}
+                </div>
                 <div>
                   {createdDate}
                   {modified && (
@@ -447,12 +464,14 @@ export const ProposalPageHeader = ({
             </Flex>
           </Skeleton>
         </Informations>
-        <ProposalPageHeaderButtons
-          proposal={proposal}
-          step={step}
-          viewer={viewer}
-          triggerRequirementsModal={triggerRequirementsModal}
-        />
+        {!isTrashedContentHidden && (
+          <ProposalPageHeaderButtons
+            proposal={proposal}
+            step={step}
+            viewer={viewer}
+            triggerRequirementsModal={triggerRequirementsModal}
+          />
+        )}
       </div>
     </Header>
   )
@@ -486,6 +505,8 @@ export default createFragmentContainer(container, {
       emailToken: { type: "String" }
     ) {
       id
+      trashed
+      trashedStatus
       ...TrashedMessage_contribution
       ...UnpublishedLabel_publishable
       ...ProposalPageHeaderButtons_proposal

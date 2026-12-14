@@ -108,6 +108,8 @@ const commit = ({ variables, stepId, wasDraft }: CommitOptions): Promise<ChangeP
         )
       }
 
+      if (proposal.getValue('publicationStatus') !== 'PUBLISHED') return
+
       const connectionPattern = `client:${stepId}:__ProposalsList_proposals_connection`
       const source = environment.getStore().getSource()
 

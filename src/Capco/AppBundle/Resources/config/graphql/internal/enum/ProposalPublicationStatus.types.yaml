@@ -21,6 +21,9 @@ ProposalPublicationStatus:
             UNPUBLISHED:
                 value: !php/const Capco\AppBundle\Enum\ProposalPublicationStatus::UNPUBLISHED
                 description: 'Visible by author only.'
+            MODERATED:
+                value: !php/const Capco\AppBundle\Enum\ProposalPublicationStatus::MODERATED
+                description: 'Awaiting prior moderation.'
             ARCHIVED:
                 value: !php/const Capco\AppBundle\Enum\ProposalPublicationStatus::ARCHIVED
                 description: 'Proposal archived.'

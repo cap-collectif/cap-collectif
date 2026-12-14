@@ -1,5 +1,7 @@
 /* eslint-env jest */
 import { shallow } from 'enzyme'
+import { IntlProvider } from 'react-intl'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { $fragmentRefs, $refType } from '~/mocks'
 import { prepareProposalBackNavigation, ProposalPageHeader } from './ProposalPageHeader'
 
@@ -218,5 +220,43 @@ describe('<ProposalPageHeader />', () => {
   it('uses the interpellation wording for the back link', () => {
     const wrapper = shallow(<ProposalPageHeader proposal={interpellation} step={null} viewer={null} {...props} />)
     expect(wrapper.find('BackUrl').prop('tradKeyToBack')).toBe('interpellation.back')
+  })
+
+  it('shows the author name without a profile link for an invisible trashed proposal', () => {
+    const wrapper = shallow(
+      <ProposalPageHeader
+        proposal={{ ...proposal, trashed: true, trashedStatus: 'INVISIBLE' } as any}
+        step={null}
+        viewer={null}
+        {...props}
+      />,
+    )
+
+    expect(wrapper.find('h1')).toHaveLength(0)
+    expect(wrapper.find('UserAvatar')).toHaveLength(0)
+    expect(wrapper.find('Cover')).toHaveLength(0)
+    expect(wrapper.find({ id: 'proposal_author' }).text()).toBe('userAdmin')
+    expect(wrapper.find({ id: 'proposal_author' }).find('a')).toHaveLength(0)
+    expect(wrapper.find('FormattedDate')).toHaveLength(1)
+  })
+
+  it.each([null, { username: '' }])('translates the anonymous fallback when a hidden proposal has no username', author => {
+    const wrapper = shallow(
+      <ProposalPageHeader
+        proposal={{ ...proposal, author, trashed: true, trashedStatus: 'INVISIBLE' } as any}
+        step={null}
+        viewer={null}
+        {...props}
+      />,
+    )
+    const fallback = wrapper.find({ id: 'proposal_author' }).find('FormattedMessage')
+    expect(fallback.prop('id')).toBe('global.anonymous')
+    expect(
+      renderToStaticMarkup(
+        <IntlProvider locale="en" messages={{ 'global.anonymous': 'Anonymous' }}>
+          {fallback.getElement()}
+        </IntlProvider>,
+      ),
+    ).toContain('Anonymous')
   })
 })

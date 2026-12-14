@@ -222,82 +222,103 @@ class GlobalIdResolver
             $user = $userOrAnon;
         }
 
-        if ($user && $user->isAdmin()) {
-            // If user is an admin, we allow to retrieve softdeleted nodes
-            if ($this->entityManager->getFilters()->isEnabled('softdeleted')) {
-                $this->entityManager->getFilters()->disable('softdeleted');
+        $filters = $this->entityManager->getFilters();
+        $softDeletedWasEnabled = $user && $user->isAdmin() && $filters->isEnabled(name: 'softdeleted');
+        $completionWasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
+
+        try {
+            if ($softDeletedWasEnabled) {
+                $filters->disable(name: 'softdeleted');
             }
-        }
-
-        if ($this->entityManager->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->entityManager->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
-        }
-
-        $decodeGlobalIds = [];
-        foreach ($uuidOrGlobalIds as $uuidOrGlobalId) {
-            // We try to decode the global id
-            $decodeGlobalIds[] = self::getDecodedId($uuidOrGlobalId);
-        }
-        $uuids = [];
-        foreach ($decodeGlobalIds as $decodeGlobalId) {
-            if (\is_array($decodeGlobalId)) {
-                // Good news, it's a GraphQL Global id !
-                $uuids[] = $decodeGlobalId['id'];
+            if ($completionWasEnabled) {
+                $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
-        }
-        if (!empty($uuids)) {
-            $node = null;
 
-            switch ($type) {
-                case 'Proposal':
-                    $node = $this->container->get(ProposalRepository::class)->findById($uuids);
-
-                    break;
-
-                case 'User':
-                    $node = $this->container->get(UserRepository::class)->findById($uuids);
-
-                    break;
-
-                default:
-                    break;
+            $decodeGlobalIds = [];
+            foreach ($uuidOrGlobalIds as $uuidOrGlobalId) {
+                // We try to decode the global id
+                $decodeGlobalIds[] = self::getDecodedId(uuidOrGlobalId: $uuidOrGlobalId);
             }
+            $uuids = [];
+            foreach ($decodeGlobalIds as $decodeGlobalId) {
+                if (\is_array(value: $decodeGlobalId)) {
+                    if ($type !== $decodeGlobalId['type']) {
+                        return null;
+                    }
+                    $uuids[] = $decodeGlobalId['id'];
+                }
+            }
+            if (!empty($uuids)) {
+                if (\count(value: $uuids) !== \count(value: $uuidOrGlobalIds)) {
+                    return null;
+                }
+                $node = null;
+
+                switch ($type) {
+                    case 'Proposal':
+                        $node = $this->container->get(id: ProposalRepository::class)->findById($uuids);
+
+                        break;
+
+                    case 'User':
+                        $node = $this->container->get(id: UserRepository::class)->findById($uuids);
+
+                        break;
+
+                    default:
+                        break;
+                }
+                if (!$node) {
+                    $error = 'Could not resolve node with globalIds ' . var_export(value: $uuids, return: true);
+                    $this->logger->warning(message: $error);
+
+                    return null;
+                }
+
+                if (\count(value: $node) !== \count(value: array_unique(array: $uuids))) {
+                    return null;
+                }
+
+                foreach ($node as $item) {
+                    if (!$this->viewerCanSee(node: $item, user: $user, skipVerification: $skipVerification, participant: null, context: $context)) {
+                        return null;
+                    }
+                }
+
+                return $node;
+            }
+            $uuids = $decodeGlobalIds;
+            $node = match ($type) {
+                'Proposal' => $this->container->get(id: ProposalRepository::class)->findById($uuids),
+                'User' => $this->container->get(id: UserRepository::class)->findById($uuids),
+                default => null,
+            };
+
             if (!$node) {
-                $error = 'Could not resolve node with globalIds ' . var_export($uuids, true);
+                $error = 'Could not resolve node with uuids ' . var_export(value: $uuids, return: true);
                 $this->logger->warning($error);
 
                 return null;
             }
-
-            $viewerCanSee = true;
-            foreach ($node as $item) {
-                $viewerCanSee = $this->viewerCanSee($item, $user, $skipVerification, null, $context);
+            if (\count(value: $node) !== \count(value: array_unique(array: $uuids))) {
+                return null;
             }
 
-            return $viewerCanSee ? $node : null;
-        }
-        $uuids = $decodeGlobalIds;
-        $node = $this->container->get(ProposalRepository::class)->findById($uuids);
-        if (!$node) {
-            $node = $this->container->get(UserRepository::class)->findById($uuids);
-        }
+            foreach ($node as $item) {
+                if (!$this->viewerCanSee(node: $item, user: $user, skipVerification: $skipVerification, participant: null, context: $context)) {
+                    return null;
+                }
+            }
 
-        if (!$this->entityManager->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->entityManager->getFilters()->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+            return $node;
+        } finally {
+            if ($completionWasEnabled) {
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
+            }
+            if ($softDeletedWasEnabled) {
+                $filters->enable(name: 'softdeleted');
+            }
         }
-
-        if (!$node) {
-            $error = 'Could not resolve node with uuids ' . var_export($uuids, true);
-            $this->logger->warning($error);
-
-            return null;
-        }
-        $viewerCanSee = true;
-        foreach ($node as $item) {
-            $viewerCanSee = $this->viewerCanSee($item, $user, $skipVerification, null, $context);
-        }
-
-        return $viewerCanSee ? $node : null;
     }
 
     public static function getDecodedId(string $uuidOrGlobalId, bool $returnId = false)

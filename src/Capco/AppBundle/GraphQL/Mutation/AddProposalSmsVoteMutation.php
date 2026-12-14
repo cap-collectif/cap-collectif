@@ -10,6 +10,7 @@ use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\ProposalStepInterface;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Enum\ContributionCompletionStatus;
+use Capco\AppBundle\Enum\ProposalPublicationStatus;
 use Capco\AppBundle\Exception\ContributorAlreadyUsedPhoneException;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Capco\AppBundle\GraphQL\ConnectionBuilder;
@@ -84,6 +85,9 @@ class AddProposalSmsVoteMutation implements MutationInterface
 
         if (!$proposal) {
             throw new UserError('Unknown proposal with id: ' . $proposalId);
+        }
+        if (ProposalPublicationStatus::PUBLISHED !== $proposal->getPublicationStatus()) {
+            throw new UserError(message: 'proposal.vote.not-published');
         }
         if (!$step) {
             throw new UserError('Unknown step with id: ' . $stepId);

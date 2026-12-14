@@ -40,6 +40,19 @@ describe('proposal deletion failure', () => {
     expect(state.isDeleting).toBe(false)
     expect(commit).toHaveBeenCalledTimes(2)
   })
+
+  it('forwards the e-mail token for an anonymous author', async () => {
+    const dispatch = jest.fn()
+    const intl = { ...intlMock, formatMessage: ({ id }) => id }
+    const commit = DeleteProposalMutation.commit as jest.MockedFunction<typeof DeleteProposalMutation.commit>
+    commit.mockResolvedValue({ deleteProposal: null } as never)
+
+    await deleteProposal('proposal-id', dispatch, intl, false, 'email-token')
+
+    expect(commit).toHaveBeenCalledWith({
+      input: expect.objectContaining({ proposalId: 'proposal-id', emailToken: 'email-token' }),
+    })
+  })
 })
 
 describe('getDeleteProposalSuccessTranslationKey', () => {

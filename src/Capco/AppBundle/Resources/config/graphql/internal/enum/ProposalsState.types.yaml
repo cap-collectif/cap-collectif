@@ -18,3 +18,6 @@ ProposalsState:
             ARCHIVED:
                 value: !php/const Capco\AppBundle\Enum\ProposalsState::ARCHIVED
                 description: 'Show only archived proposals'
+            TO_MODERATE:
+                value: !php/const Capco\AppBundle\Enum\ProposalsState::TO_MODERATE
+                description: 'Show only proposals awaiting prior moderation'

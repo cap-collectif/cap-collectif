@@ -104,7 +104,7 @@ describe('mutations.assignAnalystsToProposals', () => {
       AssignAnalystsToProposalsMutation,
       {
         input: {
-          proposalIds: ['UG9ycG9zYWw6cHJvcG9zYWwxMTA=', 'UG9ycG9zYWw6cHJvcG9zYWwxMDk='],
+          proposalIds: [toGlobalId('Proposal', 'proposal110'), toGlobalId('Proposal', 'proposal109')],
           analystIds: ['VXNlcjp1c2VyNg=='],
         },
       },
@@ -119,7 +119,7 @@ describe('mutations.assignAnalystsToProposals', () => {
       AssignAnalystsToProposalsMutation,
       {
         input: {
-          proposalIds: ['UG9ycG9zYWw6cHJvcG9zYWwxMTA=', 'UG9ycG9zYWw6cHJvcG9zYWwxMDk='],
+          proposalIds: [toGlobalId('Proposal', 'proposal110'), toGlobalId('Proposal', 'proposal109')],
           analystIds: ['VXNlcjp1c2VyNg=='],
         },
       },

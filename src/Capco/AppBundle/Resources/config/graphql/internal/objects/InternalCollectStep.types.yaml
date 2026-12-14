@@ -45,6 +45,11 @@ InternalCollectStep:
             proposals:
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Step\\CollectStepProposalResolver", value, args, getUser(), serv("request_stack"))'
             viewerProposalsUnpublished:
+                args:
+                    participantToken:
+                        type: 'String'
+                    emailToken:
+                        type: 'String'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\CollectStep\\CollectStepViewerProposalsUnpublishedResolver", value, args, getUser())'
             mainView:
                 type: 'MainView!'
@@ -66,6 +71,13 @@ InternalCollectStep:
             isVocalContributionEnabled:
                 type: 'Boolean!'
                 description: 'Whether or not vocal contributions are enabled.'
+            isProposalModerationEnabled:
+                type: 'Boolean!'
+                description: 'Whether proposals are moderated before publication.'
+            viewerCanChangePriorModeration:
+                type: 'Boolean!'
+                description: 'Whether the viewer can change prior proposal moderation.'
+                resolve: '@=service("Capco\\AppBundle\\GraphQL\\Mutation\\UpdateCollectStepMutation").canChangePriorModeration(value)'
             actionButtonLabel:
                 type: 'ActionButtonLabel!'
                 description: 'Represents an action button label'

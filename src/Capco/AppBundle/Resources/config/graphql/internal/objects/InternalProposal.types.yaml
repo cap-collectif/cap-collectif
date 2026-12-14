@@ -98,6 +98,19 @@ InternalProposal:
                 type: 'InternalUser'
                 description: 'The update user.'
                 resolve: '@=value.getUpdateAuthor()'
+            moderatedBy:
+                type: 'InternalUser'
+                description: 'The administrator who last moderated this proposal.'
+            moderatedAt:
+                type: 'DateTime'
+                description: 'The date of the last moderation decision.'
+            viewerCanChangeStatus:
+                type: 'Boolean!'
+                description: 'Whether the viewer can change this proposal status.'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Proposal\\ProposalViewerCanChangeStatusResolver", value)'
+            requiresPriorModeration:
+                type: 'Boolean!'
+                description: 'Whether this proposal requires a moderation decision before publication.'
             lastStatus:
                 type: 'ProposalStepStatus'
                 description: 'The status of the last step (by position) where the proposal has one, otherwise its collect status.'

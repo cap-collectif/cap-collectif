@@ -36,6 +36,7 @@ import ConsentPrivacyPolicyRequirementModal from './ConsentPrivacyPolicyRequirem
 import moment from 'moment'
 import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import { buildToastUrl } from './utils/buildToastUrl'
+import { getProposalSuccessMessage } from './utils/getProposalSuccessMessage'
 import UsernameRequirementModal from './UsernameRequirementModal'
 import MediaRequirementModal from './MediaRequirementModal'
 import { ensureGlobalId } from '@shared/utils/fromGlobalId'
@@ -158,6 +159,10 @@ export const QUERY = graphql`
         url
         requirementsUrl
         completionStatus
+        publicationStatus
+        form {
+          objectType
+        }
       }
     }
     siteImage(keyname: "image.logo") {
@@ -209,6 +214,7 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
 
   const viewer = query?.viewer ?? null
   const participant = query?.participant ?? null
+  const [validatedSuccessMessage, setSuccessMessage] = React.useState<string | null>(null)
   const [username, setUsername] = React.useState(participant?.username || viewer?.username)
 
   const intl = useIntl()
@@ -217,6 +223,12 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
 
   const logo = siteImage?.media ?? null
   const giveUpUrl = step?.url ?? ''
+  const successMessage =
+    validatedSuccessMessage ??
+    getProposalSuccessMessage(
+      contribution?.__typename === 'Proposal' ? contribution : null,
+      'your-participation-is-confirmed',
+    )
   const contributionTypeName = contribution?.__typename as string
   const contributionUrl =
     contribution?.__typename === 'Proposal' && contribution.url ? contribution.url : step?.url ?? '/'
@@ -400,6 +412,8 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
         ),
         contributionId: contributionGlobalId,
         contributionTypeName,
+        successMessage,
+        setSuccessMessage,
         returnUrl,
         captchaError,
         setCaptchaError,

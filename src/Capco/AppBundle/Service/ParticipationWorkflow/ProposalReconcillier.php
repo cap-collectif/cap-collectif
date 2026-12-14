@@ -14,11 +14,13 @@ class ProposalReconcillier extends ContributionsReconcilier
         parent::__construct($em);
     }
 
-    public function reconcile(Participant $participant, ContributorInterface $contributorTarget): void
+    /** @return list<string> */
+    public function reconcile(Participant $participant, ContributorInterface $contributorTarget): array
     {
         $this->disableCompletionStatusFilter();
 
         $proposals = $participant->getProposals()->toArray();
+        $transferredProposalIds = [];
 
         foreach ($proposals as $proposal) {
             $step = $proposal->getProposalForm()->getStep();
@@ -32,6 +34,7 @@ class ProposalReconcillier extends ContributionsReconcilier
             }
 
             $this->reconcileContributor($proposal, $contributorTarget);
+            $transferredProposalIds[] = $proposal->getId();
 
             foreach ($proposal->getResponses() as $response) {
                 $response->setContributor($contributorTarget);
@@ -39,5 +42,7 @@ class ProposalReconcillier extends ContributionsReconcilier
         }
 
         SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
+
+        return $transferredProposalIds;
     }
 }

@@ -140,6 +140,7 @@ export const getInitialValues = (
     },
     isCollectByEmailEnabled: step?.isCollectByEmailEnabled,
     isVocalContributionEnabled: step?.isVocalContributionEnabled ?? false,
+    isProposalModerationEnabled: step?.isProposalModerationEnabled ?? false,
     cover: step?.cover
       ? { id: step.cover.id, name: step.cover.name, size: step.cover.size, type: step.cover.type, url: step.cover.url }
       : null,
@@ -239,6 +240,7 @@ export const getCollectStepInput = (
     private: formValues.stepVisibilityType?.labels[0] === StepVisibilityTypeEnum.RESTRICTED,
     isCollectByEmailEnabled: formValues.isCollectByEmailEnabled ?? false,
     isVocalContributionEnabled: formValues.isVocalContributionEnabled,
+    isProposalModerationEnabled: formValues.isProposalModerationEnabled ?? false,
     preventProposalEdit: formValues.preventProposalEdit ?? false,
     preventProposalDelete: formValues.preventProposalDelete ?? false,
     cover: (formValues.cover as any)?.id ?? null,

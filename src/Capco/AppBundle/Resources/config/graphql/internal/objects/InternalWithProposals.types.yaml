@@ -41,6 +41,9 @@ InternalWithProposals:
                         type: 'Boolean'
                         description: '(ROLE_SUPER_ADMIN only) Select also unpublished proposals.'
                         defaultValue: false
+                    excludePendingModeration:
+                        type: 'Boolean'
+                        description: 'Exclude proposals pending prior moderation while retaining other unpublished proposals.'
                     progressStatus:
                         type: 'ProposalProgressState'
                         description: 'The global progress status of the proposal.'
@@ -64,7 +67,11 @@ InternalWithProposals:
                         type: 'GeoBoundingBox'
                         description: 'Filter proposals by a given geo bounding box'
             viewerProposalsUnpublished:
-                access: "@=hasRole('ROLE_USER')"
                 type: 'InternalProposalConnection'
                 argsBuilder: 'Relay::ForwardConnection'
+                args:
+                    participantToken:
+                        type: 'String'
+                    emailToken:
+                        type: 'String'
                 description: 'The viewer unpublished proposals (only visible by viewer).'

@@ -27,6 +27,10 @@ class QueryProposalFromSlugResolver implements QueryInterface
 
         $participant = $viewer ? null : $this->getParticipant($args);
         $participantCanSeeProposal = $participant && $proposal->getParticipant() === $participant;
+        $emailToken = $args->offsetGet(offset: 'emailToken');
+        $emailTokenCanSeeProposal = !$viewer
+            && \is_string(value: $emailToken)
+            && $proposal->canViewPendingModerationWithEmailToken(token: $emailToken);
 
         if (
             $proposal->isDraft()
@@ -36,7 +40,7 @@ class QueryProposalFromSlugResolver implements QueryInterface
             return null;
         }
 
-        if (!$proposal->viewerCanSee($viewer) && !$participantCanSeeProposal) {
+        if (!$proposal->viewerCanSee(viewer: $viewer) && !$participantCanSeeProposal && !$emailTokenCanSeeProposal) {
             return null;
         }
 

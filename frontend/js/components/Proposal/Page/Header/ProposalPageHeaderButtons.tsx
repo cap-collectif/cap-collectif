@@ -98,6 +98,7 @@ export const ProposalPageHeaderButtons = ({
   const hasPendingRevisions = proposal?.pendingRevisions ? proposal.pendingRevisions.totalCount > 0 : false
   const opinionCanBeFollowed = proposal?.form?.step?.project?.opinionCanBeFollowed
   const hasVotableStep = !!proposal?.currentVotableStep
+  const canShowVote = hasVotableStep && proposal?.publicationStatus !== 'DRAFT' && proposal?.publicationStatus !== 'MODERATED'
   const canDelete = (isParticipant || isAuthor) && proposal?.access?.canDelete
   const canEdit = (isParticipant || isAuthor) && proposal?.access?.canEdit
   const canEditProposal = editable && canEdit
@@ -130,10 +131,10 @@ export const ProposalPageHeaderButtons = ({
       {isOpen && <ProposalEditModal proposal={proposal} show={isOpen} onClose={onClose} />}
       <ProposalDeleteModal proposal={proposal} />
       <>
-        {((hasVotableStep && step?.open && !proposal.isArchived) ||
+        {((canShowVote && step?.open && !proposal.isArchived) ||
           (opinionCanBeFollowed && !isAuthor && !proposal.isArchived)) && (
           <FixedButtons>
-            {hasVotableStep && proposal?.publicationStatus !== 'DRAFT' && (
+            {canShowVote && (
               <ProposalVoteButtonWrapperFragment
                 proposal={proposal}
                 step={step}
@@ -192,7 +193,7 @@ export const ProposalPageHeaderButtons = ({
           <ProposalContactButton proposalId={proposal.id} authorName={getProposalAuthorDisplayName(proposal.author)} />
         )}
       </>
-      {proposal?.publicationStatus !== 'DRAFT' && step && (
+      {canShowVote && step && (
         <ProposalVoteModal proposal={proposal} step={step} triggerRequirementsModal={triggerRequirementsModal} />
       )}
     </Buttons>

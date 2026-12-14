@@ -115,15 +115,10 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                               "name": "first",
                               "variableName": "count",
                             },
-                            Object {
-                              "kind": "Literal",
-                              "name": "trashedStatus",
-                              "value": "TRASHED",
-                            },
                           ],
-                          "concreteType": "ProposalConnection",
+                          "concreteType": "PublicProposalTrashEntryConnection",
                           "kind": "LinkedField",
-                          "name": "proposals",
+                          "name": "publicProposalTrash",
                           "plural": false,
                           "selections": Array [
                             Object {
@@ -187,7 +182,7 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
               ],
               "type": "Query",
             },
-            "hash": "6e3977fc53c24530caf7a0572ab839d0",
+            "hash": "e82d885860fb517aa4c1f0b529eade14",
             "kind": "Request",
             "operation": Object {
               "argumentDefinitions": Array [
@@ -204,17 +199,17 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                 Object {
                   "defaultValue": null,
                   "kind": "LocalArgument",
+                  "name": "stepId",
+                },
+                Object {
+                  "defaultValue": null,
+                  "kind": "LocalArgument",
                   "name": "cursor",
                 },
                 Object {
                   "defaultValue": null,
                   "kind": "LocalArgument",
                   "name": "count",
-                },
-                Object {
-                  "defaultValue": null,
-                  "kind": "LocalArgument",
-                  "name": "stepId",
                 },
               ],
               "kind": "Operation",
@@ -763,6 +758,20 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                                       "name": "publishableUntil",
                                                       "storageKey": null,
                                                     },
+                                                    Object {
+                                                      "abstractKey": null,
+                                                      "kind": "InlineFragment",
+                                                      "selections": Array [
+                                                        Object {
+                                                          "alias": null,
+                                                          "args": null,
+                                                          "kind": "ScalarField",
+                                                          "name": "publicationStatus",
+                                                          "storageKey": null,
+                                                        },
+                                                      ],
+                                                      "type": "Proposal",
+                                                    },
                                                   ],
                                                   "type": "Publishable",
                                                 },
@@ -1016,6 +1025,20 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                           "name": "publishableUntil",
                                           "storageKey": null,
                                         },
+                                        Object {
+                                          "abstractKey": null,
+                                          "kind": "InlineFragment",
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "publicationStatus",
+                                              "storageKey": null,
+                                            },
+                                          ],
+                                          "type": "Proposal",
+                                        },
                                       ],
                                       "type": "Publishable",
                                     },
@@ -1178,15 +1201,10 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                               "name": "first",
                               "variableName": "count",
                             },
-                            Object {
-                              "kind": "Literal",
-                              "name": "trashedStatus",
-                              "value": "TRASHED",
-                            },
                           ],
-                          "concreteType": "ProposalConnection",
+                          "concreteType": "PublicProposalTrashEntryConnection",
                           "kind": "LinkedField",
-                          "name": "proposals",
+                          "name": "publicProposalTrash",
                           "plural": false,
                           "selections": Array [
                             Object {
@@ -1199,7 +1217,7 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                             Object {
                               "alias": null,
                               "args": null,
-                              "concreteType": "ProposalEdge",
+                              "concreteType": "PublicProposalTrashEntryEdge",
                               "kind": "LinkedField",
                               "name": "edges",
                               "plural": true,
@@ -1207,7 +1225,14 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                 Object {
                                   "alias": null,
                                   "args": null,
-                                  "concreteType": "Proposal",
+                                  "kind": "ScalarField",
+                                  "name": "cursor",
+                                  "storageKey": null,
+                                },
+                                Object {
+                                  "alias": null,
+                                  "args": null,
+                                  "concreteType": "PublicProposalTrashEntry",
                                   "kind": "LinkedField",
                                   "name": "node",
                                   "plural": false,
@@ -1216,38 +1241,24 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                       "alias": null,
                                       "args": null,
                                       "kind": "ScalarField",
-                                      "name": "id",
+                                      "name": "hidden",
                                       "storageKey": null,
                                     },
                                     Object {
                                       "alias": null,
                                       "args": null,
                                       "kind": "ScalarField",
-                                      "name": "trashed",
+                                      "name": "isOpinion",
                                       "storageKey": null,
                                     },
                                     Object {
                                       "alias": null,
                                       "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "trashedStatus",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": "Media",
+                                      "concreteType": "Proposal",
                                       "kind": "LinkedField",
-                                      "name": "media",
+                                      "name": "visibleProposal",
                                       "plural": false,
                                       "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "url",
-                                          "storageKey": null,
-                                        },
                                         Object {
                                           "alias": null,
                                           "args": null,
@@ -1259,59 +1270,24 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "name",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": null,
-                                      "kind": "LinkedField",
-                                      "name": "author",
-                                      "plural": false,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "__typename",
+                                          "name": "trashed",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "id",
+                                          "name": "trashedStatus",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "username",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "displayName",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "abstractKey": null,
-                                          "kind": "InlineFragment",
+                                          "concreteType": "Media",
+                                          "kind": "LinkedField",
+                                          "name": "media",
+                                          "plural": false,
                                           "selections": Array [
-                                            Object {
-                                              "alias": null,
-                                              "args": null,
-                                              "kind": "ScalarField",
-                                              "name": "vip",
-                                              "storageKey": null,
-                                            },
                                             Object {
                                               "alias": null,
                                               "args": null,
@@ -1322,113 +1298,35 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                             Object {
                                               "alias": null,
                                               "args": null,
-                                              "concreteType": "Media",
-                                              "kind": "LinkedField",
-                                              "name": "media",
-                                              "plural": false,
-                                              "selections": Array [
-                                                Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "url",
-                                                  "storageKey": null,
-                                                },
-                                                Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "id",
-                                                  "storageKey": null,
-                                                },
-                                              ],
+                                              "kind": "ScalarField",
+                                              "name": "id",
                                               "storageKey": null,
                                             },
                                             Object {
                                               "alias": null,
                                               "args": null,
                                               "kind": "ScalarField",
-                                              "name": "slug",
+                                              "name": "name",
                                               "storageKey": null,
                                             },
                                           ],
-                                          "type": "User",
-                                        },
-                                        Object {
-                                          "abstractKey": "__isNode",
-                                          "kind": "InlineFragment",
-                                          "selections": Array [
-                                            Object {
-                                              "abstractKey": "__isContributor",
-                                              "kind": "InlineFragment",
-                                              "selections": Array [
-                                                Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "avatarUrl",
-                                                  "storageKey": null,
-                                                },
-                                              ],
-                                              "type": "Contributor",
-                                            },
-                                            Object {
-                                              "abstractKey": "__isAuthor",
-                                              "kind": "InlineFragment",
-                                              "selections": Array [
-                                                Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "avatarUrl",
-                                                  "storageKey": null,
-                                                },
-                                                Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "url",
-                                                  "storageKey": null,
-                                                },
-                                              ],
-                                              "type": "Author",
-                                            },
-                                          ],
-                                          "type": "Node",
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": "ProposalCategory",
-                                      "kind": "LinkedField",
-                                      "name": "category",
-                                      "plural": false,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "icon",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "color",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "concreteType": "CategoryImage",
+                                          "concreteType": null,
                                           "kind": "LinkedField",
-                                          "name": "categoryImage",
+                                          "name": "author",
                                           "plural": false,
                                           "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "__typename",
+                                              "storageKey": null,
+                                            },
                                             Object {
                                               "alias": null,
                                               "args": null,
@@ -1439,11 +1337,28 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                             Object {
                                               "alias": null,
                                               "args": null,
-                                              "concreteType": "Media",
-                                              "kind": "LinkedField",
-                                              "name": "image",
-                                              "plural": false,
+                                              "kind": "ScalarField",
+                                              "name": "username",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "displayName",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "abstractKey": null,
+                                              "kind": "InlineFragment",
                                               "selections": Array [
+                                                Object {
+                                                  "alias": null,
+                                                  "args": null,
+                                                  "kind": "ScalarField",
+                                                  "name": "vip",
+                                                  "storageKey": null,
+                                                },
                                                 Object {
                                                   "alias": null,
                                                   "args": null,
@@ -1454,11 +1369,160 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                                 Object {
                                                   "alias": null,
                                                   "args": null,
+                                                  "concreteType": "Media",
+                                                  "kind": "LinkedField",
+                                                  "name": "media",
+                                                  "plural": false,
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "url",
+                                                      "storageKey": null,
+                                                    },
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "id",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "storageKey": null,
+                                                },
+                                                Object {
+                                                  "alias": null,
+                                                  "args": null,
+                                                  "kind": "ScalarField",
+                                                  "name": "slug",
+                                                  "storageKey": null,
+                                                },
+                                              ],
+                                              "type": "User",
+                                            },
+                                            Object {
+                                              "abstractKey": "__isNode",
+                                              "kind": "InlineFragment",
+                                              "selections": Array [
+                                                Object {
+                                                  "abstractKey": "__isContributor",
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "avatarUrl",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Contributor",
+                                                },
+                                                Object {
+                                                  "abstractKey": "__isAuthor",
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "avatarUrl",
+                                                      "storageKey": null,
+                                                    },
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "url",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Author",
+                                                },
+                                              ],
+                                              "type": "Node",
+                                            },
+                                          ],
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "concreteType": "ProposalCategory",
+                                          "kind": "LinkedField",
+                                          "name": "category",
+                                          "plural": false,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "icon",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "color",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "concreteType": "CategoryImage",
+                                              "kind": "LinkedField",
+                                              "name": "categoryImage",
+                                              "plural": false,
+                                              "selections": Array [
+                                                Object {
+                                                  "alias": null,
+                                                  "args": null,
                                                   "kind": "ScalarField",
                                                   "name": "id",
                                                   "storageKey": null,
                                                 },
+                                                Object {
+                                                  "alias": null,
+                                                  "args": null,
+                                                  "concreteType": "Media",
+                                                  "kind": "LinkedField",
+                                                  "name": "image",
+                                                  "plural": false,
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "url",
+                                                      "storageKey": null,
+                                                    },
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "id",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "storageKey": null,
+                                                },
                                               ],
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "id",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "name",
                                               "storageKey": null,
                                             },
                                           ],
@@ -1468,194 +1532,123 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "id",
+                                          "name": "isArchived",
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "concreteType": "ProposalForm",
+                                          "kind": "LinkedField",
+                                          "name": "form",
+                                          "plural": false,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "commentable",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "objectType",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "id",
+                                              "storageKey": null,
+                                            },
+                                          ],
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": "allComments",
+                                          "args": Array [
+                                            Object {
+                                              "kind": "Literal",
+                                              "name": "first",
+                                              "value": 0,
+                                            },
+                                          ],
+                                          "concreteType": "CommentConnection",
+                                          "kind": "LinkedField",
+                                          "name": "comments",
+                                          "plural": false,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "totalCountWithAnswers",
+                                              "storageKey": null,
+                                            },
+                                          ],
+                                          "storageKey": "comments(first:0)",
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": Array [
+                                            Object {
+                                              "kind": "Variable",
+                                              "name": "stepId",
+                                              "variableName": "stepId",
+                                            },
+                                          ],
+                                          "kind": "ScalarField",
+                                          "name": "paperVotesTotalCount",
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": Array [
+                                            Object {
+                                              "kind": "Variable",
+                                              "name": "stepId",
+                                              "variableName": "stepId",
+                                            },
+                                          ],
+                                          "kind": "ScalarField",
+                                          "name": "paperVotesTotalPointsCount",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "name",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "isArchived",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": "ProposalForm",
-                                      "kind": "LinkedField",
-                                      "name": "form",
-                                      "plural": false,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "commentable",
+                                          "name": "slug",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "objectType",
+                                          "concreteType": null,
+                                          "kind": "LinkedField",
+                                          "name": "currentVotableStep",
+                                          "plural": false,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "__typename",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "id",
+                                              "storageKey": null,
+                                            },
+                                          ],
                                           "storageKey": null,
                                         },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "id",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": "allComments",
-                                      "args": Array [
-                                        Object {
-                                          "kind": "Literal",
-                                          "name": "first",
-                                          "value": 0,
-                                        },
-                                      ],
-                                      "concreteType": "CommentConnection",
-                                      "kind": "LinkedField",
-                                      "name": "comments",
-                                      "plural": false,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "totalCountWithAnswers",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": "comments(first:0)",
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": Array [
-                                        Object {
-                                          "kind": "Variable",
-                                          "name": "stepId",
-                                          "variableName": "stepId",
-                                        },
-                                      ],
-                                      "kind": "ScalarField",
-                                      "name": "paperVotesTotalCount",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": Array [
-                                        Object {
-                                          "kind": "Variable",
-                                          "name": "stepId",
-                                          "variableName": "stepId",
-                                        },
-                                      ],
-                                      "kind": "ScalarField",
-                                      "name": "paperVotesTotalPointsCount",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "slug",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": null,
-                                      "kind": "LinkedField",
-                                      "name": "currentVotableStep",
-                                      "plural": false,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "__typename",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "id",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "title",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "url",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "summaryOrBodyExcerpt",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": "ProposalDistrict",
-                                      "kind": "LinkedField",
-                                      "name": "district",
-                                      "plural": false,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "name",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "id",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": "Theme",
-                                      "kind": "LinkedField",
-                                      "name": "theme",
-                                      "plural": false,
-                                      "selections": Array [
                                         Object {
                                           "alias": null,
                                           "args": null,
@@ -1667,98 +1660,169 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "id",
-                                          "storageKey": null,
-                                        },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "publishedAt",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "createdAt",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "estimation",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "concreteType": null,
-                                      "kind": "LinkedField",
-                                      "name": "likers",
-                                      "plural": true,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "__typename",
+                                          "name": "url",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "id",
+                                          "name": "summaryOrBodyExcerpt",
                                           "storageKey": null,
                                         },
                                         Object {
                                           "alias": null,
                                           "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "displayName",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "username",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "abstractKey": "__isNode",
-                                          "kind": "InlineFragment",
+                                          "concreteType": "ProposalDistrict",
+                                          "kind": "LinkedField",
+                                          "name": "district",
+                                          "plural": false,
                                           "selections": Array [
                                             Object {
-                                              "abstractKey": "__isContributor",
-                                              "kind": "InlineFragment",
-                                              "selections": Array [
-                                                Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "avatarUrl",
-                                                  "storageKey": null,
-                                                },
-                                              ],
-                                              "type": "Contributor",
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "name",
+                                              "storageKey": null,
                                             },
                                             Object {
-                                              "abstractKey": "__isAuthor",
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "id",
+                                              "storageKey": null,
+                                            },
+                                          ],
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "concreteType": "Theme",
+                                          "kind": "LinkedField",
+                                          "name": "theme",
+                                          "plural": false,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "title",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "id",
+                                              "storageKey": null,
+                                            },
+                                          ],
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "kind": "ScalarField",
+                                          "name": "publishedAt",
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "kind": "ScalarField",
+                                          "name": "createdAt",
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "kind": "ScalarField",
+                                          "name": "estimation",
+                                          "storageKey": null,
+                                        },
+                                        Object {
+                                          "alias": null,
+                                          "args": null,
+                                          "concreteType": null,
+                                          "kind": "LinkedField",
+                                          "name": "likers",
+                                          "plural": true,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "__typename",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "id",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "displayName",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "username",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "abstractKey": "__isNode",
                                               "kind": "InlineFragment",
                                               "selections": Array [
                                                 Object {
-                                                  "alias": null,
-                                                  "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "avatarUrl",
-                                                  "storageKey": null,
+                                                  "abstractKey": "__isContributor",
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "avatarUrl",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Contributor",
                                                 },
+                                                Object {
+                                                  "abstractKey": "__isAuthor",
+                                                  "kind": "InlineFragment",
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "avatarUrl",
+                                                      "storageKey": null,
+                                                    },
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "url",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
+                                                  "type": "Author",
+                                                },
+                                              ],
+                                              "type": "Node",
+                                            },
+                                            Object {
+                                              "abstractKey": null,
+                                              "kind": "InlineFragment",
+                                              "selections": Array [
                                                 Object {
                                                   "alias": null,
                                                   "args": null,
@@ -1766,84 +1830,49 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                                   "name": "url",
                                                   "storageKey": null,
                                                 },
-                                              ],
-                                              "type": "Author",
-                                            },
-                                          ],
-                                          "type": "Node",
-                                        },
-                                        Object {
-                                          "abstractKey": null,
-                                          "kind": "InlineFragment",
-                                          "selections": Array [
-                                            Object {
-                                              "alias": null,
-                                              "args": null,
-                                              "kind": "ScalarField",
-                                              "name": "url",
-                                              "storageKey": null,
-                                            },
-                                            Object {
-                                              "alias": null,
-                                              "args": null,
-                                              "kind": "ScalarField",
-                                              "name": "vip",
-                                              "storageKey": null,
-                                            },
-                                            Object {
-                                              "alias": null,
-                                              "args": null,
-                                              "concreteType": "UserType",
-                                              "kind": "LinkedField",
-                                              "name": "userType",
-                                              "plural": false,
-                                              "selections": Array [
                                                 Object {
                                                   "alias": null,
                                                   "args": null,
                                                   "kind": "ScalarField",
-                                                  "name": "name",
+                                                  "name": "vip",
                                                   "storageKey": null,
                                                 },
                                                 Object {
                                                   "alias": null,
                                                   "args": null,
-                                                  "kind": "ScalarField",
-                                                  "name": "id",
+                                                  "concreteType": "UserType",
+                                                  "kind": "LinkedField",
+                                                  "name": "userType",
+                                                  "plural": false,
+                                                  "selections": Array [
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "name",
+                                                      "storageKey": null,
+                                                    },
+                                                    Object {
+                                                      "alias": null,
+                                                      "args": null,
+                                                      "kind": "ScalarField",
+                                                      "name": "id",
+                                                      "storageKey": null,
+                                                    },
+                                                  ],
                                                   "storageKey": null,
                                                 },
                                               ],
-                                              "storageKey": null,
+                                              "type": "User",
                                             },
                                           ],
-                                          "type": "User",
+                                          "storageKey": null,
                                         },
-                                      ],
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "trashedReason",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "__typename",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "abstractKey": "__isPublishable",
-                                      "kind": "InlineFragment",
-                                      "selections": Array [
                                         Object {
                                           "alias": null,
                                           "args": null,
                                           "kind": "ScalarField",
-                                          "name": "published",
+                                          "name": "trashedReason",
                                           "storageKey": null,
                                         },
                                         Object {
@@ -1854,44 +1883,93 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                           "storageKey": null,
                                         },
                                         Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "publishableUntil",
-                                          "storageKey": null,
+                                          "abstractKey": "__isPublishable",
+                                          "kind": "InlineFragment",
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "published",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "publishableUntil",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "abstractKey": null,
+                                              "kind": "InlineFragment",
+                                              "selections": Array [
+                                                Object {
+                                                  "alias": null,
+                                                  "args": null,
+                                                  "kind": "ScalarField",
+                                                  "name": "publicationStatus",
+                                                  "storageKey": null,
+                                                },
+                                              ],
+                                              "type": "Proposal",
+                                            },
+                                          ],
+                                          "type": "Publishable",
+                                        },
+                                        Object {
+                                          "condition": "isAuthenticated",
+                                          "kind": "Condition",
+                                          "passingValue": true,
+                                          "selections": Array [
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "viewerIsFollowing",
+                                              "storageKey": null,
+                                            },
+                                            Object {
+                                              "alias": null,
+                                              "args": null,
+                                              "kind": "ScalarField",
+                                              "name": "viewerFollowingConfiguration",
+                                              "storageKey": null,
+                                            },
+                                          ],
                                         },
                                       ],
-                                      "type": "Publishable",
+                                      "storageKey": null,
                                     },
                                     Object {
-                                      "condition": "isAuthenticated",
-                                      "kind": "Condition",
-                                      "passingValue": true,
-                                      "selections": Array [
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "viewerIsFollowing",
-                                          "storageKey": null,
-                                        },
-                                        Object {
-                                          "alias": null,
-                                          "args": null,
-                                          "kind": "ScalarField",
-                                          "name": "viewerFollowingConfiguration",
-                                          "storageKey": null,
-                                        },
-                                      ],
+                                      "alias": null,
+                                      "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "authorName",
+                                      "storageKey": null,
+                                    },
+                                    Object {
+                                      "alias": null,
+                                      "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "date",
+                                      "storageKey": null,
+                                    },
+                                    Object {
+                                      "alias": null,
+                                      "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "reason",
+                                      "storageKey": null,
+                                    },
+                                    Object {
+                                      "alias": null,
+                                      "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "__typename",
+                                      "storageKey": null,
                                     },
                                   ],
-                                  "storageKey": null,
-                                },
-                                Object {
-                                  "alias": null,
-                                  "args": null,
-                                  "kind": "ScalarField",
-                                  "name": "cursor",
                                   "storageKey": null,
                                 },
                               ],
@@ -1952,19 +2030,12 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                               "name": "first",
                               "variableName": "count",
                             },
-                            Object {
-                              "kind": "Literal",
-                              "name": "trashedStatus",
-                              "value": "TRASHED",
-                            },
                           ],
-                          "filters": Array [
-                            "trashedStatus",
-                          ],
+                          "filters": null,
                           "handle": "connection",
-                          "key": "ProposalTrashedListPaginated_proposals",
+                          "key": "ProposalTrashedListPaginated_publicProposalTrash",
                           "kind": "LinkedHandle",
-                          "name": "proposals",
+                          "name": "publicProposalTrash",
                         },
                         Object {
                           "alias": null,
@@ -2018,7 +2089,7 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
               ],
             },
             "params": Object {
-              "cacheID": "b86d45e225c534e7b2450830e79f7d09",
+              "cacheID": "4542a43ccda00c94b67516928cfc4bc7",
               "id": null,
               "metadata": Object {},
               "name": "ProjectTrashQuery",
@@ -2026,9 +2097,9 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
               "text": "query ProjectTrashQuery(
   $projectId: ID!
   $isAuthenticated: Boolean!
+  $stepId: ID!
   $cursor: String
   $count: Int
-  $stepId: ID!
 ) {
   project: node(id: $projectId) {
     __typename
@@ -2037,7 +2108,7 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
       comments(first: $count, after: $cursor, onlyTrashed: true) {
         totalCount
       }
-      proposals(first: $count, after: $cursor, trashedStatus: TRASHED) {
+      publicProposalTrash(first: $count, after: $cursor) {
         totalCount
       }
     }
@@ -2242,7 +2313,7 @@ fragment ProposalFollowButton_proposal_39ngnn on Proposal {
   viewerFollowingConfiguration @include(if: $isAuthenticated)
 }
 
-fragment ProposalPreviewBody_proposal_26Htv1 on Proposal {
+fragment ProposalPreviewBody_proposal_4cQoTr on Proposal {
   isArchived
   id
   slug
@@ -2300,6 +2371,7 @@ fragment ProposalPreviewStatus_proposal_2tPna9 on Proposal {
   trashed
   trashedStatus
   trashedReason
+  notPublishedReason
   form {
     objectType
     id
@@ -2329,7 +2401,7 @@ fragment ProposalPreviewUser_proposal on Proposal {
   }
 }
 
-fragment ProposalPreview_proposal_26Htv1 on Proposal {
+fragment ProposalPreview_proposal_4died5 on Proposal {
   id
   trashed
   trashedStatus
@@ -2358,21 +2430,28 @@ fragment ProposalPreview_proposal_26Htv1 on Proposal {
   }
   isArchived
   ...ProposalPreviewFooter_proposal_2tPna9
-  ...ProposalPreviewBody_proposal_26Htv1
+  ...ProposalPreviewBody_proposal_4cQoTr
   ...ProposalPreviewStatus_proposal_2tPna9
 }
 
 fragment ProposalTrashedListPaginated_project_2RchB8 on Project {
   id
-  proposals(first: $count, after: $cursor, trashedStatus: TRASHED) {
+  publicProposalTrash(first: $count, after: $cursor) {
     totalCount
     edges {
+      cursor
       node {
-        id
-        ...ProposalPreview_proposal_26Htv1
+        hidden
+        isOpinion
+        visibleProposal {
+          ...ProposalPreview_proposal_4died5
+          id
+        }
+        authorName
+        date
+        reason
         __typename
       }
-      cursor
     }
     pageInfo {
       hasPreviousPage
@@ -2396,6 +2475,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UnpublishedTooltip_publishable on Publishable {

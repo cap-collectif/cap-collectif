@@ -2,6 +2,9 @@
 import * as React from 'react'
 import { shallow } from 'enzyme'
 import { ProposalPreview } from './ProposalPreview'
+import ProposalPreviewFooter from './ProposalPreviewFooter'
+import CategoryBackground from '~/components/Ui/Medias/CategoryBackground'
+import ProposalImageContainer from './ProposalImageContainer'
 import { $refType, $fragmentRefs } from '../../../mocks'
 import { features } from '../../../redux/modules/default'
 
@@ -80,5 +83,21 @@ describe('<ProposalPreview />', () => {
       <ProposalPreview proposal={noCateogryImage} step={step} features={featureProps} viewer={null} />,
     )
     expect(wrapper).toMatchSnapshot()
+  })
+
+  it('replaces media and category imagery with the default placeholder for hidden trashed content', () => {
+    const featureProps = { ...features, display_pictures_in_depository_proposals_list: true }
+    const wrapper = shallow(
+      <ProposalPreview
+        proposal={{ ...proposal, trashed: true, trashedStatus: 'INVISIBLE' } as any}
+        step={step}
+        features={featureProps}
+        viewer={null}
+      />,
+    )
+
+    expect(wrapper.find(CategoryBackground).prop('color')).toBe('#1E88E5')
+    expect(wrapper.find(ProposalImageContainer).exists()).toBe(false)
+    expect(wrapper.find(ProposalPreviewFooter).exists()).toBe(false)
   })
 })

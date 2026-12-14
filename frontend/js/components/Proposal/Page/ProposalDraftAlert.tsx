@@ -9,12 +9,20 @@ import { getContributionObjectTypeTranslationKey } from '@shared/constants/propo
 type Props = AppBoxProps & {
   readonly proposal: ProposalDraftAlert_proposal | null | undefined
   readonly message?: string
+  readonly display?: 'all' | 'draft' | 'moderation'
 }
-export const ProposalDraftAlert = ({ proposal, message, ...rest }: Props) => {
+export const ProposalDraftAlert = ({ proposal, message, display = 'all', ...rest }: Props) => {
   const intl = useIntl()
+  const isDraft = proposal?.publicationStatus === 'DRAFT'
+  const isWaitingModeration =
+    proposal?.publicationStatus === 'MODERATED' && proposal.notPublishedReason === 'WAITING_MODERATION'
 
-  if (proposal?.publicationStatus === 'DRAFT') {
-    const defaultMessage = `front.contribution.${getContributionObjectTypeTranslationKey(proposal.form.objectType)}.draft.explain`
+  if ((isDraft && display !== 'moderation') || (isWaitingModeration && display !== 'draft')) {
+    const defaultMessage = isWaitingModeration
+      ? `front.contribution.${getContributionObjectTypeTranslationKey(
+          proposal.form.objectType,
+        )}.awaiting-moderation.explain`
+      : `front.contribution.${getContributionObjectTypeTranslationKey(proposal.form.objectType)}.draft.explain`
     return (
       // TODO: Virer le css une fois le code global nette #12925
       <InfoMessage
@@ -32,7 +40,7 @@ export const ProposalDraftAlert = ({ proposal, message, ...rest }: Props) => {
       >
         <InfoMessage.Title withIcon fontWeight={400} fontSize={message ? 14 : 1}>
           {intl.formatMessage({
-            id: message || defaultMessage,
+            id: isWaitingModeration ? defaultMessage : message || defaultMessage,
           })}
         </InfoMessage.Title>
       </InfoMessage>
@@ -45,6 +53,7 @@ export default createFragmentContainer(ProposalDraftAlert, {
   proposal: graphql`
     fragment ProposalDraftAlert_proposal on Proposal {
       publicationStatus
+      notPublishedReason
       form {
         objectType
       }

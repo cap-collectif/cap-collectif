@@ -15,6 +15,8 @@ type Props = {
     stepId: string
     contributionId: string
     contributionTypeName: string
+    successMessage: string
+    setSuccessMessage: (message: string) => void
     returnUrl?: string
     captchaError: string | null
     setCaptchaError: (captchaError: string | null) => void
@@ -36,6 +38,8 @@ type Context = {
   stepId: string
   contributionId: string
   contributionTypeName: string
+  successMessage: string
+  setSuccessMessage: (message: string) => void
   returnUrl?: string
   captchaError: string | null
   setCaptchaError: (captchaError: string | null) => void

@@ -58,12 +58,16 @@ class ProposalController extends Controller
         $viewer = $this->getUser();
         $viewer = $viewer instanceof User ? $viewer : null;
         $participantCanSeeProposal = $this->participantCanSeeProposal($request, $proposal, $viewer);
+        $emailToken = $request->query->get(key: 'token');
+        $emailTokenCanSeeProposal = null === $viewer
+            && \is_string(value: $emailToken)
+            && $proposal->canViewPendingModerationWithEmailToken(token: $emailToken);
 
         if ($proposal->isDraft() && $proposal->getAuthor() !== $viewer && !$participantCanSeeProposal) {
             throw new NotFoundHttpException(sprintf('The proposal `%s` is in draft state and current user is not the creator.', $proposal->getId()));
         }
 
-        if (!$proposal->viewerCanSee($viewer) && !$participantCanSeeProposal) {
+        if (!$proposal->viewerCanSee(viewer: $viewer) && !$participantCanSeeProposal && !$emailTokenCanSeeProposal) {
             throw new ProjectAccessDeniedException();
         }
 
@@ -113,7 +117,7 @@ class ProposalController extends Controller
             );
         }
 
-        return [
+        $parameters = [
             'project' => $project,
             'currentStep' => $step,
             'currentVotableStepId' => $currentVotableStepId,
@@ -121,6 +125,16 @@ class ProposalController extends Controller
             'proposal' => $proposal,
             'referer' => $refererUri,
         ];
+
+        if ($emailTokenCanSeeProposal) {
+            $response = $this->render(view: '@CapcoApp/Proposal/show.html.twig', parameters: $parameters);
+            $response->headers->set(key: 'Cache-Control', values: 'private, no-store');
+            $response->headers->set(key: 'Referrer-Policy', values: 'no-referrer');
+
+            return $response;
+        }
+
+        return $parameters;
     }
 
     /**

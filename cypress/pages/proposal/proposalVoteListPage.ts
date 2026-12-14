@@ -186,7 +186,7 @@ export default new (class ProposalVoteListPage {
     this.expectParticipationBallot(updatedBallot)
   }
 
-  private closeParticipationBallot() {
+  closeParticipationBallot() {
     cy.get('#change-to-votes-view').should('be.visible').click()
     cy.get('#votes-list').should('not.exist')
   }

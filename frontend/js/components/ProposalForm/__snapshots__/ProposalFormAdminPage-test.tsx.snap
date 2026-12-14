@@ -392,6 +392,13 @@ exports[`<ProposalFormAdminPage /> render correctly 1`] = `
                             ],
                             "storageKey": null,
                           },
+                          Object {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "isProposalModerationEnabled",
+                            "storageKey": null,
+                          },
                         ],
                         "storageKey": null,
                       },
@@ -2019,7 +2026,7 @@ exports[`<ProposalFormAdminPage /> render correctly 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "9cc6703dd76d53238a3ab13fedf13ab4",
+            "cacheID": "fc0c0eb4921868accfcdf1cd74d275fb",
             "id": null,
             "metadata": Object {},
             "name": "ProposalFormAdminPageQuery",
@@ -2331,6 +2338,10 @@ fragment ProposalFormAdminConfigurationForm_query on Query {
 
 fragment ProposalFormAdminNotificationForm_proposalForm on ProposalForm {
   id
+  step {
+    isProposalModerationEnabled
+    id
+  }
   creator {
     email
     id

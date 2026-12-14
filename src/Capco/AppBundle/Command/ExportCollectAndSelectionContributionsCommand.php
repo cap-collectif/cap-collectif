@@ -43,6 +43,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Stopwatch\Stopwatch;
+use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
@@ -50,6 +51,10 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
     use SnapshotCommandTrait;
 
     private const BATCH_SIZE = 50;
+
+    private const HEADER_TRANSLATION_KEYS = [
+        ExportHeaders::EXPORT_PROPOSAL_MODERATED_BY => 'admin.proposal.moderated-by',
+    ];
 
     private const FULL_HEADER_KEYS = [
         ExportHeaders::EXPORT_CONTRIBUTION_TYPE,
@@ -82,6 +87,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         ExportHeaders::EXPORT_PROPOSAL_UNDRAFT_AT,
         ExportHeaders::EXPORT_PROPOSAL_TRASHED_AT,
         ExportHeaders::EXPORT_PROPOSAL_TRASHED_REASON,
+        ExportHeaders::EXPORT_PROPOSAL_MODERATED_BY,
         ExportHeaders::EXPORT_PROPOSAL_AUTHOR_USERNAME,
         ExportHeaders::EXPORT_PROPOSAL_AUTHOR_IS_EMAIL_CONFIRMED,
         ExportHeaders::EXPORT_PROPOSAL_AUTHOR_EMAIL,
@@ -359,6 +365,17 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
             $variants = $this->getVariantsConfig($step);
 
             $this->insertHeaders($variants);
+            $restrictedPath = $this->contributionsFilePathResolver->getRestrictedFullExportPath(step: $step);
+            $restrictedHandle = fopen(filename: $restrictedPath, mode: 'w');
+            if (false === $restrictedHandle) {
+                throw new \RuntimeException(message: "Cannot open file: {$restrictedPath}");
+            }
+            $restrictedVariants = [ExportVariantsEnum::FULL->value => [
+                'handle' => $restrictedHandle,
+                'headers' => $this->getHeaders(step: $step, variant: ExportVariantsEnum::FULL),
+                'filename' => $restrictedPath,
+            ]];
+            $this->insertHeaders(variants: $restrictedVariants);
 
             $proposals = $this->proposalRepository->getProposalsByProposalStep($step);
 
@@ -402,41 +419,12 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                     continue;
                 }
 
-                $author = $proposal->getAuthor();
+                $proposalFullData = $this->translateHeaders(array: $proposalFullData);
 
-                foreach ($variants as $variant => $config) {
-                    $variant = ExportVariantsEnum::from($variant);
-                    $handle = $config['handle'];
-                    $headers = $config['headers'];
-
-                    if (
-                        \in_array($variant, [ExportVariantsEnum::SIMPLIFIED, ExportVariantsEnum::GROUPED], true)
-                        && !$isSimplifiedOrGroupedProposalExportable
-                    ) {
-                        continue;
-                    }
-
-                    $proposalData = $this->getProposalByVariant(
-                        variant: $variant,
-                        proposalData: $proposalFullData,
-                        contributor: $author,
-                        userStats: $userStats,
-                        step: $step
-                    );
-                    $this->fputcsv_assoc(handle: $handle, data: $proposalData, header: $headers);
+                $this->exportProposalVariants(variants: $variants, proposal: $proposal, step: $step, proposalFullData: $proposalFullData, userStats: $userStats, isSimplifiedOrGroupedProposalExportable: $isSimplifiedOrGroupedProposalExportable);
+                if (!$this->isPendingModerationForPublicExport(proposal: $proposal)) {
+                    $this->exportProposalVariants(variants: $restrictedVariants, proposal: $proposal, step: $step, proposalFullData: $proposalFullData, userStats: $userStats, isSimplifiedOrGroupedProposalExportable: false);
                 }
-
-                $this->exportProposalComments(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
-                $this->exportProposalCommentsVotes(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
-                $this->exportProposalReportings(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
-                $this->exportProposalVotes(
-                    variants: $this->getProposalVoteVariants($variants, $isSimplifiedOrGroupedProposalExportable),
-                    proposal: $proposal,
-                    step: $step,
-                    proposalData: $proposalFullData,
-                    userStats: $userStats
-                );
-                $this->exportProposalNews(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
 
                 ++$proposalCount;
                 if (($proposalCount % self::BATCH_SIZE) === 0) {
@@ -463,6 +451,8 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
             foreach ($variants as $variant) {
                 fclose($variant['handle']);
             }
+
+            fclose(stream: $restrictedHandle);
 
             $totalProposals += $proposalCount;
             $tableSummary->addRows([[$step->getTitle(), $proposalCount], new TableSeparator()]);
@@ -497,10 +487,70 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 continue;
             }
 
-            $translatedArray[$this->translator->trans($key)] = $value;
+            $translatedArray[$this->translateHeader(header: $key)] = $value;
         }
 
         return $translatedArray;
+    }
+
+    /**
+     * @param array<string, array{handle: resource, headers: array<string>, filename: string}>                                $variants
+     * @param array<string, mixed>                                                                                            $proposalFullData
+     * @param array{votes: array<string, int>, proposals: array<string, int>, votedProposalReferences: array<string, string>} $userStats
+     */
+    private function exportProposalVariants(
+        array $variants,
+        Proposal $proposal,
+        ProposalStepInterface $step,
+        array $proposalFullData,
+        array $userStats,
+        bool $isSimplifiedOrGroupedProposalExportable
+    ): void {
+        $author = $proposal->getAuthor();
+
+        foreach ($variants as $variant => $config) {
+            $variant = ExportVariantsEnum::from(value: $variant);
+            $handle = $config['handle'];
+            $headers = $config['headers'];
+
+            if (
+                \in_array(needle: $variant, haystack: [ExportVariantsEnum::SIMPLIFIED, ExportVariantsEnum::GROUPED], strict: true)
+                && !$isSimplifiedOrGroupedProposalExportable
+            ) {
+                continue;
+            }
+
+            $proposalData = $this->getProposalByVariant(
+                variant: $variant,
+                proposalData: $proposalFullData,
+                contributor: $author,
+                userStats: $userStats,
+                step: $step
+            );
+            $this->fputcsv_assoc(handle: $handle, data: $proposalData, header: $headers);
+        }
+
+        $this->exportProposalComments(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
+        $this->exportProposalCommentsVotes(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
+        $this->exportProposalReportings(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
+        $this->exportProposalVotes(
+            variants: $this->getProposalVoteVariants(variants: $variants, isSimplifiedOrGroupedProposalExportable: $isSimplifiedOrGroupedProposalExportable),
+            proposal: $proposal,
+            step: $step,
+            proposalData: $proposalFullData,
+            userStats: $userStats
+        );
+        $this->exportProposalNews(variants: $variants, proposal: $proposal, step: $step, proposalData: $proposalFullData);
+    }
+
+    private function isPendingModerationForPublicExport(Proposal $proposal): bool
+    {
+        return $proposal->requiresPriorModeration()
+            && !$proposal->isPublished()
+            && !$proposal->isDraft()
+            && !$proposal->isTrashed()
+            && !$proposal->isDeleted()
+            && !$proposal->isArchived();
     }
 
     /**
@@ -536,9 +586,6 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 );
 
                 $author = $proposal->getAuthor();
-                if (!$author) {
-                    continue;
-                }
 
                 $proposalData = $this->getProposalByVariant(
                     variant: $variant,
@@ -655,9 +702,6 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 );
 
                 $author = $proposal->getAuthor();
-                if (!$author) {
-                    continue;
-                }
 
                 $proposalData = $this->getProposalByVariant(
                     variant: $variant,
@@ -703,9 +747,6 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 );
 
                 $author = $proposal->getAuthor();
-                if (!$author) {
-                    continue;
-                }
 
                 $proposalData = $this->getProposalByVariant(
                     variant: $variant,
@@ -750,9 +791,6 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 );
 
                 $author = $proposal->getAuthor();
-                if (!$author) {
-                    continue;
-                }
 
                 $proposalData = $this->getProposalByVariant(
                     variant: $variant,
@@ -880,7 +918,22 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
             $insertAfterKey
         );
 
-        return array_map(fn ($header) => $this->translator->trans($header), $headers);
+        return array_map(callback: fn ($header) => $this->translateHeader(header: $header), array: $headers);
+    }
+
+    private function translateHeader(string $header): string
+    {
+        if (isset(self::HEADER_TRANSLATION_KEYS[$header])) {
+            $translationKey = self::HEADER_TRANSLATION_KEYS[$header];
+
+            if ($this->translator instanceof TranslatorBagInterface) {
+                return $this->translator->getCatalogue(locale: 'fr-FR')->get(id: $translationKey);
+            }
+
+            return $this->translator->trans(id: $translationKey, parameters: [], domain: null, locale: 'fr-FR');
+        }
+
+        return $this->translator->trans(id: $header);
     }
 
     /**
@@ -892,7 +945,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
     private function getProposalByVariant(
         ExportVariantsEnum $variant,
         array $proposalData,
-        Author|ContributorInterface $contributor,
+        Author|ContributorInterface|null $contributor,
         array $userStats,
         ProposalStepInterface $step
     ): array {
@@ -900,6 +953,10 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
             ExportVariantsEnum::FULL, ExportVariantsEnum::SIMPLIFIED => $proposalData,
             ExportVariantsEnum::GROUPED => (
                 function () use ($contributor, $variant, $step, $userStats, $proposalData) {
+                    if (null === $contributor) {
+                        throw new \LogicException(message: 'A grouped proposal must have an author.');
+                    }
+
                     $userData = $this->participantNormalizer->normalize(object: $contributor, context: [
                         BaseNormalizer::EXPORT_VARIANT => $variant,
                         'step' => $step,

@@ -37,14 +37,16 @@ class DeleteProposalMutation implements MutationInterface
 
         $proposalId = $arguments->offsetGet('proposalId');
         $participantToken = $arguments->offsetGet('participantToken');
+        $emailToken = $arguments->offsetGet(offset: 'emailToken');
         $proposal = $this->globalIdResolver->resolve($proposalId, $user, new \ArrayObject(['disable_acl' => true]));
         if (!$proposal instanceof Proposal) {
             throw new UserError(sprintf('Unknown proposal with id "%s"', $proposalId));
         }
 
-        ['canDelete' => $canDelete] = $this->proposalAccessResolver->__invoke($proposal, new Argument([
+        ['canDelete' => $canDelete] = $this->proposalAccessResolver->__invoke(proposal: $proposal, args: new Argument(rawArguments: [
             'participantToken' => $participantToken,
-        ]), $user);
+            'emailToken' => $emailToken,
+        ]), viewer: $user);
 
         if (!$canDelete) {
             throw new UserError("Can't delete proposal");
@@ -58,7 +60,9 @@ class DeleteProposalMutation implements MutationInterface
             $this->redisHelper->recomputeUserCounters($author);
         }
 
-        $this->publish($proposal);
+        if (!$proposal->isWaitingForPriorModeration()) {
+            $this->publish(proposal: $proposal);
+        }
 
         // Synchronous indexation
         $this->indexer->remove($proposal::class, $proposal->getId());

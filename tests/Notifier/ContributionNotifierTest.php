@@ -69,12 +69,53 @@ class ContributionNotifierTest extends TestCase
             ->with(
                 ContributionModerationMessage::class,
                 $proposal,
-                ['trashURL' => 'https://capco.dev/proposals/test'],
+                [
+                    'trashURL' => 'https://capco.dev/proposals/test',
+                    'baseURL' => null,
+                    'siteName' => null,
+                    'siteURL' => null,
+                    'platformName' => null,
+                ],
                 $author
             )
         ;
 
         $this->createNotifier($mailer, $urlResolver)->onModeration($proposal);
+    }
+
+    public function testOnModerationCanSendEmailWithoutTrashUrl(): void
+    {
+        $author = new Participant();
+        $author->setEmail(email: 'participant@example.com');
+
+        $proposal = $this->createMock(Proposal::class);
+        $proposal->method('getAuthor')->willReturn($author);
+
+        $urlResolver = $this->createMock(UrlResolver::class);
+        $urlResolver
+            ->expects($this->never())
+            ->method('getObjectUrl')
+        ;
+
+        $mailer = $this->createMock(MailerService::class);
+        $mailer
+            ->expects($this->once())
+            ->method('createAndSendMessage')
+            ->with(
+                ContributionModerationMessage::class,
+                $proposal,
+                [
+                    'trashURL' => null,
+                    'baseURL' => null,
+                    'siteName' => null,
+                    'siteURL' => null,
+                    'platformName' => null,
+                ],
+                $author
+            )
+        ;
+
+        $this->createNotifier(mailer: $mailer, urlResolver: $urlResolver)->onModeration(contribution: $proposal, includeTrashUrl: false);
     }
 
     private function createNotifier(

@@ -29,6 +29,11 @@ InternalProposalForm:
             proposals:
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\ProposalForm\\ProposalFormProposalsResolver", value, args, getUser(), serv("request_stack"))'
             viewerProposalsUnpublished:
+                args:
+                    participantToken:
+                        type: 'String'
+                    emailToken:
+                        type: 'String'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\ProposalForm\\ProposalFormViewerProposalsUnpublishedResolver", value, args, getUser())'
             categories:
                 type: '[InternalProposalCategory!]!'

@@ -1,4 +1,4 @@
-import { Flex } from '@cap-collectif/ui'
+import { Box, Flex } from '@cap-collectif/ui'
 import * as React from 'react'
 import { useLocation } from 'react-router-dom'
 import useIsMobile from '~/utils/hooks/useIsMobile'
@@ -18,6 +18,7 @@ import { dispatchNavBarEvent } from '@shared/navbar/NavBar.utils'
 import { useIntl } from 'react-intl'
 import { useUrlToast } from '~/utils/hooks/useUrlToast'
 import type { State } from '~/types'
+import UnpublishedProposalListView from '~/components/Proposal/List/UnpublishedProposalListView'
 
 type Props = {
   stepId: string
@@ -27,14 +28,35 @@ type Props = {
   projectSlug: string
 }
 
+type PendingProposalListProps = {
+  step: any
+  viewer?: any
+  participant?: any
+  emailToken?: string | null
+}
+
+export const PendingProposalList = ({
+  step,
+  viewer,
+  participant,
+  emailToken,
+}: PendingProposalListProps) => {
+  return (
+    <Box width="100%" maxWidth="1200px" px={4} pt={6}>
+      <UnpublishedProposalListView step={step} viewer={viewer} participant={participant} emailToken={emailToken} />
+    </Box>
+  )
+}
+
 const QUERY = graphql`
-  query VoteStepPageQuery($stepId: ID!, $token: String, $isAuthenticated: Boolean!) {
+query VoteStepPageQuery($stepId: ID!, $token: String, $emailToken: String, $isAuthenticated: Boolean!) {
     ...VoteStepPageWebLayout_query
       @arguments(stepId: $stepId, participantToken: $token, isAuthenticated: $isAuthenticated)
     ...VoteStepPageMobileLayout_query
       @arguments(stepId: $stepId, participantToken: $token, isAuthenticated: $isAuthenticated)
     step: node(id: $stepId) {
       ... on ProposalStep {
+        ...UnpublishedProposalListView_step @arguments(participantToken: $token, emailToken: $emailToken)
         __typename
         voteType
         form {
@@ -70,6 +92,12 @@ const QUERY = graphql`
         }
       }
     }
+    viewer @include(if: $isAuthenticated) {
+      ...UnpublishedProposalListView_viewer @arguments(stepId: $stepId)
+    }
+    participant(token: $token) @skip(if: $isAuthenticated) {
+      ...ProposalList_participant @arguments(stepId: $stepId)
+    }
   }
 `
 
@@ -79,6 +107,7 @@ export const VoteStepPage = ({ stepId, isMapView, showTrash, projectSlug }: Prop
   const { width } = useWindowWidth()
   const intl = useIntl()
   const { state } = useLocation<{ stepId?: string }>()
+  const emailToken = new URLSearchParams(window.location.search).get('token')
   const disableDesktopMapView = width > 767 && width < 1133
   const step: string = state?.stepId || stepId
   const isAuthenticated = useSelector((state: State) => state.user.user !== null)
@@ -87,6 +116,7 @@ export const VoteStepPage = ({ stepId, isMapView, showTrash, projectSlug }: Prop
   const data = useLazyLoadQuery<VoteStepPageQuery>(QUERY, {
     stepId: step,
     token: CookieMonster.getParticipantCookie(),
+    emailToken,
     isAuthenticated,
   })
 
@@ -147,6 +177,12 @@ export const VoteStepPage = ({ stepId, isMapView, showTrash, projectSlug }: Prop
           bg="neutral-gray.100"
           id={`vote-step-page-${step}`}
         >
+          <PendingProposalList
+            step={data.step}
+            viewer={data.viewer}
+            participant={data.participant}
+            emailToken={emailToken}
+          />
           {isMobile ? (
             <VoteStepPageMobileLayout stepId={step} isMapView={isMapView} query={data} />
           ) : (

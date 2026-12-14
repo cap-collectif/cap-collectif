@@ -12,9 +12,21 @@ import VoteValidationSVG from '~/components/ParticipationWorkflow/assets/VoteVal
 import { useParticipationWorkflow } from '~/components/ParticipationWorkflow/ParticipationWorkflowContext'
 import { CenteredLogoLayout } from '~/components/ParticipationWorkflow/ModalLayoutHeader'
 import { buildToastUrl } from '~/components/ParticipationWorkflow/utils/buildToastUrl'
+import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
 
 type Props = {
   contributionId: string
+}
+
+export const getContributionValidationSuccessMessage = (
+  proposal: { publicationStatus?: string | null; form?: { objectType?: string | null } | null } | null | undefined,
+  fallback: string,
+) => {
+  if (proposal?.publicationStatus !== 'MODERATED' || !proposal.form?.objectType) return fallback
+
+  return `front.contribution.${getContributionObjectTypeTranslationKey(
+    proposal.form.objectType,
+  )}.create.awaiting-moderation`
 }
 
 const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
@@ -22,7 +34,7 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
   const intl = useIntl()
   const token = CookieMonster.getParticipantCookie()
   const { commit } = useValidateContributionMutation()
-  const { contributionTypeName } = useParticipationWorkflow()
+  const { contributionTypeName, setSuccessMessage } = useParticipationWorkflow()
   const { totalSteps, currentStep, goToNextStep } = useMultiStepModal()
 
   const hasNextStep = totalSteps > currentStep + 1
@@ -90,6 +102,11 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
           return
         }
         track('completed')
+        const successMessage = getContributionValidationSuccessMessage(
+          response.validateContribution.proposal,
+          successTranslationKey,
+        )
+        setSuccessMessage(successMessage)
         await fakeTimer(800)
 
         if (hasNextStep) {
@@ -99,7 +116,7 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
 
         window.location.href = buildToastUrl(response?.validateContribution?.redirectUrl, {
           variant: 'success',
-          message: successTranslationKey,
+          message: successMessage,
         })
       },
       onError: () => {
@@ -107,7 +124,18 @@ const ContributionValidationModal: React.FC<Props> = ({ contributionId }) => {
         return mutationErrorToast(intl)
       },
     })
-  }, [commit, intl, contributionId, token, currentStep, track, successTranslationKey, hasNextStep, goToNextStep])
+  }, [
+    commit,
+    intl,
+    contributionId,
+    token,
+    currentStep,
+    track,
+    successTranslationKey,
+    hasNextStep,
+    goToNextStep,
+    setSuccessMessage,
+  ])
 
   return (
     <ModalLayout

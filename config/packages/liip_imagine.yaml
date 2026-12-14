@@ -66,6 +66,10 @@ liip_imagine:
             filters:
                 relative_resize: { heighten: 400 }
 
+        email_proposal_card:
+            filters:
+                thumbnail: { size: [240, 160], mode: outbound }
+
         default_proposal:
             quality: 70
             filters:

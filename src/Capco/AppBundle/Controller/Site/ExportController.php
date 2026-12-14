@@ -616,6 +616,14 @@ class ExportController extends Controller
             default => $this->contributionsFilePathResolver->getFullExportPath($step)
         };
 
+        if (
+            ($step instanceof CollectStep || $step instanceof SelectionStep)
+            && $filePath === $this->contributionsFilePathResolver->getFullExportPath(step: $step)
+            && !($this->getUser() instanceof User && $this->getUser()->isAdmin())
+        ) {
+            $filePath = $this->contributionsFilePathResolver->getRestrictedFullExportPath(step: $step);
+        }
+
         if ($this->isExportEmailDownload($request)) {
             if (!file_exists($filePath)) {
                 return new JsonResponse(['errorTranslationKey' => 'project.download.not_yet_generated'], 404);

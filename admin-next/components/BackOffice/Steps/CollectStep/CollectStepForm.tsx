@@ -44,6 +44,7 @@ import LabelInput from '../Shared/LabelInput'
 import StepDurationInput from '../Shared/StepDurationInput'
 import { FormTabsEnum, useCollectStep } from './CollectStepContext'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
+import PriorModerationDisableConfirmationModal from './PriorModerationDisableConfirmationModal'
 
 export interface CollectStepFormProps {
   stepId: string
@@ -181,6 +182,7 @@ export type FormValues = {
   customCode: string
   isCollectByEmailEnabled: boolean
   isVocalContributionEnabled: boolean
+  isProposalModerationEnabled: boolean
   preventProposalEdit: boolean
   preventProposalDelete: boolean
   cover: { id: string; name: string; size: string; type: string; url: string } | null
@@ -392,6 +394,11 @@ const COLLECT_FRAGMENT = graphql`
         ...ProposalStepOptionnalAccordion_step
         isCollectByEmailEnabled
         isVocalContributionEnabled
+        isProposalModerationEnabled
+        viewerCanChangePriorModeration
+        pendingProposals: proposals(first: 0, state: TO_MODERATE) {
+          totalCount
+        }
         cover {
           id
           name
@@ -470,6 +477,8 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
   const { operationType, setOperationType, selectedTab, proposalFormKey } = useCollectStep()
   const isEditing = operationType === 'EDIT'
   const newProjectPage = useFeatureFlag('new_project_page')
+  const [pendingModerationDisableValues, setPendingModerationDisableValues] = React.useState<FormValues | null>(null)
+  const [isConfirmingModerationDisable, setIsConfirmingModerationDisable] = React.useState(false)
 
   const createStepLink = `/admin-next/project/${project?.id}/create-step`
   const getBreadCrumbItems = () => {
@@ -492,7 +501,7 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
     }
     return breadCrumbItems
   }
-  const onSubmit = async (values: FormValues) => {
+  const save = async (values: FormValues, confirmPublishPendingProposals = false): Promise<boolean> => {
     const _proposalFormValues = selectedTab === FormTabsEnum.NEW ? values['form'] : values['form_model']
 
     const proposalFormValues = {
@@ -522,11 +531,19 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
           bgColor,
           operationType,
         )
+        const { isProposalModerationEnabled, ...otherInput } = input
         try {
-          // @ts-ignore
-          const response = await UpdateCollectStepMutation.commit({ input })
+          const response = await UpdateCollectStepMutation.commit({
+            // @ts-expect-error Existing form serialization predates the generated mutation input types.
+            input: {
+              ...otherInput,
+              ...(step?.viewerCanChangePriorModeration ? { isProposalModerationEnabled } : {}),
+              ...(confirmPublishPendingProposals ? { confirmPublishPendingProposals: true } : {}),
+            },
+          })
           if (!response.updateCollectStep) {
-            return mutationErrorToast(intl)
+            mutationErrorToast(intl)
+            return false
           }
 
           const questionnaire = {
@@ -551,17 +568,53 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
           }
 
           if (!isEditing) {
-            return (window.location.href = `/admin-next/project/${project?.id}`)
+            window.location.href = `/admin-next/project/${project?.id}`
+            return true
           }
 
           setOperationType('EDIT')
+          return true
         } catch (e) {
           console.log(e)
-          return mutationErrorToast(intl)
+          mutationErrorToast(intl)
+          return false
         }
       }
     } catch (e) {
-      return mutationErrorToast(intl)
+      mutationErrorToast(intl)
+      return false
+    }
+
+    return false
+  }
+
+  const onSubmit = (values: FormValues) => {
+    if (
+      isEditing &&
+      step?.isProposalModerationEnabled &&
+      !values.isProposalModerationEnabled &&
+      (step.pendingProposals?.totalCount ?? 0) > 0
+    ) {
+      setPendingModerationDisableValues(values)
+      return
+    }
+
+    return save(values)
+  }
+
+  const onConfirmModerationDisable = async () => {
+    if (!pendingModerationDisableValues) {
+      return
+    }
+
+    setIsConfirmingModerationDisable(true)
+    try {
+      const isSaved = await save(pendingModerationDisableValues, true)
+      if (isSaved) {
+        setPendingModerationDisableValues(null)
+      }
+    } finally {
+      setIsConfirmingModerationDisable(false)
     }
   }
 
@@ -588,6 +641,13 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
 
   return (
     <FormProvider {...formMethods}>
+      <PriorModerationDisableConfirmationModal
+        isLoading={isConfirmingModerationDisable}
+        onClose={() => setPendingModerationDisableValues(null)}
+        onConfirm={onConfirmModerationDisable}
+        pendingProposalsCount={step?.pendingProposals?.totalCount ?? 0}
+        show={null !== pendingModerationDisableValues}
+      />
       <Box bg="white" width="70%" p={6} borderRadius="8px" flex="none">
         <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
           {intl.formatMessage({ id: 'customize-your-collect-step' })}
@@ -653,7 +713,7 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
                     {intl.formatMessage({ id: 'admin.fields.proposal.group_content' })}
                   </Accordion.Button>
                   <Accordion.Panel>
-                    <ProposalSettings step={step} />
+                    <ProposalSettings step={step} canChangePriorModeration={step.viewerCanChangePriorModeration} />
                   </Accordion.Panel>
                 </Accordion.Item>
                 <Accordion.Item id={intl.formatMessage({ id: 'optional-settings' })}>

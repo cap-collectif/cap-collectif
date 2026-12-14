@@ -23,18 +23,29 @@ final class ContributionNotifier extends BaseNotifier
         parent::__construct($mailer, $siteParams, $router, $localeResolver);
     }
 
-    public function onModeration(Contribution $contribution)
+    public function onModeration(Contribution $contribution, bool $includeTrashUrl = true, ?string $reason = null): void
     {
         $author = $contribution->getAuthor();
         if (!$author instanceof ContributorInterface || !$author->getEmail()) {
             return;
         }
 
+        $params = [
+            'trashURL' => $includeTrashUrl ? $this->urlResolver->getObjectUrl(object: $contribution, absolute: true) : null,
+            'baseURL' => $this->getBaseUrl(),
+            'siteName' => $this->getSiteName(),
+            'siteURL' => $this->getSiteUrl(),
+            'platformName' => $this->getSiteName(),
+        ];
+        if (null !== $reason) {
+            $params['moderationReason'] = $reason;
+        }
+
         $this->mailer->createAndSendMessage(
-            ContributionModerationMessage::class,
-            $contribution,
-            ['trashURL' => $this->urlResolver->getObjectUrl($contribution, true)],
-            $author
+            type: ContributionModerationMessage::class,
+            element: $contribution,
+            params: $params,
+            recipient: $author
         );
     }
 }

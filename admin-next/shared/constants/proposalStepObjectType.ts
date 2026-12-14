@@ -2,6 +2,7 @@ import { IntlShape } from 'react-intl'
 
 export const proposalStepObjectTypeOptions = (intl: IntlShape) => [
   { label: intl.formatMessage({ id: 'proposal.step.object_type.proposition' }), value: 'PROPOSAL' },
+  { label: intl.formatMessage({ id: 'proposal.step.object_type.petition' }), value: 'PETITION' },
   { label: intl.formatMessage({ id: 'proposal.step.object_type.project' }), value: 'PROJECT' },
   { label: intl.formatMessage({ id: 'proposal.step.object_type.mission' }), value: 'MISSION' },
   { label: intl.formatMessage({ id: 'proposal.step.object_type.opinion' }), value: 'OPINION' },
@@ -11,11 +12,11 @@ export const proposalStepObjectTypeOptions = (intl: IntlShape) => [
   { label: intl.formatMessage({ id: 'proposal.step.object_type.testimony' }), value: 'TESTIMONY' },
   { label: intl.formatMessage({ id: 'proposal.step.object_type.picture' }), value: 'PICTURE' },
   { label: intl.formatMessage({ id: 'proposal.step.object_type.interpellation' }), value: 'INTERPELLATION' },
-  { label: intl.formatMessage({ id: 'proposal.step.object_type.petition' }), value: 'PETITION' },
 ]
 
 const proposalLikeObjectTypes = new Set([
   'PROPOSAL',
+  'PETITION',
   'PROJECT',
   'MISSION',
   'IDEA',
@@ -23,20 +24,20 @@ const proposalLikeObjectTypes = new Set([
   'TESTIMONY',
   'PICTURE',
   'INTERPELLATION',
-  'PETITION',
 ])
 const feminineObjectTypes = new Set([
   'PROPOSAL',
+  'PETITION',
   'MISSION',
   'IDEA',
   'QUESTION',
   'PICTURE',
   'INTERPELLATION',
-  'PETITION',
 ])
 
 const contributionObjectTypes = new Set([
   'PROPOSAL',
+  'PETITION',
   'PROJECT',
   'MISSION',
   'OPINION',
@@ -46,7 +47,6 @@ const contributionObjectTypes = new Set([
   'TESTIMONY',
   'PICTURE',
   'INTERPELLATION',
-  'PETITION',
 ])
 
 export const isProposalLikeObjectType = (objectType: string | null | undefined): boolean =>

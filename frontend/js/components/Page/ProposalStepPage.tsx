@@ -44,10 +44,11 @@ type RenderedProps = ProposalStepPageQuery$data & {
   isAuthenticated: boolean
   features: FeatureToggles
   projectId?: string
+  emailToken?: string | null
 }
 export const ProposalStepPageRendered = (props: RenderedProps) => {
   const url = new URL(window.location.href)
-  const { viewer, isAuthenticated, features, step, count, participant } = props
+  const { viewer, isAuthenticated, features, step, count, participant, emailToken } = props
   const [displayMode, setDisplayMode] = React.useState(step?.mainView)
   const intl = useIntl()
   const calendar = useFeatureFlag('calendar')
@@ -133,8 +134,10 @@ export const ProposalStepPageRendered = (props: RenderedProps) => {
           </div>
         ) : null}
         {!new_project_page && <StepPageHeader step={step} />}
-        {isAuthenticated && step.__typename === 'CollectStep' && <DraftProposalList step={step} />}
-        {isAuthenticated && <UnpublishedProposalListView step={step} viewer={viewer} />}
+        {isAuthenticated && step.kind === 'collect' && <DraftProposalList step={step} />}
+        {(isAuthenticated || participant || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('token'))) && (
+          <UnpublishedProposalListView step={step} viewer={viewer} participant={participant} emailToken={emailToken} />
+        )}
         {relatedMediatorProjectId && step.votable && step.state === 'OPENED' ? (
           <MediatorAddVotesLink projectId={relatedMediatorProjectId} />
         ) : null}
@@ -173,6 +176,7 @@ const ProposalStepPage = ({ stepId, isAuthenticated, features, filters, order, p
     ...queryVariables(filters, order),
   }
   const token = CookieMonster.getParticipantCookie()
+  const emailToken = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('token')
   return (
     <div className="proposal__step-page">
       <QueryRenderer
@@ -193,10 +197,12 @@ const ProposalStepPage = ({ stepId, isAuthenticated, features, filters, order, p
             $userType: ID
             $isMapDisplay: Boolean!
             $token: String
+            $emailToken: String
             $state: ProposalsState
           ) {
             participant(token: $token) @skip(if: $isAuthenticated) {
               consentPrivacyPolicy
+              ...ProposalList_participant @arguments(stepId: $stepId)
               ...ProposalVoteBasketWidget_participant @arguments(stepId: $stepId)
               ...ProposalListView_participant @arguments(stepId: $stepId)
             }
@@ -265,12 +271,12 @@ const ProposalStepPage = ({ stepId, isAuthenticated, features, filters, order, p
                     }
                   }
                 }
-                __typename
+                kind
                 ...ProposalsDisplayMap_step
                 ...StepPageHeader_step @arguments(token: $token)
                 ...ProposalListFilters_step
                 ...ProposalListView_step
-                ...UnpublishedProposalListView_step @arguments(isAuthenticated: $isAuthenticated)
+                ...UnpublishedProposalListView_step @arguments(participantToken: $token, emailToken: $emailToken)
                 ...ProposalStepPageHeader_step
                 ...StepEvents_step
                 ... on CollectStep {
@@ -294,6 +300,7 @@ const ProposalStepPage = ({ stepId, isAuthenticated, features, filters, order, p
             ...initialRenderVars,
             isMapDisplay: features.display_map || false,
             token,
+            emailToken,
           } as ProposalStepPageQuery$variables
         }
         render={({
@@ -314,6 +321,7 @@ const ProposalStepPage = ({ stepId, isAuthenticated, features, filters, order, p
                 isAuthenticated={isAuthenticated}
                 features={features}
                 projectId={projectId}
+                emailToken={emailToken}
               />
             )
           }

@@ -57,7 +57,21 @@ class ProposalPublicationStatusResolverSpec extends ObjectBehavior
         $proposal->isDraft()->willReturn(false);
         $proposal->isTrashed()->willReturn(false);
         $proposal->isPublished()->willReturn(false);
+        $proposal->isAwaitingEmailConfirmationForPriorModeration()->willReturn(false);
+        $proposal->requiresPriorModeration()->willReturn(false);
         $this->__invoke($proposal)->shouldBe(ProposalPublicationStatus::UNPUBLISHED);
+    }
+
+    public function it_handle_proposal_awaiting_prior_moderation(Proposal $proposal): void
+    {
+        $proposal->isArchived()->willReturn(false);
+        $proposal->isDeleted()->willReturn(false);
+        $proposal->isDraft()->willReturn(false);
+        $proposal->isTrashed()->willReturn(false);
+        $proposal->isPublished()->willReturn(false);
+        $proposal->isAwaitingEmailConfirmationForPriorModeration()->willReturn(false);
+        $proposal->requiresPriorModeration()->willReturn(true);
+        $this->__invoke($proposal)->shouldBe(ProposalPublicationStatus::MODERATED);
     }
 
     public function it_handle_published_proposal(Proposal $proposal): void

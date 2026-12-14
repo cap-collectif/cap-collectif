@@ -64,8 +64,10 @@ class ProjectProposalsDataLoader extends BatchDataLoader
     {
         return [
             'projectId' => $key['project']->getId(),
+            'moderationVisibilityVersion' => 1,
             'args' => $key['args']->getArrayCopy(),
             'viewer' => $key['viewer'] ? $key['viewer']->getId() : null,
+            'viewerIsAdmin' => $key['viewer'] instanceof User && $key['viewer']->isAdmin(),
         ];
     }
 
@@ -99,7 +101,7 @@ class ProjectProposalsDataLoader extends BatchDataLoader
         ];
 
         if (!$isExporting) {
-            if (!$viewer instanceof User || ($viewer instanceof User && !$viewer->isAdmin() && !$viewer->getOrganizationId())) {
+            if (!$viewer instanceof User || (!$viewer->isAdmin() && (!$viewer->getOrganizationId() || ($project->isPublic() && !$project->getFirstCollectStep()?->isPrivate())))) {
                 $providedFilters['visible'] = true;
             }
         }

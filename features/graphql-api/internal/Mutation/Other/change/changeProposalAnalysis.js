@@ -103,6 +103,34 @@ const responses = [
  * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
  */
 describe('mutations.changeProposalAnalysis', () => {
+  /**
+   * @jest-status compliant
+   * @jest-reason Ensures an assigned analyst cannot analyse a proposal awaiting prior moderation.
+   */
+  it('refuses an analysis for a proposal awaiting moderation', async () => {
+    await global.runSQL(
+      'UPDATE proposal SET requires_prior_moderation = 1, published = 0, publishedAt = NULL, is_draft = 0, is_archived = 0, trashed_status = NULL, deleted_at = NULL WHERE id = "proposal109"',
+    )
+
+    await expect(
+      graphql(
+        ChangeProposalAnalysisMutation,
+        {
+          input: {
+            proposalId: 'UHJvcG9zYWw6cHJvcG9zYWwxMDk=',
+            responses: [],
+          },
+        },
+        'internal_analyst',
+      ),
+    ).resolves.toMatchObject({
+      changeProposalAnalysis: {
+        analysis: null,
+        errorCode: 'NOT_ASSIGNED_PROPOSAL',
+      },
+    })
+  })
+
   it("should not create the proposal's analysis when authenticated as user", async () => {
     const createAnalysis = await graphql(
       ChangeProposalAnalysisMutation,

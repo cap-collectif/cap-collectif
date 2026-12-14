@@ -20,6 +20,16 @@ exports[`<ProposalPageMainContent /> should render correctly 1`] = `
       }
     }
   />
+  <Relay(ProposalDraftAlert)
+    display="moderation"
+    mb={6}
+    proposal={
+      Object {
+        " $fragmentRefs": null,
+        " $refType": null,
+      }
+    }
+  />
   <Relay(ProposalPageDescription)
     proposal={
       Object {
@@ -86,6 +96,16 @@ exports[`<ProposalPageMainContent /> should render correctly whith analysis 1`] 
     }
   />
   <Relay(ProposalPageOfficialAnswer)
+    proposal={
+      Object {
+        " $fragmentRefs": null,
+        " $refType": null,
+      }
+    }
+  />
+  <Relay(ProposalDraftAlert)
+    display="moderation"
+    mb={6}
     proposal={
       Object {
         " $fragmentRefs": null,

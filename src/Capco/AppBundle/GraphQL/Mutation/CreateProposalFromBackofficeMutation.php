@@ -96,6 +96,18 @@ class CreateProposalFromBackofficeMutation extends CreateProposalMutation
         );
 
         $this->em->flush();
+        if ($proposal->requiresPriorModeration()) {
+            // The Doctrine listener derives this flag from the step on the initial persist.
+            // Back Office proposals are deliberately published directly.
+            $proposal->setRequiresPriorModeration(requiresPriorModeration: false);
+            $proposal->setPublishedAt(
+                publishedAt: isset($values['publishedAt'])
+                    ? new \DateTime(datetime: $values['publishedAt'])
+                    : new \DateTime()
+            );
+            $this->em->flush();
+        }
+        $this->indexProposal(proposal: $proposal, proposalForm: $proposalForm);
 
         return ['proposal' => $proposal];
     }

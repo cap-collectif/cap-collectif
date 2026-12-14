@@ -5,6 +5,7 @@ namespace Capco\UserBundle\Controller;
 use Capco\AppBundle\GraphQL\Resolver\User\UserResettingPasswordUrlResolver;
 use Capco\AppBundle\Mailer\MailerService;
 use Capco\AppBundle\Mailer\Message\User\UserResettingPasswordMessage;
+use Capco\AppBundle\Manager\ContributionManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\RecreatePasswordFormType;
 use Capco\UserBundle\Repository\UserRepository;
@@ -41,6 +42,7 @@ class ResettingController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly Environment $twig,
         private readonly UserLoginService $loginManager,
+        private readonly ContributionManager $contributionManager,
         private readonly string $firewallName
     ) {}
 
@@ -68,9 +70,15 @@ class ResettingController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$user->isEmailConfirmed()) {
-                $user->setEnabled(true);
-                $user->setConfirmationToken(null);
-                $user->setConfirmedAccountAt(new \DateTime());
+                $this->contributionManager->confirmAndPublish(
+                    contributor: $user,
+                    confirm: static function (User $confirmedUser): void {
+                        $confirmedUser->setEnabled(enabled: true);
+                        $confirmedUser->setConfirmationToken(confirmationToken: null);
+                        $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
+                    }
+                );
+                $this->contributionManager->publishContributions(contributor: $user);
             }
 
             $this->entityManager->flush();

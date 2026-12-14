@@ -134,6 +134,105 @@ class ProposalAccessResolverTest extends TestCase
         yield 'organization owner' => ['organization-owner', true, false];
     }
 
+    /**
+     * @dataProvider providePendingModerationDeletionRestrictions
+     */
+    public function testPendingModerationAuthorRespectsDeletionRestriction(string $identity, bool $preventDelete): void
+    {
+        $author = new User();
+        $participant = new Participant();
+        $proposal = $this->proposalWithRestrictions(draft: false, preventEdit: true, preventDelete: $preventDelete);
+        $proposal->setRequiresPriorModeration(requiresPriorModeration: true);
+        $proposal->setAuthor(author: $author);
+        $proposal->setParticipant(participant: $participant);
+        $proposal->setEmailToken(emailToken: 'email-token');
+
+        $helper = $this->createStub(ParticipantHelper::class);
+        $helper->method('getParticipantByToken')->willReturn($participant);
+        $args = match ($identity) {
+            'participant' => ['participantToken' => 'participant-token'],
+            'email' => ['emailToken' => 'email-token'],
+            default => [],
+        };
+
+        $viewer = 'user' === $identity ? $author : null;
+
+        self::assertSame(
+            ['canEdit' => true, 'canDelete' => !$preventDelete],
+            (new ProposalAccessResolver(participantHelper: $helper))(proposal: $proposal, args: new Argument(rawArguments: $args), viewer: $viewer)
+        );
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public function providePendingModerationDeletionRestrictions(): iterable
+    {
+        foreach (['user', 'participant', 'email'] as $identity) {
+            foreach ([true, false] as $preventDelete) {
+                yield $identity . ($preventDelete ? ' deletion disabled' : ' deletion enabled') => [$identity, $preventDelete];
+            }
+        }
+    }
+
+    public function testPendingModerationWithoutStepCannotBeDeleted(): void
+    {
+        $author = new User();
+        $proposal = (new Proposal())->setProposalForm(proposalForm: new ProposalForm())->setRequiresPriorModeration(requiresPriorModeration: true)->setAuthor(author: $author);
+        $access = (new ProposalAccessResolver(participantHelper: $this->createStub(ParticipantHelper::class)))(proposal: $proposal, args: new Argument(rawArguments: []), viewer: $author);
+
+        self::assertSame(['canEdit' => true, 'canDelete' => false], $access);
+    }
+
+    /**
+     * @dataProvider providePendingModerationAuthorIdentities
+     */
+    public function testAuthorCannotEditPublishedModeratedProposalEvenWhenStepAllowsEdition(string $identity): void
+    {
+        $author = new User();
+        $participant = new Participant();
+        $proposal = $this->proposalWithRestrictions(draft: false, preventEdit: false, preventDelete: false);
+        $proposal->setRequiresPriorModeration(requiresPriorModeration: true);
+        $proposal->setPublishedAt(publishedAt: new \DateTime());
+        $proposal->setAuthor(author: $author);
+        $proposal->setParticipant(participant: $participant);
+        $proposal->setEmailToken(emailToken: 'email-token');
+
+        $helper = $this->createStub(ParticipantHelper::class);
+        $helper->method('getParticipantByToken')->willReturn($participant);
+        $args = match ($identity) {
+            'participant' => ['participantToken' => 'participant-token'],
+            'email' => ['emailToken' => 'email-token'],
+            default => [],
+        };
+
+        self::assertSame(
+            ['canEdit' => false, 'canDelete' => true],
+            (new ProposalAccessResolver(participantHelper: $helper))(proposal: $proposal, args: new Argument(rawArguments: $args), viewer: 'user' === $identity ? $author : null)
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public function providePendingModerationAuthorIdentities(): iterable
+    {
+        yield 'authenticated author' => ['user'];
+
+        yield 'anonymous participant token author' => ['participant'];
+
+        yield 'anonymous email token author' => ['email'];
+    }
+
+    public function testNonModeratedPublishedProposalKeepsStepAuthorPermissions(): void
+    {
+        $author = new User();
+        $proposal = $this->proposalWithRestrictions(draft: false, preventEdit: false, preventDelete: false);
+        $proposal->setPublishedAt(publishedAt: new \DateTime());
+        $proposal->setAuthor(author: $author);
+
+        self::assertSame(
+            ['canEdit' => true, 'canDelete' => true],
+            (new ProposalAccessResolver(participantHelper: $this->createStub(ParticipantHelper::class)))(proposal: $proposal, args: new Argument(rawArguments: []), viewer: $author)
+        );
+    }
+
     private function proposalWithRestrictions(bool $draft, bool $preventEdit, bool $preventDelete): Proposal
     {
         $step = new CollectStep();

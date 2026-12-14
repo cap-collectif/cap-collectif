@@ -37,4 +37,5 @@ framework:
             Capco\AppBundle\Message\DebateArticleCrawlerMessage: async
             Capco\AppBundle\Message\ExportOnDemandMessage: async
             Capco\AppBundle\Message\ExportReadyEmailMessage: async
+            Capco\AppBundle\Message\ProposalModerationDecisionEmailMessage: async
             Capco\AppBundle\Message\ProposalVoteConfirmationMessage: async

@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\Mailer\Message;
 
+use Capco\AppBundle\Mailer\Message\Contribution\ContributionModerationMessage;
 use Capco\AppBundle\Mailer\Message\District\GlobalDistrictRefererMessage;
 use Capco\AppBundle\Mailer\Message\Event\EventCreateAdminMessage;
 use Capco\AppBundle\Mailer\Message\Event\EventDeleteAdminMessage;
@@ -11,6 +12,8 @@ use Capco\AppBundle\Mailer\Message\Event\EventReviewApprovedMessage;
 use Capco\AppBundle\Mailer\Message\Event\EventReviewRefusedMessage;
 use Capco\AppBundle\Mailer\Message\Organization\InvitationMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalAknowledgeCreateMessage;
+use Capco\AppBundle\Mailer\Message\Proposal\ProposalModerationPendingAdminMessage;
+use Capco\AppBundle\Mailer\Message\Proposal\ProposalModerationPublicationMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalNewsCreateAdminMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalNewsUpdateAdminMessage;
 use Capco\AppBundle\Mailer\Message\Proposal\ProposalRevisionMessage;
@@ -39,6 +42,9 @@ final class MessagesList
         'proposal_news_create' => ProposalNewsCreateAdminMessage::class,
         'proposal_news_update' => ProposalNewsUpdateAdminMessage::class,
         'proposal_acknowledge_create' => ProposalAknowledgeCreateMessage::class,
+        'proposal_moderation_publication' => ProposalModerationPublicationMessage::class,
+        'proposal_moderation_pending_admin' => ProposalModerationPendingAdminMessage::class,
+        'proposal_moderation_refusal' => ContributionModerationMessage::class,
         'user_account_confirmation_reminder_message' => UserAccountConfirmationReminderMessage::class,
         'user_invitation' => UserInviteNewInvitation::class,
         'create_sms_order' => CreateSmsOrderMessage::class,
@@ -61,6 +67,9 @@ final class MessagesList
         'proposal_news_create' => ProposalNewsCreateAdminMessage::TEMPLATE,
         'proposal_news_update' => ProposalNewsUpdateAdminMessage::TEMPLATE,
         'proposal_acknowledge_create' => ProposalAknowledgeCreateMessage::TEMPLATE,
+        'proposal_moderation_publication' => ProposalModerationPublicationMessage::TEMPLATE,
+        'proposal_moderation_pending_admin' => ProposalModerationPendingAdminMessage::TEMPLATE,
+        'proposal_moderation_refusal' => ContributionModerationMessage::TEMPLATE,
         'user_account_confirmation_reminder_message' => UserAccountConfirmationReminderMessage::TEMPLATE,
         'user_invitation' => UserInviteNewInvitation::TEMPLATE,
         'create_sms_order' => CreateSmsOrderMessage::TEMPLATE,

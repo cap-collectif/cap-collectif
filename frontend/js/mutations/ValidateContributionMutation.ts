@@ -5,6 +5,12 @@ const mutation = graphql`
   mutation ValidateContributionMutation($input: ValidateContributionInput!) {
     validateContribution(input: $input) {
       redirectUrl
+      proposal {
+        publicationStatus
+        form {
+          objectType
+        }
+      }
     }
   }
 `

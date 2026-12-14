@@ -35,6 +35,7 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         'proposal_publicationStatus' => 'publicationStatus',
         'proposal_trashedAt' => 'trashedAt',
         'proposal_trashedReason' => 'trashedReason',
+        'proposal_moderatedBy' => 'moderatedBy.email',
         'proposal_link' => 'adminUrl',
 
         'proposal_author_id' => 'author.id',
@@ -109,6 +110,9 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
           publicationStatus
           trashedAt
           trashedReason
+          moderatedBy {
+            email
+          }
           author {
             ...on User {
                 ...userInfos

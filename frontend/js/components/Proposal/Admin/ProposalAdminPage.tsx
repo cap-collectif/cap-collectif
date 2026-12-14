@@ -7,6 +7,7 @@ import ProposalAdminPageTabs from './ProposalAdminPageTabs'
 import { PROPOSAL_FOLLOWERS_TO_SHOW } from '../../../constants/ProposalConstants'
 import Loader from '../../Ui/FeedbacksIndicators/Loader'
 import type { State } from '../../../types'
+import { consumeProposalModerationConflict } from '~/utils/proposalModerationConflict'
 
 export type Props = {
   proposalId: number
@@ -37,6 +38,8 @@ const component = ({ error, props }: { error: Error | null | undefined; props: a
 }
 
 export const ProposalAdminPage = ({ proposalId, proposalRevisionsEnabled, dirty }: Props) => {
+  const [fetchKey, setFetchKey] = React.useState(0)
+  const [proposalConflict, setProposalConflict] = React.useState(() => consumeProposalModerationConflict(window.location.href))
   React.useEffect(() => {
     if (dirty) window.addEventListener('beforeunload', onUnload)
     else window.removeEventListener('beforeunload', onUnload)
@@ -45,7 +48,10 @@ export const ProposalAdminPage = ({ proposalId, proposalRevisionsEnabled, dirty 
   return (
     <div className="admin_proposal_form">
       <QueryRenderer
+        key={fetchKey}
         environment={environment}
+        fetchKey={fetchKey}
+        cacheConfig={{ force: true }}
         query={graphql`
           query ProposalAdminPageQuery(
             $id: ID!
@@ -68,7 +74,21 @@ export const ProposalAdminPage = ({ proposalId, proposalRevisionsEnabled, dirty 
           proposalRevisionsEnabled,
           cursor: null,
         }}
-        render={component}
+        render={({ error, props }) =>
+          component({
+            error,
+            props: props && {
+              ...props,
+              proposalConflict: proposalConflict ?? undefined,
+              proposalRefreshKey: fetchKey,
+              activeTab: proposalConflict ? 6 : undefined,
+              onProposalConflict: (conflict: { id: string; values?: Record<string, string> }) => {
+                setProposalConflict(conflict)
+                setFetchKey(key => key + 1)
+              },
+            },
+          })
+        }
       />
     </div>
   )

@@ -25,7 +25,10 @@ const createProposalFromBackOffice = /* GraphQL */ `
         author {
           username
         }
+        publicationStatus
+        published
         publishedAt
+        requiresPriorModeration
       }
     }
   }
@@ -252,5 +255,22 @@ describe('Internal|create proposal', () => {
     await expect(graphql(createProposalFromBackOffice, { input: inputIdf }, 'internal_saitama')).rejects.toThrowError(
       'Access denied to this field.',
     )
+  })
+
+  it('publishes a proposal created from back office when prior moderation is enabled', async () => {
+    await runSql('UPDATE step SET is_proposal_moderation_enabled = 1 WHERE id = "collectstepIdf3"')
+
+    const response = await graphql(
+      createProposalFromBackOffice,
+      { input: { ...inputIdf, title: 'Back office proposal awaiting moderation' } },
+      'internal_admin',
+    )
+
+    expect(response.createProposalFromBackOffice.proposal).toMatchObject({
+      publicationStatus: 'PUBLISHED',
+      published: true,
+      publishedAt: expect.any(String),
+      requiresPriorModeration: false,
+    })
   })
 })

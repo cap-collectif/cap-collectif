@@ -31,6 +31,7 @@ use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\GraphQL\Resolver\Traits\ResolverTrait;
 use Capco\AppBundle\Helper\RedisStorageHelper;
 use Capco\AppBundle\Helper\ResponsesFormatter;
+use Capco\AppBundle\Message\ProposalModerationDecisionEmailMessage;
 use Capco\AppBundle\Repository\ParticipantRepository;
 use Capco\AppBundle\Repository\ProposalFormRepository;
 use Capco\AppBundle\Repository\ProposalRepository;
@@ -43,7 +44,9 @@ use Capco\AppBundle\Service\ProposalWorkflowAuthentication;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Util\ClassUtils;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use GraphQL\Error\Error as GraphQLError;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Error\UserError;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
@@ -54,6 +57,7 @@ use Symfony\Component\DependencyInjection\ContainerAwareInterface;
 use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 use Symfony\Component\Form\Form;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
 
@@ -87,6 +91,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         private readonly ProposalAccessResolver $proposalAccessResolver,
         private readonly ParticipantAuthentication $participantAuthentication,
         private readonly ProposalWorkflowAuthentication $workflowAuthentication,
+        private readonly MessageBusInterface $messageBus,
     ) {
         parent::__construct(
             $logger,
@@ -194,6 +199,11 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         if (!$proposal) {
             throw new UserError(sprintf('Unknown proposal with id "%s"', $values['proposalId']));
         }
+
+        if ($proposal->isAwaitingEmailConfirmationForPriorModeration()) {
+            throw new UserError(message: 'admin.proposal.moderation.awaiting-email-confirmation');
+        }
+
         unset($values['proposalId']); // This only useful to retrieve the proposal
 
         $form = $this->formFactory->create(ProposalProgressStepType::class, $proposal);
@@ -410,67 +420,230 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             throw new UserError(sprintf('Unknown proposal with id "%s"', $values['proposalId']));
         }
 
-        switch ($values['publicationStatus']) {
-            case ProposalPublicationStatus::TRASHED:
-                $proposal
-                    ->setTrashedStatus(Trashable::STATUS_VISIBLE)
-                    ->setTrashedReason($values['trashedReason'])
-                    ->setDeletedAt(null)
-                    ->setIsArchived(false)
-                ;
-
-                break;
-
-            case ProposalPublicationStatus::PUBLISHED:
-                $wasDraft = $proposal->isDraft();
-
-                $proposal
-                    ->setPublishedAt(new \DateTime())
-                    ->setDraft(false)
-                    ->setTrashedStatus(null)
-                    ->setDeletedAt(null)
-                    ->setIsArchived(false)
-                ;
-
-                if ($wasDraft && $proposal->getConsentInternalCommunicationToken()) {
-                    $data = ['proposalId' => $proposal->getId()];
-                    $this->publisher->publish(CapcoAppBundleMessagesTypes::PROPOSAL_COLLECT_EMAIL_PUBLISHED, new Message(json_encode($data)));
-                }
-
-                break;
-
-            case ProposalPublicationStatus::TRASHED_NOT_VISIBLE:
-                $proposal
-                    ->setTrashedStatus(Trashable::STATUS_INVISIBLE)
-                    ->setTrashedReason($values['trashedReason'])
-                    ->setDeletedAt(null)
-                    ->setIsArchived(false)
-                ;
-
-                break;
-
-            case ProposalPublicationStatus::DRAFT:
-                $proposal
-                    ->setDraft(true)
-                    ->setTrashedStatus(null)
-                    ->setDeletedAt(null)
-                    ->setIsArchived(false)
-                ;
-
-                break;
-
-            case ProposalPublicationStatus::ARCHIVED:
-                $proposal
-                    ->setIsArchived(true)
-                ;
-
-                break;
-
-            default:
-                break;
+        // A deferred proposal has not entered the moderation workflow yet. No status
+        // transition may make it public before its author confirms their email.
+        if ($proposal->isAwaitingEmailConfirmationForPriorModeration()) {
+            throw new UserError(message: 'admin.proposal.moderation.awaiting-email-confirmation');
         }
 
-        $this->em->flush();
+        if ($proposal->requiresPriorModeration() && ProposalPublicationStatus::MODERATED === $values['publicationStatus']) {
+            throw new UserError(message: 'admin.proposal.moderation.invalid-initial-decision');
+        }
+
+        // A moderation decision is only the first transition from the pending state.
+        // Later lifecycle operations on an accepted or refused proposal must preserve
+        // the historic deletion behaviour and moderation audit.
+        $isInitialModerationDecision = $proposal->requiresPriorModeration()
+            && ProposalPublicationStatus::MODERATED === $proposal->getPublicationStatus()
+            && null === $proposal->getModeratedAt();
+
+        // The initial moderation decision has exactly three business outcomes:
+        // publication, a visible refusal, or a refusal with hidden content.
+        // Any other status would remove the proposal from the queue without a
+        // decision or its audit trail.
+        if (
+            $isInitialModerationDecision
+            && !\in_array(
+                needle: $values['publicationStatus'],
+                haystack: [
+                    ProposalPublicationStatus::PUBLISHED,
+                    ProposalPublicationStatus::TRASHED,
+                    ProposalPublicationStatus::TRASHED_NOT_VISIBLE,
+                ],
+                strict: true
+            )
+        ) {
+            throw new UserError(message: 'admin.proposal.moderation.invalid-initial-decision');
+        }
+
+        $isReasonRequired = ($isInitialModerationDecision || $proposal->getStep()?->isProposalModerationEnabled())
+            && \in_array(needle: $values['publicationStatus'], haystack: [ProposalPublicationStatus::TRASHED, ProposalPublicationStatus::TRASHED_NOT_VISIBLE], strict: true);
+
+        $isModerationDecision = $proposal->requiresPriorModeration()
+            && \in_array(
+                needle: $values['publicationStatus'],
+                haystack: [
+                    ProposalPublicationStatus::PUBLISHED,
+                    ProposalPublicationStatus::TRASHED,
+                    ProposalPublicationStatus::TRASHED_NOT_VISIBLE,
+                ],
+                strict: true
+            );
+
+        if ($isReasonRequired && '' === trim(string: (string) ($values['trashedReason'] ?? ''))) {
+            throw new UserError(message: 'admin.proposal.moderation.reason-required');
+        }
+
+        $previousPublicationStatus = null;
+        $shouldPublishCollectEmail = false;
+        $applyDecision = function () use (
+            &$proposal,
+            &$previousPublicationStatus,
+            &$shouldPublishCollectEmail,
+            $values,
+            $user,
+            $isModerationDecision
+        ): void {
+            $previousPublicationStatus = $proposal->getPublicationStatus();
+
+            switch ($values['publicationStatus']) {
+                case ProposalPublicationStatus::TRASHED:
+                    $proposal
+                        ->setTrashedStatus(status: Trashable::STATUS_VISIBLE)
+                        ->setTrashedReason($values['trashedReason'])
+                        ->setDeletedAt(null)
+                        ->setIsArchived(false)
+                    ;
+
+                    $this->auditModerationDecision(proposal: $proposal, user: $user, isModerationDecision: $isModerationDecision);
+
+                    break;
+
+                case ProposalPublicationStatus::PUBLISHED:
+                    $wasDraft = $proposal->isDraft();
+
+                    $proposal
+                        ->setPublishedAt(publishedAt: new \DateTime())
+                        ->setDraft(draft: false)
+                        ->setTrashedStatus(status: null)
+                        ->setDeletedAt(null)
+                        ->setIsArchived(false)
+                    ;
+
+                    $this->auditModerationDecision(proposal: $proposal, user: $user, isModerationDecision: $isModerationDecision);
+
+                    if ($wasDraft && $proposal->getConsentInternalCommunicationToken()) {
+                        $shouldPublishCollectEmail = true;
+                    }
+
+                    break;
+
+                case ProposalPublicationStatus::TRASHED_NOT_VISIBLE:
+                    $proposal
+                        ->setTrashedStatus(status: Trashable::STATUS_INVISIBLE)
+                        ->setTrashedReason($values['trashedReason'])
+                        ->setDeletedAt(null)
+                        ->setIsArchived(false)
+                    ;
+
+                    $this->auditModerationDecision(proposal: $proposal, user: $user, isModerationDecision: $isModerationDecision);
+
+                    break;
+
+                case ProposalPublicationStatus::DRAFT:
+                    $proposal
+                        ->setDraft(draft: true)
+                        ->setTrashedStatus(status: null)
+                        ->setDeletedAt(null)
+                        ->setIsArchived(false)
+                    ;
+
+                    break;
+
+                case ProposalPublicationStatus::ARCHIVED:
+                    $proposal
+                        ->setIsArchived(isArchived: true)
+                    ;
+
+                    break;
+
+                default:
+                    break;
+            }
+
+            $this->em->flush();
+        };
+
+        if ($isModerationDecision) {
+            if (!$values->offsetExists(offset: 'expectedModeratedAt')) {
+                throw new UserError(message: 'admin.proposal.moderation.expected-moderated-at-required');
+            }
+            if ($isInitialModerationDecision && !$values->offsetExists(offset: 'expectedUpdatedAt')) {
+                throw new UserError(message: 'admin.proposal.moderation.updated-since-displayed');
+            }
+
+            $this->em->transactional(func: function () use (&$proposal, $values, $applyDecision, $isInitialModerationDecision): void {
+                $this->em->refresh($proposal, LockMode::PESSIMISTIC_WRITE);
+                $expectedModeratedAt = $values['expectedModeratedAt'];
+                $moderatedAt = $proposal->getModeratedAt();
+                $expectedValue = null;
+                if ($expectedModeratedAt instanceof \DateTimeInterface) {
+                    $expectedValue = $expectedModeratedAt->format(format: 'U');
+                } elseif (\is_string(value: $expectedModeratedAt) && '' !== $expectedModeratedAt) {
+                    $expectedValue = (new \DateTime(datetime: $expectedModeratedAt))->format(format: 'U');
+                }
+                $moderatedValue = $moderatedAt?->format(format: 'U');
+
+                if ($expectedValue !== $moderatedValue) {
+                    throw new GraphQLError(
+                        message: 'admin.proposal.moderation.already-moderated',
+                        nodes: null,
+                        source: null,
+                        positions: [],
+                        path: null,
+                        previous: new UserError(message: 'admin.proposal.moderation.already-moderated'),
+                        extensions: [
+                            'moderatedBy' => $proposal->getModeratedBy()?->getUsername(),
+                            'moderatedAt' => $moderatedAt?->format(format: \DATE_ATOM),
+                        ]
+                    );
+                }
+
+                if ($isInitialModerationDecision) {
+                    $expectedUpdatedAt = $values['expectedUpdatedAt'];
+                    $updatedAt = $proposal->getUpdatedAt();
+                    $expectedUpdatedValue = null;
+                    if ($expectedUpdatedAt instanceof \DateTimeInterface) {
+                        $expectedUpdatedValue = $expectedUpdatedAt->format(format: 'U');
+                    } elseif (\is_string(value: $expectedUpdatedAt) && '' !== $expectedUpdatedAt) {
+                        $expectedUpdatedValue = (new \DateTime(datetime: $expectedUpdatedAt))->format(format: 'U');
+                    }
+                    $updatedValue = $updatedAt?->format(format: 'U');
+
+                    if ($expectedUpdatedValue !== $updatedValue) {
+                        throw new GraphQLError(
+                            message: 'admin.proposal.moderation.updated-since-displayed',
+                            nodes: null,
+                            source: null,
+                            positions: [],
+                            path: null,
+                            previous: new UserError(message: 'admin.proposal.moderation.updated-since-displayed'),
+                            extensions: [
+                                'updatedAt' => $updatedAt?->format(format: \DATE_ATOM),
+                            ]
+                        );
+                    }
+                }
+
+                $applyDecision();
+            });
+        } else {
+            $applyDecision();
+        }
+
+        if ($shouldPublishCollectEmail) {
+            $data = ['proposalId' => $proposal->getId()];
+            $this->publisher->publish(
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_COLLECT_EMAIL_PUBLISHED,
+                message: new Message(body: json_encode(value: $data, flags: \JSON_THROW_ON_ERROR))
+            );
+        }
+
+        $decisionChanged = $isModerationDecision
+            && \in_array(needle: $previousPublicationStatus, haystack: [
+                ProposalPublicationStatus::MODERATED,
+                ProposalPublicationStatus::PUBLISHED,
+                ProposalPublicationStatus::TRASHED,
+                ProposalPublicationStatus::TRASHED_NOT_VISIBLE,
+            ], strict: true)
+            && $previousPublicationStatus !== $values['publicationStatus'];
+        if ($decisionChanged) {
+            $this->messageBus->dispatch(message: new ProposalModerationDecisionEmailMessage(
+                proposalId: $proposal->getId(),
+                publicationStatus: $values['publicationStatus'],
+                reason: $values['trashedReason'] ?? null,
+            ));
+        }
 
         $this->invalidateCache($proposal);
 
@@ -580,102 +753,118 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         unset($values['participantToken'], $values['emailToken'], $values['id']);
 
         $draft = false;
+        $now = new \DateTime();
 
-        $this->shouldBeDraft($proposal, $author, $values, $wasDraft, $draft);
-
-        $values = $this->fixValues($values, $proposalForm);
-        $values = $this::hydrateSocialNetworks($values, $proposal, $proposalForm);
-        $this->linkProposalAuthorToResponses($author, $values);
-
-        /** @var Form $form */
-        // delete field siret and rna from form ?
-        $form = $this->formFactory->create(ProposalAdminType::class, $proposal, [
-            'proposalForm' => $proposalForm,
-            'validation_groups' => [$draft ? 'ProposalDraft' : 'Default'],
-            'proposalHasParticipant' => (bool) $proposalParticipant,
-        ]);
-
-        // Handle author/participant update directly with entity setters (admin only)
-        $authorEntity = null;
-        if ($viewer?->isAdmin() && isset($values['author'])) {
-            $authorId = $values['author'];
-            $decodedAuthor = GlobalIdResolver::getDecodedId($authorId);
-
-            if (isset($decodedAuthor['type'])) {
-                // Resolve the actual entity
-                $authorEntity = $this->globalIdResolver->resolve($authorId, $viewer);
-
-                if (!$authorEntity) {
-                    throw new UserError(sprintf('Unknown author with id "%s"', $authorId));
+        $save = function () use ($proposal, $proposalForm, $proposalParticipant, $author, $viewer, $wasDraft, $publishRequested, $proposalRevisionsEnabled, $revisions, $now, $previousContent, &$shouldTriggerWorkflow, &$values, &$draft): void {
+            if ($wasDraft && $publishRequested && null === $proposal->getModeratedAt()) {
+                $step = $proposal->getStep();
+                if ($step) {
+                    $this->em->refresh($step, LockMode::PESSIMISTIC_WRITE);
+                    $proposal->setRequiresPriorModeration(requiresPriorModeration: $step->isProposalModerationEnabled());
                 }
             }
 
-            // Remove from form values - we'll handle it manually
-            unset($values['author']);
-        }
+            $this->shouldBeDraft(proposal: $proposal, author: $author, values: $values, wasDraft: $wasDraft, draft: $draft);
 
-        if (!$viewer?->isAdmin()) {
-            if (isset($values['author'])) {
-                $error = 'Only a user with role ROLE_ADMIN can update an author.';
-                $this->logger->error($error);
+            $values = $this->fixValues(values: $values, proposalForm: $proposalForm);
+            $values = $this::hydrateSocialNetworks(values: $values, proposal: $proposal, proposalForm: $proposalForm);
+            $this->linkProposalAuthorToResponses(author: $author, values: $values);
+
+            /** @var Form $form */
+            // delete field siret and rna from form ?
+            $form = $this->formFactory->create(type: ProposalAdminType::class, data: $proposal, options: [
+                'proposalForm' => $proposalForm,
+                'validation_groups' => [$draft ? 'ProposalDraft' : 'Default'],
+                'proposalHasParticipant' => (bool) $proposalParticipant,
+            ]);
+
+            // Handle author/participant update directly with entity setters (admin only)
+            $authorEntity = null;
+            if ($viewer?->isAdmin() && isset($values['author'])) {
+                $authorId = $values['author'];
+                $decodedAuthor = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $authorId);
+
+                if (isset($decodedAuthor['type'])) {
+                    // Resolve the actual entity
+                    $authorEntity = $this->globalIdResolver->resolve(uuidOrGlobalId: $authorId, userOrAnon: $viewer);
+
+                    if (!$authorEntity) {
+                        throw new UserError(message: sprintf('Unknown author with id "%s"', $authorId));
+                    }
+                }
+
+                // Remove from form values - we'll handle it manually
                 unset($values['author']);
             }
-        }
 
-        // Remove author and participant from form since we handle them manually
-        $form->remove('author');
-        $form->remove('participant');
-
-        $this->logger->info(__METHOD__ . ' : ' . var_export($values, true));
-        $form->submit($values, false);
-
-        if (!$form->isValid()) {
-            $this->handleErrors($form);
-        }
-
-        // Apply author/participant update using setContributor
-        // It automatically handles both User and Participant types with mutual exclusivity
-        if ($authorEntity instanceof ContributorInterface) {
-            $proposal->setContributor($authorEntity);
-        }
-
-        $now = new \DateTime();
-        if ($viewer === $author) {
-            $proposal->setUpdatedAt($now);
-
-            if ($proposalRevisionsEnabled) {
-                // set all revision (in pending or expired) with state revised
-                /** @var ProposalRevision $revision */
-                foreach ($revisions as $revision) {
-                    $revision->setRevisedAt($now);
-                    $revision->setState(ProposalRevisionStateType::REVISED);
+            if (!$viewer?->isAdmin()) {
+                if (isset($values['author'])) {
+                    $error = 'Only a user with role ROLE_ADMIN can update an author.';
+                    $this->logger->error(message: $error);
+                    unset($values['author']);
                 }
             }
-        }
 
-        if (!$viewer && $proposalParticipant && !$proposal->isDraft()) {
-            $step = $proposalForm->getStep();
-            $requirementsMet = $step && ($this->participantIsMeetingRequirementsResolver)(
-                $proposalParticipant,
-                new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())])
-            );
-            if ($wasDraft && !$requirementsMet) {
-                $proposal->setMissingRequirementsStatus();
-                $shouldTriggerWorkflow = true;
-            }
-            if ($wasDraft && $requirementsMet && $this->participantAuthentication->getParticipant()?->getId() === $proposalParticipant->getId()) {
-                $proposal->setCompletedStatus();
-            }
-            if (
-                $requirementsMet && ContributionCompletionStatus::COMPLETED === $proposal->getCompletionStatus()
-                && ($wasDraft || $previousContent !== $this->proposalContent($proposal))
-            ) {
-                $proposalParticipant->recordValidatedParticipation();
-            }
-        }
+            // Remove author and participant from form since we handle them manually
+            $form->remove(name: 'author');
+            $form->remove(name: 'participant');
 
-        $proposal->setUpdateAuthor($viewer);
-        $this->em->flush();
+            $this->logger->info(message: __METHOD__ . ' : ' . var_export(value: $values, return: true));
+            $form->submit(submittedData: $values, clearMissing: false);
+
+            if (!$form->isValid()) {
+                $this->handleErrors(form: $form);
+            }
+
+            // Apply author/participant update using setContributor
+            // It automatically handles both User and Participant types with mutual exclusivity
+            if ($authorEntity instanceof ContributorInterface) {
+                $proposal->setContributor(contributor: $authorEntity);
+            }
+
+            if ($viewer === $author) {
+                $proposal->setUpdatedAt(updatedAt: $now);
+
+                if ($proposalRevisionsEnabled) {
+                    // set all revision (in pending or expired) with state revised
+                    /** @var ProposalRevision $revision */
+                    foreach ($revisions as $revision) {
+                        $revision->setRevisedAt(revisedAt: $now);
+                        $revision->setState(state: ProposalRevisionStateType::REVISED);
+                    }
+                }
+            }
+
+            if (!$viewer && $proposalParticipant && !$proposal->isDraft()) {
+                $step = $proposalForm->getStep();
+                $requirementsMet = $step && ($this->participantIsMeetingRequirementsResolver)(
+                    participant: $proposalParticipant,
+                    args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId())])
+                );
+                if ($wasDraft && !$requirementsMet) {
+                    $proposal->setMissingRequirementsStatus();
+                    $shouldTriggerWorkflow = true;
+                }
+                if ($wasDraft && $requirementsMet && $this->participantAuthentication->getParticipant()?->getId() === $proposalParticipant->getId()) {
+                    $proposal->setCompletedStatus();
+                }
+                if (
+                    $requirementsMet && ContributionCompletionStatus::COMPLETED === $proposal->getCompletionStatus()
+                    && ($wasDraft || $previousContent !== $this->proposalContent(proposal: $proposal))
+                ) {
+                    $proposalParticipant->recordValidatedParticipation();
+                }
+            }
+
+            $proposal->setUpdateAuthor(updateAuthor: $viewer);
+            $this->em->flush();
+        };
+
+        if ($wasDraft && $publishRequested && null === $proposal->getModeratedAt()) {
+            $this->em->transactional(func: $save);
+        } else {
+            $save();
+        }
 
         $messageData = ['proposalId' => $proposal->getId()];
         if ($wasDraft && !$proposal->isDraft()) {
@@ -692,7 +881,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
                 ? $proposal->getLastModifiedAt()->format('Y-m-d H:i:s')
                 : $now->format('Y-m-d H:i:s');
         }
-        if ($sendNotification) {
+        if ($sendNotification && (!$proposal->isWaitingForPriorModeration() || ($wasDraft && $proposal->isPendingPriorModerationDecision()))) {
             $this->publisher->publish($proposalQueue, new Message(json_encode($messageData)));
         }
         if (isset($values['likers'])) {
@@ -811,6 +1000,28 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         $cacheDriver->delete(ProposalRepository::getOneBySlugCacheKey($proposal->getSlug()));
     }
 
+    private function auditModerationDecision(
+        Proposal $proposal,
+        ?User $user,
+        bool $isModerationDecision
+    ): void {
+        if ($isModerationDecision && $user instanceof User) {
+            $moderatedAt = new \DateTime();
+            $previousModeratedAt = $proposal->getModeratedAt();
+            if (
+                $previousModeratedAt
+                && (int) $moderatedAt->format(format: 'U') <= (int) $previousModeratedAt->format(format: 'U')
+            ) {
+                $moderatedAt = (new \DateTime(datetime: $previousModeratedAt->format(format: 'c')))->modify(modifier: '+1 second');
+            }
+
+            $proposal
+                ->setModeratedBy(moderatedBy: $user)
+                ->setModeratedAt(moderatedAt: $moderatedAt)
+            ;
+        }
+    }
+
     private function shouldBeDraft(
         Proposal $proposal,
         Author $author,
@@ -822,7 +1033,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             if ($wasDraft) {
                 $draft = $values['draft'];
                 if (!$draft) {
-                    if ($author && $author->isEmailConfirmed()) {
+                    if ($author && $author->isEmailConfirmed() && !$proposal->requiresPriorModeration()) {
                         $proposal->setPublishedAt(new \DateTime());
                     }
                     $proposal->setDraft(false);

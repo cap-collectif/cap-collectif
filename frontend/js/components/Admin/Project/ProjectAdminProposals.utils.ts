@@ -634,7 +634,7 @@ export const getDifferenceFiltersAnalysis = (filters: $PropertyType<ProjectAdmin
 export const getWordingEmpty = (
   hasSelectedFilters: boolean,
   filters: $PropertyType<ProjectAdminPageState, 'filters'>,
-): string => {
+): string | null => {
   if (hasSelectedFilters) return 'proposition.list.help.text.no.search.result'
 
   switch (filters.state) {
@@ -647,6 +647,9 @@ export const getWordingEmpty = (
     case 'DRAFT':
       return 'help.text.section.draft.empty'
 
+    case 'TO_MODERATE':
+      return null
+
     case 'TRASHED':
       return 'help.text.section.bin.empty'
 
@@ -654,7 +657,7 @@ export const getWordingEmpty = (
       return 'help.text.section.archived.empty'
 
     default:
-      return ''
+      return 'proposition.list.help.text.no.search.result'
   }
 }
 export const getAllUserAssigned = (project: ProjectAdminAnalysis_project): AllUserAssigned => {

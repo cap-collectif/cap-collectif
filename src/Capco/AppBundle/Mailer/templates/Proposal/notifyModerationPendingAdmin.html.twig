@@ -1,0 +1,68 @@
+{% extends "@CapcoMail/standardLayoutNew.html.twig" %}
+
+{% set logo = app_logo_url() %}
+{% set btnBg = capco_site_color_value('color.btn.bg') %}
+{% if btnBg is null %}{% set btnBg = '#1ABC9C' %}{% endif %}
+{% set btnText = capco_site_color_value('color.btn.text') %}
+{% if btnText is null %}{% set btnText = '#FFF' %}{% endif %}
+
+{% block preheader_mail %}
+    {% include '@CapcoMail/Proposal/moderationPreheader.html.twig' with {proposal: proposal} %}
+{% endblock %}
+
+{% block core_mail %}
+    <div>
+        {% if logo is not null %}
+            <img style="margin-bottom: 10px;" src="{{ logo }}" alt="logo {{ siteName }}" />
+        {% endif %}
+        <h1 style="font-size: 18px; margin: 0 0 8px 0; color: #2B2B2B;">
+            {{ ('admin.proposal.moderation.pending.title-' ~ objectType|lower)|trans({}, 'CapcoAppBundle', user_locale) }}
+        </h1>
+        <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">
+            {{ 'global-hello'|trans({}, 'CapcoAppBundle', user_locale) }},
+        </p>
+        {% set introKey = 'admin.proposal.moderation.pending.intro-petition' %}
+        {% set intro = '' %}
+        {% if objectType|lower == 'petition' and proposal.step.project.title|default(null) %}
+            {% set submittedAt = proposal.undraftAt|default(proposal.createdAt) %}
+            {% set submittedDate = submittedAt|localizeddate('long', 'short', user_locale, timezone) %}
+            {% if user_locale|lower starts with 'fr' %}
+                {% set submittedDate = submittedDate|replace({':': 'h'}) %}
+            {% endif %}
+            {% set intro = introKey|trans({'{username}': username, '{date}': submittedDate, '{projectTitle}': proposal.step.project.title}, 'CapcoAppBundle', user_locale) %}
+        {% endif %}
+        <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">
+            {% if intro and intro != introKey %}
+                {{ intro }}
+            {% else %}
+                {{ ('admin.proposal.moderation.pending.body-' ~ objectType|lower)|trans({'{username}': username, '{proposalTitle}': proposal.title}, 'CapcoAppBundle', user_locale) }}
+            {% endif %}
+        </p>
+        {% if not intro or intro == introKey %}
+            <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">
+                {{ proposal.createdAt|localizeddate('long', 'short', user_locale, timezone) }}
+            </p>
+        {% endif %}
+        {% include '@CapcoMail/Proposal/contributionCard.html.twig' with {proposal: proposal, showSummary: true} %}
+        <p style="margin: 20px 0;">
+            <a href="{{ adminUrl }}" style="display: inline-block; color: {{ btnText }}; padding: 18px 24px; border-radius: 4px; background-color: {{ btnBg }}; font-weight: 600;">
+                {{ ('admin.proposal.moderation.pending.review-' ~ objectType|lower)|trans({}, 'CapcoAppBundle', user_locale) }}
+            </a>
+        </p>
+    </div>
+{% endblock %}
+
+{% block footer_mail %}
+    {% set footerKey = 'admin.proposal.moderation.pending.footer' %}
+    {% set footerText = footerKey|trans({}, 'CapcoAppBundle', user_locale) %}
+    {% if footerText and footerText != footerKey %}
+        <p style="margin:0 0 16px 0;">{{ footerText }}</p>
+    {% else %}
+        {{ embeddedFooter|default('')|raw }}
+    {% endif %}
+    <p>
+        {{ 'email.propulsed.by'|trans({}, 'CapcoAppBundle', user_locale) | raw }}
+        <img src="{{ baseUrl ~ asset('capco-logo-mail.png') }}" alt="logo cap collectif" style="width:15px;height:15px;margin:0 2px 0 4px;vertical-align:middle;" />
+        {{ siteName }}
+    </p>
+{% endblock %}

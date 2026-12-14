@@ -1,7 +1,9 @@
 /* eslint-env jest */
 import * as React from 'react'
 import { shallow } from 'enzyme'
+import { FormattedMessage } from 'react-intl'
 import { ProposalAdminContentForm, checkProposalContent } from './ProposalAdminContentForm'
+import ChangeProposalPublicationStatusMutation from '~/mutations/ChangeProposalPublicationStatusMutation'
 import { features } from '~/redux/modules/default'
 import { $refType, $fragmentRefs, intlMock, formMock } from '~/mocks'
 
@@ -192,11 +194,13 @@ describe('<ProposalAdminContentForm />', () => {
         id: '1',
       },
       address: null,
+      updatedAt: null,
       district: {
         id: '1',
       },
     },
     responses: [],
+    onModerationAction: jest.fn(),
   }
   /**
    * @jest-status legacy
@@ -242,6 +246,149 @@ describe('<ProposalAdminContentForm />', () => {
     }
     const wrapper = shallow(<ProposalAdminContentForm {...ownProps} />)
     expect(wrapper).toMatchSnapshot()
+  })
+
+  it('hides moderation actions when the viewer cannot change the status', () => {
+    const wrapper = shallow(
+      <ProposalAdminContentForm
+        {...props}
+        proposal={{
+          ...props.proposal,
+          viewerCanChangeStatus: false,
+          publicationStatus: 'MODERATED',
+          requiresPriorModeration: true,
+          moderatedAt: null,
+        }}
+      />,
+    )
+
+    expect(wrapper.find('#proposal_admin_content_publish')).toHaveLength(0)
+    expect(wrapper.find('#proposal_admin_content_trash')).toHaveLength(0)
+  })
+
+  it('publishes directly from the content tab and opens the status form only for a refusal', async () => {
+    const onModerationAction = jest.fn()
+    jest.spyOn(ChangeProposalPublicationStatusMutation, 'commit').mockResolvedValue({
+      changeProposalPublicationStatus: { proposal: { id: '1' } },
+    } as never)
+    const wrapper = shallow(
+      <ProposalAdminContentForm
+        {...props}
+        onModerationAction={onModerationAction}
+        proposal={{
+          ...props.proposal,
+          publicationStatus: 'MODERATED',
+          viewerCanChangeStatus: true,
+          requiresPriorModeration: true,
+          moderatedAt: null,
+          author: {
+            ...props.proposal.author,
+            __typename: 'User',
+            isEmailConfirmed: true,
+            isViewer: false,
+          },
+        }}
+      />,
+    )
+
+    await wrapper.find('#proposal_admin_content_publish').simulate('click')
+    wrapper.find('#proposal_admin_content_trash').simulate('click')
+
+    expect(ChangeProposalPublicationStatusMutation.commit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: {
+          proposalId: '1',
+          publicationStatus: 'PUBLISHED',
+          expectedModeratedAt: null,
+          expectedUpdatedAt: null,
+        },
+      }),
+    )
+    expect(wrapper.find('#proposal_admin_content_published_success')).toHaveLength(1)
+    expect(wrapper.find(FormattedMessage).filterWhere(message => message.prop('id') === 'admin.proposal.published')).toHaveLength(
+      1,
+    )
+    expect(onModerationAction).toHaveBeenCalledWith('TRASHED')
+  })
+
+  it('reports an obsolete moderation decision to refresh the page', async () => {
+    const onProposalConflict = jest.fn()
+    const intl = {
+      ...intlMock,
+      formatDate: jest.fn(() => '25/11/2026'),
+      formatTime: jest.fn(() => '10:14'),
+    }
+    const error = Object.assign(new Error('admin.proposal.moderation.already-moderated'), {
+      extensions: {
+        moderatedBy: 'admin',
+        moderatedAt: '2026-11-25 10:14:03',
+      },
+    })
+    jest.spyOn(ChangeProposalPublicationStatusMutation, 'commit').mockRejectedValue(error)
+    const wrapper = shallow(
+      <ProposalAdminContentForm
+        {...props}
+        intl={intl}
+        onProposalConflict={onProposalConflict}
+        proposal={{
+          ...props.proposal,
+          publicationStatus: 'MODERATED',
+          viewerCanChangeStatus: true,
+          requiresPriorModeration: true,
+          moderatedAt: null,
+          author: {
+            ...props.proposal.author,
+            __typename: 'User',
+            isEmailConfirmed: true,
+            isViewer: false,
+          },
+        }}
+      />,
+    )
+
+    await wrapper.find('#proposal_admin_content_publish').simulate('click')
+
+    expect(onProposalConflict).toHaveBeenCalledWith({
+      id: 'admin.proposal.moderation.already-moderated',
+      values: {
+        administrator: 'admin',
+        date: '25/11/2026',
+        time: '10:14',
+      },
+    })
+  })
+
+  it('reports an author update made after the proposal was displayed', async () => {
+    const onProposalConflict = jest.fn()
+    jest
+      .spyOn(ChangeProposalPublicationStatusMutation, 'commit')
+      .mockRejectedValue(new Error('admin.proposal.moderation.updated-since-displayed'))
+    const wrapper = shallow(
+      <ProposalAdminContentForm
+        {...props}
+        onProposalConflict={onProposalConflict}
+        proposal={{
+          ...props.proposal,
+          publicationStatus: 'MODERATED',
+          viewerCanChangeStatus: true,
+          requiresPriorModeration: true,
+          moderatedAt: null,
+          updatedAt: '2026-11-25T10:30:00+00:00',
+          author: {
+            ...props.proposal.author,
+            __typename: 'User',
+            isEmailConfirmed: true,
+            isViewer: false,
+          },
+        }}
+      />,
+    )
+
+    await wrapper.find('#proposal_admin_content_publish').simulate('click')
+
+    expect(onProposalConflict).toHaveBeenCalledWith({
+      id: 'admin.proposal.moderation.updated-since-displayed',
+    })
   })
   /**
    * @jest-status non-compliant

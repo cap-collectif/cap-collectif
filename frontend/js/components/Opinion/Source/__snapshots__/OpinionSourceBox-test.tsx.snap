@@ -940,6 +940,20 @@ exports[`<OpinionSourceBox /> renders correcty 1`] = `
                                               "name": "publishableUntil",
                                               "storageKey": null,
                                             },
+                                            Object {
+                                              "abstractKey": null,
+                                              "kind": "InlineFragment",
+                                              "selections": Array [
+                                                Object {
+                                                  "alias": null,
+                                                  "args": null,
+                                                  "kind": "ScalarField",
+                                                  "name": "publicationStatus",
+                                                  "storageKey": null,
+                                                },
+                                              ],
+                                              "type": "Proposal",
+                                            },
                                           ],
                                           "type": "Publishable",
                                         },
@@ -1773,7 +1787,7 @@ exports[`<OpinionSourceBox /> renders correcty 1`] = `
               ],
             },
             "params": Object {
-              "cacheID": "d160fbbd044670e7da6347f24b11b54f",
+              "cacheID": "09defad93393e408857818416f11c53f",
               "id": null,
               "metadata": Object {},
               "name": "OpinionSourceBoxQuery",
@@ -2084,6 +2098,9 @@ fragment UnpublishedLabel_publishable on Publishable {
   published
   notPublishedReason
   publishableUntil
+  ... on Proposal {
+    publicationStatus
+  }
 }
 
 fragment UnpublishedTooltip_publishable on Publishable {

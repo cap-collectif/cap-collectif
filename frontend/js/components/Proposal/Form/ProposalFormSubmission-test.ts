@@ -1,14 +1,17 @@
 /* eslint-env jest */
-import { onSubmit as submit } from './ProposalForm'
+import { getProposalCreationSuccessMessage, onSubmit as submit } from './ProposalForm'
 import { onSubmit as submitLegacy } from './ProposalFormLegacy'
 import { saveProposal } from '../Create/ProposalErrorModal'
 import CreateProposalMutation from '~/mutations/CreateProposalMutation'
 import ChangeProposalContentMutation from '~/mutations/ChangeProposalContentMutation'
 import { validateProposalContent } from '../Admin/ProposalAdminContentForm'
+import { toast as legacyToast } from '~/components/DesignSystem/Toast'
+import { getContributionValidationSuccessMessage } from '~/components/ParticipationWorkflow/ContributionValidationModal'
 
 jest.mock('~/mutations/CreateProposalMutation', () => ({ commit: jest.fn() }))
 jest.mock('~/mutations/ChangeProposalContentMutation', () => ({ commit: jest.fn() }))
 jest.mock('../Admin/ProposalAdminContentForm', () => ({ validateProposalContent: jest.fn() }))
+jest.mock('~/components/DesignSystem/Toast', () => ({ toast: jest.fn() }))
 
 const originalLocation = window.location
 
@@ -26,6 +29,72 @@ beforeEach(() => {
 
 afterEach(() => {
   Object.defineProperty(window, 'location', { configurable: true, value: originalLocation })
+})
+
+/** @jest-status compliant */
+describe('proposal creation success message', () => {
+  it('uses the moderated contribution object type in the message key', () => {
+    expect(getProposalCreationSuccessMessage(true, false, 'PETITION', 'front.contribution.petition.create.redirecting')).toBe(
+      'front.contribution.petition.create.awaiting-moderation',
+    )
+  })
+
+  it('uses the interpellation message for a moderated interpellation', () => {
+    expect(getProposalCreationSuccessMessage(true, true, 'PROPOSAL', 'interpellation.create.redirecting')).toBe(
+      'front.contribution.interpellation.create.awaiting-moderation',
+    )
+  })
+
+  it('keeps the regular message when prior moderation does not apply', () => {
+    expect(getProposalCreationSuccessMessage(false, false, 'PROPOSAL', 'front.contribution.proposal.create.redirecting')).toBe(
+      'front.contribution.proposal.create.redirecting',
+    )
+  })
+})
+
+/** @jest-status compliant */
+describe('contribution validation success message', () => {
+  it('uses the pending moderation message after a petition workflow validation', () => {
+    expect(
+      getContributionValidationSuccessMessage(
+        { publicationStatus: 'MODERATED', form: { objectType: 'PETITION' } },
+        'your-participation-is-confirmed',
+      ),
+    ).toBe('front.contribution.petition.create.awaiting-moderation')
+  })
+
+  it('keeps the regular confirmation message for a published contribution', () => {
+    expect(
+      getContributionValidationSuccessMessage(
+        { publicationStatus: 'PUBLISHED', form: { objectType: 'PETITION' } },
+        'your-participation-is-confirmed',
+      ),
+    ).toBe('your-participation-is-confirmed')
+  })
+})
+
+/** @jest-status compliant */
+describe('legacy proposal submission', () => {
+  it('shows the pending moderation message for a moderated proposal', async () => {
+    ;(validateProposalContent as jest.Mock).mockReturnValue({})
+    ;(CreateProposalMutation.commit as jest.Mock).mockResolvedValue({
+      createProposal: {
+        proposal: { id: 'proposal1', publicationStatus: 'MODERATED' },
+      },
+    })
+
+    await submitLegacy({ title: 'Proposal', responses: [], draft: false } as any, jest.fn(), {
+      proposalForm: { id: 'form1', objectType: 'PROPOSAL', step: { id: 'step1' }, questions: [] },
+      features: {},
+      intl: { formatHTMLMessage: jest.fn(({ id }) => id) },
+      onSubmitSuccess: jest.fn(),
+      onSubmitFailed: jest.fn(),
+    } as any)
+
+    expect(legacyToast).toHaveBeenCalledWith(
+      expect.objectContaining({ content: 'front.contribution.proposal.create.awaiting-moderation' }),
+    )
+  })
 })
 
 /** @jest-status compliant */

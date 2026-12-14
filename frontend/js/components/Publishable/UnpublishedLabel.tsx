@@ -18,6 +18,9 @@ const FRAGMENT = graphql`
     published
     notPublishedReason
     publishableUntil
+    ... on Proposal {
+      publicationStatus
+    }
   }
 `
 const StyledPopover = styled(Popover)`
@@ -27,9 +30,21 @@ const StyledPopover = styled(Popover)`
   }
 `
 
+export const getUnpublishedLabelMessage = (
+  notPublishedReason: string | null | undefined,
+  publicationStatus?: string | null,
+) => {
+  if (notPublishedReason === 'WAITING_MODERATION' || publicationStatus === 'MODERATED') {
+    return 'front.proposal.awaiting-moderation'
+  }
+
+  return notPublishedReason === 'WAITING_AUTHOR_CONFIRMATION' ? 'awaiting-publication' : 'not-accounted'
+}
+
 const UnpublishedLabel = ({ publishable: publishableRef }: Props) => {
   const publishable = useFragment(FRAGMENT, publishableRef)
   const intl = useIntl()
+  const { notPublishedReason } = publishable
   const viewer: {
     email: string
   } = useSelector(state => state.user.user)
@@ -40,7 +55,7 @@ const UnpublishedLabel = ({ publishable: publishableRef }: Props) => {
 
   let popoverContent = null
 
-  if (publishable.notPublishedReason === 'WAITING_AUTHOR_CONFIRMATION') {
+  if (notPublishedReason === 'WAITING_AUTHOR_CONFIRMATION') {
     popoverContent = (
       <>
         <Popover.Header>
@@ -80,7 +95,7 @@ const UnpublishedLabel = ({ publishable: publishableRef }: Props) => {
     )
   }
 
-  if (publishable.notPublishedReason === 'AUTHOR_NOT_CONFIRMED') {
+  if (notPublishedReason === 'AUTHOR_NOT_CONFIRMED') {
     popoverContent = (
       <>
         <Popover.Header>
@@ -106,7 +121,7 @@ const UnpublishedLabel = ({ publishable: publishableRef }: Props) => {
     )
   }
 
-  if (publishable.notPublishedReason === 'AUTHOR_CONFIRMED_TOO_LATE') {
+  if (notPublishedReason === 'AUTHOR_CONFIRMED_TOO_LATE') {
     popoverContent = (
       <>
         <Popover.Header>
@@ -148,11 +163,7 @@ const UnpublishedLabel = ({ publishable: publishableRef }: Props) => {
             <Label bsStyle="danger" bsSize="xs" className="ellipsis">
               <i className="cap cap-delete-2" />
               <FormattedMessage
-                id={
-                  publishable.notPublishedReason === 'WAITING_AUTHOR_CONFIRMATION'
-                    ? 'awaiting-publication'
-                    : 'not-accounted'
-                }
+                id={getUnpublishedLabelMessage(notPublishedReason, publishable.publicationStatus)}
               />
             </Label>
           </Flex>
@@ -168,9 +179,7 @@ const UnpublishedLabel = ({ publishable: publishableRef }: Props) => {
       <Label bsStyle="danger" bsSize="xs" className="ellipsis">
         <i className="cap cap-delete-2" />
         <FormattedMessage
-          id={
-            publishable.notPublishedReason === 'WAITING_AUTHOR_CONFIRMATION' ? 'awaiting-publication' : 'not-accounted'
-          }
+          id={getUnpublishedLabelMessage(notPublishedReason, publishable.publicationStatus)}
         />
       </Label>
     </Flex>

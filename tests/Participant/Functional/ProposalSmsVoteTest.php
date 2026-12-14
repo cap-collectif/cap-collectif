@@ -97,12 +97,20 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
         self::assertSame((int) $vote->getId(), $message->voteId);
     }
 
-    /** @return iterable<string, array{bool}> */
-    public static function votingSteps(): iterable
+    /** @dataProvider votingSteps */
+    public function testRejectsAnUnpublishedProposalWithoutCreatingAVote(bool $selection): void
     {
-        yield 'collect step' => [false];
+        [$proposal, $step] = $this->openVotingStep($selection);
+        $participant = $this->participant();
+        $proposal->unpublish();
+        $this->em->flush();
 
-        yield 'selection step' => [true];
+        $response = $this->graphResponse(self::MUTATION, ['input' => $this->voteInput($proposal, $step, $participant)]);
+
+        self::assertSame('Unknown proposal with id: ' . GlobalId::toGlobalId('Proposal', $proposal->getId()), $response['errors'][0]['message']);
+        self::assertNull($response['data']['addProposalSmsVote']);
+        self::assertSame([], $this->ballot($participant->getId()));
+        self::assertCount(0, $this->transport->getSent());
     }
 
     /** @dataProvider invalidTargets */
@@ -196,6 +204,14 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
         self::assertFalse($payload['shouldTriggerConsentInternalCommunication']);
         self::assertSame($previousBallot, $this->ballot($participant->getId()));
         self::assertCount(0, $this->transport->getSent());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function votingSteps(): iterable
+    {
+        yield 'collect step' => [false];
+
+        yield 'selection step' => [true];
     }
 
     /** @return array{Proposal, CollectStep|SelectionStep} */

@@ -1,27 +1,70 @@
 import React, { Component } from 'react'
 import { Tabs, Tab } from 'react-bootstrap'
+import { connect } from 'react-redux'
+import { change, initialize } from 'redux-form'
 import type { IntlShape } from 'react-intl'
 import { injectIntl, FormattedMessage } from 'react-intl'
 import { createFragmentContainer, graphql } from 'react-relay'
 import ProposalAdminSelections from './ProposalAdminSelections'
 import ProposalAdminStatusForm from './ProposalAdminStatusForm'
+import { formName as proposalAdminStatusFormName } from './ProposalAdminStatusForm'
 import ProposalAdminContentForm from './ProposalAdminContentForm'
 import ProposalAdminNewsForm from './ProposalAdminNewsForm'
 import ProposalAdminFollowers from './ProposalAdminFollowers'
 import ProposalAdminOfficialAnswer from './ProposalAdminOfficialAnswer'
+import AlertForm from '../../Alert/AlertForm'
 import type { ProposalAdminPageTabs_proposal } from '~relay/ProposalAdminPageTabs_proposal.graphql'
 import type { ProposalAdminPageTabs_viewer } from '~relay/ProposalAdminPageTabs_viewer.graphql'
+import type { Dispatch } from '../../../types'
 
 type Props = {
   proposal: ProposalAdminPageTabs_proposal
   intl: IntlShape
   viewer: ProposalAdminPageTabs_viewer
+  dispatch: Dispatch
+  proposalConflict?: { id: string; values?: Record<string, string> }
+  proposalRefreshKey?: number
+  activeTab?: number
+  onProposalConflict?: (conflict: { id: string; values?: Record<string, string> }) => void
 }
-export class ProposalAdminPageTabs extends Component<Props> {
+type State = {
+  activeKey: number
+}
+export class ProposalAdminPageTabs extends Component<Props, State> {
+  state = {
+    activeKey: this.props.activeTab ?? 1,
+  }
+  private lastPublicationStatus = this.props.proposal.publicationStatus
+  private lastTrashedReason = this.props.proposal.trashedReason
+
+  selectModerationAction = (publicationStatus: 'PUBLISHED' | 'TRASHED') => {
+    this.setState({ activeKey: 6 }, () => {
+      this.props.dispatch(change(proposalAdminStatusFormName, 'publicationStatus', publicationStatus))
+    })
+  }
+
+  componentDidUpdate() {
+    const { proposal, dispatch } = this.props
+    if (
+      this.lastPublicationStatus !== proposal.publicationStatus ||
+      this.lastTrashedReason !== proposal.trashedReason
+    ) {
+      dispatch(
+        initialize(proposalAdminStatusFormName, {
+          publicationStatus: proposal.publicationStatus,
+          trashedReason: proposal.trashedReason,
+        }),
+      )
+    }
+    this.lastPublicationStatus = proposal.publicationStatus
+    this.lastTrashedReason = proposal.trashedReason
+  }
+
   render() {
-    const { intl, proposal, viewer } = this.props
+    const { intl, proposal, viewer, proposalConflict, proposalRefreshKey, onProposalConflict } = this.props
     return (
       <div>
+        {proposalConflict && <AlertForm errorMessage={proposalConflict} />}
         <p>
           <strong>
             <FormattedMessage id="permalink" /> :{' '}
@@ -35,14 +78,22 @@ export class ProposalAdminPageTabs extends Component<Props> {
           </b>{' '}
           {proposal.reference}
         </p>
-        <Tabs defaultActiveKey={1} id="proposal-admin-page-tabs">
+        <Tabs
+          activeKey={this.state.activeKey}
+          onSelect={activeKey => this.setState({ activeKey })}
+          id="proposal-admin-page-tabs"
+        >
           <Tab
             eventKey={1}
             title={intl.formatMessage({
               id: 'global.contenu',
             })}
           >
-            <ProposalAdminContentForm proposal={proposal} />
+            <ProposalAdminContentForm
+              proposal={proposal}
+              onModerationAction={this.selectModerationAction}
+              onProposalConflict={onProposalConflict}
+            />
           </Tab>
           <Tab
             eventKey={2}
@@ -85,14 +136,18 @@ export class ProposalAdminPageTabs extends Component<Props> {
               id: 'global.state',
             })}
           >
-            <ProposalAdminStatusForm proposal={proposal} />
+            <ProposalAdminStatusForm
+              key={`${proposal.id}-${proposalRefreshKey ?? 0}`}
+              proposal={proposal}
+              onProposalConflict={onProposalConflict}
+            />
           </Tab>
         </Tabs>
       </div>
     )
   }
 }
-const container = injectIntl(ProposalAdminPageTabs)
+const container = connect()(injectIntl(ProposalAdminPageTabs))
 export default createFragmentContainer(container, {
   proposal: graphql`
     fragment ProposalAdminPageTabs_proposal on Proposal

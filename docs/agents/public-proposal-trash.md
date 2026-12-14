@@ -1,0 +1,7 @@
+# Corbeille publique des propositions
+
+`Project.publicProposalTrash` rassemble les refus visibles et masqués dans une seule connexion, triée par date de publication (ou de création si la proposition n’a jamais été publiée), puis par identifiant interne pour départager les dates identiques. Les curseurs contiennent uniquement un décalage. Comme toute pagination par décalage, le résultat peut changer entre deux pages si la liste est modifiée entre les requêtes. La taille par défaut est 20 et le maximum 100.
+
+La visibilité du projet, de la collecte et des sélections est filtrée avant le comptage et la pagination. Pour les visiteurs sans droit d’édition du projet, une collecte privée ne contribue que pour les propositions déjà publiées et sélectionnées dans une étape active du même projet. Les personnes autorisées à éditer le projet conservent l’accès aux contributions de ses collectes privées. Les contributions incomplètes ou en attente de confirmation d’e-mail sont exclues.
+
+Une entrée masquée ne renvoie ni identifiant de proposition, ni objet `Proposal`, titre, corps, média ou URL ; elle expose uniquement son pseudo sans lien, sa date et son motif, conformément au retour QA. Pour un refus visible, `visibleProposal` est renseigné seulement lorsque `viewerCanSee` l’autorise, afin de réutiliser l’aperçu existant. Les autres accès à `Proposal` restent soumis aux contrôles de confidentialité propres à ces champs et résolveurs.

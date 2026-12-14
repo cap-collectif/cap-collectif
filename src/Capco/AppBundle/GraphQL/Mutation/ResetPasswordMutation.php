@@ -3,6 +3,8 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
+use Capco\AppBundle\Manager\ContributionManager;
+use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\PasswordFormType;
 use Capco\UserBundle\Repository\UserRepository;
 use Capco\UserBundle\Security\UserLoginService;
@@ -26,7 +28,8 @@ class ResetPasswordMutation implements MutationInterface
         private readonly UserLoginService $loginManager,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
-        private readonly string $firewallName
+        private readonly string $firewallName,
+        private readonly ContributionManager $contributionManager
     ) {}
 
     public function __invoke(Argument $args): array
@@ -49,9 +52,15 @@ class ResetPasswordMutation implements MutationInterface
         $form->submit($data);
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$user->isEmailConfirmed()) {
-                $user->setEnabled(true);
-                $user->setConfirmationToken(null);
-                $user->setConfirmedAccountAt(new \DateTime());
+                $this->contributionManager->confirmAndPublish(
+                    contributor: $user,
+                    confirm: static function (User $confirmedUser): void {
+                        $confirmedUser->setEnabled(enabled: true);
+                        $confirmedUser->setConfirmationToken(confirmationToken: null);
+                        $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
+                    }
+                );
+                $this->contributionManager->publishContributions(contributor: $user);
             }
 
             $this->em->flush();

@@ -1,16 +1,68 @@
-{% block body_text %}
-    {% autoescape false %}
-        <p>
-            {{ 'notification.moderation.body'|trans({'title': contribution, 'username': username}, 'CapcoAppBundle', user_locale) | raw }}
-        </p>
-        {% if contribution.trashedReason %}
-            <p>{{ contribution.trashedReason|raw }}</p>
+{% extends "@CapcoMail/standardLayoutNew.html.twig" %}
+
+{% set logo = app_logo_url() %}
+{% block preheader_mail %}
+    {% if objectType is not null %}
+        {% include '@CapcoMail/Proposal/moderationPreheader.html.twig' with {proposal: contribution} %}
+    {% endif %}
+{% endblock %}
+
+{% block core_mail %}
+    <div>
+        {% if logo is not null %}
+            <img style="margin-bottom: 10px;" src="{{ logo }}" alt="logo {{ siteName }}" />
+        {% endif %}
+        {% if objectType is not null %}
+            <h1 style="font-size: 18px; margin: 0 0 8px 0; color: #2B2B2B;">
+                {{ ('admin.proposal.moderation.refusal.title-' ~ objectType|lower)|trans({}, 'CapcoAppBundle', user_locale) }}
+            </h1>
+            <p style="line-height: 24px; color: #5E5E5E; font-size: 14px; margin: 0 0 8px 0;">
+                {% set greeting = 'hello-username'|trans({'username': username}, 'CapcoAppBundle', user_locale)|trim %}
+                {{ greeting }}{% if greeting|last not in [',', ':', '!', '?', '.'] %},{% endif %}
+            </p>
+            <p style="line-height: 24px; color: #5E5E5E; font-size: 14px; margin: 0 0 24px 0;">
+                {{ ('admin.proposal.moderation.refusal.body-' ~ objectType|lower)|trans({
+                    '{projectTitle}': contribution.step.project.title
+                }, 'CapcoAppBundle', user_locale) | raw }}
+            </p>
+            {% include '@CapcoMail/Proposal/contributionCard.html.twig' with {proposal: contribution} %}
+            {% set reason = moderationReason is defined ? moderationReason : contribution.trashedReason %}
+            {% if reason %}
+                <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#F7F7F8" style="background-color:#F7F7F8;border-radius:4px;">
+                    <tr>
+                        <td style="padding:16px;font-family:'OpenSans',helvetica,arial,sans-serif;font-size:14px;line-height:22px;color:#272B30;">
+                            <strong>{{ 'admin.proposal.moderation.reason-label'|trans({}, 'CapcoAppBundle', user_locale) }}</strong><br />
+                            {{ reason|raw }}
+                        </td>
+                    </tr>
+                </table>
+            {% endif %}
+        {% else %}
+            <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">
+                {{ 'notification.moderation.body'|trans({'title': contribution, 'username': username}, 'CapcoAppBundle', user_locale) | raw }}
+            </p>
+            {% if contribution.trashedReason %}
+                <p style="line-height: 24px; color: #5E5E5E; font-size: 14px;">{{ contribution.trashedReason|raw }}</p>
+            {% endif %}
         {% endif %}
         {% if trashUrl is not null %}
-            <p>
-                <a href="{{ trashUrl }}">{{ 'moderation.notification.contribution'|trans({}, 'CapcoAppBundle', user_locale) }}</a>
-            </p>
+            <p><a href="{{ trashUrl }}">{{ 'moderation.notification.contribution'|trans({}, 'CapcoAppBundle', user_locale) }}</a></p>
         {% endif %}
-    {% endautoescape %}
+    </div>
 {% endblock %}
-{% block body_html %}{% endblock %}
+
+{% block footer_mail %}
+    {% set footerKey = 'this-message-was-sent-because-you-participated-in-the-platform' %}
+    {% set footerText = footerKey|trans({'{platformName}': platformName}, 'CapcoAppBundle', user_locale) %}
+    {% if objectType is null or not footerText or footerText == footerKey %}
+        {{ embeddedFooter|default('')|raw }}
+    {% endif %}
+    {% if footerText and footerText != footerKey %}
+        <p style="margin:0 0 16px 0;">{{ footerText }}</p>
+    {% endif %}
+    <p style="margin:0;">
+        {{ 'email.propulsed.by'|trans({}, 'CapcoAppBundle', user_locale) | raw }}
+        <img src="{{ baseUrl ~ asset('capco-logo-mail.png') }}" alt="logo cap collectif" style="width:15px;height:15px;margin:0 2px 0 4px;vertical-align:middle;" />
+        {{ platformName }}
+    </p>
+{% endblock %}

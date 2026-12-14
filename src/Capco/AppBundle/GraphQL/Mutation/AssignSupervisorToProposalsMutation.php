@@ -14,6 +14,7 @@ use Capco\AppBundle\Repository\ProposalSupervisorRepository;
 use Capco\AppBundle\Security\ProposalAnalysisRelatedVoter;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
@@ -44,8 +45,14 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
         $supervisor = $supervisorId
             ? $this->globalIdResolver->resolve($supervisorId, $viewer)
             : null;
+        if (null !== $supervisorId && '' !== $supervisorId && null === $supervisor) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
 
         $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        if (null === $proposals) {
+            throw new UserError(message: 'Access denied to this field.');
+        }
 
         // unassigned supervisor to proposals
         if (!$supervisor && !empty($proposalIds)) {

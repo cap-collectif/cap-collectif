@@ -5,7 +5,7 @@ import { reset, isSubmitting, submit, SubmissionError } from 'redux-form'
 import { useDispatch, connect } from 'react-redux'
 import { Flex, Text, Button, Modal, toast, CapUIFontSize } from '@cap-collectif/ui'
 import { graphql, useFragment } from 'react-relay'
-import { EDIT_MODAL_ANCHOR, formName } from '../Form/ProposalForm'
+import { EDIT_MODAL_ANCHOR, formName, getProposalCreationSuccessMessage } from '../Form/ProposalForm'
 import type { Dispatch, GlobalState } from '~/types'
 import CreateProposalMutation from '~/mutations/CreateProposalMutation'
 import { isInterpellationContextFromProposal } from '~/utils/interpellationLabelHelper'
@@ -81,10 +81,12 @@ export const saveProposal = (
         window.removeEventListener('beforeunload', e => {
           e.returnValue = true
         })
-        const message =
-          createdProposal && isInterpellationContextFromProposal(createdProposal)
-            ? 'interpellation.create.redirecting'
-            : 'proposal.create.redirecting'
+        const message = getProposalCreationSuccessMessage(
+          createdProposal?.publicationStatus === 'MODERATED',
+          Boolean(createdProposal && isInterpellationContextFromProposal(createdProposal)),
+          proposalForm.objectType,
+          'proposal.create.redirecting',
+        )
         toast({
           variant: 'success',
           content: intl.formatHTMLMessage({
@@ -186,6 +188,7 @@ export const saveProposal = (
 const PROPOSALFORM_FRAGMENT = graphql`
   fragment ProposalErrorModal_proposalForm on ProposalForm {
     id
+    objectType
     step {
       id
     }

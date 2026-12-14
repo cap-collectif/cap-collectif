@@ -1,4 +1,22 @@
 Capco\AppBundle\Entity\Project:
+    priorModerationEmailProject:
+        id: 'priorModerationEmailProject'
+        title: Cypress moderation email confirmation
+        creator: '@user4'
+        projectType: '@projectType2'
+        createdAt: <identity((new \DateTime('2015-01-01')))>
+        updatedAt: <identity((new \DateTime('2015-01-01')))>
+        publishedAt: <identity((new \DateTime('2015-01-01')))>
+        visibility: 2
+    priorModerationProject:
+        id: 'priorModerationProject'
+        title: Cypress prior moderation
+        creator: '@user4'
+        projectType: '@projectType2'
+        createdAt: <identity((new \DateTime('2015-01-01')))>
+        updatedAt: <identity((new \DateTime('2015-01-01')))>
+        publishedAt: <identity((new \DateTime('2015-01-01')))>
+        visibility: 2
     p1:
         id: 'project1'
         title: Croissance, innovation, disruption

@@ -76,6 +76,7 @@ class ProjectStepPersister
                 $this->removeStepInPreviousQuestionnaire($step, $dbSteps);
             }
             if ('collect' === $step['type']) {
+                $form->remove(name: 'isProposalModerationEnabled');
                 $step['actionButtonLabel'] ??= ActionButtonLabel::VOTE;
                 $step['voteButtonIcon'] ??= VoteButtonIcon::THUMB_UP;
                 $this->removeAnalysisConfigurationInPreviousCollectStep($step, $dbSteps);

@@ -32,6 +32,14 @@ class ProposalPublicationStatusResolver implements QueryInterface
         }
 
         if (!$proposal->isPublished()) {
+            if ($proposal->isAwaitingEmailConfirmationForPriorModeration()) {
+                return ProposalPublicationStatus::UNPUBLISHED;
+            }
+
+            if ($proposal->requiresPriorModeration()) {
+                return ProposalPublicationStatus::MODERATED;
+            }
+
             return ProposalPublicationStatus::UNPUBLISHED;
         }
 

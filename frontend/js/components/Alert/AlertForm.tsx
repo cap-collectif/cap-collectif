@@ -8,16 +8,17 @@ type Props = {
   submitting?: boolean
   submitSucceeded?: boolean
   submitFailed?: boolean
-  errorMessage?: string | null | undefined
+  errorMessage?: string | { id: string; values?: Record<string, string> } | null | undefined
 }
 export const AlertForm = ({ valid, invalid, submitSucceeded, submitFailed, submitting, errorMessage }: Props) => {
   const hasGlobalServerError = (valid && submitSucceeded && !submitting) || (submitting && submitFailed)
 
   if (errorMessage) {
+    const message = typeof errorMessage === 'string' ? { id: errorMessage } : errorMessage
     return (
       <div className="d-ib">
         <div className="alert__form_server-failed-message">
-          <i className="cap cap-ios-close-outline" /> <FormattedHTMLMessage id={errorMessage} />
+          <i className="cap cap-ios-close-outline" /> <FormattedHTMLMessage id={message.id} values={message.values} />
         </div>
       </div>
     )

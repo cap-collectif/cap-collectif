@@ -17,8 +17,8 @@ describe('isProposalLikeObjectType', () => {
     'REPORTING',
     'TESTIMONY',
     'PICTURE',
-    'INTERPELLATION',
     'PETITION',
+    'INTERPELLATION',
   ])('maps %s to proposal behavior', objectType => {
     expect(isProposalLikeObjectType(objectType)).toBe(true)
   })
@@ -27,7 +27,7 @@ describe('isProposalLikeObjectType', () => {
     expect(isProposalLikeObjectType(objectType)).toBe(false)
   })
 
-  it.each(['PROPOSAL', 'MISSION', 'IDEA', 'QUESTION', 'PICTURE', 'INTERPELLATION', 'PETITION'])(
+  it.each(['PROPOSAL', 'MISSION', 'IDEA', 'QUESTION', 'PICTURE', 'PETITION', 'INTERPELLATION'])(
     'maps %s to feminine filters',
     objectType => {
       expect(isFeminineObjectType(objectType)).toBe(true)
@@ -53,8 +53,8 @@ describe('getContributionObjectTypeTranslationKey', () => {
     ['REPORTING', 'reporting'],
     ['TESTIMONY', 'testimony'],
     ['PICTURE', 'picture'],
-    ['INTERPELLATION', 'interpellation'],
     ['PETITION', 'petition'],
+    ['INTERPELLATION', 'interpellation'],
   ])('maps %s to %s', (objectType, expected) => {
     expect(getContributionObjectTypeTranslationKey(objectType)).toBe(expected)
   })
@@ -65,7 +65,7 @@ describe('getContributionObjectTypeTranslationKey', () => {
 })
 
 describe('isFeminineObjectType', () => {
-  it.each(['PROPOSAL', 'MISSION', 'IDEA', 'QUESTION', 'PICTURE', 'INTERPELLATION', 'PETITION'])(
+  it.each(['PROPOSAL', 'MISSION', 'IDEA', 'QUESTION', 'PICTURE', 'PETITION', 'INTERPELLATION'])(
     'recognizes %s as feminine',
     objectType => {
       expect(isFeminineObjectType(objectType)).toBe(true)

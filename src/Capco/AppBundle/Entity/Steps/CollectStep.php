@@ -117,6 +117,11 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
     private bool $isVocalContributionEnabled = false;
 
     /**
+     * @ORM\Column(name="is_proposal_moderation_enabled", type="boolean", nullable=false, options={"default":0})
+     */
+    private bool $isProposalModerationEnabled = false;
+
+    /**
      * @ORM\Column(name="vote_button_icon", type="string", nullable=false, options={"default": "thumb_up"})
      */
     private string $voteButtonIcon = VoteButtonIcon::THUMB_UP;
@@ -314,6 +319,18 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
     public function setIsVocalContributionEnabled(bool $isVocalContributionEnabled): self
     {
         $this->isVocalContributionEnabled = $isVocalContributionEnabled;
+
+        return $this;
+    }
+
+    public function isProposalModerationEnabled(): bool
+    {
+        return $this->isProposalModerationEnabled;
+    }
+
+    public function setIsProposalModerationEnabled(bool $isProposalModerationEnabled): self
+    {
+        $this->isProposalModerationEnabled = $isProposalModerationEnabled;
 
         return $this;
     }

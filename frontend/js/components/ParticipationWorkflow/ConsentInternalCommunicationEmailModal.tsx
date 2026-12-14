@@ -21,7 +21,7 @@ const ConsentInternalCommunicationEmailModal = () => {
   const { totalSteps, currentStep, goToNextStep } = useMultiStepModal()
   const hasNextStep = totalSteps > currentStep + 1
 
-  const { contributionUrl } = useParticipationWorkflow()
+  const { contributionUrl, successMessage } = useParticipationWorkflow()
   const intl = useIntl()
   const sendParticipantConsentInternalCommunicationEmailMutation =
     useSendParticipantConsentInternalCommunicationEmailMutation()
@@ -69,7 +69,7 @@ const ConsentInternalCommunicationEmailModal = () => {
   const getRedirectUrl = () => {
     return buildToastUrl(contributionUrl, {
       variant: 'success',
-      message: 'your-participation-is-confirmed',
+      message: successMessage,
     })
   }
 
@@ -121,7 +121,10 @@ const ConsentInternalCommunicationEmailModal = () => {
     <>
       <ModalLayout
         onClose={() => {}}
-        title={intl.formatMessage({ id: 'vote_step.participation_validated' })}
+        title={intl.formatMessage({
+          id:
+            successMessage === 'your-participation-is-confirmed' ? 'vote_step.participation_validated' : successMessage,
+        })}
         info={intl.formatMessage({ id: 'participation-workflow.consent_internal_communication.helpText' })}
         header={({ logo }) => <CenteredLogoLayout logo={logo} />}
         showConfetti

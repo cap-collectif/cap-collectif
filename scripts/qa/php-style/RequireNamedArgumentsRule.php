@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capco\QA\PhpStyle;
 
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Persistence\ObjectManager;
 use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
@@ -17,6 +19,7 @@ use PHPStan\Reflection\ParametersAcceptor;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\ObjectType;
 
 /** @implements Rule<CallLike> */
 final class RequireNamedArgumentsRule implements Rule
@@ -38,6 +41,21 @@ final class RequireNamedArgumentsRule implements Rule
 
         if ([] === $arguments || null !== $arguments[0]->name) {
             return [];
+        }
+
+        if ($node instanceof MethodCall && $node->name instanceof Identifier) {
+            $methodName = $node->name->toString();
+            $receiverType = $scope->getType(node: $node->var);
+
+            // Doctrine implementations use different parameter names from their interfaces.
+            if (
+                (\in_array(needle: $methodName, haystack: ['persist', 'remove', 'detach', 'refresh', 'contains', 'getRepository'], strict: true)
+                    && (new ObjectType(className: ObjectManager::class))->isSuperTypeOf(type: $receiverType)->yes())
+                || ('add' === $methodName
+                    && (new ObjectType(className: Collection::class))->isSuperTypeOf(type: $receiverType)->yes())
+            ) {
+                return [];
+            }
         }
 
         $variants = $this->getNamedVariants(call: $node, scope: $scope);

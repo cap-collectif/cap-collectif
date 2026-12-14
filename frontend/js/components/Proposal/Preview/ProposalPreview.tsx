@@ -25,6 +25,7 @@ type Props = {
   readonly step: ProposalPreview_step | null | undefined
   readonly viewer: ProposalPreview_viewer | null | undefined
   readonly participant: ProposalPreview_participant$data | null | undefined
+  readonly emailToken?: string | null
   readonly features: FeatureToggles
   readonly isSPA?: boolean
 }
@@ -62,7 +63,8 @@ const getCategoryImage = (proposal: ProposalPreview_proposal) => {
 
 export class ProposalPreview extends React.Component<Props> {
   render() {
-    const { proposal, step, viewer, features, isSPA, participant } = this.props
+    const { proposal, step, viewer, features, isSPA, participant, emailToken } = this.props
+    const isContentHidden = isTrashedContentHidden(proposal)
 
     return (
       <Col componentClass="li" xs={12} sm={6} md={4} lg={3}>
@@ -74,7 +76,7 @@ export class ProposalPreview extends React.Component<Props> {
               : 'block--shadowed proposal-preview'
           }
         >
-          {features.display_pictures_in_depository_proposals_list && isTrashedContentHidden(proposal) ? (
+          {features.display_pictures_in_depository_proposals_list && isContentHidden ? (
             // Hidden trashed content shows the default placeholder, without the proposal or category visuals.
             <CategoryBackground color={DEFAULT_PLACEHOLDER_COLOR} isArchived={proposal.isArchived} />
           ) : proposal.media && proposal.media.url && features.display_pictures_in_depository_proposals_list ? (
@@ -116,8 +118,9 @@ export class ProposalPreview extends React.Component<Props> {
             viewer={viewer}
             isSPA={isSPA}
             participant={participant}
+            emailToken={emailToken}
           />
-          {step && <ProposalPreviewFooter step={step} proposal={proposal} />}
+          {!isContentHidden && step && <ProposalPreviewFooter step={step} proposal={proposal} />}
           <ProposalPreviewStatus proposal={proposal} />
         </ProposalCard>
       </Col>

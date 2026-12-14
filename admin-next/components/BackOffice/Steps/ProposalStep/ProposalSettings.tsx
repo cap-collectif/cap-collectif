@@ -1,6 +1,6 @@
 import React from 'react'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { FormLabel, Text, CapUIFontSize, Box } from '@cap-collectif/ui'
+import { FormLabel, Text, CapUIFontSize, Box, Flex, Switch } from '@cap-collectif/ui'
 import { StepVisibilityTypeEnum } from '../CollectStep/CollectStepForm'
 import { useIntl } from 'react-intl'
 import { useFormContext } from 'react-hook-form'
@@ -9,7 +9,10 @@ import CollectStepImapConfig from '@components/BackOffice/Steps/CollectStep/Coll
 import CollectStepImapConfigForm from '@components/BackOffice/Steps/CollectStep/CollectStepImapConfigForm'
 import { ProposalSettings_step$key } from '@relay/ProposalSettings_step.graphql'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
-import { proposalStepObjectTypeOptions } from '@shared/constants/proposalStepObjectType'
+import {
+  getContributionObjectTypeTranslationKey,
+  proposalStepObjectTypeOptions,
+} from '@shared/constants/proposalStepObjectType'
 import { useCollectStep } from '../CollectStep/CollectStepContext'
 
 const STEP_FRAGMENT = graphql`
@@ -24,15 +27,20 @@ const STEP_FRAGMENT = graphql`
 
 type Props = {
   step: ProposalSettings_step$key
+  canChangePriorModeration: boolean
 }
 
-const ProposalSettings: React.FC<Props> = ({ step: stepRef }) => {
+const ProposalSettings: React.FC<Props> = ({ step: stepRef, canChangePriorModeration }) => {
   const step = useFragment(STEP_FRAGMENT, stepRef)
   const newVoteStep = useFeatureFlag('new_new_vote_step')
   const vocalContribution = useFeatureFlag('vocal_contribution')
   const intl = useIntl()
-  const { control } = useFormContext()
+  const { control, setValue, watch } = useFormContext()
   const { proposalFormKey } = useCollectStep()
+  const isProposalModerationEnabled = watch('isProposalModerationEnabled') ?? false
+  const moderationObjectType = getContributionObjectTypeTranslationKey(watch(`${proposalFormKey}.objectType`))
+  const moderationLabel = `admin.collect-step.activate-${moderationObjectType}-moderation`
+  const moderationHelp = `admin.collect-step.activate-${moderationObjectType}-moderation-help`
 
   const sortOptions = [
     {
@@ -90,6 +98,28 @@ const ProposalSettings: React.FC<Props> = ({ step: stepRef }) => {
       <CollectStepImapConfig>
         <CollectStepImapConfigForm step={step} />
       </CollectStepImapConfig>
+      {canChangePriorModeration && (
+        <Flex
+          p="14px"
+          my={4}
+          bg="#F7F7F8"
+          borderColor="#EBEBEB"
+          borderRadius="0.25rem"
+          borderWidth="1px"
+          justifyContent="space-between"
+          alignItems="center"
+        >
+          <Flex direction="column">
+            <Text fontWeight={600}>{intl.formatMessage({ id: moderationLabel })}</Text>
+            <Text>{intl.formatMessage({ id: moderationHelp })}</Text>
+          </Flex>
+          <Switch
+            id="isProposalModerationEnabled"
+            checked={isProposalModerationEnabled}
+            onChange={() => setValue('isProposalModerationEnabled', !isProposalModerationEnabled)}
+          />
+        </Flex>
+      )}
       {vocalContribution && (
         <FormControl name="isVocalContributionEnabled" control={control} mb={6}>
           <FieldInput

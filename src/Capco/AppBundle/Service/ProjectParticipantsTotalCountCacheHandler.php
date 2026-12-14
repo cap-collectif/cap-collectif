@@ -30,6 +30,11 @@ class ProjectParticipantsTotalCountCacheHandler
         $this->updateTotalCount(updateCallable: $updateCallable, project: $project, conditionCallBack: $conditionCallBack);
     }
 
+    public function invalidateTotalCount(Project $project): void
+    {
+        $this->cache->deleteItem(key: $this->getCacheKey(projectId: $project->getId()));
+    }
+
     public function updateTotalCount(callable $updateCallable, Project $project, ?callable $conditionCallBack = null): int
     {
         $cacheKey = $this->getCacheKey($project->getId());

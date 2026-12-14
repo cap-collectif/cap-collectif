@@ -70,7 +70,28 @@ class ProposalReconcillierTest extends TestCase
         $this->proposal->expects($this->never())->method('setContributor');
         $this->proposal->expects($this->never())->method('getResponses');
 
-        $this->proposalReconcillier->reconcile($this->participant, $this->viewer);
+        self::assertSame([], $this->proposalReconcillier->reconcile(participant: $this->participant, contributorTarget: $this->viewer));
+    }
+
+    public function testDoesNotReturnProposalIdsWhenTheStepIsClosed(): void
+    {
+        $this->disableCompletionStatusFilter();
+
+        $this->collectStep->method('isClosed')->willReturn(true);
+        $this->proposal->expects($this->never())->method('setContributor');
+        $this->proposal->expects($this->never())->method('getResponses');
+
+        self::assertSame([], $this->proposalReconcillier->reconcile(participant: $this->participant, contributorTarget: $this->viewer));
+    }
+
+    public function testDoesNotReturnProposalIdsWhenStepRequirementsPreventReconciliation(): void
+    {
+        $this->disableCompletionStatusFilter();
+
+        $this->proposal->expects($this->never())->method('setContributor');
+        $this->proposal->expects($this->never())->method('getResponses');
+
+        self::assertSame([], $this->proposalReconcillier->reconcile(participant: $this->participant, contributorTarget: $this->viewer));
     }
 
     public function testShouldReconcileProposalWhenParticipantEmailMatchesViewerEmail(): void
@@ -87,10 +108,14 @@ class ProposalReconcillierTest extends TestCase
         $this->viewer->method('isEmailConfirmed')->willReturn(true);
 
         $response = (new ValueResponse())->setParticipant($this->participant);
+        $this->proposal->method('getId')->willReturn('transferred-proposal-id');
         $this->proposal->method('getResponses')->willReturn(new ArrayCollection([$response]));
         $this->proposal->expects($this->once())->method('setContributor')->with($this->viewer);
 
-        $this->proposalReconcillier->reconcile($this->participant, $this->viewer);
+        self::assertSame(
+            ['transferred-proposal-id'],
+            $this->proposalReconcillier->reconcile(participant: $this->participant, contributorTarget: $this->viewer)
+        );
 
         $this->assertSame($this->viewer, $response->getUser());
         $this->assertNull($response->getParticipant());

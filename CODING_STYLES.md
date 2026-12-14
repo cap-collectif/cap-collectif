@@ -101,6 +101,8 @@ function resolveLocale(?string $requestedLocale, string $defaultLocale): string
 
 Utilise des arguments nommés dans les fonctions, les méthodes et les constructeurs. Vérifie les noms dans la signature appelée et tiens compte des appels existants si tu renommes un paramètre. Le contrôle automatique s’applique quand PHPStan peut identifier les noms des paramètres fournis et que la signature accepte les arguments nommés. Les arguments dépliés avec `...` et les valeurs positionnelles d’un paramètre variadique suivent la signature d’origine.
 
+Utilise des arguments positionnels pour `ObjectManager::persist`, `remove`, `detach`, `refresh`, `contains` et `getRepository`, ainsi que pour `Collection::add` : les implémentations Doctrine ne conservent pas toujours les noms de paramètres de leurs interfaces.
+
 ```php
 $exporter->export(project: $project, includeHeader: true, includeDrafts: false);
 ```

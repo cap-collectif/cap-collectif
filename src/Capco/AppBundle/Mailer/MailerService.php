@@ -6,7 +6,10 @@ use Capco\AppBundle\Entity\ActionToken;
 use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Mailer\Message\AbstractMessage;
+use Capco\AppBundle\Mailer\Message\Contribution\ContributionModerationMessage;
 use Capco\AppBundle\Mailer\Message\MessageRecipient;
+use Capco\AppBundle\Mailer\Message\Proposal\ProposalModerationPendingAdminMessage;
+use Capco\AppBundle\Mailer\Message\Proposal\ProposalModerationPublicationMessage;
 use Capco\AppBundle\Manager\TokenManager;
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
 use Capco\UserBundle\Entity\User;
@@ -21,6 +24,12 @@ use Twig\Environment;
 
 class MailerService extends MailerFactory
 {
+    private const TEMPLATES_WITH_INLINE_FOOTER = [
+        ContributionModerationMessage::TEMPLATE,
+        ProposalModerationPendingAdminMessage::TEMPLATE,
+        ProposalModerationPublicationMessage::TEMPLATE,
+    ];
+
     public function __construct(
         protected MailerInterface $mailer,
         protected Environment $templating,
@@ -68,10 +77,13 @@ class MailerService extends MailerFactory
         $localizedParts = [];
         foreach ($message->getRecipients() as $recipient) {
             $locale = $recipient->getLocale() ?: $this->siteParams->getDefaultLocale();
-            $this->cacheLocalizedPartsIfNotYet($localizedParts, $message, $locale);
+            $cacheKey = \in_array(needle: $message->getTemplate(), haystack: self::TEMPLATES_WITH_INLINE_FOOTER, strict: true)
+                ? $locale . ':' . $recipient->getEmailAddress()
+                : $locale;
+            $this->cacheLocalizedPartsIfNotYet(localizedParts: $localizedParts, message: $message, locale: $locale, cacheKey: $cacheKey, recipientEmail: $recipient->getEmailAddress());
             $mailerMessage
-                ->subject($localizedParts[$locale]['subject'])
-                ->html($localizedParts[$locale]['body'])
+                ->subject(subject: $localizedParts[$cacheKey]['subject'])
+                ->html(body: $localizedParts[$cacheKey]['body'])
             ;
             $this->sendMessageToRecipient($mailerMessage, $recipient);
         }
@@ -124,10 +136,26 @@ class MailerService extends MailerFactory
 
     private function generateLocalizedBodyFromMessage(
         AbstractMessage $message,
-        string $locale
+        string $locale,
+        string $recipientEmail
     ): string {
         $templateVars = $message->getTemplateVars();
         $templateVars['user_locale'] = $locale;
+        $inlineFooter = \in_array(needle: $message->getTemplate(), haystack: self::TEMPLATES_WITH_INLINE_FOOTER, strict: true);
+        if ($inlineFooter && $message->getFooterTemplate()) {
+            $footerVars = $message->getFooterVars();
+            foreach (['to', '{to}'] as $key) {
+                if (\array_key_exists(key: $key, array: $footerVars)) {
+                    $footerVars[$key] = $recipientEmail;
+                }
+            }
+            foreach ($footerVars as $key => $value) {
+                if (\is_string(value: $value)) {
+                    $footerVars[$key] = htmlspecialchars(string: $value, flags: \ENT_QUOTES | \ENT_SUBSTITUTE, encoding: 'UTF-8');
+                }
+            }
+            $templateVars['embeddedFooter'] = $this->translator->trans(id: $message->getFooterTemplate(), parameters: $footerVars, domain: 'CapcoAppBundle', locale: $locale);
+        }
         if ($this->isTwigTemplate($message->getTemplate())) {
             $body = $this->templating->render($message->getTemplate(), $templateVars);
         } else {
@@ -138,7 +166,7 @@ class MailerService extends MailerFactory
                 $locale
             );
         }
-        if ($message->getFooterTemplate()) {
+        if (!$inlineFooter && $message->getFooterTemplate()) {
             $footerVars = $message->getFooterVars();
             $footerVars['user_locale'] = $locale;
             if ($this->isTwigTemplate($message->getFooterTemplate())) {
@@ -170,11 +198,13 @@ class MailerService extends MailerFactory
     private function cacheLocalizedPartsIfNotYet(
         array &$localizedParts,
         AbstractMessage $message,
-        string $locale
+        string $locale,
+        string $cacheKey,
+        string $recipientEmail
     ): void {
-        if (!isset($localizedParts[$locale])) {
-            $localizedParts[$locale] = [
-                'body' => $this->generateLocalizedBodyFromMessage($message, $locale),
+        if (!isset($localizedParts[$cacheKey])) {
+            $localizedParts[$cacheKey] = [
+                'body' => $this->generateLocalizedBodyFromMessage(message: $message, locale: $locale, recipientEmail: $recipientEmail),
                 'subject' => $this->generateLocalizedSubjectFromMessage($message, $locale),
             ];
         }

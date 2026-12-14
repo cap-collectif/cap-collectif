@@ -3,19 +3,24 @@
 namespace CapcoTests\Mutation;
 
 use Capco\AppBundle\Client\HubApiGreenClient;
+use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\HubMetadata;
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\ProjectType;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Form\Step\CollectStepFormType;
+use Capco\AppBundle\GraphQL\DataLoader\ProposalForm\ProposalFormProposalsDataLoader;
 use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\UpdateCollectStepMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Service\ProposalStepSplitViewService;
 use Capco\AppBundle\Logger\ActionLogger;
+use Capco\AppBundle\Notifier\ProposalNotifier;
 use Capco\AppBundle\Repository\CollectStepRepository;
 use Capco\AppBundle\Repository\HubMetadataRepository;
+use Capco\AppBundle\Repository\ProposalRepository;
 use Capco\AppBundle\Service\HubDocumentsStepGuard;
+use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -146,6 +151,11 @@ class UpdateCollectStepMutationTest extends TestCase
             hubDocumentsStepGuard: new HubDocumentsStepGuard($toggleManager),
             collectStepRepository: $this->createMock(CollectStepRepository::class),
             toggleManager: $toggleManager,
+            proposalRepository: $this->createMock(ProposalRepository::class),
+            indexer: $this->createMock(Indexer::class),
+            proposalFormProposalsDataLoader: $this->createMock(ProposalFormProposalsDataLoader::class),
+            participantsTotalCountCacheHandler: $this->createMock(ProjectParticipantsTotalCountCacheHandler::class),
+            proposalNotifier: $this->createMock(ProposalNotifier::class),
         );
 
         $this->expectException($isRefused ? UserError::class : \LogicException::class);
@@ -293,6 +303,11 @@ class UpdateCollectStepMutationTest extends TestCase
                 hubDocumentsStepGuard: new HubDocumentsStepGuard($toggleManager),
                 toggleManager: $toggleManager,
                 collectStepRepository: $this->createMock(CollectStepRepository::class),
+                proposalRepository: $this->createMock(ProposalRepository::class),
+                indexer: $this->createMock(Indexer::class),
+                proposalFormProposalsDataLoader: $this->createMock(ProposalFormProposalsDataLoader::class),
+                participantsTotalCountCacheHandler: $this->createMock(ProjectParticipantsTotalCountCacheHandler::class),
+                proposalNotifier: $this->createMock(ProposalNotifier::class),
             ),
             'collectStep' => $collectStep,
             'viewer' => $viewer,
