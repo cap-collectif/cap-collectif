@@ -19,6 +19,10 @@ pointing to `../../.agents/skills/<name>`. Edit the shared skill in `.agents/ski
 
 - `docs/agents/skills/cypress-local/SKILL.md`: launch and troubleshoot local Cypress E2E tests with the project's configured Node version and Chrome.
 
+When a change affects a user-facing workflow, use [`verify-cap-collectif`](.agents/skills/verify-cap-collectif/SKILL.md)
+to choose and run the relevant journey against the local app before marking the work complete.
+Report the observed result and evidence, or the specific blocker if the journey cannot run.
+
 ### CircleCI investigations
 
 Try the installed `circleci` CLI before browser access or unauthenticated API calls
