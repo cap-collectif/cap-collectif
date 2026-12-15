@@ -409,11 +409,6 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/ProposalAdmin.php
 
 		-
-			message: "#^Property Capco\\\\AdminBundle\\\\Admin\\\\ProposalAdmin\\:\\:\\$datagridValues type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Admin/ProposalAdmin.php
-
-		-
 			message: "#^Property Capco\\\\AdminBundle\\\\Admin\\\\ProposalCategoryAdmin\\:\\:\\$formOptions type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ProposalCategoryAdmin.php
@@ -472,11 +467,6 @@ parameters:
 			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ReplyAdmin.php
-
-		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Admin\\\\ReportingAdmin\\:\\:getFeatures\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Admin/ReportingAdmin.php
 
 		-
 			message: "#^Property Capco\\\\AdminBundle\\\\Admin\\\\RequirementAdmin\\:\\:\\$datagridValues type has no value type specified in iterable type array\\.$#"
@@ -733,11 +723,6 @@ parameters:
 			path: src/Capco/AdminBundle/Controller/HighlightedContentController.php
 
 		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\LocaleController\\:\\:listAction\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Controller/LocaleController.php
-
-		-
 			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\MenuItemController\\:\\:batchActionDeleteIsRelevant\\(\\) has parameter \\$allEntitiesSelected with no type specified\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Controller/MenuItemController.php
@@ -837,26 +822,6 @@ parameters:
 			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\RecentContributionsController\\:\\:validateAction\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Controller/RecentContributionsController.php
-
-		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\RecentReportingController\\:\\:indexAction\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Controller/RecentReportingController.php
-
-		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\ReportingController\\:\\:archiveAction\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Controller/ReportingController.php
-
-		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\ReportingController\\:\\:disableAction\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Controller/ReportingController.php
-
-		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\ReportingController\\:\\:trashAction\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Controller/ReportingController.php
 
 		-
 			message: "#^Method Capco\\\\AdminBundle\\\\Controller\\\\SectionController\\:\\:batchActionDeleteIsRelevant\\(\\) has parameter \\$allEntitiesSelected with no type specified\\.$#"
@@ -1053,16 +1018,6 @@ parameters:
 			message: "#^Property Capco\\\\AdminBundle\\\\Resolver\\\\RecentContributionsResolver\\:\\:\\$toggleManager has no type specified\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Resolver/RecentContributionsResolver.php
-
-		-
-			message: "#^Method Capco\\\\AdminBundle\\\\Resolver\\\\RecentReportingResolver\\:\\:getRecentReports\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Resolver/RecentReportingResolver.php
-
-		-
-			message: "#^Property Capco\\\\AdminBundle\\\\Resolver\\\\RecentReportingResolver\\:\\:\\$reportingRepository has no type specified\\.$#"
-			count: 1
-			path: src/Capco/AdminBundle/Resolver/RecentReportingResolver.php
 
 		-
 			message: "#^Method Capco\\\\AdminBundle\\\\Twig\\\\FeaturesCategoryExtension\\:\\:getEnabledPagesCategories\\(\\) return type has no value type specified in iterable type array\\.$#"
@@ -8551,16 +8506,6 @@ parameters:
 
 		-
 			message: "#^Method Capco\\\\AppBundle\\\\Entity\\\\Proposal\\:\\:setTrashedStatus\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Entity/Proposal.php
-
-		-
-			message: "#^Method Capco\\\\AppBundle\\\\Entity\\\\Proposal\\:\\:titleInfo\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Entity/Proposal.php
-
-		-
-			message: "#^Method Capco\\\\AppBundle\\\\Entity\\\\Proposal\\:\\:updatedInfo\\(\\) return type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Proposal.php
 
@@ -27665,11 +27610,6 @@ parameters:
 			path: src/Capco/AppBundle/Repository/ReportingRepository.php
 
 		-
-			message: "#^Method Capco\\\\AppBundle\\\\Repository\\\\ReportingRepository\\:\\:getRecentOrdered\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Repository/ReportingRepository.php
-
-		-
 			message: "#^Method Capco\\\\AppBundle\\\\Repository\\\\RequirementRepository\\:\\:getByStep\\(\\) return type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Repository/RequirementRepository.php
@@ -30445,11 +30385,6 @@ parameters:
 			path: src/Capco/AppBundle/Twig/EventExtension.php
 
 		-
-			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getAllFonts'\\} given\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Twig/FontExtension.php
-
-		-
 			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getCurrentFont'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FontExtension.php
@@ -30458,11 +30393,6 @@ parameters:
 			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getCustomActiveFonts'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FontExtension.php
-
-		-
-			message: "#^Method Capco\\\\AppBundle\\\\Twig\\\\FontRuntime\\:\\:getAllFonts\\(\\) should return array\\<Capco\\\\AppBundle\\\\Entity\\\\Font\\> but returns iterable\\<Capco\\\\AppBundle\\\\Entity\\\\Font\\>\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Twig/FontRuntime.php
 
 		-
 			message: "#^Method Capco\\\\AppBundle\\\\Twig\\\\FontRuntime\\:\\:getCurrentFont\\(\\) return type has no value type specified in iterable type array\\.$#"

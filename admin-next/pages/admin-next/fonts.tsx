@@ -1,7 +1,7 @@
 import { CapUIIconSize, Flex, Spinner } from '@cap-collectif/ui'
 import Layout from '@components/BackOffice/Layout/Layout'
 import FontsList from '@components/BackOffice/Fonts/FontsList'
-import { withFeatureFlagRequired } from '@utils/withPageAuthRequired'
+import withPageAuthRequired from '@utils/withPageAuthRequired'
 import * as React from 'react'
 import { Suspense } from 'react'
 import { useIntl } from 'react-intl'
@@ -24,9 +24,6 @@ const Fonts: React.FC = () => {
   )
 }
 
-export const getServerSideProps = withFeatureFlagRequired(
-  'unstable__sonata_migration_to_admin_next',
-  '/admin/font/list',
-)
+export const getServerSideProps = withPageAuthRequired
 
 export default Fonts

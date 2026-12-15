@@ -128,20 +128,6 @@ class FontRepository extends EntityRepository
         ;
     }
 
-    /**
-     * @return Font[]
-     */
-    public function getCustomFonts(): iterable
-    {
-        $qb = $this->createQueryBuilder(alias: 'f');
-
-        return $qb
-            ->where(predicates: 'f.isCustom = 1 AND f.file IS NOT NULL')
-            ->getQuery()
-            ->getResult()
-        ;
-    }
-
     public function getLastUploadedFont(): ?Font
     {
         $baseQuery = $this->createQueryBuilder(alias: 'f')

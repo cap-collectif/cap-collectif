@@ -34,7 +34,7 @@ final class ReportNotifier extends BaseNotifier
         $this->mailer->createAndSendMessage(type: ReportingCreateMessage::class, element: $report, params: [
             'type' => $type,
             'elementURL' => $this->urlResolver->getObjectUrl(object: $report->getRelatedObject(), absolute: true),
-            'adminURL' => $this->urlResolver->getReportedUrl(reporting: $report, absolute: true),
+            'adminURL' => $this->urlResolver->getReportedUrl(reportingId: $report->getId(), absolute: true),
             'router' => $this->router,
         ]);
     }

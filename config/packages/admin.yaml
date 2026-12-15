@@ -219,19 +219,6 @@ services:
         calls:
             - [setTranslationDomain, [CapcoAppBundle]]
 
-    Capco\AdminBundle\Admin\ReportingAdmin:
-        arguments: [~, Capco\AppBundle\Entity\Reporting, Capco\AdminBundle\Controller\ReportingController]
-        tags:
-            - {
-                  name: sonata.admin,
-                  manager_type: orm,
-                  group: admin.group.moderation,
-                  label: admin.label.reporting,
-                  label_translator_strategy: 'sonata.admin.label.strategy.noop',
-              }
-        calls:
-            - [setTranslationDomain, [CapcoAppBundle]]
-
     Capco\AdminBundle\Admin\StepAdmin:
         arguments: [~, Capco\AppBundle\Entity\Steps\AbstractStep, Capco\AdminBundle\Controller\StepController]
         tags:
@@ -540,8 +527,6 @@ services:
 
     Capco\AdminBundle\Resolver\RecentContributionsResolver: ~
 
-    Capco\AdminBundle\Resolver\RecentReportingResolver: ~
-
     Capco\AdminBundle\Block\RecentContributionsBlockService: ~
 
     Capco\AdminBundle\Block\HelpBlockService: ~
@@ -558,11 +543,6 @@ services:
         public: true
         tags:
             - { name: sonata.admin.extension }
-
-    Capco\AdminBundle\Admin\FontAdmin:
-        arguments: [~, Capco\AppBundle\Entity\Font, Capco\AdminBundle\Controller\FontController]
-        tags:
-            - { name: sonata.admin, manager_type: orm, label: global-typeface }
 
     Capco\AdminBundle\Admin\MediaAdmin:
         arguments: [~, Capco\AppBundle\Entity\Media, Capco\AdminBundle\Controller\MediaAdminController]

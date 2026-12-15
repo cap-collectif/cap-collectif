@@ -3,12 +3,11 @@ import * as React from 'react'
 export const URL_MAP = {
   contributions: [
     '/admin-next/voice-messages',
-    // Sonata prefixes retained during the Admin Next migration rollout. Remove them with the migration feature flag.
-    '/admin/reporting',
-    '/admin/capco/app/reporting',
     '/admin-next/reporting',
+    // The proposal edit page is still served by Sonata
     '/admin/capco/app/proposal/',
     '/admin-next/proposals',
+    // Sonata prefix retained during the Admin Next migration rollout. Remove it with the migration feature flag.
     '/admin/capco/app/opinion/',
     '/admin-next/opinions',
     '/admin-next/opinion',
@@ -48,8 +47,6 @@ export const URL_MAP = {
     '/admin/capco/user/usertype/',
   ],
   reglages: [
-    // Sonata prefix retained during the Admin Next migration rollout.
-    '/admin/locale/',
     '/admin-next/locales',
     '/admin-next/menu-item',
     '/admin-next/social-networks',
@@ -59,8 +56,6 @@ export const URL_MAP = {
     '/admin/map/',
     '/admin/redirect/',
     '/admin-next/favicon',
-    // Sonata prefix retained during the Admin Next migration rollout.
-    '/admin/font/',
     '/admin-next/fonts',
     // Sonata prefix retained during the Admin Next migration rollout.
     '/admin/settings/settings.global/',

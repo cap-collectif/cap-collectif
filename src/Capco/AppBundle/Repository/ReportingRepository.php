@@ -211,23 +211,6 @@ class ReportingRepository extends EntityRepository
         ;
     }
 
-    public function getRecentOrdered(): array
-    {
-        $qb = $this->createQueryBuilder(alias: 'r')
-            ->select(select: 'r, u, o, ov, s, a, c, p')
-            ->leftJoin(join: 'r.Reporter', alias: 'u')
-            ->leftJoin(join: 'r.Opinion', alias: 'o')
-            ->leftJoin(join: 'r.opinionVersion', alias: 'ov')
-            ->leftJoin(join: 'r.Source', alias: 's')
-            ->leftJoin(join: 'r.Argument', alias: 'a')
-            ->leftJoin(join: 'r.Comment', alias: 'c')
-            ->leftJoin(join: 'r.proposal', alias: 'p')
-            ->addOrderBy(sort: 'r.createdAt', order: 'DESC')
-        ;
-
-        return $qb->getQuery()->execute();
-    }
-
     /**
      * @return Reporting[]
      */

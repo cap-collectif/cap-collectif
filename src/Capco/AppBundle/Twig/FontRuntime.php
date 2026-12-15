@@ -27,12 +27,4 @@ class FontRuntime implements RuntimeExtensionInterface
     {
         return $this->repository->getCustomActiveFonts();
     }
-
-    /**
-     * @return array|Font[]
-     */
-    public function getAllFonts(): array
-    {
-        return $this->repository->getCustomFonts();
-    }
 }

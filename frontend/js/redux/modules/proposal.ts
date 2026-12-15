@@ -36,12 +36,6 @@ type LoadSelectionsAction = {
   type: 'proposal/LOAD_SELECTIONS_REQUEST'
   proposalId: Uuid
 }
-type CloseCreateFusionModalAction = {
-  type: 'proposal/CLOSE_CREATE_FUSION_MODAL'
-}
-type OpenCreateFusionModalAction = {
-  type: 'proposal/OPEN_CREATE_FUSION_MODAL'
-}
 type CloseDeleteProposalModalAction = {
   type: 'proposal/CLOSE_DELETE_MODAL'
 }
@@ -96,7 +90,6 @@ export type State = Readonly<{
   currentVoteModal: Uuid | null | undefined
   currentDeletingVote: Uuid | null | undefined
   showCreateModal: boolean
-  isCreatingFusion: boolean
   showDeleteModal: boolean
   isDeleting: boolean
   isVoting: boolean
@@ -117,7 +110,6 @@ export const initialState: State = {
   currentVoteModal: null,
   currentDeletingVote: null,
   showCreateModal: false,
-  isCreatingFusion: false,
   showDeleteModal: false,
   isDeleting: false,
   isVoting: false,
@@ -139,12 +131,6 @@ export const initialState: State = {
   referer: null,
   showDetailLikersModal: null,
 }
-export const closeCreateFusionModal = (): CloseCreateFusionModalAction => ({
-  type: 'proposal/CLOSE_CREATE_FUSION_MODAL',
-})
-export const openCreateFusionModal = (): OpenCreateFusionModalAction => ({
-  type: 'proposal/OPEN_CREATE_FUSION_MODAL',
-})
 export const closeDeleteProposalModal = (): CloseDeleteProposalModalAction => ({
   type: 'proposal/CLOSE_DELETE_MODAL',
 })
@@ -377,8 +363,6 @@ export type ProposalAction =
   | CloseDeleteProposalModalAction
   | RequestDeleteAction
   | DeleteFailedAction
-  | OpenCreateFusionModalAction
-  | CloseCreateFusionModalAction
   | OpenDetailLikersModalAction
   | CloseDetailLikersModalAction
   | {
@@ -401,12 +385,6 @@ export const reducer = (state: State = initialState, action: Action): Exact<Stat
       const filters = { ...state.filters, [action.filter]: action.value }
       return { ...state, filters }
     }
-
-    case 'proposal/OPEN_CREATE_FUSION_MODAL':
-      return { ...state, isCreatingFusion: true }
-
-    case 'proposal/CLOSE_CREATE_FUSION_MODAL':
-      return { ...state, isCreatingFusion: false }
 
     case 'proposal/CHANGE_ORDER':
       return { ...state, order: action.order }

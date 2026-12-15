@@ -9,17 +9,6 @@ import { getSideBarItemsFiltered, isSideBarSubItemSelected } from './SideBar.uti
  */
 describe('getSideBarItemsFiltered', () => {
   it.each([
-    [false, '/admin/font/list'],
-    [true, '/admin-next/fonts'],
-  ] as const)('uses the fonts route for rollout %s', (enabled, href) => {
-    const flags = { ...defaultFeatureFlags, unstable__sonata_migration_to_admin_next: enabled }
-    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
-    expect(
-      items.find(group => group.id === 'settings')?.items.find(item => item.title === 'global-typeface')?.href,
-    ).toBe(href)
-  })
-
-  it.each([
     [false, '/admin/settings/settings.global/list'],
     [true, '/admin-next/global-settings'],
   ] as const)('uses the global settings route for rollout %s', (enabled, href) => {
@@ -39,18 +28,6 @@ describe('getSideBarItemsFiltered', () => {
     const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
     expect(
       items.find(group => group.id === 'pages')?.items.find(item => item.title === 'admin.label.pages.contact')?.href,
-    ).toBe(href)
-  })
-
-  it.each([
-    [false, '/admin/reporting'],
-    [true, '/admin-next/reporting'],
-  ] as const)('uses the reporting route for rollout %s', (enabled, href) => {
-    const flags = { ...defaultFeatureFlags, reporting: true, unstable__sonata_migration_to_admin_next: enabled }
-    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
-    expect(
-      items.find(group => group.id === 'contributions')?.items.find(item => item.title === 'admin.label.reporting')
-        ?.href,
     ).toBe(href)
   })
 
@@ -91,29 +68,6 @@ describe('getSideBarItemsFiltered', () => {
     const settings = sideBarItems.find(item => item.id === 'settings')
 
     expect(settings?.items.some(item => item.href === '/admin-next/hub-api-green')).toBe(false)
-  })
-
-  it.each([
-    [false, '/admin/locale/list'],
-    [true, '/admin-next/locales'],
-  ] as const)('uses the locales route for rollout %s', (enabled, href) => {
-    const flags = { ...defaultFeatureFlags, multilangue: true, unstable__sonata_migration_to_admin_next: enabled }
-    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
-    expect(
-      items.find(group => group.id === 'settings')?.items.find(item => item.title === 'global-languages')?.href,
-    ).toBe(href)
-  })
-
-  it.each([
-    [false, '/admin/capco/app/proposal/list'],
-    [true, '/admin-next/proposals'],
-  ] as const)('uses the proposals route for rollout %s', (enabled, href) => {
-    const flags = { ...defaultFeatureFlags, unstable__sonata_migration_to_admin_next: enabled }
-    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
-    expect(
-      items.find(group => group.id === 'contributions')?.items.find(item => item.title === 'admin.label.proposal')
-        ?.href,
-    ).toBe(href)
   })
 })
 

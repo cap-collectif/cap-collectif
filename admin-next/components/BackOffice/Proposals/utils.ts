@@ -4,7 +4,6 @@ export const CONNECTION_NODES_PER_PAGE = 20
 
 type TagColor = 'info' | 'infoGray' | 'success' | 'warning' | 'danger'
 
-// Same colors as the former Sonata list labels
 export const PUBLICATION_STATUS: Record<
   Exclude<ProposalPublicationStatus, '%future added value'>,
   { label: string; color: TagColor }

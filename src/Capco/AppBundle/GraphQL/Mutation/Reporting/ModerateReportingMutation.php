@@ -18,7 +18,6 @@ use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 
 /**
  * Archives a reporting, after moving the reported contribution to the trash if requested.
- * Same behavior as the archive, trash and disable actions of the Sonata ReportingController.
  */
 class ModerateReportingMutation implements MutationInterface
 {

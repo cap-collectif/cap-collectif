@@ -2,7 +2,7 @@ import type { ReportingType, TrashableStatus } from '@relay/ReportingItem_report
 
 export const CONNECTION_NODES_PER_PAGE = 50
 
-// Translation key of the reported contribution type, by GraphQL type name (same labels as the Sonata page)
+// Translation key of the reported contribution type, by GraphQL type name
 export const CONTRIBUTION_TYPE_LABEL: Record<string, string> = {
   Opinion: 'admin.fields.reporting.opinion',
   Version: 'global.version',

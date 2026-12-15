@@ -279,16 +279,17 @@ class UrlResolver
         return '';
     }
 
-    // Sonata route retained during the Admin Next migration rollout (with the flag, it redirects to /admin-next/reporting?id=).
-    // When the reporting page leaves the rollout, generate the Admin Next URL here before removing ReportingAdmin.
-    public function getReportedUrl(Reporting $reporting, bool $absolute = false): string
+    // The back office reporting list opens the details of the reporting given in `?id=`
+    public function getReportedUrl(int|string $reportingId, bool $absolute = false): string
     {
-        $referenceType = $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH;
+        $path = '/admin-next/reporting?id=' . rawurlencode(string: (string) $reportingId);
+        if (!$absolute) {
+            return $path;
+        }
 
-        return $this->router->generate(
-            name: 'admin_capco_app_reporting_show',
-            parameters: ['id' => $reporting->getId()],
-            referenceType: $referenceType
-        );
+        // Read from the router context: the e-mail can be sent outside of an HTTP request
+        $context = $this->router->getContext();
+
+        return "{$context->getScheme()}://{$context->getHost()}{$path}";
     }
 }

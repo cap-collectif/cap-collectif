@@ -40,9 +40,6 @@
         <service id="Capco\AdminBundle\Resolver\RecentContributionsResolver" autowire="true" public="true">
         </service>
 
-        <service id="Capco\AdminBundle\Resolver\RecentReportingResolver" autowire="true" public="true">
-        </service>
-
         <service id="Capco\AdminBundle\Block\RecentContributionsBlockService" >
             <tag name="sonata.block" />
         </service>

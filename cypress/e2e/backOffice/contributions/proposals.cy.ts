@@ -1,12 +1,8 @@
-import { setupFeatureFlags } from '../../../support/setupFeatureFlags'
-
 /**
  * @cypress-status compliant
- * @cypress-reason Covers the Admin Next proposal list behind the Sonata migration feature flag.
+ * @cypress-reason Covers the access, search and merge of the Admin Next proposal list.
  */
 describe('Proposals back office', () => {
-  setupFeatureFlags({ unstable__sonata_migration_to_admin_next: true })
-
   before(() => {
     cy.task('db:restore')
   })

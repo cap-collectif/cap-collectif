@@ -70,7 +70,13 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
         self::getContainer()->get(id: ReportNotifier::class)->onCreate($report);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage(message: $emails->messages[0], recipient: 'dev@cap-collectif.com', content: 'http');
+        // An absolute link to the back office reporting list, which opens the details of this reporting
+        $host = self::getContainer()->get(id: 'router')->getContext()->getHost();
+        $this->assertBusinessMessage(
+            message: $emails->messages[0],
+            recipient: 'dev@cap-collectif.com',
+            content: "://{$host}/admin-next/reporting?id={$report->getId()}"
+        );
         self::assertStringContainsString('reporting.notification.subject', (string) $emails->messages[0]->getSubject());
     }
 

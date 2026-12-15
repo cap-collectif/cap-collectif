@@ -28,7 +28,6 @@ sonata_admin:
         groups:
             admin.group.moderation:
                 items:
-                    - Capco\AdminBundle\Admin\ReportingAdmin
                     - Capco\AdminBundle\Admin\ProposalAdmin
                     - Capco\AdminBundle\Admin\OpinionAdmin
                     - Capco\AdminBundle\Admin\ReplyAdmin
@@ -53,7 +52,6 @@ sonata_admin:
             admin.group.parameters:
                 items:
                     - Capco\AdminBundle\Admin\GlobalDistrictAdmin
-                    - Capco\AdminBundle\Admin\FontAdmin
             admin.group.pages:
                 items:
                     - Capco\AdminBundle\Admin\SectionAdmin

@@ -1487,27 +1487,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     }
 
     /**
-     * Useful for sonata admin.
-     */
-    public function updatedInfo(): array
-    {
-        return ['date' => $this->getUpdatedAt(), 'user' => $this->getUpdateAuthor()];
-    }
-
-    /**
-     * Useful for sonata admin.
-     */
-    public function titleInfo(): array
-    {
-        return [
-            'id' => $this->getId(),
-            'title' => $this->getTitle(),
-            'summary' => $this->getSummary(),
-        ];
-    }
-
-    /**
-     * Useful for sonata admin and proposal notifier status change.
+     * Useful for the proposal status change notifier and the GraphQL `lastStatus` field.
      */
     public function lastStatus()
     {

@@ -172,24 +172,8 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
               <SidebarAccordionItem id="contributions">
                 <SidebarButton icon={ICON_NAME.PENCIL_O} text="global.contribution" isOpen={isOpen} />
                 <SidebarAccordionPanel isOpen={isOpen} isFirstRender={isFirstRender}>
-                  {features.reporting && (
-                    <SidebarLink
-                      text="admin.label.reporting"
-                      // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
-                      href={
-                        features.unstable__sonata_migration_to_admin_next ? '/admin-next/reporting' : '/admin/reporting'
-                      }
-                    />
-                  )}
-                  <SidebarLink
-                    text="admin.label.proposal"
-                    // Keep the Sonata route until the migration flag is removed for this page.
-                    href={
-                      features.unstable__sonata_migration_to_admin_next
-                        ? '/admin-next/proposals'
-                        : '/admin/capco/app/proposal/list'
-                    }
-                  />
+                  {features.reporting && <SidebarLink text="admin.label.reporting" href="/admin-next/reporting" />}
+                  <SidebarLink text="admin.label.proposal" href="/admin-next/proposals" />
                   <SidebarLink
                     text="admin.label.opinion"
                     // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
@@ -258,23 +242,11 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                   <SidebarLink text="admin.label.social_network" href="/admin-next/social-networks" />
                   <SidebarLink text="admin.label.footer_social_network" href="/admin-next/footer-social-networks" />
                   <SidebarLink text="admin.label.project_district" href="/admin-next/geographical-areas" />
-                  {features.multilangue && (
-                    <SidebarLink
-                      text="global-languages"
-                      // Keep the Sonata route until the migration flag is removed for this page.
-                      href={
-                        features.unstable__sonata_migration_to_admin_next ? '/admin-next/locales' : '/admin/locale/list'
-                      }
-                    />
-                  )}
+                  {features.multilangue && <SidebarLink text="global-languages" href="/admin-next/locales" />}
                   <SidebarLink text="domain.and.url" href="/admin-next/domain-url" />
                   <SidebarLink text="admin.customcode" href="/admin-next/custom-code" />
                   <SidebarLink text="website-icon" href="/admin-next/favicon" />
-                  <SidebarLink
-                    text="global-typeface"
-                    // Keep the Sonata route until the migration flag is removed for this page.
-                    href={features.unstable__sonata_migration_to_admin_next ? '/admin-next/fonts' : '/admin/font/list'}
-                  />
+                  <SidebarLink text="global-typeface" href="/admin-next/fonts" />
                   <SidebarLink
                     text="admin.label.settings.global"
                     // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.

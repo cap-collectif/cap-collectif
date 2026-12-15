@@ -200,7 +200,8 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
      }
      ```
      Au nettoyage, il ne reste que le flag fonctionnel : `withFeatureFlagRequired('emailing', '/')` (voir
-     `withEmailingPageRequired` dans `components/BackOffice/Emailing/utils.ts`).
+     `withEmailingPageRequired` dans `components/BackOffice/Emailing/utils.ts`, ou
+     `withFeatureFlagRequired('multilangue', '/')` dans `pages/admin-next/locales.tsx`).
    - utiliser le même feature flag pour toutes les pages déjà migrées, afin d'activer progressivement la
      refonte sans multiplier les règles d'accès temporaires. Les pages non encore migrées restent naturellement
      sur Sonata.
@@ -230,7 +231,7 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    - **Et ailleurs si besoin** : faire une recherche globale de l'ancienne URL Sonata (`grep -rn` sur tout le
      repo), **et du nom de ses routes** (`admin_capco_app_<entité>_list`, `_show`, `_edit`…) : les liens générés
      par `path()` ou `$router->generate()` n'apparaissent pas dans une recherche d'URL. Exemple : l'e-mail envoyé
-     aux admins à chaque signalement pointe vers la fiche Sonata via `UrlResolver::getReportedUrl()`. Lorsqu'une référence Sonata est conservée dans un fichier de navigation ou de routes, l'annoter
+     aux admins à chaque signalement pointait vers la fiche Sonata via `UrlResolver::getReportedUrl()`. Lorsqu'une référence Sonata est conservée dans un fichier de navigation ou de routes, l'annoter
      avec un commentaire **en anglais** indiquant qu'elle est maintenue pendant le rollout derrière le feature
      flag et devra être supprimée lors du nettoyage final, par exemple :
      ```typescript
@@ -537,8 +538,12 @@ flag), **à nettoyer** (Admin Next déjà en place, route legacy encore présent
 - **Édition d'une proposition** — à refondre
   - URL : `/admin/capco/app/proposal/{id}/edit`
   - Composant : `ProposalAdminPageApp` (`Proposal/edit.html.twig`, `ProposalAdmin`)
-  - Reste : refonte. La liste des propositions est en rollout sur `/admin-next/proposals` : ses liens de titre
-    (`Proposal.adminUrl`) et la redirection après un regroupement mènent encore ici.
+  - Reste : refonte. La liste des propositions est sur `/admin-next/proposals` : ses liens de titre
+    (`Proposal.adminUrl`) et la redirection après un regroupement mènent ici. `ProposalAdmin` ne sert plus que
+    cette route `edit` : la supprimer avec sa classe, son service, sa ligne du dashboard, la règle
+    `^/admin/capco/app/proposal/.*/edit` de `security.yaml`, le préfixe `/admin/capco/app/proposal/` d'`URL_MAP`
+    et le cas particulier de `SidebarLink.tsx`. `ProposalController` porte aussi l'export des abonnés d'une
+    proposition (`capco_admin_proposal_download_followers`) : vérifier ses appelants avant de le supprimer.
 - **Édition d'un formulaire de dépôt** — à refondre
   - URL : `/admin/capco/app/proposalform/{id}/edit`
   - Composant : `ProposalFormAdminPageApp` (`ProposalForm/edit.html.twig`, `ProposalFormAdmin`)
@@ -577,10 +582,6 @@ sous feature flag**, et non dans une PR de doc préalable : une page de cette se
   - Composant : `UserAdminPageApp` (`User/edit.html.twig`, `UserController`)
   - Reste : validation métier, puis nettoyage. La liste des utilisateurs reste sur Sonata : avec le flag,
     `UserController::editAction` redirige vers Admin Next (à retirer au nettoyage, avec le template).
-- **Polices** — en rollout (#20603)
-  - URL : `/admin/font/list` → `/admin-next/fonts`
-  - Composant : `FontAdminPageApp` (`FontController`)
-  - Reste : validation métier, puis nettoyage de la route legacy.
 - **Contact** — en rollout
   - URL : `/admin/contact/list` → `/admin-next/contact-settings`
   - Composant : `ContactAdminPageApp` (`ContactController` et `ContactAdmin` de l'AdminBundle, qui ne garde que la
@@ -589,10 +590,7 @@ sous feature flag**, et non dans une PR de doc préalable : une page de cette se
     dashboard dans `sonata_admin.yaml`), template `Contact/list.html.twig`, composants `Admin/Contact/` et mutations
     legacy. Le code personnalisé `contact.customcode` n'est plus édité sur cette page : il l'est sur
     `/admin-next/custom-code`.
-- **Langues** — refonte en cours (#20602, `/admin-next/locales` derrière le flag commun). Nettoyage de la route legacy après le rollout.
-  - URL : `/admin/locale/list`
-  - Composant : `LocaleAdminPageApp` (`LocaleController`)
-  
+
 #### Déjà sur Admin Next, route legacy à nettoyer
 
 - **Liste des formulaires de dépôt** — à nettoyer
@@ -650,10 +648,16 @@ Pour chaque page qui sort :
    remplacer par un test « utilise la route Admin Next » : une fois l'entrée retirée de
    `SONATA_URL_BY_ADMIN_NEXT_URL` et le `href` écrit en dur, un tel test ne ferait que relire la configuration du
    menu. Garder les tests qui testent une logique (voir l'étape 9 de la méthodologie).
-5. **Specs Cypress** de la page : supprimer les `cy.task('enable:feature' | 'disable:feature',
-   'unstable__sonata_migration_to_admin_next')` et `cy.enableFeatureFlag(...)`. Ne pas supprimer les commandes
+5. **Specs Cypress** de la page : supprimer le `setupFeatureFlags({ unstable__sonata_migration_to_admin_next:
+   true })` du `describe` (et son import s'il ne sert plus), ainsi que les éventuels `cy.setFeatureFlags(...)`,
+   `cy.task('enable:feature' | 'disable:feature', ...)` ou `cy.enableFeatureFlag(...)` qui visent ce flag, et
+   retirer la mention du flag de `@cypress-reason`. Ne pas supprimer les commandes
    `enableFeatureFlag`/`disableFeatureFlag` de `cypress/support/featureFlags.ts`, même si plus aucun spec ne
-   les appelle : ce sont des utilitaires génériques.
+   les appelle : ce sont des utilitaires génériques. Un spec legacy qui visite encore la page Sonata (ex:
+   `moderation/mergeProposal.cy.ts`, sur l'ancienne liste des propositions) est supprimé si le spec Admin Next
+   couvre le même scénario, avec ses méthodes de page object devenues inutilisées. `.circleci/cypress-suites.cjs`
+   liste certains specs fichier par fichier : y retirer le spec supprimé, puis lancer
+   `node .circleci/cypress-suites.cjs`.
 6. **Code Sonata**, selon le type de page :
    - **Admin d'entité** (`/admin/capco/app/<entité>/list`) : supprimer la classe
      `src/Capco/AdminBundle/Admin/<X>Admin.php`, son service dans `config/packages/admin.yaml`, sa ligne dans
@@ -666,7 +670,19 @@ Pour chaque page qui sort :
      contrôleur, au template ni à `SiteParameterAdmin`, partagés avec les autres catégories (voir l'étape 14).
    - **Page React legacy servie par Symfony** : suivre « Nettoyage » dans la section « Variante : page React
      legacy servie par Symfony ».
-   - **Page Twig rendue par un contrôleur Symfony dédié** (ex: `/admin/reporting`, `RecentReportingController`,
+   - **Admin d'entité dont une autre action reste sur Sonata** (ex: `ProposalAdmin`, dont la liste est sortie du
+     rollout mais pas l'édition) : garder la classe, son service, sa ligne du dashboard et ses règles de
+     `security.yaml`, et ne retirer que ce qui sert la liste :
+     - les routes `list` et `batch` (`clearExcept(['edit'])`), le template `list` et les templates de colonnes
+       devenus orphelins (grep de chacun : `Proposal/project_list_field.html.twig` sert aussi à d'autres Admins) ;
+     - `configureListFields`, `configureDatagridFilters`, `createQuery`, `getList` et `$datagridValues`. Sonata
+       teste la route avant de lier la liste. Dans le template d'édition des propositions, le bouton « Retour à
+       la liste » pointe directement vers `/admin-next/proposals` ;
+     - les composants montés sur la liste par `standard_layout.html.twig` (ex: `ProposalCreateFusionButtonApp`,
+       sous la condition `admin.hasSubject == false`), puis le code legacy devenu orphelin ;
+     - garder le préfixe Sonata dans `URL_MAP` et le cas particulier de `SidebarLink.tsx` qui rattachent la page
+       restante à l'entrée de menu Admin Next, en remplaçant le commentaire de rollout par la règle.
+   - **Page Twig rendue par un contrôleur Symfony dédié** (ex: `/admin/reporting`, ancien `RecentReportingController`,
      souvent en plus d'une Admin d'entité qui sert la fiche `show` et les actions) :
      - supprimer le contrôleur (ou seulement son action), son template et les services qui ne servaient qu'à lui
        (ex: `RecentReportingResolver`). Chercher chaque service dans `config/` : il peut être déclaré à la fois dans
@@ -676,13 +692,30 @@ Pour chaque page qui sort :
        `RecentReporting/list_items.html.twig`) et les cas particuliers du menu legacy (`SidebarLink.tsx`) ;
      - **avant** de supprimer l'Admin, rebrancher sur l'URL Admin Next les liens générés par nom de route hors des
        menus (`UrlResolver`, e-mails) : générer une route supprimée lève une `RouteNotFoundException`. Pour les
-       signalements : `UrlResolver::getReportedUrl()`, à faire pointer vers `/admin-next/reporting?id=<id>` ;
-     - supprimer la redirection temporaire ajoutée dans le contrôleur Sonata pendant le rollout ;
+       signalements, `UrlResolver::getReportedUrl()` renvoie `/admin-next/reporting?id=<id>`. Une URL Admin Next
+       absolue se construit avec le contexte du routeur (`$router->getContext()`, schéma et hôte, comme
+       `SmsNotifier`), pas avec la requête : l'e-mail peut partir d'un consumer. Vérifier le lien dans le test de
+       l'e-mail s'il en existe un (ex: `OperationalEmailTest::testNewReportNotifiesAdministrationWithReportLink`) ;
+     - remplacer la redirection du contrôleur Sonata par une route Symfony dédiée si des liens vers l'ancienne
+       fiche ont été envoyés par e-mail. Pour les signalements, elle reprend l'identifiant dans `?id=` ;
      - suivre ensuite le cas « Admin d’entité » pour l'Admin elle-même.
+   - Dans tous les cas, supprimer aussi ce qui ne servait qu'au code supprimé, après un grep de chaque nom :
+     méthodes de repository (ex: `ReportingRepository::getRecentOrdered()`), fonctions Twig et leur méthode de
+     runtime (ex: `all_custom_fonts()`, appelée par le seul template de la liste Sonata des polices), méthodes
+     d'entité documentées « Useful for sonata admin » (ex: `Proposal::titleInfo()`), état et actions redux du front
+     legacy qui ne servaient qu'aux composants supprimés (ex: `isCreatingFusion`, `openCreateFusionModal` dans
+     `redux/modules/proposal.ts`). Retirer leurs entrées de `phpstan-baseline.neon` en cherchant aussi le nom du
+     membre dans les messages, pas seulement le chemin du fichier supprimé : une entrée peut viser un fichier
+     conservé (ex: la `TwigFunction` `'getAllFonts'` de `FontExtension.php`). Réécrire les commentaires qui
+     citaient le code supprimé (« Same behavior as the Sonata ReportingController », « like the former Sonata
+     list ») en énonçant la règle.
    - Ne pas toucher aux clés de traduction (`translations/` est généré) ni au backend GraphQL de la page.
 7. **Vérifier** : `git grep` de l'URL Sonata, du nom de ses routes (`admin_capco_app_<entité>_*`), du nom de la
    classe Admin et de la chaîne de catégorie (en dehors
-   des fixtures, des migrations Doctrine et de ce fichier) ne doit plus rien renvoyer. Lancer ensuite
+   des fixtures, des migrations Doctrine et de ce fichier) ne doit plus rien renvoyer. Faire de même pour les
+   noms d'opérations et de fragments Relay des fichiers legacy supprimés (ex: `FontAdminPageQuery`,
+   `LocaleAdminForm_query`), sans `-w` : la compilation Relay ne signale pas un `cy.interceptGraphQLOperation`
+   resté sur une opération disparue. Lancer ensuite
    la quality gate PHP d'AGENTS.md, `bin/console lint:container` (services Sonata supprimés), les tests Jest des
    deux menus, `yarn ts` dans `admin-next/`, et les specs Cypress de la page **avec le flag désactivé**. Après
    un spec qui l'activait sans le désactiver, le flag peut rester actif dans le namespace Redis `test` : le
@@ -751,7 +784,7 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   jamais `"300px"`. Avant de rendre la main, vérifier tout le diff de la PR. Exemple : `Locales/LocalesList.tsx`.
 - **Conteneur blanc d'une page liste : `p="lg"` (24 px).** C'est la valeur retenue pour harmoniser les pages
   refondues du BO (ex: `pages/admin-next/proposals.tsx`). Certaines de pages existantes ont encore `p={8}` (32 px,
-  ex: `themes.tsx`, `reporting.tsx`) : ne pas les recopier, et les aligner sur `p="lg"` quand on les retouche.
+  ex: `themes.tsx`) : ne pas les recopier, et les aligner sur `p="lg"` quand on les retouche.
 - **Liste paginée (Relay connection) avec recherche / infinite scroll** : `ProjectList.tsx` / `PostList.tsx`
   (`usePaginationFragment` + `Table.Tbody useInfiniteScroll`) ou `UserGroupsList.tsx`.
 - **Entité avec traductions multi-langues + media** : `UserTypesList.tsx` / `UserTypeModal.tsx` (Types de profil).
@@ -769,11 +802,13 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   Ajouter la page dans `relatedHrefs` de l'entrée de la liste, même si celle-ci pointe encore vers Sonata.
 - **Liste + fiche Sonata (`show`) migrées en une liste avec modale de détail** (ex: signalements, `/admin/reporting` et
   `/admin/capco/app/reporting/{id}/show` → `/admin-next/reporting`) : la page lit `?id=` au montage pour ouvrir la
-  modale directement, et l'action `show` du contrôleur Sonata redirige vers `/admin-next/<liste>?id=<id>` quand le flag
-  de migration est actif, comme `UserController::editAction`. Les liens externes vers la fiche (e-mails déjà envoyés,
-  `UrlResolver`) continuent donc de fonctionner sans être modifiés. La modale charge son objet par sa propre query
-  (`reporting(id:)`), pas depuis la liste : l'objet demandé par l'URL n'est pas forcément dans la première page
-  chargée. Voir `components/BackOffice/Reporting/`.
+  modale directement. Pendant le rollout, l'action `show` du contrôleur Sonata redirige vers
+  `/admin-next/<liste>?id=<id>` quand le flag de migration est actif, comme `UserController::editAction` : les liens
+  externes vers la fiche (e-mails déjà envoyés, `UrlResolver`) continuent de fonctionner sans être modifiés. Au
+  nettoyage, une route Symfony dédiée redirige les anciens liens d'e-mails, et `UrlResolver` génère directement
+  l'URL Admin Next pour les nouveaux e-mails (voir l'étape 6 de la recette de nettoyage). La modale charge son
+  objet avec `reporting(id:)`, ce qui lui permet d'afficher aussi les signalements absents de la première page. Voir
+  `components/BackOffice/Reporting/`.
 - **Plusieurs onglets avec chacun son formulaire** (ex: édition d'un utilisateur) : `TabBar` (`@cap-collectif/ui`)
   ne rend que l'onglet actif et démonte les autres, contrairement aux `Tabs` de react-bootstrap du legacy. Créer
   les `useForm` dans le composant parent et les passer aux onglets (`methods`), sinon une saisie non enregistrée

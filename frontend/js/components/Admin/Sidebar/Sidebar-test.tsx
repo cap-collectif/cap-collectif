@@ -56,23 +56,6 @@ const userProjectAdmin = {
  */
 describe('<Sidebar />', () => {
   it.each([
-    [false, '/admin/font/list'],
-    [true, '/admin-next/fonts'],
-  ] as const)('uses the fonts route for rollout %s', (enabled, href) => {
-    const wrapper = render(
-      <MockProviders
-        store={{
-          default: { features: { ...features, unstable__sonata_migration_to_admin_next: enabled } },
-          user: { user: userAdmin },
-        }}
-      >
-        <Sidebar appVersion="test" defaultAccordeon="reglages" />
-      </MockProviders>,
-    )
-    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
-  })
-
-  it.each([
     [false, '/admin/settings/settings.global/list'],
     [true, '/admin-next/global-settings'],
   ] as const)('uses the global settings route for rollout %s', (enabled, href) => {
@@ -106,22 +89,6 @@ describe('<Sidebar />', () => {
     expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
   })
 
-  it.each([
-    [false, '/admin/reporting'],
-    [true, '/admin-next/reporting'],
-  ] as const)('uses the reporting route for rollout %s', (enabled, href) => {
-    const wrapper = render(
-      <MockProviders
-        store={{
-          default: { features: { ...features, reporting: true, unstable__sonata_migration_to_admin_next: enabled } },
-          user: { user: userAdmin },
-        }}
-      >
-        <Sidebar appVersion="test" defaultAccordeon="contributions" />
-      </MockProviders>,
-    )
-    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
-  })
   it.each([
     [false, '/admin/capco/app/opinion/list'],
     [true, '/admin-next/opinions'],
@@ -171,39 +138,5 @@ describe('<Sidebar />', () => {
       </MockProviders>,
     )
     expect(wrapper).toMatchSnapshot()
-  })
-
-  it.each([
-    [false, '/admin/locale/list'],
-    [true, '/admin-next/locales'],
-  ] as const)('uses the locales route for rollout %s', (enabled, href) => {
-    const wrapper = render(
-      <MockProviders
-        store={{
-          default: { features: { ...features, multilangue: true, unstable__sonata_migration_to_admin_next: enabled } },
-          user: { user: userAdmin },
-        }}
-      >
-        <Sidebar appVersion="test" defaultAccordeon="reglages" />
-      </MockProviders>,
-    )
-    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
-  })
-
-  it.each([
-    [false, '/admin/capco/app/proposal/list'],
-    [true, '/admin-next/proposals'],
-  ] as const)('uses the proposals route for rollout %s', (enabled, href) => {
-    const wrapper = render(
-      <MockProviders
-        store={{
-          default: { features: { ...features, unstable__sonata_migration_to_admin_next: enabled } },
-          user: { user: userAdmin },
-        }}
-      >
-        <Sidebar appVersion="test" defaultAccordeon="contributions" />
-      </MockProviders>,
-    )
-    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
   })
 })

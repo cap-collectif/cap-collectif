@@ -74,7 +74,7 @@ const getSchema = (intl: IntlShape) =>
       ),
   })
 
-// Only the projects with a collect step can merge proposals, as in the former Sonata list
+// Only the projects with a collect step can merge proposals
 const loadProjects = async (term: string): Promise<ProjectOption[]> => {
   const data = await fetchQuery<ProposalFusionModalProjectsQuery>(environment, PROJECTS_QUERY, {
     term: term || null,

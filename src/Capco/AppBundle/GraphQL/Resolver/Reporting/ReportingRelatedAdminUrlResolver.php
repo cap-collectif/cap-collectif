@@ -13,8 +13,7 @@ use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * Back office edit page of the reported contribution, as linked by the former Sonata reporting page
- * (Reporting/object_show_field.html.twig). Null for a contribution without one (e.g. a debate argument).
+ * Back office edit page of the reported contribution. Null for a contribution without one (e.g. a debate argument).
  */
 class ReportingRelatedAdminUrlResolver implements QueryInterface
 {

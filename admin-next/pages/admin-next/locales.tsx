@@ -1,4 +1,3 @@
-import type { GetServerSideProps } from 'next'
 import { CapUIIconSize, Flex, Spinner } from '@cap-collectif/ui'
 import Layout from '@components/BackOffice/Layout/Layout'
 import LocalesList from '@components/BackOffice/Locales/LocalesList'
@@ -25,14 +24,6 @@ const Locales: React.FC = () => {
   )
 }
 
-const withMigrationFlag = withFeatureFlagRequired('unstable__sonata_migration_to_admin_next', '/admin/locale/list')
-
-export const getServerSideProps: GetServerSideProps = async context => {
-  const result = await withMigrationFlag(context)
-  if ('props' in result && 'featureFlags' in result.props && !result.props.featureFlags.multilangue) {
-    return { redirect: { destination: '/', permanent: false } }
-  }
-  return result
-}
+export const getServerSideProps = withFeatureFlagRequired('multilangue', '/')
 
 export default Locales

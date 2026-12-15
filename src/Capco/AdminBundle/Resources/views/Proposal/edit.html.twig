@@ -23,6 +23,12 @@
 
 {% block actions %}
     {% if app.user.isAdmin %}
+        <li>
+            <a class="sonata-action-element" href="/admin-next/proposals">
+                <i class="fas fa-list" aria-hidden="true"></i>
+                {{ 'link_action_list'|trans({}, 'SonataAdminBundle') }}
+            </a>
+        </li>
         {% include '@SonataAdmin/CRUD/action_buttons.html.twig' %}
     {% endif %}
 {% endblock %}

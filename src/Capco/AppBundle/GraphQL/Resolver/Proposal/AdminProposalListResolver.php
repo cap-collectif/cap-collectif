@@ -23,7 +23,7 @@ class AdminProposalListResolver implements QueryInterface
     {
         $search = $args['search'] ?? null;
 
-        // Like the former Sonata list, admins also see the deleted proposals
+        // Admins also see the deleted proposals
         $filters = $this->entityManager->getFilters();
         $isSoftDeletedFilterEnabled = $filters->isEnabled(name: self::SOFT_DELETED_FILTER);
         if ($isSoftDeletedFilterEnabled) {

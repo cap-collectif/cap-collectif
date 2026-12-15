@@ -104,13 +104,6 @@
                                             {% endif %}
                                             {% block sonata_admin_content_actions_wrappers %}
                                                 {% if admin is defined %}
-                                                    {% if admin.class == 'Capco\\AppBundle\\Entity\\Proposal' and admin.hasSubject == false %}
-                                                        <ul class="nav navbar-nav navbar-right">
-                                                            <li>
-                                                                {{ react_render_component('ProposalCreateFusionButtonApp') }}
-                                                            </li>
-                                                        </ul>
-                                                    {% endif %}
                                                     {% if admin.class == 'Capco\\AppBundle\\Entity\\Event' and action == 'list' %}
                                                         <ul class="nav navbar-nav navbar-right">
                                                             <li class="mr-5">
@@ -349,7 +342,6 @@
                         </a>
                         <ul class="treeview-menu{% if active %} active{% endif %}">
                             {% include '@CapcoAdmin/RecentContributions/list_items.html.twig' %}
-                            {% include '@CapcoAdmin/RecentReporting/list_items.html.twig' %}
                             {% for admin in group.items %}
                                 {% if admin.hasroute('list') and admin.isGranted('LIST') and is_admin_enabled(admin) %}
                                     <li{% if app.request.get('_sonata_admin') == admin.code %} class="active"{% endif %}>

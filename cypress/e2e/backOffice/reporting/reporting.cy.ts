@@ -1,12 +1,8 @@
-import { setupFeatureFlags } from '../../../support/setupFeatureFlags'
-
 /**
  * @cypress-status compliant
  * @cypress-reason Display check of a rarely used back-office page, following the appearance settings reference.
  */
 describe('Reporting back office', () => {
-  setupFeatureFlags({ unstable__sonata_migration_to_admin_next: true })
-
   before(() => {
     cy.task('db:restore')
   })
