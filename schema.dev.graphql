@@ -13254,7 +13254,7 @@ type Project implements Node & UniformResourceLocatable & UniformResourceAdminLo
 
     """Returns the first `n` elements from the list."""
     first: Int = 100
-  ): PublicProposalTrashEntryConnection!
+  ): ProposalTrashEntryConnection!
 
   """Slug of a project"""
   slug: String!
@@ -15589,6 +15589,35 @@ enum ProposalTaskState {
   DONE
 }
 
+type ProposalTrashEntry {
+  hidden: Boolean!
+  isOpinion: Boolean!
+  visibleProposal: Proposal
+  authorName: String
+  date: DateTime!
+  reason: String
+}
+
+"""A connection to a list of items."""
+type ProposalTrashEntryConnection {
+  totalCount: Int!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Information to aid in pagination."""
+  edges: [ProposalTrashEntryEdge]
+}
+
+"""An edge in a connection."""
+type ProposalTrashEntryEdge {
+  """The item at the end of the edge."""
+  node: ProposalTrashEntry!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
 """Possible trashed status for a `Proposal`."""
 enum ProposalTrashedStatus {
   """`NOT_TRASHED` status to inclide the non trashed proposal."""
@@ -15727,35 +15756,6 @@ enum ProposalsState {
 
   """Show only proposals awaiting prior moderation"""
   TO_MODERATE
-}
-
-type PublicProposalTrashEntry {
-  hidden: Boolean!
-  isOpinion: Boolean!
-  visibleProposal: Proposal
-  authorName: String
-  date: DateTime!
-  reason: String
-}
-
-"""A connection to a list of items."""
-type PublicProposalTrashEntryConnection {
-  totalCount: Int!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Information to aid in pagination."""
-  edges: [PublicProposalTrashEntryEdge]
-}
-
-"""An edge in a connection."""
-type PublicProposalTrashEntryEdge {
-  """The item at the end of the edge."""
-  node: PublicProposalTrashEntry!
-
-  """A cursor for use in pagination."""
-  cursor: String!
 }
 
 """Entities that can be published."""

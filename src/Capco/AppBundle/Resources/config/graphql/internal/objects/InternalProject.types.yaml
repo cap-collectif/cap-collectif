@@ -105,7 +105,7 @@ InternalProject:
                         type: 'ID'
                         description: 'ID of a Step to filter by. If non-null, filters proposals with the given step.'
             publicProposalTrash:
-                type: 'PublicProposalTrashEntryConnection!'
+                type: 'ProposalTrashEntryConnection!'
                 argsBuilder: 'Relay::ForwardConnection'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\ProjectPublicProposalTrashResolver", value, args, getUser())'
                 description: 'Public, privacy-preserving cards for proposals in the trash.'

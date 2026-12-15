@@ -1,15 +1,18 @@
-var { GraphQLError } = require('graphql/error');
+const { isTypeDefinitionNode } = require('graphql');
+const { ValidationError } = require('graphql-schema-linter');
 
 function NoForbiddenPrefix(context) {
   return {
-    NamedType(node) {
-      // console.log(node.name.value);
+    enter(node) {
+      if (!isTypeDefinitionNode(node)) return;
+
       const name = node.name.value;
       if (name.startsWith('Internal') || name.startsWith('Preview') || name.startsWith('Public')) {
         context.reportError(
-          new GraphQLError(
-            `The name should ${name} not contain "Internal", "Preview" or "Public".`,
-            [node],
+          new ValidationError(
+            'no-forbidden-prefix',
+            `The type name "${name}" must not start with "Internal", "Preview" or "Public".`,
+            [node.name],
           ),
         );
       }

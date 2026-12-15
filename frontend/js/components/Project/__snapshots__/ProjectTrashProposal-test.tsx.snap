@@ -167,7 +167,7 @@ exports[`<ProjectTrashProposal /> should render correctly 1`] = `
                             "variableName": "count",
                           },
                         ],
-                        "concreteType": "PublicProposalTrashEntryConnection",
+                        "concreteType": "ProposalTrashEntryConnection",
                         "kind": "LinkedField",
                         "name": "publicProposalTrash",
                         "plural": false,
@@ -182,7 +182,7 @@ exports[`<ProjectTrashProposal /> should render correctly 1`] = `
                           Object {
                             "alias": null,
                             "args": null,
-                            "concreteType": "PublicProposalTrashEntryEdge",
+                            "concreteType": "ProposalTrashEntryEdge",
                             "kind": "LinkedField",
                             "name": "edges",
                             "plural": true,
@@ -197,7 +197,7 @@ exports[`<ProjectTrashProposal /> should render correctly 1`] = `
                               Object {
                                 "alias": null,
                                 "args": null,
-                                "concreteType": "PublicProposalTrashEntry",
+                                "concreteType": "ProposalTrashEntry",
                                 "kind": "LinkedField",
                                 "name": "node",
                                 "plural": false,

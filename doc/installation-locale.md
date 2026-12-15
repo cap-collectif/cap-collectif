@@ -358,6 +358,12 @@ Les commandes Yarn couvrent les périmètres suivants :
 L’option `--backend-only` de `generate-graphql` limite la génération aux classes
 PHP et aux fichiers de schéma.
 
+Après la génération, `corepack yarn graphql:lint:internal` exécute les mêmes
+contrôles que le hook de pré-commit et le job CircleCI `lint-js`. Les noms de
+types exposés dans `schema.internal.graphql` ne doivent pas commencer par
+`Internal`, `Preview` ou `Public`. Si la clé YAML porte ce préfixe, définir le
+nom exposé avec `config.name`.
+
 ## Tests
 
 Jest :
