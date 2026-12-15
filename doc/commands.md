@@ -122,6 +122,48 @@ Il prend un csv avec username, email et password(facultatif)
       capco:import:structure-from-csv
       capco:import:user-accounts-from-emails       
 
+### Import des pétitions et signatures du CESE
+
+Générer le fichier SQL depuis les deux exports CESE, avec l'identifiant en base
+d'un administrateur actif et celui de l'étape de dépôt cible. Les exports et le
+fichier généré en mode réel contiennent des données personnelles.
+
+```bash
+mkdir -p var/cese
+umask 077
+docker exec -w /var/www capco_application_1 bin/console --no-interaction \
+  capco:cese:generate-import-sql var/cese/petitions.csv var/cese/signatures.csv \
+  ADMIN_ID COLLECT_STEP_ID > var/cese/generated-import.sql
+```
+
+`--anonymize` remplace les noms, emails et informations personnelles importés par des
+valeurs fictives en conservant les liens entre les contributions et les champs
+vides. Les titres, descriptions et réponses officielles restent des textes
+issus de l'export.
+
+Configurer sur l'étape cible les statuts « Receuil de signatures en cours »
+et « Rejetée (seuil non atteint) » avant l'import. Le SQL les rattache aux
+pétitions publiées et archivées respectivement. La durée de signature et le
+formulaire de dépôt suivent les réglages existants de l'étape.
+
+L'import reprend l'email, le nom complet comme pseudonyme, la date de
+naissance, l'adresse postale et le code postal lorsque le CSV les fournit.
+Les CSV fournissent un nom complet unique et les champs prénom et nom de
+famille restent disponibles pour la saisie séparée. La colonne Ville est
+ignorée. Les signatures sans identité exploitable restent anonymes.
+
+Après une génération réussie, exécuter le SQL en mode batch sans `--force` et
+réindexer le projet dont l'identifiant est affiché à la fin de l'import.
+
+```bash
+docker exec -i capco_application_1 mysql -h database -u root \
+  --default-character-set=utf8mb4 --skip-reconnect symfony < var/cese/generated-import.sql
+castor app:console --command-name=capco:es:populate-project -- PROJECT_ID
+```
+
+Le même jeu de données peut être rejoué sur la même destination dans le même
+mode. Utiliser des destinations distinctes pour les modes réel et anonymisé.
+La procédure concerne un nouvel import et les fichiers source inchangés.
 
 <a div="export"></a>Export
 ---
