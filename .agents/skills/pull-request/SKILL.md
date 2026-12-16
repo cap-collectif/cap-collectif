@@ -13,6 +13,12 @@ metadata:
 
 Before opening the PR, create and switch to a branch named `{issue_number}-{short_title}`, for example `123-corriger_export_utilisateurs`. Use the related GitHub issue number and a short title summarizing the change, with lowercase ASCII words separated by underscores. The branch name must match `^[0-9]+-[a-z0-9]+(?:_[a-z0-9]+)*$`. Reuse an existing branch only if it follows this format for the same issue and change. If the issue number is unknown, ask for it before creating the branch.
 
+## Commit messages and PR title
+
+Follow [the Git conventions](../../../ADR/001-git.md). Keep issue references out of the PR title and every commit subject, body, and footer. This includes suffixes like `(#123)`, references like `owner/repo#123`, closing keywords like `Fixes #123`, and issue URLs.
+
+Before pushing, check the full messages of outgoing commits with `git log --format=%B <base>..HEAD`. If existing commits already reference the issue, flag them without rewriting history unless the user asks.
+
 ## Assignee
 
 Assign the PR to the requesting user. With GitHub CLI authenticated as that user, use `gh pr create --assignee @me` when creating the PR, or `gh pr edit <pr_number> --add-assignee @me` for an existing PR. If the authenticated account differs from the requesting user, use their verified GitHub login instead. Verify that the PR's assignees include the user before reporting completion.
@@ -189,7 +195,7 @@ The blast radius is the potential impact or scope of the changes introduced by t
 
 ### Issue
 
-Link to the related GitHub issue.
+Link to the related GitHub issue once, in this section only.
 
 ### QA
 
