@@ -2,6 +2,7 @@ import { FeatureFlagType } from '@relay/useFeatureFlagQuery.graphql'
 import { FeatureFlags } from 'types'
 import sideBarItems from './SideBarItems.json'
 
+// Sonata routes retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
 // Admin Next pages in rollout behind the migration feature flag, mapped to the Sonata route served while it is disabled
 const SONATA_URL_BY_ADMIN_NEXT_URL: Record<string, string> = {
   '/admin-next/opinions': '/admin/capco/app/opinion/list',

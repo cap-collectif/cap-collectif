@@ -14,7 +14,6 @@ const FRAGMENT = graphql`
   @refetchable(queryName: "OpinionListPaginationQuery") {
     adminOpinions(search: $search, first: $first, after: $cursor)
       @connection(key: "OpinionList_adminOpinions", filters: ["search"]) {
-      __id
       totalCount
       edges {
         node {
@@ -26,21 +25,19 @@ const FRAGMENT = graphql`
   }
 `
 
-// Widths add up to 100%, sized so that the headers and the dates fit on a 1440px wide screen
-const COLUMNS: ReadonlyArray<{ label: string | null; width: string }> = [
-  { label: 'global.title', width: '13.5%' },
-  { label: 'global.author', width: '9%' },
+// Widths add up to 100%, sized so that the headers, the yes/no tags and the dates fit on a 1440px wide screen
+const COLUMNS: ReadonlyArray<{ label: string; width: string }> = [
+  { label: 'global.title', width: '14%' },
+  { label: 'global.author', width: '10%' },
   { label: 'global.participative.project.label', width: '13%' },
   { label: 'global.consultation', width: '11.5%' },
-  { label: 'global.module', width: '10%' },
+  { label: 'global.module', width: '10.5%' },
   { label: 'global.vote', width: '5%' },
-  { label: 'global.position', width: '5%' },
-  { label: 'global.published', width: '4.5%' },
-  { label: 'global.pinned.label', width: '4.5%' },
+  { label: 'global.position', width: '7%' },
+  { label: 'global.published', width: '6%' },
+  { label: 'global.pinned.label', width: '6%' },
   { label: 'global.is_trashed', width: '8.5%' },
   { label: 'global.creation', width: '8.5%' },
-  // ButtonQuickActions
-  { label: null, width: '7%' },
 ]
 
 type Props = {
@@ -61,7 +58,7 @@ const OpinionList: React.FC<Props> = ({ queryReference, resetFilters }) => {
       emptyMessage={<EmptyMessage onReset={resetFilters} />}
       style={{ border: 'none' }}
       onReset={resetFilters}
-      // Twelve columns: fixed widths so that the table never exceeds its container, long words are broken
+      // Eleven columns: fixed widths so that the table never exceeds its container, long words are broken
       // instead, and the horizontal padding of the cells is halved
       sx={{
         tableLayout: 'fixed',
@@ -71,8 +68,8 @@ const OpinionList: React.FC<Props> = ({ queryReference, resetFilters }) => {
       <Table.Thead>
         <Table.Tr>
           {COLUMNS.map(({ label, width }) => (
-            <Table.Th key={label ?? 'actions'} lineHeight="sm" width={width}>
-              {label ? intl.formatMessage({ id: label }) : null}
+            <Table.Th key={label} lineHeight="sm" width={width}>
+              {intl.formatMessage({ id: label })}
             </Table.Th>
           ))}
         </Table.Tr>
@@ -85,7 +82,7 @@ const OpinionList: React.FC<Props> = ({ queryReference, resetFilters }) => {
       >
         {opinions.map(opinion => (
           <Table.Tr key={opinion.id} rowId={opinion.id}>
-            <OpinionItem opinion={opinion} connectionId={data.adminOpinions.__id} />
+            <OpinionItem opinion={opinion} />
           </Table.Tr>
         ))}
       </Table.Tbody>

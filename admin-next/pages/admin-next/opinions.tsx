@@ -87,6 +87,7 @@ const OpinionsPage: React.FC = () => {
   )
 }
 
+// Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
 export const getServerSideProps = withFeatureFlagRequired(
   'unstable__sonata_migration_to_admin_next',
   '/admin/capco/app/opinion/list',

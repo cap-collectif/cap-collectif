@@ -176,7 +176,7 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                   <SidebarLink text="admin.label.proposal" href="/admin-next/proposals" />
                   <SidebarLink
                     text="admin.label.opinion"
-                    // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+                    // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                     href={
                       features.unstable__sonata_migration_to_admin_next
                         ? '/admin-next/opinions'
@@ -249,7 +249,7 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                   <SidebarLink text="global-typeface" href="/admin-next/fonts" />
                   <SidebarLink
                     text="admin.label.settings.global"
-                    // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+                    // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                     href={
                       features.unstable__sonata_migration_to_admin_next
                         ? '/admin-next/global-settings'
@@ -276,7 +276,7 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                   <SidebarLink text="admin.label.section" href="/admin/capco/app/section/list" />
                   <SidebarLink
                     text="admin.label.pages.contact"
-                    // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+                    // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                     href={
                       features.unstable__sonata_migration_to_admin_next
                         ? '/admin-next/contact-settings'

@@ -33,6 +33,7 @@ const ContactSettings: React.FC<Props> = ({ confidentialityTexts }) => {
   )
 }
 
+// Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
 const withMigrationFlag = withFeatureFlagRequired('unstable__sonata_migration_to_admin_next', '/admin/contact/list')
 
 // The client only loads the messages of the interface locale: the default confidentiality text of every content

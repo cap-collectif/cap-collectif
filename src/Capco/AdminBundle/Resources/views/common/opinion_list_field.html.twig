@@ -3,6 +3,7 @@
 {% block field %}
     {% apply spaceless %}
         {% if object.opinion %}
+            {# Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md. #}
             <a href="{{ path('admin_capco_app_opinion_edit', {'id': object.Opinion.id}) }}">
                 <strong>{{ object.Opinion.title | trans({}, 'CapcoAppBundle') }}</strong>
             </a>

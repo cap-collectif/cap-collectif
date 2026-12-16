@@ -7,7 +7,7 @@ export const URL_MAP = {
     // The proposal edit page is still served by Sonata
     '/admin/capco/app/proposal/',
     '/admin-next/proposals',
-    // Sonata prefix retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+    // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/capco/app/opinion/',
     '/admin-next/opinions',
     '/admin-next/opinion',
@@ -57,7 +57,7 @@ export const URL_MAP = {
     '/admin/redirect/',
     '/admin-next/favicon',
     '/admin-next/fonts',
-    // Sonata prefix retained during the Admin Next migration rollout.
+    // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/settings/settings.global/',
     '/admin-next/global-settings',
     '/admin-next/performance-settings',
@@ -71,7 +71,7 @@ export const URL_MAP = {
   pages: [
     '/admin-next/member-settings',
     '/admin/capco/app/section/',
-    // Sonata prefix retained during the Admin Next migration rollout.
+    // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/contact/',
     '/admin-next/contact-settings',
     '/admin/settings/pages.homepage/',

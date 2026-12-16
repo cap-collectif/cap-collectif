@@ -872,7 +872,7 @@ InternalQuery:
                     search:
                         type: 'String'
                         defaultValue: null
-                        description: 'Filter by title.'
+                        description: 'Filter by title, author username or project title.'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Opinion\\OpinionAdminListResolver", args, getUser())'
             customPage:
                 type: 'InternalPage'

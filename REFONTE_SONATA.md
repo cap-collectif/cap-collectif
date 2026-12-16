@@ -231,12 +231,12 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    - **Et ailleurs si besoin** : faire une recherche globale de l'ancienne URL Sonata (`grep -rn` sur tout le
      repo), **et du nom de ses routes** (`admin_capco_app_<entité>_list`, `_show`, `_edit`…) : les liens générés
      par `path()` ou `$router->generate()` n'apparaissent pas dans une recherche d'URL. Exemple : l'e-mail envoyé
-     aux admins à chaque signalement pointait vers la fiche Sonata via `UrlResolver::getReportedUrl()`. Lorsqu'une référence Sonata est conservée dans un fichier de navigation ou de routes, l'annoter
-     avec un commentaire **en anglais** indiquant qu'elle est maintenue pendant le rollout derrière le feature
-     flag et devra être supprimée lors du nettoyage final, par exemple :
-     ```typescript
-     // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
-     ```
+     aux admins à chaque signalement pointait vers la fiche Sonata via `UrlResolver::getReportedUrl()`. Un lien en
+     dur vers la page Sonata depuis une autre page (tuile, bouton, e-mail…) garde l'URL Sonata pendant le rollout,
+     sans condition sur le flag : il ne change qu'au nettoyage. Chaque URL Sonata conservée porte le marqueur de
+     rollout, qui renvoie à la section « URL Sonata pendant le rollout » (cas et texte du marqueur). Chercher aussi
+     `git grep "Sonata page not migrated yet (<page>)"` : les liens déjà repérés vers la page migrée portent un
+     marqueur d'attente, à remplacer par le marqueur de rollout.
    - **Tests unitaires des menus pendant le rollout** (`SideBar.utils.test.ts`, `Sidebar-test.tsx`) : un test par
      page qui vérifie la bascule, route Sonata avec le flag désactivé et route Admin Next avec le flag activé. Ces
      tests sont **temporaires** : ils testent la substitution liée au flag, pas un comportement durable du menu,
@@ -616,6 +616,54 @@ Pour une page React legacy, l'étape « Code Sonata » de la recette de nettoyag
 - relancer `yarn relay` à la racine pour retirer les artefacts générés correspondants ;
 - ne toucher ni au backend GraphQL ni aux tests Jest API, toujours utilisés par Admin Next.
 
+## URL Sonata pendant le rollout
+
+Pendant le rollout, la page Sonata reste servie, que le flag soit activé ou non : c'est la page Admin Next qui
+renvoie vers Sonata quand le flag est désactivé. Une URL Sonata fonctionne donc jusqu'au nettoyage, et c'est la
+PR de nettoyage qui la retire ou la remplace.
+
+Chaque endroit du code qui conserve l'URL Sonata d'une page en rollout porte ce marqueur, en anglais, juste
+au-dessus (même texte en PHP, et dans un commentaire `{# … #}` en Twig ; une précision propre à l'endroit peut
+suivre, ex: une redirection temporaire) :
+
+```typescript
+// Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
+```
+
+`git grep "URL Sonata pendant le rollout"` liste ces endroits, ainsi que les marqueurs d'attente décrits plus bas.
+Deux cas :
+
+- **Bascule selon le flag** : garde de la page Admin Next (`withFeatureFlagRequired`), URL Sonata de repli calculée
+  pour une page d'édition ou de création (ex: `getSonataOpinionUrl` dans `Opinions/utils.ts`),
+  `SONATA_URL_BY_ADMIN_NEXT_URL`, `href` conditionnel et `URL_MAP` du menu legacy. Au nettoyage, ne garder que
+  l'URL Admin Next (étapes 1 à 3 de la recette de nettoyage). Les tests de rollout des menus, déjà nommés « for
+  rollout », ne portent pas le marqueur : ils sont supprimés à l'étape 4.
+- **Lien en dur vers la page Sonata depuis une autre page** (tuile, bouton, redirection après une action, e-mail) :
+  il garde l'URL Sonata pendant tout le rollout, sans condition sur le flag, et porte le marqueur. Au nettoyage, le
+  remplacer par l'URL Admin Next. Un filtre Sonata passé en paramètre (`filter[<champ>][value]=…`) n'a pas
+  d'équivalent automatique : utiliser le paramètre équivalent de la page Admin Next s'il existe, sinon demander s'il
+  faut en ajouter un ou pointer vers la liste sans filtre. Un lien généré par nom de route (`path()`,
+  `$router->generate()`, `UrlResolver`) porte aussi le marqueur et doit être rebranché **avant** la suppression de
+  la route (étape 6 de la recette de nettoyage), sinon il lève une `RouteNotFoundException`. Seule exception :
+  quand une redirection temporaire de la page Sonata vers Admin Next couvre déjà tous ces liens (ex:
+  `UserController::editAction`), c'est la redirection qui porte le marqueur.
+  Exemple : la tuile « N propositions » de l'onglet Contributions d'un projet sans étape de dépôt
+  (`NoContributionsStep.tsx`) mène à
+  `/admin/capco/app/opinion/list?filter[consultation__step__projectAbstractStep__project][value]=<id du projet>`.
+
+Un lien vers une page Sonata **pas encore migrée**, dont on sait déjà qu'il devra suivre cette règle, porte un
+marqueur d'attente qui nomme la page (ex: les tuiles arguments, amendements et sources de
+`NoContributionsStep.tsx`) :
+
+```typescript
+// Sonata page not migrated yet (arguments): when its Admin Next page is merged, mark this link and switch it
+// to Admin Next at the cleanup, see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
+```
+
+La PR qui fusionne la refonte de cette page sous feature flag cherche
+`git grep "Sonata page not migrated yet (<page>)"` et remplace chaque marqueur d'attente trouvé par le marqueur de
+rollout ; le lien garde l'URL Sonata jusqu'au nettoyage, comme tout lien en dur.
+
 ## Recette : PR de nettoyage, sortie du rollout d'une ou plusieurs pages
 
 À appliquer uniquement aux pages dont la refonte a été validée. Plusieurs pages peuvent sortir dans la même PR.
@@ -699,6 +747,8 @@ Pour chaque page qui sort :
      - remplacer la redirection du contrôleur Sonata par une route Symfony dédiée si des liens vers l'ancienne
        fiche ont été envoyés par e-mail. Pour les signalements, elle reprend l'identifiant dans `?id=` ;
      - suivre ensuite le cas « Admin d’entité » pour l'Admin elle-même.
+   - Quel que soit le type de page : remplacer par l'URL Admin Next les liens en dur vers la page Sonata depuis
+     d'autres pages, selon la section « URL Sonata pendant le rollout ».
    - Dans tous les cas, supprimer aussi ce qui ne servait qu'au code supprimé, après un grep de chaque nom :
      méthodes de repository (ex: `ReportingRepository::getRecentOrdered()`), fonctions Twig et leur méthode de
      runtime (ex: `all_custom_fonts()`, appelée par le seul template de la liste Sonata des polices), méthodes
@@ -712,10 +762,11 @@ Pour chaque page qui sort :
    - Ne pas toucher aux clés de traduction (`translations/` est généré) ni au backend GraphQL de la page.
 7. **Vérifier** : `git grep` de l'URL Sonata, du nom de ses routes (`admin_capco_app_<entité>_*`), du nom de la
    classe Admin et de la chaîne de catégorie (en dehors
-   des fixtures, des migrations Doctrine et de ce fichier) ne doit plus rien renvoyer. Faire de même pour les
-   noms d'opérations et de fragments Relay des fichiers legacy supprimés (ex: `FontAdminPageQuery`,
-   `LocaleAdminForm_query`), sans `-w` : la compilation Relay ne signale pas un `cy.interceptGraphQLOperation`
-   resté sur une opération disparue. Lancer ensuite
+   des fixtures, des migrations Doctrine et de ce fichier) ne doit plus rien renvoyer, et
+   `git grep "URL Sonata pendant le rollout"` ne doit plus rien renvoyer pour les pages qui sortent du rollout.
+   Faire de même pour les noms d'opérations et de fragments Relay des fichiers legacy supprimés (ex:
+   `FontAdminPageQuery`, `LocaleAdminForm_query`), sans `-w` : la compilation Relay ne signale pas un
+   `cy.interceptGraphQLOperation` resté sur une opération disparue. Lancer ensuite
    la quality gate PHP d'AGENTS.md, `bin/console lint:container` (services Sonata supprimés), les tests Jest des
    deux menus, `yarn ts` dans `admin-next/`, et les specs Cypress de la page **avec le flag désactivé**. Après
    un spec qui l'activait sans le désactiver, le flag peut rester actif dans le namespace Redis `test` : le

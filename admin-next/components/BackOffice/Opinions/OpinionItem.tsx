@@ -1,14 +1,12 @@
-import { ButtonQuickAction, CapUIIcon, CapUIIconSize, Flex, Link, Table, Tag, Tooltip } from '@cap-collectif/ui'
+import { Link, Table, Tag, Tooltip } from '@cap-collectif/ui'
 import type { OpinionItem_opinion$key } from '@relay/OpinionItem_opinion.graphql'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
-import DeleteOpinionConfirmationModal from './DeleteOpinionConfirmationModal'
 import { OPINION_URL } from './utils'
 
 type Props = {
   opinion: OpinionItem_opinion$key
-  connectionId: string
 }
 
 const FRAGMENT = graphql`
@@ -56,7 +54,7 @@ const YesNoTag = ({ value }: { value: boolean }): JSX.Element => {
   )
 }
 
-const OpinionItem: React.FC<Props> = ({ opinion: opinionFragment, connectionId }) => {
+const OpinionItem: React.FC<Props> = ({ opinion: opinionFragment }) => {
   const opinion = useFragment(FRAGMENT, opinionFragment)
   const intl = useIntl()
   const editUrl = `${OPINION_URL}?id=${opinion.id}`
@@ -114,19 +112,6 @@ const OpinionItem: React.FC<Props> = ({ opinion: opinionFragment, connectionId }
           hour: 'numeric',
           minute: 'numeric',
         })}
-      </Table.Td>
-      <Table.Td>
-        {/* The buttons wrap rather than overflowing the column on a narrow screen */}
-        <Flex justifyContent="center" gap="xs" wrap="wrap">
-          <ButtonQuickAction
-            icon={CapUIIcon.Pencil}
-            size={CapUIIconSize.Sm}
-            variantColor="primary"
-            label={`${intl.formatMessage({ id: 'global.edit' })} ${title}`}
-            onClick={() => (window.location.href = editUrl)}
-          />
-          <DeleteOpinionConfirmationModal title={title} opinionId={opinion.id} connectionId={connectionId} />
-        </Flex>
       </Table.Td>
     </>
   )

@@ -253,6 +253,7 @@ class UrlResolver
         }
 
         if ($object instanceof Opinion) {
+            // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
             return $this->router->generate(
                 name: 'admin_capco_app_opinion_edit',
                 parameters: ['id' => $object->getId()],

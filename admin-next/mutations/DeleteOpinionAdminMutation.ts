@@ -9,9 +9,9 @@ import type {
 } from '@relay/DeleteOpinionAdminMutation.graphql'
 
 const mutation = graphql`
-  mutation DeleteOpinionAdminMutation($input: DeleteOpinionAdminInput!, $connections: [ID!]!) {
+  mutation DeleteOpinionAdminMutation($input: DeleteOpinionAdminInput!) {
     deleteOpinionAdmin(input: $input) {
-      deletedOpinionId @deleteEdge(connections: $connections)
+      deletedOpinionId
       errorCode
     }
   }

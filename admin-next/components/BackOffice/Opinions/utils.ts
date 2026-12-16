@@ -16,7 +16,7 @@ export const NOT_TRASHED = 'NONE'
 // Appendix fields are registered as `appendix-${appendixTypeId}`: a dotted path would build an array for numeric ids
 export const getAppendixFieldName = (appendixTypeId: string): string => `appendix-${appendixTypeId}`
 
-// Sonata routes retained during the Admin Next migration rollout. Remove them with the migration feature flag.
+// Sonata routes retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
 export const SONATA_OPINION_LIST_URL = '/admin/capco/app/opinion/list'
 const getSonataOpinionUrl = (opinionGlobalId: string, opinionTypeId: string): string => {
   const opinionUuid = opinionGlobalId ? fromGlobalId(opinionGlobalId).id : ''

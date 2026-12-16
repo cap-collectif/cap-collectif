@@ -18,6 +18,7 @@ use Symfony\Component\Routing\RouterInterface;
 class ReportingRelatedAdminUrlResolver implements QueryInterface
 {
     private const EDIT_ROUTE_BY_CLASS = [
+        // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
         Opinion::class => 'admin_capco_app_opinion_edit',
         OpinionVersion::class => 'admin_capco_app_opinionversion_edit',
         Source::class => 'admin_capco_app_source_edit',

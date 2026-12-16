@@ -621,25 +621,45 @@ class OpinionRepository extends EntityRepository
     /**
      * Same scope as the former Sonata list (OpinionAdmin::createQuery()): a super admin sees every opinion, another
      * administrator only the opinions of the projects visible to administrators, or of the private projects they author.
+     * The search matches the title of the opinion, the name of its author or the title of its project.
      */
     private function getAdminQueryBuilder(User $viewer, ?string $search): QueryBuilder
     {
+        $search = trim(string: $search ?? '');
+        $hasSearch = '' !== $search;
+        $isLimitedToVisibleProjects = !$viewer->isSuperAdmin();
         $qb = $this->createQueryBuilder(alias: 'o');
 
-        if (null !== $search && '' !== trim(string: $search)) {
-            $qb->andWhere('o.title LIKE :search')->setParameter(key: 'search', value: '%' . trim(string: $search) . '%');
+        // Only many-to-one joins and an EXISTS on the project authors: the SQL limit counts opinions, not joined rows.
+        // Left joins: a super admin also finds the opinions that are not attached to a project.
+        if ($hasSearch || $isLimitedToVisibleProjects) {
+            $qb
+                ->leftJoin(join: 'o.consultation', alias: 'adminConsultation')
+                ->leftJoin(join: 'adminConsultation.step', alias: 'adminStep')
+                ->leftJoin(join: 'adminStep.projectAbstractStep', alias: 'adminProjectAbstractStep')
+                ->leftJoin(join: 'adminProjectAbstractStep.project', alias: 'adminProject')
+            ;
         }
 
-        if ($viewer->isSuperAdmin()) {
+        if ($hasSearch) {
+            $qb
+                ->leftJoin(join: 'o.author', alias: 'adminAuthor')
+                ->andWhere(
+                    $qb->expr()->orX(
+                        'o.title LIKE :search',
+                        'adminAuthor.username LIKE :search',
+                        'adminProject.title LIKE :search'
+                    )
+                )
+                ->setParameter(key: 'search', value: "%{$search}%")
+            ;
+        }
+
+        if (!$isLimitedToVisibleProjects) {
             return $qb;
         }
 
-        // Only many-to-one joins and an EXISTS on the project authors: the SQL limit counts opinions, not joined rows.
         return $qb
-            ->innerJoin(join: 'o.consultation', alias: 'adminConsultation')
-            ->innerJoin(join: 'adminConsultation.step', alias: 'adminStep')
-            ->leftJoin(join: 'adminStep.projectAbstractStep', alias: 'adminProjectAbstractStep')
-            ->leftJoin(join: 'adminProjectAbstractStep.project', alias: 'adminProject')
             ->andWhere(
                 $qb->expr()->orX(
                     'adminProject.visibility >= :adminVisibility',

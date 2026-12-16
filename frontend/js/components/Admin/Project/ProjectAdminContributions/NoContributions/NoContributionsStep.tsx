@@ -50,6 +50,7 @@ const NoContributionsStep = ({ project, viewer }: Props) => {
             <>
               <li>
                 <a
+                  // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                   href={`/admin/capco/app/opinion/list?filter[consultation__step__projectAbstractStep__project][value]=${project._id}`}
                   className={cn({
                     disabled: viewerBelongsToAnOrganization || project?.proposalConsultation.totalCount === 0,
@@ -67,6 +68,8 @@ const NoContributionsStep = ({ project, viewer }: Props) => {
 
               <li>
                 <a
+                  // Sonata page not migrated yet (arguments): when its Admin Next page is merged, mark this link and switch it
+                  // to Admin Next at the cleanup, see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                   href={`/admin/capco/app/argument/list?filter[opinion__consultation__step__projectAbstractStep__project][value]=${project._id}`}
                   className={cn({
                     disabled: viewerBelongsToAnOrganization || project.argument.totalCount === 0,
@@ -84,6 +87,8 @@ const NoContributionsStep = ({ project, viewer }: Props) => {
 
               <li>
                 <a
+                  // Sonata page not migrated yet (amendments): when its Admin Next page is merged, mark this link and switch it
+                  // to Admin Next at the cleanup, see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                   href={`/admin/capco/app/opinionversion/list?filter[parent__consultation__step__projectAbstractStep__project][value]=${project._id}`}
                   className={cn({
                     disabled: viewerBelongsToAnOrganization || project.amendement.totalCount === 0,
@@ -101,6 +106,8 @@ const NoContributionsStep = ({ project, viewer }: Props) => {
 
               <li>
                 <a
+                  // Sonata page not migrated yet (sources): when its Admin Next page is merged, mark this link and switch it
+                  // to Admin Next at the cleanup, see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
                   href={`/admin/capco/app/source/list?filter[opinion__consultation__step__projectAbstractStep__project][value]=${project._id}`}
                   className={cn({
                     disabled: viewerBelongsToAnOrganization || project.source.totalCount === 0,

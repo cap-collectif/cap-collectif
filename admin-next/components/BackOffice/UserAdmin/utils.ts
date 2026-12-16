@@ -7,7 +7,7 @@ import { fromGlobalId } from '@shared/utils/fromGlobalId'
 
 export const getUserAdminUrl = (userId: string) => `/admin-next/user?id=${userId}`
 
-// Sonata routes retained during the Admin Next migration rollout. Remove them with the migration feature flag.
+// Sonata routes retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
 export const SONATA_USER_LIST_URL = '/admin/capco/user/user/list'
 const getSonataUserEditUrl = (userUuid: string) => `/admin/capco/user/user/${encodeURIComponent(userUuid)}/edit`
 

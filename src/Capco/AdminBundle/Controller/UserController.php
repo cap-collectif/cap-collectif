@@ -61,6 +61,7 @@ class UserController extends CRUDController
             throw $this->createNotFoundException(message: 'The user corresponding to this id doesn\'t exist.');
         }
 
+        // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
         // Every edit link (Sonata list, `adminUrl`...) leads to the Admin Next page when the migration feature flag is enabled.
         // Remove this action, with its template, when the page leaves the rollout.
         if ($this->get(id: Manager::class)->isActive(Manager::unstable__sonata_migration_to_admin_next)) {

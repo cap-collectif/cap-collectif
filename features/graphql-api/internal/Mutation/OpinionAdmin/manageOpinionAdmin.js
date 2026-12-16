@@ -111,6 +111,24 @@ describe('Internal|manageOpinionAdmin', () => {
     )
   })
 
+  it('searches the opinions by author username or project title, within the projects visible to the viewer', async () => {
+    expect(getTitles(await graphql(AdminOpinionsQuery, { search: 'adminpro' }, 'internal_super_admin'))).toEqual([
+      'Opinion in private project',
+    ])
+    expect(
+      getTitles(await graphql(AdminOpinionsQuery, { search: 'Transformation numérique' }, 'internal_super_admin')),
+    ).toEqual(['Opinion 54', 'Opinion 55', 'Opinion 56'])
+
+    // "Opinion endless" belongs to a private project authored by admin@test.com
+    const privateProjectSearch = 'capCoBeer'
+    expect(getTitles(await graphql(AdminOpinionsQuery, { search: privateProjectSearch }, 'internal_admin'))).toEqual([
+      'Opinion endless',
+    ])
+    expect(
+      getTitles(await graphql(AdminOpinionsQuery, { search: privateProjectSearch }, 'internal_admin_capco')),
+    ).toEqual([])
+  })
+
   it('creates an opinion in the consultation of its type, with its appendices and official answer', async () => {
     const { createOpinionAdmin } = await graphql(
       CreateOpinionAdminMutation,
