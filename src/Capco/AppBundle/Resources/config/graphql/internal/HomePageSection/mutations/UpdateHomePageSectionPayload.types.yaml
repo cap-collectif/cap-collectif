@@ -1,0 +1,10 @@
+UpdateHomePageSectionPayload:
+    type: relay-mutation-payload
+    config:
+        fields:
+            homePageSection:
+                type: 'HomePageSection'
+                description: 'The updated section.'
+            errorCode:
+                type: 'HomePageSectionErrorCode'
+                description: 'The available errors if any.'

@@ -1,0 +1,10 @@
+DeleteHomePageSectionPayload:
+    type: relay-mutation-payload
+    config:
+        fields:
+            deletedHomePageSectionId:
+                type: 'ID'
+                description: 'The deleted section id.'
+            errorCode:
+                type: 'HomePageSectionErrorCode'
+                description: 'The available errors if any.'

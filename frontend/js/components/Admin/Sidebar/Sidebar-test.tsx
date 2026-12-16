@@ -139,4 +139,21 @@ describe('<Sidebar />', () => {
     )
     expect(wrapper).toMatchSnapshot()
   })
+
+  it.each([
+    [false, '/admin/capco/app/section/list'],
+    [true, '/admin-next/sections'],
+  ] as const)('uses the home page sections route for rollout %s', (enabled, href) => {
+    const wrapper = render(
+      <MockProviders
+        store={{
+          default: { features: { ...features, unstable__sonata_migration_to_admin_next: enabled } },
+          user: { user: userAdmin },
+        }}
+      >
+        <Sidebar appVersion="test" defaultAccordeon="pages" />
+      </MockProviders>,
+    )
+    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
+  })
 })

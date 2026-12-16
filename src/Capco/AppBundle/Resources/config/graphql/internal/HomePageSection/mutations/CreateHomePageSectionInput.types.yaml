@@ -1,0 +1,14 @@
+CreateHomePageSectionInput:
+    type: relay-mutation-input
+    config:
+        description: 'Input of createHomePageSection mutation, which creates a custom section.'
+        fields:
+            translations:
+                type: '[HomePageSectionTranslationInput!]!'
+                description: 'The section translations.'
+            position:
+                type: 'Int!'
+                description: 'The position of the section on the home page.'
+            enabled:
+                type: 'Boolean!'
+                description: 'Whether the section is published.'

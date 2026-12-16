@@ -1,0 +1,10 @@
+MoveHomePageSectionPayload:
+    type: relay-mutation-payload
+    config:
+        fields:
+            homePageSection:
+                type: 'HomePageSection'
+                description: 'The moved section.'
+            errorCode:
+                type: 'HomePageSectionErrorCode'
+                description: 'The available errors if any.'

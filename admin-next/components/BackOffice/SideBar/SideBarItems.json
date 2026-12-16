@@ -301,7 +301,7 @@
         "items": [
             {
                 "title": "admin.label.section",
-                "href": "/admin/capco/app/section/list",
+                "href": "/admin-next/sections",
                 "rolesRequired": [],
                 "featuresRequired": []
             },

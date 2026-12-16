@@ -1,0 +1,27 @@
+HomePageSectionErrorCode:
+    type: enum
+    config:
+        name: HomePageSectionErrorCode
+        description: 'The available errors for home page sections.'
+        values:
+            NOT_FOUND:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::NOT_FOUND
+                description: 'The section does not exist.'
+            TITLE_REQUIRED:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::TITLE_REQUIRED
+                description: 'A title is required in the platform default locale, and in every other locale filled.'
+            VALUE_TOO_LONG:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::VALUE_TOO_LONG
+                description: 'A value exceeds the length of its column.'
+            STEP_REQUIRED:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::STEP_REQUIRED
+                description: 'A proposals section needs a collect step.'
+            NOT_EDITABLE:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::NOT_EDITABLE
+                description: 'The section is configured on its own page.'
+            NOT_DELETABLE:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::NOT_DELETABLE
+                description: 'Only custom sections can be deleted.'
+            CANNOT_MOVE:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionErrorCode::CANNOT_MOVE
+                description: 'The section is already the first or the last one.'

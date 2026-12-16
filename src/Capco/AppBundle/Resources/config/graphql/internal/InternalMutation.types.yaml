@@ -1544,6 +1544,38 @@ InternalMutation:
                     inputType: DeleteCarrouselElementInput
                     payloadType: DeleteCarrouselElementPayload
                     mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\Section\\DeleteCarrouselElementMutation", args)'
+            createHomePageSection:
+                description: 'Create a custom home page section'
+                access: "@=hasRole('ROLE_ADMIN')"
+                builder: 'Relay::Mutation'
+                builderConfig:
+                    inputType: CreateHomePageSectionInput
+                    payloadType: CreateHomePageSectionPayload
+                    mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\HomePageSection\\CreateHomePageSectionMutation", args)'
+            updateHomePageSection:
+                description: 'Update a home page section, except the ones configured on their own page'
+                access: "@=hasRole('ROLE_ADMIN')"
+                builder: 'Relay::Mutation'
+                builderConfig:
+                    inputType: UpdateHomePageSectionInput
+                    payloadType: UpdateHomePageSectionPayload
+                    mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\HomePageSection\\UpdateHomePageSectionMutation", args)'
+            deleteHomePageSection:
+                description: 'Delete a custom home page section'
+                access: "@=hasRole('ROLE_ADMIN')"
+                builder: 'Relay::Mutation'
+                builderConfig:
+                    inputType: DeleteHomePageSectionInput
+                    payloadType: DeleteHomePageSectionPayload
+                    mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\HomePageSection\\DeleteHomePageSectionMutation", args)'
+            moveHomePageSection:
+                description: 'Swap a home page section with the previous or the next one'
+                access: "@=hasRole('ROLE_ADMIN')"
+                builder: 'Relay::Mutation'
+                builderConfig:
+                    inputType: MoveHomePageSectionInput
+                    payloadType: MoveHomePageSectionPayload
+                    mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\HomePageSection\\MoveHomePageSectionMutation", args)'
             register:
                 description: 'User registration'
                 access: "hasFeatureFlag('registration')"

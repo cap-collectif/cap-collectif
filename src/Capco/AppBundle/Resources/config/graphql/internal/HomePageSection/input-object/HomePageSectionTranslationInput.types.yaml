@@ -1,0 +1,17 @@
+HomePageSectionTranslationInput:
+    type: input-object
+    config:
+        description: 'A translation of a home page section. Blank fields outside the default locale remove the translation.'
+        fields:
+            locale:
+                type: 'TranslationLocale!'
+                description: 'The locale of the translation.'
+            title:
+                type: 'String!'
+                description: 'The title of the section.'
+            teaser:
+                type: 'String'
+                description: 'The subtitle of the section, ignored for section types without one.'
+            body:
+                type: 'String'
+                description: 'The content of the section, ignored for section types without one.'

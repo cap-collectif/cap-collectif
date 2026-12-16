@@ -1,0 +1,18 @@
+HomePageSectionTranslation:
+    type: object
+    config:
+        name: HomePageSectionTranslation
+        description: 'A translation of a home page section.'
+        fields:
+            locale:
+                type: 'TranslationLocale!'
+                description: 'The locale of the translation.'
+            title:
+                type: 'String'
+                description: 'The title of the section.'
+            teaser:
+                type: 'String'
+                description: 'The subtitle of the section.'
+            body:
+                type: 'String'
+                description: 'The content of the section.'

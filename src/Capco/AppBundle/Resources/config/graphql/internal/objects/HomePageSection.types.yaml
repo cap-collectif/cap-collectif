@@ -60,3 +60,9 @@ HomePageSection:
             updatedAt:
                 type: 'DateTime!'
                 description: 'The last update date of the section.'
+            translations:
+                type: '[HomePageSectionTranslation!]!'
+                description: 'The translations of the section, in every locale.'
+            step:
+                type: 'InternalStep'
+                description: 'The collect step highlighted by a proposals section.'

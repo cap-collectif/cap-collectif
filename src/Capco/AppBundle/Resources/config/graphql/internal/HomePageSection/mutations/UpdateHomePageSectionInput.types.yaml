@@ -1,0 +1,32 @@
+UpdateHomePageSectionInput:
+    type: relay-mutation-input
+    config:
+        description: 'Input of updateHomePageSection mutation. Fields that the section type does not use are ignored.'
+        fields:
+            id:
+                type: 'ID!'
+                description: 'The id of the section to update.'
+            translations:
+                type: '[HomePageSectionTranslationInput!]!'
+                description: 'The section translations. Locales absent from the list are left untouched.'
+            position:
+                type: 'Int!'
+                description: 'The position of the section on the home page.'
+            enabled:
+                type: 'Boolean!'
+                description: 'Whether the section is published.'
+            nbObjects:
+                type: 'Int'
+                description: 'The number of objects to display, null for the default number.'
+            step:
+                type: 'ID'
+                description: 'The id of the collect step highlighted by a proposals section.'
+            metricsToDisplayBasics:
+                type: 'Boolean'
+                description: 'Whether a metrics section displays the contributions, votes and participants counts.'
+            metricsToDisplayEvents:
+                type: 'Boolean'
+                description: 'Whether a metrics section displays the events count.'
+            metricsToDisplayProjects:
+                type: 'Boolean'
+                description: 'Whether a metrics section displays the public projects count.'

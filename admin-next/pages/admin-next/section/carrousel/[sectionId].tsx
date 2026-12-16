@@ -14,6 +14,8 @@ import {
 } from '@components/BackOffice/Sections/Carrousel/Carrousel.utils'
 import CarrouselContent from '@components/BackOffice/Sections/Carrousel/CarrouselContent'
 import CarrouselParameters from '@components/BackOffice/Sections/Carrousel/CarrouselParameters'
+import { SONATA_SECTION_LIST_URL } from '@components/BackOffice/HomePageSections/utils'
+import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import debounce from '@shared/utils/debounce-promise'
 import { mutationErrorToast } from '@shared/utils/toasts'
 import withPageAuthRequired from '@utils/withPageAuthRequired'
@@ -65,6 +67,8 @@ export const HomePageCarrouselSectionConfigurationPage: FC<{ type?: SectionType 
 
   const intl = useIntl()
   const { setSaving: triggerNavBarSaving, setBreadCrumbItems } = useNavBarContext()
+  // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
+  const isSectionListMigrated = useFeatureFlag('unstable__sonata_migration_to_admin_next')
 
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -84,7 +88,7 @@ export const HomePageCarrouselSectionConfigurationPage: FC<{ type?: SectionType 
         title: `${intl.formatMessage({ id: 'admin.group.pages' })} > ${intl.formatMessage({
           id: 'admin.label.section',
         })}`,
-        href: '/admin/capco/app/section/list',
+        href: isSectionListMigrated ? '/admin-next/sections' : SONATA_SECTION_LIST_URL,
       },
       {
         title: intl.formatMessage({

@@ -1,0 +1,8 @@
+DeleteHomePageSectionInput:
+    type: relay-mutation-input
+    config:
+        description: 'Input of deleteHomePageSection mutation.'
+        fields:
+            id:
+                type: 'ID!'
+                description: 'The id of the custom section to delete.'

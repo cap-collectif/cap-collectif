@@ -70,7 +70,9 @@ export const URL_MAP = {
   ],
   pages: [
     '/admin-next/member-settings',
+    // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/capco/app/section/',
+    '/admin-next/sections',
     // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/contact/',
     '/admin-next/contact-settings',

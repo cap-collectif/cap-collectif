@@ -1,0 +1,11 @@
+MoveHomePageSectionInput:
+    type: relay-mutation-input
+    config:
+        description: 'Input of moveHomePageSection mutation.'
+        fields:
+            id:
+                type: 'ID!'
+                description: 'The id of the section to move.'
+            direction:
+                type: 'HomePageSectionMoveDirection!'
+                description: 'Whether the section swaps with the previous or the next one.'

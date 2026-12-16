@@ -43,7 +43,14 @@ class QueryHomePageSectionsResolver implements QueryInterface
         /** @var array<Section> $allSections */
         $allSections = $this->sectionRepository->findBy(criteria: $criteria, orderBy: $orderByClause);
 
-        $filteredSections = $this->filterByEnabledFeatureToggle(sections: $allSections);
+        $filteredSections = array_filter(
+            array: $allSections,
+            callback: fn (Section $section) => $this->toggleManager->containsEnabledFeature(features: $section->getAssociatedFeatures() ?? [])
+        );
+        $search = trim(string: (string) $args->offsetGet(offset: 'search'));
+        if ('' !== $search) {
+            $filteredSections = self::filterByTitle(sections: $filteredSections, search: $search);
+        }
 
         $total = \count(value: $filteredSections);
 
@@ -53,30 +60,18 @@ class QueryHomePageSectionsResolver implements QueryInterface
     }
 
     /**
+     * The title is translated: like the list, the search reads it in the current locale.
+     *
      * @param array<Section> $sections
      *
      * @return array<Section>
      */
-    private function filterByEnabledFeatureToggle(array $sections): array
+    private static function filterByTitle(array $sections, string $search): array
     {
-        return array_filter(array: $sections, callback: fn (Section $section) => $this->hasAllFeaturesEnabled(section: $section));
-    }
-
-    private function hasAllFeaturesEnabled(Section $section): bool
-    {
-        $requiredFeatures = $section->getAssociatedFeatures();
-
-        if (empty($requiredFeatures)) {
-            return true;
-        }
-
-        foreach ($requiredFeatures as $feature) {
-            if (!$this->toggleManager->isActive(name: $feature)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_filter(
+            array: $sections,
+            callback: fn (Section $section) => false !== mb_stripos(haystack: (string) $section->getTitle(), needle: $search)
+        );
     }
 
     private function getOrderByField(string $field): string

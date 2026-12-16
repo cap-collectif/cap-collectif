@@ -1,0 +1,10 @@
+CreateHomePageSectionPayload:
+    type: relay-mutation-payload
+    config:
+        fields:
+            homePageSection:
+                type: 'HomePageSection'
+                description: 'The created section.'
+            errorCode:
+                type: 'HomePageSectionErrorCode'
+                description: 'The available errors if any.'

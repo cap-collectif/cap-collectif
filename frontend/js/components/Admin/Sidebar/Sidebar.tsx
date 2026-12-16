@@ -273,7 +273,15 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
               <SidebarAccordionItem id="pages">
                 <SidebarButton icon={ICON_NAME.FILE_O} text="admin.group.pages" isOpen={isOpen} />
                 <SidebarAccordionPanel isOpen={isOpen} isFirstRender={isFirstRender}>
-                  <SidebarLink text="admin.label.section" href="/admin/capco/app/section/list" />
+                  <SidebarLink
+                    text="admin.label.section"
+                    // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
+                    href={
+                      features.unstable__sonata_migration_to_admin_next
+                        ? '/admin-next/sections'
+                        : '/admin/capco/app/section/list'
+                    }
+                  />
                   <SidebarLink
                     text="admin.label.pages.contact"
                     // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.

@@ -54,6 +54,10 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    fichier suit les filtres de la liste (le bouton Sonata les transmet) et la restriction de `createQuery()` :
    passer la recherche en paramètre. Vérifier avec `cmp` contre `/admin/capco/app/<entité>/export?format=csv`
    avec la même session. Voir `OpinionAdminExportController.php`.
+   Les champs d'une entité de traduction (`*Translation`, ex: le titre d'une section) ne figurent pas dans le fichier
+   Sonata, qui ne lit que les champs mappés de l'entité elle-même : ne pas les ajouter pour un export « identique ». De
+   même, un filtre Sonata déclaré sur un champ traduit (`->add('title')` dans `configureDatagridFilters`) répond 500 :
+   le vérifier avant de chercher à reproduire son comportement.
    L'export générique Sonata (`/admin/capco/app/<entité>/export`) n'est appelé que depuis la liste Sonata : en mode
    « avec feature flag », ne rien supprimer, il disparaîtra avec la classe Admin lors de la PR de nettoyage.
    `getFeatures()` dans la classe Admin ne protège pas la page : `FeaturesCategoryResolver::isAdminEnabled()`
@@ -237,6 +241,14 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
      rollout, qui renvoie à la section « URL Sonata pendant le rollout » (cas et texte du marqueur). Chercher aussi
      `git grep "Sonata page not migrated yet (<page>)"` : les liens déjà repérés vers la page migrée portent un
      marqueur d'attente, à remplacer par le marqueur de rollout.
+   - **Les autres commentaires du code ne citent pas Sonata.** Les marqueurs de rollout et d'attente sont les
+     seules références admises, parce qu'ils désignent du code à reprendre. Un commentaire énonce la règle
+     elle-même, pas sa provenance : `// A new section is a custom one`, et non `// Like the Sonata creation form,
+     a new section is a custom one`. Reproduire Sonata va de soi pour une refonte ISO ; c'est faux quand la refonte
+     corrige un comportement de Sonata ; et la référence perd son sens une fois Sonata supprimé. Même règle pour
+     les classes et méthodes Sonata (`PositionableController::move`, `SectionController::deleteAction`,
+     `sonata-project/exporter`) : décrire le comportement (ex: le format des valeurs d'un export) au lieu de
+     renvoyer vers elles. La provenance va dans la doc ou la description de PR.
    - **Tests unitaires des menus pendant le rollout** (`SideBar.utils.test.ts`, `Sidebar-test.tsx`) : un test par
      page qui vérifie la bascule, route Sonata avec le flag désactivé et route Admin Next avec le flag activé. Ces
      tests sont **temporaires** : ils testent la substitution liée au flag, pas un comportement durable du menu,
@@ -567,7 +579,11 @@ flag), **à nettoyer** (Admin Next déjà en place, route legacy encore présent
 - **Sections « projets » et « carte des projets » de la page d'accueil** — à refondre
   - Composants : `HomePageProjectsSectionConfigurationApp`, `HomePageProjectsMapSectionConfigurationApp`
     (`SectionController`)
-  - Les sections carrousel redirigent déjà vers Admin Next. La liste des sections est encore sur Sonata.
+  - Les sections carrousel redirigent déjà vers Admin Next. La liste des sections est refondue derrière le flag
+    (`/admin-next/sections`, branche `20722-refonte-sonata-section-list`) : pour ces deux types, son crayon mène
+    encore à `/admin/capco/app/section/{id}/edit` (`getDedicatedEditUrl` dans `HomePageSections/utils.ts`). Au
+    nettoyage de la liste, garder `SectionAdmin` et l'action `edit` de `SectionController` tant que ces deux pages ne
+    sont pas refondues.
 
 
 #### Refontes fusionnées sous feature flag
@@ -902,6 +918,20 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   `withOpinionAdminPageRequired` dans `components/BackOffice/Opinions/utils.ts`. Une liste d'au plus quelques
   centaines d'éléments sans pagination côté API (ex: consultations) se charge avec un `first` élevé, nommé en
   constante.
+- **Flèches « Réordonner » d'une liste Sonata (`PositionableController` : sections de la page d'accueil, contenus mis
+  en avant)** : deux `ButtonQuickAction` (`CapUIIcon.ArrowUp`/`ArrowDown`, `variantColor="hierarchy"`) dans une
+  première colonne sans libellé, et une mutation `move` (`direction: UP | DOWN`) qui reproduit
+  `PositionableController::move` : échange avec la voisine parmi les objets dont les features sont actives
+  (`PositionableResolver::getDisplayableOrdered()`), puis renumérotation de ces objets à partir de 0. Départager les
+  positions égales par `id` dans `getAllOrderedByPosition()`, comme la liste : sinon deux objets de même position
+  peuvent ne pas bouger. Désactiver la flèche du haut sur la première ligne, celle du bas sur la dernière (en tenant
+  compte de `hasNext`), et toutes les flèches pendant une recherche : la voisine est celle de la liste complète, pas
+  des résultats. Voir `HomePageSections/HomePageSectionItem.tsx` et `MoveHomePageSectionMutation.php`.
+- **Formulaire Sonata dont les champs dépendent du type de l'objet** (ex: `Section::$fieldsForType`, lu par
+  `SectionAdmin::configureFormFields`) : une seule modale, avec la table des champs par type recopiée côté client
+  (`FIELDS_BY_TYPE`) ; la mutation `update` ignore les champs que le type n'affiche pas, comme le formulaire Sonata qui
+  ne les soumettait pas. Les types que le contrôleur Sonata envoie vers une autre page (`editAction` qui rend un autre
+  template ou redirige) gardent un lien vers cette page au lieu de la modale.
 - **Recherche remplaçant le bouton « Filtres » de Sonata** : le ou les champs recherchés dépendent du ticket
   (titre, email, nom…). Ne pas supposer : demander lequel s'applique si le ticket ne le dit pas.
 - **Page "wrapper" standard** : toute page admin-next suit le même squelette —
@@ -1022,6 +1052,18 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     Prendre l'`environment` importé, comme les fichiers de `admin-next/mutations/` : c'est le même objet que
     celui renvoyé par `useRelayEnvironment()`. Appeler `refresh()` en dehors du `try` qui gère l'échec de
     l'écriture : sinon un échec du rafraîchissement affiche une erreur alors que l'écriture a réussi.
+  - **Mutation qui change l'ordre d'une liste paginée triée côté serveur** (position modifiée, création à une
+    position donnée, flèches « Réordonner ») : ni la fusion par `id` ni `@prependNode` ne replacent la ligne.
+  - **Suppression dans une liste à scroll infini dont le resolver utilise `Paginator::auto`** : ses curseurs sont
+    des index (`arrayconnection:<offset>`). `@deleteEdge` retire la ligne mais garde le curseur de fin : après la
+    suppression d'une ligne des 20 premières, la 21ᵉ passe à l'index 19 et le chargement suivant, qui reprend à
+    l'index 20, la saute. Garder `@deleteEdge`, qui retire la ligne tout de suite, et recharger la liste.
+  - Dans ces deux cas, lancer `fetchQuery` avec les variables courantes de la liste (recherche comprise, sans
+    curseur) : Relay remplace les arêtes et le curseur de la connection, sans suspendre la liste. Déclarer la query
+    avec une balise `graphql` qui étale le fragment de la liste : un artefact généré (`@relay/*.graphql`) importé à
+    l'exécution casse le build Next. La même fonction sert à la modale de création, rendue au niveau de la page,
+    et aux lignes, sans faire remonter le `refetch` de `usePaginationFragment` par un état de la page. Voir
+    `refreshHomePageSectionList` dans `HomePageSections/HomePageSectionListRefresh.ts`.
 - **Catégorie `SiteParameter` de la page générique `/admin/settings/{category}/list`** (voir le cas
   `SettingsController.php` dans la méthodologie) : toujours vérifier `SiteParameter::isTranslatable()`
   (la constante `NOT_TRANSLATABLE` liste les exceptions par `keyname`) avant de choisir le template, les deux
@@ -1079,15 +1121,19 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     retenu sur `settings.global` : retirer le paramètre de la page (exclu de la query et refusé par la mutation avec
     `X_PARAMETER_NOT_FOUND`). Le proposer à l'utilisateurice pour les autres catégories concernées.
   - **Snapshots e2e GraphQL, Cypress et dump `var/db.backup`** : `jest-setup-global.e2e.js` (tests e2e
-    GraphQL) et le hook `before:run` de `cypress/plugins/index.ts` commencent par `castor qa:save-db`,
-    c'est-à-dire qu'ils **écrasent le dump avec l'état courant de la base locale**, puis `_setupDB.js` /
-    `cy.task('db:restore')` restaurent ce dump. Si la base locale a été modifiée à la main (traductions ajoutées
-    depuis l'UI pendant des tests manuels) ou par un run Cypress précédent (un spec qui enregistre des données
-    laisse la base dans cet état à la fin), les snapshots générés avec `-u` embarquent ces données et ne
-    correspondent plus aux fixtures, et un spec Cypress qui suppose l'état des fixtures échoue dès son premier
-    `should` — le symptôme est un snapshot ou un test qui change alors que le code testé n'a pas bougé. Avant de
-    (re)générer des snapshots ou d'enchaîner des runs Cypress : `castor database:reset` pour
-    repartir des fixtures. Le champ `translations` est renvoyé dans l'ordre de la base, non déterministe pour
+    GraphQL, hors `CI_SHARED_TEST_DATA=1`) commence par `mysqldump … > var/db.backup` et par une sauvegarde du
+    snapshot Elasticsearch de test, c'est-à-dire qu'il **écrase les références locales avec l'état courant de la
+    base**, puis `_setupDB.js` restaure ce dump avant chaque test. Cypress, lui, n'écrase plus ces références au
+    démarrage (`cy.task('db:restore')` les restaure seulement). Si la base locale a été modifiée à la main
+    (traductions ajoutées depuis l'UI pendant des tests manuels) ou par un run précédent, les snapshots générés avec
+    `-u` embarquent ces données et ne correspondent plus aux fixtures, et un spec Cypress qui suppose l'état des
+    fixtures échoue dès son premier `should` — le symptôme est un snapshot ou un test qui change alors que le code
+    testé n'a pas bougé. Avant de (re)générer des snapshots ou d'enchaîner des runs Cypress : `castor database:reset`
+    pour repartir des fixtures. Pour lancer en local un seul fichier de tests API sans toucher aux références
+    (base de la développeuse non issue des fixtures), passer un setup global vide
+    (`--globalSetup=<fichier exportant async () => {}>`, rangé hors du dépôt) : `_setupDB.js` restaure alors le
+    `var/db.backup` existant. Sauvegarder la base avant (`mysqldump`) et la restaurer après, car le dernier test y
+    laisse ses écritures. Le champ `translations` est renvoyé dans l'ordre de la base, non déterministe pour
     des lignes fraîchement insérées : trier par `locale` dans le test avant `toMatchSnapshot()`.
   - **Cypress en local + feature flag Redis (`unstable__sonata_migration_to_admin_next`, `multilangue`...) —
     deux bugs distincts corrigés lors de la refonte `pages.cookies`, tous deux causés par la même racine :
@@ -2066,12 +2112,15 @@ prop-drillé entre la liste et un ancêtre.
   d'une page (XHR, ressources) réécrivent la session sans le JSON : le dernier qui écrit gagne. Visiter des pages
   Symfony ne suffit donc pas de façon fiable. Correctif fiable : une requête **isolée** (sans navigation, donc sans
   XHR parallèle) qui modifie la session, par exemple un filtre Sonata mémorisé en session avec une valeur aléatoire
-  pour qu'elle change à chaque fois, puis ouvrir la page admin-next :
+  pour qu'elle change à chaque fois, sur une liste Sonata qui répond 200 (`/admin/capco/app/page/list` répond
+  désormais 404 et n'écrit rien), puis ouvrir la page admin-next :
   ```js
-  await context.request.get(`${BASE}/admin/capco/app/page/list?filter%5B_per_page%5D=${Math.floor(Math.random() * 1000)}`)
+  await context.request.get(`${BASE}/admin/capco/app/section/list?filter%5B_per_page%5D=${Math.floor(Math.random() * 1000)}`)
   await page.goto(`${BASE}/admin-next/<page>`, { waitUntil: 'networkidle' })
   ```
-  Dans un script, boucler quelques fois sur ce couple si l'URL obtenue n'est plus sous `/admin-next/`.
+  Dans un script, boucler quelques fois sur ce couple si l'URL obtenue n'est plus sous `/admin-next/`, plutôt que
+  d'enchaîner les correctifs. Une redirection vers une liste Sonata n'est pas ce symptôme : c'est le garde du flag
+  de migration désactivé.
 - **`TextEditor` (Jodit) ne revalide pas le formulaire** : il écrit sa valeur avec `setValue(name, value)`,
   sans `shouldValidate`. Avec un schéma yup qui exige un contenu, `formState.isValid` reste donc à `false`
   et un bouton `disabled={!isValid}` ne s'active jamais, même contenu saisi. Appeler

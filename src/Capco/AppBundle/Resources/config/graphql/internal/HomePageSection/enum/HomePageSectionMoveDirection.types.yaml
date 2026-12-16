@@ -1,0 +1,12 @@
+HomePageSectionMoveDirection:
+    type: enum
+    config:
+        name: HomePageSectionMoveDirection
+        description: 'The directions in which a home page section can be moved.'
+        values:
+            UP:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionMoveDirection::UP
+                description: 'Swap the section with the previous one.'
+            DOWN:
+                value: !php/const Capco\AppBundle\Enum\HomePageSectionMoveDirection::DOWN
+                description: 'Swap the section with the next one.'

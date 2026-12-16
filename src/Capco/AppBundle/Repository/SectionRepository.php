@@ -23,6 +23,8 @@ class SectionRepository extends EntityRepository implements PositionableReposito
             ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
             ->leftJoin(join: 'pas.project', alias: 'project')
             ->orderBy(sort: 's.position', order: 'ASC')
+            // Sections can share a position: same tie-break as the back-office list, so moves are predictable
+            ->addOrderBy(sort: 's.id', order: 'ASC')
         ;
 
         return $qb->getQuery()->execute();

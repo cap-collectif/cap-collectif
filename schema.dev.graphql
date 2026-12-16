@@ -4170,6 +4170,27 @@ type CreateGroupPayload {
   clientMutationId: String
 }
 
+input CreateHomePageSectionInput {
+  """The section translations."""
+  translations: [HomePageSectionTranslationInput!]!
+
+  """The position of the section on the home page."""
+  position: Int!
+
+  """Whether the section is published."""
+  enabled: Boolean!
+  clientMutationId: String
+}
+
+type CreateHomePageSectionPayload {
+  """The created section."""
+  homePageSection: HomePageSection
+
+  """The available errors if any."""
+  errorCode: HomePageSectionErrorCode
+  clientMutationId: String
+}
+
 input CreateHttpRedirectInput {
   """The platform URL to redirect."""
   sourceUrl: String!
@@ -6534,6 +6555,21 @@ type DeleteGroupPayload {
 
   """Errors for deleteGroup mutation."""
   errorCode: DeleteGroupErrorCode
+  clientMutationId: String
+}
+
+input DeleteHomePageSectionInput {
+  """The id of the custom section to delete."""
+  id: ID!
+  clientMutationId: String
+}
+
+type DeleteHomePageSectionPayload {
+  """The deleted section id."""
+  deletedHomePageSectionId: ID
+
+  """The available errors if any."""
+  errorCode: HomePageSectionErrorCode
   clientMutationId: String
 }
 
@@ -9014,6 +9050,12 @@ type HomePageSection implements Node {
 
   """The last update date of the section."""
   updatedAt: DateTime!
+
+  """The translations of the section, in every locale."""
+  translations: [HomePageSectionTranslation!]!
+
+  """The collect step highlighted by a proposals section."""
+  step: Step
 }
 
 """A connection to a list of items."""
@@ -9034,6 +9076,41 @@ type HomePageSectionEdge {
 
   """A cursor for use in pagination."""
   cursor: String!
+}
+
+"""The available errors for home page sections."""
+enum HomePageSectionErrorCode {
+  """The section does not exist."""
+  NOT_FOUND
+
+  """
+  A title is required in the platform default locale, and in every other locale filled.
+  """
+  TITLE_REQUIRED
+
+  """A value exceeds the length of its column."""
+  VALUE_TOO_LONG
+
+  """A proposals section needs a collect step."""
+  STEP_REQUIRED
+
+  """The section is configured on its own page."""
+  NOT_EDITABLE
+
+  """Only custom sections can be deleted."""
+  NOT_DELETABLE
+
+  """The section is already the first or the last one."""
+  CANNOT_MOVE
+}
+
+"""The directions in which a home page section can be moved."""
+enum HomePageSectionMoveDirection {
+  """Swap the section with the previous one."""
+  UP
+
+  """Swap the section with the next one."""
+  DOWN
 }
 
 """Ways in which lists of home page sections can be ordered upon return."""
@@ -9059,6 +9136,38 @@ enum HomePageSectionOrderField {
   Allows ordering a list of home page sections by when they have been updated.
   """
   UPDATED_AT
+}
+
+"""A translation of a home page section."""
+type HomePageSectionTranslation {
+  """The locale of the translation."""
+  locale: TranslationLocale!
+
+  """The title of the section."""
+  title: String
+
+  """The subtitle of the section."""
+  teaser: String
+
+  """The content of the section."""
+  body: String
+}
+
+"""
+A translation of a home page section. Blank fields outside the default locale remove the translation.
+"""
+input HomePageSectionTranslationInput {
+  """The locale of the translation."""
+  locale: TranslationLocale!
+
+  """The title of the section."""
+  title: String!
+
+  """The subtitle of the section, ignored for section types without one."""
+  teaser: String
+
+  """The content of the section, ignored for section types without one."""
+  body: String
 }
 
 """A URL redirect managed in the admin."""
@@ -10161,6 +10270,24 @@ type ModerateReportingPayload {
   clientMutationId: String
 }
 
+input MoveHomePageSectionInput {
+  """The id of the section to move."""
+  id: ID!
+
+  """Whether the section swaps with the previous or the next one."""
+  direction: HomePageSectionMoveDirection!
+  clientMutationId: String
+}
+
+type MoveHomePageSectionPayload {
+  """The moved section."""
+  homePageSection: HomePageSection
+
+  """The available errors if any."""
+  errorCode: HomePageSectionErrorCode
+  clientMutationId: String
+}
+
 """A multiple choice question"""
 type MultipleChoiceQuestion implements Question & Node {
   """The ID of an object."""
@@ -10574,6 +10701,20 @@ type Mutation {
 
   """Delete carrousel elements"""
   deleteCarrouselElement(input: DeleteCarrouselElementInput!): DeleteCarrouselElementPayload
+
+  """Create a custom home page section"""
+  createHomePageSection(input: CreateHomePageSectionInput!): CreateHomePageSectionPayload
+
+  """
+  Update a home page section, except the ones configured on their own page
+  """
+  updateHomePageSection(input: UpdateHomePageSectionInput!): UpdateHomePageSectionPayload
+
+  """Delete a custom home page section"""
+  deleteHomePageSection(input: DeleteHomePageSectionInput!): DeleteHomePageSectionPayload
+
+  """Swap a home page section with the previous or the next one"""
+  moveHomePageSection(input: MoveHomePageSectionInput!): MoveHomePageSectionPayload
 
   """User registration"""
   register(input: RegisterInput!): RegisterPayload
@@ -16219,10 +16360,20 @@ type Query {
     enabled: Boolean = null
 
     """
+    Filter the sections whose title, in the current locale, contains this term.
+    """
+    search: String = null
+
+    """
     Ordering options for home page sections returning from the connection.
     """
     orderBy: HomePageSectionOrder = {field: POSITION, direction: ASC}
   ): HomePageSectionConnection!
+
+  """
+  List the enabled collect steps that a proposals home page section can highlight.
+  """
+  homePageSectionCollectSteps: [CollectStep!]!
 
   """List all medias"""
   medias(
@@ -22204,6 +22355,49 @@ type UpdateHomePageProjectsSectionConfigurationPayload {
 
   """An unsuccessful mutation will return an error."""
   errorCode: UpdateHomePageProjectsSectionConfigurationErrorCode
+  clientMutationId: String
+}
+
+input UpdateHomePageSectionInput {
+  """The id of the section to update."""
+  id: ID!
+
+  """
+  The section translations. Locales absent from the list are left untouched.
+  """
+  translations: [HomePageSectionTranslationInput!]!
+
+  """The position of the section on the home page."""
+  position: Int!
+
+  """Whether the section is published."""
+  enabled: Boolean!
+
+  """The number of objects to display, null for the default number."""
+  nbObjects: Int
+
+  """The id of the collect step highlighted by a proposals section."""
+  step: ID
+
+  """
+  Whether a metrics section displays the contributions, votes and participants counts.
+  """
+  metricsToDisplayBasics: Boolean
+
+  """Whether a metrics section displays the events count."""
+  metricsToDisplayEvents: Boolean
+
+  """Whether a metrics section displays the public projects count."""
+  metricsToDisplayProjects: Boolean
+  clientMutationId: String
+}
+
+type UpdateHomePageSectionPayload {
+  """The updated section."""
+  homePageSection: HomePageSection
+
+  """The available errors if any."""
+  errorCode: HomePageSectionErrorCode
   clientMutationId: String
 }
 
