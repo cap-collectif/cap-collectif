@@ -94,7 +94,9 @@ export const URL_MAP = {
   emailing: [
     '/admin-next/emailing-campaign',
     '/admin-next/mailing-lists',
+    // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/mailingParameters/list',
+    '/admin-next/emailing-parameters',
     '/admin-next/newsletter-subscriptions',
   ],
 }

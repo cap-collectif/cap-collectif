@@ -419,7 +419,7 @@
             },
             {
                 "title": "admin-menu-parameters",
-                "href": "/admin/mailingParameters/list",
+                "href": "/admin-next/emailing-parameters",
                 "rolesRequired": ["admin"],
                 "featuresRequired": ["emailing_parameters"]
             },

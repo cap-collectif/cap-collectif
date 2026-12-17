@@ -173,4 +173,28 @@ describe('<Sidebar />', () => {
     )
     expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
   })
+
+  it.each([
+    [false, '/admin/mailingParameters/list'],
+    [true, '/admin-next/emailing-parameters'],
+  ] as const)('uses the emailing parameters route for rollout %s', (enabled, href) => {
+    const wrapper = render(
+      <MockProviders
+        store={{
+          default: {
+            features: {
+              ...features,
+              emailing: true,
+              emailing_parameters: true,
+              unstable__sonata_migration_to_admin_next: enabled,
+            },
+          },
+          user: { user: userAdmin },
+        }}
+      >
+        <Sidebar appVersion="test" defaultAccordeon="emailing" />
+      </MockProviders>,
+    )
+    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
+  })
 })

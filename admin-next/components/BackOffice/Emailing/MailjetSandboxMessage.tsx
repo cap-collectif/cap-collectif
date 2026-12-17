@@ -15,7 +15,7 @@ const MailjetSandboxMessage: React.FC = () => {
   if (!viewerSession.isSuperAdmin) return null
 
   return (
-    <InfoMessage variant={isMailjetSandboxEnabled ? 'info' : 'danger'}>
+    <InfoMessage variant={isMailjetSandboxEnabled ? 'info' : 'danger'} alignSelf="flex-start">
       <InfoMessage.Content>
         {intl.formatMessage({ id: `emailing-mailjet-sandbox-${isMailjetSandboxEnabled ? 'on' : 'off'}` })}{' '}
         <Link href="/admin-next/features">Mailjet Sandbox</Link>

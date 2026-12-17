@@ -10,6 +10,7 @@ const SONATA_URL_BY_ADMIN_NEXT_URL: Record<string, string> = {
   '/admin-next/contact-settings': '/admin/contact/list',
   '/admin-next/sections': '/admin/capco/app/section/list',
   '/admin-next/registration-settings': '/admin/settings/pages.registration/list',
+  '/admin-next/emailing-parameters': '/admin/mailingParameters/list',
 }
 
 // An exact match: `includes` would also select "/admin-next/user-types" on the "/admin-next/user" page

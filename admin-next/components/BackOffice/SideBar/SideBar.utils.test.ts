@@ -92,6 +92,22 @@ describe('getSideBarItemsFiltered', () => {
       items.find(group => group.id === 'pages')?.items.find(item => item.title === 'admin.label.section')?.href,
     ).toBe(href)
   })
+
+  it.each([
+    [false, '/admin/mailingParameters/list'],
+    [true, '/admin-next/emailing-parameters'],
+  ] as const)('uses the emailing parameters route for rollout %s', (enabled, href) => {
+    const flags = {
+      ...defaultFeatureFlags,
+      emailing: true,
+      emailing_parameters: true,
+      unstable__sonata_migration_to_admin_next: enabled,
+    }
+    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
+    expect(
+      items.find(group => group.id === 'emailing')?.items.find(item => item.title === 'admin-menu-parameters')?.href,
+    ).toBe(href)
+  })
 })
 
 /**

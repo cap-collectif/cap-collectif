@@ -353,13 +353,18 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
       spécifique à la catégorie migrée (l'admin `SiteParameter`/`SiteColor`/`SiteImage` y est enregistré une
       seule fois pour toutes les catégories, sous `admin.group.parameters`, sans filtre par catégorie).
 15. **Titre du commit (et de la PR) de migration : toujours le même format**, en suivant le mode de livraison choisi à
-    l'étape 8 :
+    l'étape 8 et le type de page migrée. Page Sonata :
     ```
     refactor(pageName): sonata to next.js (with feature flag)
     refactor(pageName): sonata to next.js (without feature flag)
     ```
+    Page React legacy servie par Symfony (voir la section « Variante : page React legacy servie par Symfony ») :
+    ```
+    refactor(pageName): legacy react to next.js (with feature flag)
+    refactor(pageName): legacy react to next.js (without feature flag)
+    ```
     `pageName` désigne la page migrée en camelCase (ex: `refactor(globalSettings/BO): sonata --> next.js (with feature
-    flag)`).
+    flag)`, `refactor(emailingParameters): legacy react to next.js (with feature flag)`).
 
 ## Variante : page React legacy servie par Symfony
 
@@ -599,6 +604,27 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
     n'est pas remplacé.
 - **Une mutation de suppression séparée** (ex: `changeSiteFavicon` / `removeSiteFavicon`) se choisit dans le
   `onSubmit` selon la valeur du champ, comme le faisait le composant legacy.
+- **Titre affiché par la page legacy dans sa propre barre d'en-tête** : il devient le `navTitle` du `Layout`, qui
+  l'affiche déjà dans la barre de navigation. Ne pas ajouter de second titre dans la page.
+- **Enregistrement automatique, sans bouton « Enregistrer »** : si le legacy enregistre chaque champ dès sa
+  modification, demander s'il faut garder ce comportement (le garder est l'option la plus proche de l'existant). Le
+  délai d'un champ texte utilise le `debounce` partagé (`@shared/utils/debounce-promise`), avec une fonction par champ :
+  une fonction partagée annule l'enregistrement en attente d'un champ dès qu'un autre est modifié. Créer ces fonctions
+  une seule fois (`React.useMemo`, avec la sauvegarde définie à l'intérieur), sinon chaque rendu en crée une nouvelle
+  et relance le délai. Valider le champ (`trigger(name)`) avant l'envoi. Un select ou un bouton radio s'enregistre
+  immédiatement. Voir `Emailing/EmailingParameters/EmailNotificationSection.tsx`.
+- **Modales legacy enchaînées comme les étapes d'un assistant** (ex: ajout d'un domaine d'envoi : domaine, fournisseur
+  DNS, enregistrements DNS) : une seule `MultiStepModal` (`useMultiStepModal` pour `goToNextStep`/`goToPreviousStep`),
+  avec `resetStepOnClose` et le `FormProvider` au-dessus des étapes, pour que les valeurs saisies suivent d'une étape
+  à l'autre. Le formulaire survit alors à la fermeture : le remettre à zéro dans `onClose`. Voir
+  `Emailing/EmailingParameters/AddSenderEmailDomainModal/`.
+- **Image SVG du legacy (ex: logo d'un service)** : copier le fichier dans le dossier du composant ; svgr l'importe
+  comme un composant (`<Box as={Logo} width={pxToRem(100)} height={pxToRem(30)} aria-hidden />`). Le nom accessible
+  est porté par le contrôle qui l'entoure (ex: `aria-label` du `Radio`). Voir
+  `Emailing/EmailingParameters/ServiceRadioCard.tsx`.
+- **Valeur à copier (enregistrement DNS, code d'intégration…)** : `Input` CapUI en lecture seule avec
+  `onClickActions` (`CapUIIcon.Duplicate`, `navigator.clipboard.writeText(value)`), dans un `FormControl` avec
+  `FormLabel`. Voir `CopyableValue` dans `AddSenderEmailDomainModal/DnsRegistrationStep.tsx`.
 - **Code partagé** : `@shared/...` est commun aux deux frontends (ex: `@shared/utils/acceptedFiles`), le
   réutiliser plutôt que dupliquer les constantes.
 
@@ -613,6 +639,11 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
   `#site_favicon_save`) : beaucoup de ces pages n'en ont aucune. Pour une page de réglage rarement utilisée
   (ex: l'icône du site, configurée en général une seule fois par plateforme), ne pas en créer : les tests Jest API
   existants suffisent (les tests des menus ne couvrent que le rollout et sont supprimés au nettoyage).
+
+### Titre du commit et de la PR
+
+`legacy react to next.js` à la place de `sonata to next.js` (étape 15 de la méthodologie), ex:
+`refactor(emailingParameters): legacy react to next.js (with feature flag)`.
 
 ### Inventaire des pages React legacy et travail restant
 
@@ -656,9 +687,15 @@ flag), **à nettoyer** (Admin Next déjà en place, route legacy encore présent
 
 #### Emailing
 
-- **Paramètres d'emailing** — à refondre
-  - URL : `/admin/mailingParameters/list`
-  - Composant : `EmailingParametersPageApp` (`EmailingParametersController`)
+- **Paramètres d'emailing** — refonte en cours
+  - URL : `/admin/mailingParameters/list` (et `/admin/mailingParameters`) → `/admin-next/emailing-parameters`
+  - Composant : `EmailingParametersPageApp` (`Emailing/emailingParameters.html.twig`, `EmailingParametersController`)
+  - Reste : validation métier, puis nettoyage : `EmailingParametersController` (ses deux routes), son template et son
+    entrée de `phpstan-baseline.neon`, `EmailingParametersPageApp`, composants `Admin/Emailing/EmailingParameters/`
+    (tests, snapshots et logos compris) et les six mutations legacy qu'ils sont seuls à utiliser, préfixe legacy
+    d'`URL_MAP`, URL de la page dans le skill `verify-cap-collectif` (`back-office-checklist.md`,
+    `features/admin-email-delivery-settings.md`). Après le nettoyage, le garde de la page vérifie encore les flags
+    `emailing` et `emailing_parameters`.
 
 #### Pages et paramètres
 
@@ -945,6 +982,9 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   `LEGACY_SPACING` de CapUI, encore très présente dans le code existant, à ne pas reprendre. Pour une valeur hors
   tokens (largeur, hauteur, rayon…), utiliser `pxToRem` (`@shared/utils/pxToRem`), ex. `maxWidth={pxToRem(300)}`,
   jamais `"300px"`. Avant de rendre la main, vérifier tout le diff de la PR. Exemple : `Locales/LocalesList.tsx`.
+- **`InfoMessage` posé dans la colonne de la page** (au-dessus des blocs blancs, ex: message « Mailjet Sandbox » des
+  pages d'emailing) : `alignSelf="flex-start"`, pour qu'il prenne la largeur de son texte et non toute la largeur de
+  la page. Voir `Emailing/MailjetSandboxMessage.tsx`.
 - **Conteneur blanc d'une page liste : `p="lg"` (24 px).** C'est la valeur retenue pour harmoniser les pages
   refondues du BO (ex: `pages/admin-next/proposals.tsx`). Certaines de pages existantes ont encore `p={8}` (32 px,
   ex: `themes.tsx`) : ne pas les recopier, et les aligner sur `p="lg"` quand on les retouche.
@@ -1134,6 +1174,9 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   vidéo", "Créer un type de profil" plutôt que "Créer" ; "Rechercher une utilisatrice" plutôt que
   "Rechercher". S'applique au texte visible du bouton/label, et à l'`aria-label` si le bouton n'a qu'une
   icône (ex: `ButtonQuickAction`).
+  Une icône qui porte seule une information (ex: validation ✓/✗ dans une colonne de `Table`) prend `aria-hidden`, et
+  un `VisuallyHidden` à côté donne le texte (`global.yes`/`global.no`). Voir `ValidationIcon` dans
+  `Emailing/EmailingParameters/SendingDomainsSection.tsx`.
 - **Entité à identifiant entier auto-incrémenté (pas d'UUID, ex. `IdTrait`)** : ne pas chercher à l'enregistrer
   dans `GlobalIdResolver::AVAILABLE_TYPES` ni à implémenter l'interface `Node`/`Relay::GlobalId` — exposer
   simplement `id: type: 'ID!'` (l'entier brut) et résoudre les mutations avec
@@ -1160,6 +1203,16 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     dans une simple liste `[X!]!`, l'enregistrement supprimé apparaît alors en `null` malgré le type généré, donc
     lire la liste avec `.filter(Boolean)` (voir `GeographicalAreasList.tsx`). Pour une connection, utiliser
     `@deleteEdge`/`@prependNode` (puce précédente).
+  - **Simple liste `[X!]!` à la racine de `Query`, sans connection** : aucune directive n'y ajoute un élément créé.
+    Dans l'`updater`, ajouter `store.getRootField('<mutation>')?.getLinkedRecord('<x>')` à
+    `store.getRoot().getLinkedRecords('<liste>')`, puis `setLinkedRecords`. Pour la suppression, filtrer la même liste
+    sur l'id supprimé évite les `null` de `@deleteRecord`. Voir `CreateSenderEmailDomainMutation.ts` et
+    `DeleteSenderEmailDomainMutation.ts`.
+  - **Type sans `id`** (ex: `ExternalServiceConfiguration`) : Relay ne peut pas fusionner le payload avec ce que la
+    page affiche. Écrire la valeur sur l'enregistrement lu par la page,
+    `store.getRoot().getLinkedRecord('externalServiceConfiguration', { type: 'MAILER' })`, dans l'`updater`, et dans
+    un `optimisticUpdater` pour un choix appliqué immédiatement (bouton radio). Voir
+    `UpdateExternalServiceConfigurationMutation.ts`.
   - **Écriture hors GraphQL** (upload REST comme `/upload/fonts`, `fetch` direct) : le store Relay ne sait pas
     que les données ont changé, et aucune directive ni `updater` ne peut s'appliquer. Relancer la query de la
     page avec `fetchQuery`. Le résultat est écrit dans le store, et le `useLazyLoadQuery` qui lit la même query
@@ -2274,6 +2327,12 @@ prop-drillé entre la liste et un ancêtre.
 - **Warning « Function components cannot be given refs… Check the render method of `Uploader` »** : il vient de la
   miniature de `FieldInput type="uploader"` (CapUI) dès qu'une image est déjà enregistrée, et apparaît aussi sur
   l'édition d'un article. Il n'est pas causé par la page migrée : ne pas chercher à le corriger dans la refonte.
+- **Warning « Each child in a list should have a unique "key" prop… Check the render method of `Input` »** : il vient
+  des `onClickActions` de l'`Input` CapUI (ex: bouton « Copier »), et apparaît aussi sur `DebateWidgetIntegrationForm`.
+  Il n'est pas causé par la page migrée : ne pas chercher à le corriger dans la refonte.
+- **Navigateur headless : filtrer les réponses GraphQL sur `/graphql/`, pas sur `/graphql/internal`.** En dev,
+  admin-next appelle `/graphql/dev` (`getGraphqlUrl` de `admin-next/utils/config.tsx`) : un filtre sur
+  `/graphql/internal` ne voit aucune requête de la page.
 - **`ListCard` (`@cap-collectif/ui`) ne pose aucune classe CSS sur ses lignes** : dans un test Cypress, cibler les
   `ButtonQuickAction` d'une ligne par un `id` qui contient l'id de l'élément (ex: `edit-contact-form-<globalId>`), et
   vérifier une ligne par son texte (`cy.contains(title)`).

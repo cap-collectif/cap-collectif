@@ -327,7 +327,15 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                   <SidebarLink text="admin-menu-campaign-list" href="/admin-next/emailing-campaigns" />
                   <SidebarLink text="admin-menu-emailing-list" href="/admin-next/mailing-lists" />
                   {features.emailing_parameters && isAdmin ? (
-                    <SidebarLink text="admin-menu-parameters" href="/admin/mailingParameters/list" />
+                    <SidebarLink
+                      text="admin-menu-parameters"
+                      // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
+                      href={
+                        features.unstable__sonata_migration_to_admin_next
+                          ? '/admin-next/emailing-parameters'
+                          : '/admin/mailingParameters/list'
+                      }
+                    />
                   ) : null}
                   {(isAdmin || isSuperAdmin) && (
                     <SidebarLink
