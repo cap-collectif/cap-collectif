@@ -920,41 +920,36 @@ class ProposalRepository extends EntityRepository
         return $qb->getQuery()->getResult();
     }
 
-    public function findArchivableByStep(AbstractStep $step, int $voteThreshold): array
+    /** @return list<Proposal> */
+    public function findArchivableByStep(CollectStep|SelectionStep $step): array
     {
-        if (false === $step instanceof CollectStep && false === $step instanceof SelectionStep) {
-            throw new \Exception(message: 'Given step should be either Collect or Selection Step');
-        }
-
-        $isCollectStep = $step instanceof CollectStep;
-        $votesTable = $isCollectStep ? 'collectVotes' : 'selectionVotes';
-
-        $qb = $this
-            ->createQueryBuilder(alias: 'p')
-            ->addSelect(select: 'paperVotes')
-        ;
-
-        if ($isCollectStep) {
-            $qb->join(join: 'p.proposalForm', alias: 'pf')
-                ->join(join: 'pf.step', alias: 's')
-            ;
-        } else {
+        $qb = $this->getProposalByProposalStepQueryBuilder(step: $step);
+        if ($step instanceof SelectionStep) {
             $qb->join(join: 'p.selections', alias: 'selections')
-                ->join(join: 'selections.selectionStep', alias: 's')
+                ->addSelect(select: 'selections')
             ;
         }
 
-        $qb->leftJoin(join: "p.{$votesTable}", alias: 'v', conditionType: 'p.proposal = v.proposal')
-            ->leftJoin(join: 'p.paperVotes', alias: 'paperVotes', conditionType: 'p.proposal = paperVotes.proposal')
-            ->where(predicates: 's.id = :step')
+        return $qb
+            ->andWhere('p.publishedAt IS NOT NULL')
+            ->andWhere('p.published = true')
+            ->andWhere('p.draft = false')
+            ->andWhere('p.trashedStatus IS NULL')
+            ->andWhere('p.deletedAt IS NULL')
             ->andWhere('p.isArchived = false')
-            ->groupBy(groupBy: 'p.id')
-            ->having(having: '(COUNT(v.id) + COALESCE(paperVotes.totalCount, 0)) < :voteThreshold')
-            ->setParameter(key: 'step', value: $step->getId())
-            ->setParameter(key: 'voteThreshold', value: $voteThreshold)
+            ->andWhere('NOT EXISTS (
+                SELECT 1 FROM CapcoAppBundle:Selection laterSelection
+                JOIN laterSelection.selectionStep laterStep
+                JOIN laterStep.projectAbstractStep laterProjectStep
+                WHERE laterSelection.proposal = p
+                AND laterProjectStep.project = :project
+                AND laterProjectStep.position > :position
+            )')
+            ->setParameter(key: 'project', value: $step->getProject())
+            ->setParameter(key: 'position', value: $step->getPosition())
+            ->getQuery()
+            ->getResult()
         ;
-
-        return $qb->getQuery()->getResult();
     }
 
     public function save(Proposal $proposal): bool

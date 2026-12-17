@@ -10,11 +10,11 @@ use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 
 class ProposalArchiveLimitDateResolver implements QueryInterface
 {
-    public function __invoke(Proposal $proposal): ?\DateTime
+    public function __invoke(Proposal $proposal, CollectStep|SelectionStep|null $step = null): ?\DateTime
     {
-        $config = $proposal->getArchivableStepConfig();
+        $config = $proposal->getArchivableStepConfig(step: $step);
 
-        if (!$config) {
+        if (null === $config || null === $config['startDate']) {
             return null;
         }
 

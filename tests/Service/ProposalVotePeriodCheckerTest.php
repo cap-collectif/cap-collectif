@@ -4,7 +4,9 @@ namespace Capco\Tests\Service;
 
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\Entity\Selection;
 use Capco\AppBundle\Entity\Steps\CollectStep;
+use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Enum\ProposalArchivedUnitTime;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalArchiveLimitDateResolver;
 use Capco\AppBundle\Service\ProposalVotePeriodChecker;
@@ -79,6 +81,24 @@ class ProposalVotePeriodCheckerTest extends TestCase
             '2026-01-21 00:00:01',
             false,
         ];
+    }
+
+    public function testSelectionVotePeriodStartsAtSelectionEvenWhenCollectionExpired(): void
+    {
+        $collect = $this->createCollectStep(proposalArchivedTime: 10);
+        $proposal = $this->createProposal(step: $collect, publishedAt: '2026-01-01');
+        $step = new SelectionStep();
+        $step->setProposalArchivedTime(proposalArchivedTime: 5);
+        $step->setProposalArchivedUnitTime(proposalArchivedUnitTime: ProposalArchivedUnitTime::DAYS);
+        $selection = new Selection();
+        $selection->setSelectionStep(selectionStep: $step);
+        $selection->setCreatedAt(createdAt: new \DateTime(datetime: '2026-02-01'));
+        $proposal->addSelection(selection: $selection);
+
+        $now = new \DateTime(datetime: '2026-02-02');
+        self::assertTrue($this->checker->isVotePeriodOver(proposal: $proposal, step: $collect, now: $now));
+        self::assertFalse($this->checker->isVotePeriodOver(proposal: $proposal, step: $step, now: $now));
+        self::assertTrue($this->checker->isVotePeriodOver(proposal: $proposal, step: $step, now: new \DateTime(datetime: '2026-02-08')));
     }
 
     private function createCollectStep(int $proposalArchivedTime): CollectStep

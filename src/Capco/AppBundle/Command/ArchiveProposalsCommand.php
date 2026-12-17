@@ -4,7 +4,6 @@ namespace Capco\AppBundle\Command;
 
 use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\Proposal;
-use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalArchiveLimitDateResolver;
 use Capco\AppBundle\Repository\CollectStepRepository;
 use Capco\AppBundle\Repository\ProposalRepository;
@@ -35,19 +34,16 @@ class ArchiveProposalsCommand extends Command
 
         $now = new \DateTime();
 
-        /** * @var AbstractStep[] $steps  */
         foreach ($steps as $step) {
-            $voteThreshold = $step->getVoteThreshold();
-            $proposals = $this->proposalRepository->findArchivableByStep(step: $step, voteThreshold: $voteThreshold);
+            $proposals = $this->proposalRepository->findArchivableByStep(step: $step);
 
             $count = 0;
 
-            /** * @var Proposal $proposal  */
             foreach ($proposals as $proposal) {
-                $dateLimit = $this->getProposalArchivedDateLimit(proposal: $proposal);
-                if ($dateLimit < $now) {
+                $dateLimit = $this->proposalArchiveLimitDateResolver->__invoke(proposal: $proposal, step: $step);
+                if (null !== $dateLimit && $dateLimit < $now) {
                     ++$count;
-                    $proposal->setIsArchived(true);
+                    $proposal->setIsArchived(isArchived: true);
                     $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
                 }
             }
@@ -64,11 +60,6 @@ class ArchiveProposalsCommand extends Command
     protected function configure()
     {
         $this->setName(name: 'capco:archiving-proposals');
-        $this->setDescription(description: 'Archiving proposals that did not reach enough votes after a configured limit date.');
-    }
-
-    private function getProposalArchivedDateLimit(Proposal $proposal): \DateTime
-    {
-        return $this->proposalArchiveLimitDateResolver->__invoke(proposal: $proposal);
+        $this->setDescription(description: 'Archive expired published proposals unless selected in a later step.');
     }
 }

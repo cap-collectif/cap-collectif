@@ -1827,9 +1827,9 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         return $this;
     }
 
-    public function getArchivableStepConfig(): ?array
+    public function getArchivableStepConfig(CollectStep|SelectionStep|null $step = null): ?array
     {
-        if ($this->getStep()->getProposalArchivedTime() > 0) {
+        if ((null === $step || $step === $this->getStep()) && $this->getStep()->getProposalArchivedTime() > 0) {
             return [
                 'step' => $this->getStep(),
                 'startDate' => $this->publishedAt,
@@ -1838,7 +1838,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
         /** * @var Selection $selection  */
         foreach ($this->selections as $selection) {
-            if ($selection->getStep()->getProposalArchivedTime() > 0) {
+            if ((null === $step || $step === $selection->getStep()) && $selection->getStep()->getProposalArchivedTime() > 0) {
                 return [
                     'step' => $selection->getSelectionStep(),
                     'startDate' => $selection->getCreatedAt(),

@@ -346,7 +346,7 @@ Capco\AppBundle\Entity\Steps\CollectStep:
         id: collectStepPetitionThreshold
         title: Dépôt et signature des pétitions
         label: Pétitions
-        body: Une pétition doit réunir 150 000 signatures dans le délai imparti, faute de quoi elle est archivée automatiquement.
+        body: À l’expiration du délai, chaque pétition publiée est archivée automatiquement, que le seuil de 150 000 signatures soit atteint ou non.
         timeless: true
         startAt: <identity((new \DateTime('2014-01-01 12:00:00')))>
         endAt: null

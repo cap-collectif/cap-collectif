@@ -55,7 +55,7 @@ class ArchiveProposalsCommandSpec extends ObjectBehavior
         $this->prepareData(collectStep: $collectStep, collectStepRepository: $collectStepRepository, selectionStepRepository: $selectionStepRepository, proposalRepository: $proposalRepository, proposal: $proposal);
 
         $dateLimit = new \DateTime(datetime: '2023-07-01');
-        $proposalArchiveLimitDateResolver->__invoke(proposal: $proposal)->willReturn($dateLimit)->shouldBeCalled();
+        $proposalArchiveLimitDateResolver->__invoke(proposal: $proposal, step: $collectStep)->willReturn($dateLimit)->shouldBeCalled();
         $proposal->setIsArchived(isArchived: true)
             ->shouldBeCalled()
         ;
@@ -90,7 +90,7 @@ class ArchiveProposalsCommandSpec extends ObjectBehavior
         $this->prepareData(collectStep: $collectStep, collectStepRepository: $collectStepRepository, selectionStepRepository: $selectionStepRepository, proposalRepository: $proposalRepository, proposal: $proposal);
 
         $dateLimit = new \DateTime(datetime: '2090-07-01');
-        $proposalArchiveLimitDateResolver->__invoke(proposal: $proposal)->willReturn($dateLimit)->shouldBeCalled();
+        $proposalArchiveLimitDateResolver->__invoke(proposal: $proposal, step: $collectStep)->willReturn($dateLimit)->shouldBeCalled();
         $proposal->setIsArchived(isArchived: true)
             ->shouldNotBeCalled()
         ;
@@ -118,9 +118,7 @@ class ArchiveProposalsCommandSpec extends ObjectBehavior
 
         $selectionStepRepository->findProposalArchivableSteps()->willReturn([])->shouldBeCalled();
 
-        $voteThreshold = 2;
-        $collectStep->getVoteThreshold()->willReturn($voteThreshold)->shouldBeCalled();
-        $proposalRepository->findArchivableByStep(step: $collectStep, voteThreshold: $voteThreshold)->willReturn([
+        $proposalRepository->findArchivableByStep(step: $collectStep)->willReturn([
             $proposal,
         ])->shouldBeCalled();
     }

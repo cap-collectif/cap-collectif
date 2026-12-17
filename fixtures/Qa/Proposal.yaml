@@ -1141,7 +1141,7 @@ Capco\AppBundle\Entity\Proposal:
         body: Massifier la rénovation des passoires thermiques pour réduire les factures et les émissions de gaz à effet de serre des logements.
         author: '@userCreateurProjet'
         proposalForm: '@qaProposalFormPetitionThreshold'
-        status: '@qaStatusPetitionSigning'
+        status: '@qaStatusPetitionClosed'
         publishedAt: <identity((new \DateTime('2015-01-05 10:00:00'))->modify("+ 1 minutes"))>
         createdAt: $publishedAt
         updatedAt: $publishedAt
@@ -1153,7 +1153,7 @@ Capco\AppBundle\Entity\Proposal:
         body: Massifier la rénovation des passoires thermiques pour réduire les factures et les émissions de gaz à effet de serre des logements.
         author: '@userOrgaMax'
         proposalForm: '@qaProposalFormPetitionThreshold'
-        status: '@qaStatusPetitionSigning'
+        status: '@qaStatusPetitionClosed'
         publishedAt: <identity((new \DateTime('2015-01-05 10:00:00'))->modify("+ 2 minutes"))>
         createdAt: $publishedAt
         updatedAt: $publishedAt
@@ -1161,12 +1161,12 @@ Capco\AppBundle\Entity\Proposal:
         isArchived: true
     qaPetitionDeadlineNotArchivedYet:
         id: qaPetitionDeadlineNotArchivedYet
-        title: Pétition au délai écoulé, pas encore archivée par le cron
+        title: Pétition sous le seuil, délai écoulé
         summary: Massifier la rénovation des passoires thermiques.
         body: Massifier la rénovation des passoires thermiques pour réduire les factures et les émissions de gaz à effet de serre des logements.
         author: '@userCollectivite'
         proposalForm: '@qaProposalFormPetitionThreshold'
-        status: '@qaStatusPetitionSigning'
+        status: '@qaStatusPetitionClosed'
         publishedAt: <identity((new \DateTime('2015-01-05 10:00:00'))->modify("+ 3 minutes"))>
         createdAt: $publishedAt
         updatedAt: $publishedAt
@@ -1190,7 +1190,7 @@ Capco\AppBundle\Entity\Proposal:
         body: Massifier la rénovation des passoires thermiques pour réduire les factures et les émissions de gaz à effet de serre des logements.
         author: '@userOrgaMax'
         proposalForm: '@qaProposalFormPetitionThreshold'
-        status: '@qaStatusPetitionSigning'
+        status: '@qaStatusPetitionClosed'
         publishedAt: <identity((new \DateTime('2015-01-05 10:00:00'))->modify("+ 5 minutes"))>
         createdAt: $publishedAt
         updatedAt: $publishedAt

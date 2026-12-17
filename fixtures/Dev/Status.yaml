@@ -195,6 +195,12 @@ Capco\AppBundle\Entity\Status:
         position: 0
         step: '@collectStepPetitionThreshold'
         color: success
+    statusPetitionClosed:
+        id: statusPetitionClosed
+        name: Collecte de signatures terminée
+        position: 1
+        step: '@collectStepPetitionThreshold'
+        color: info
     statusPetitionReview:
         id: statusPetitionReview
         name: En cours d'examen
