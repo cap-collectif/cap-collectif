@@ -80,19 +80,21 @@ class ProposalSpec extends ObjectBehavior
         $this->viewerCanSee($viewer)->shouldReturn(true);
     }
 
-    public function it_can_be_seen_by_organization_members(
+    public function it_allows_author_organization_members_with_project_access_to_see_published_private_proposals(
         User $viewer,
         Project $project,
         CollectStep $step,
         ProposalForm $proposalForm,
         User $author
     ): void {
-        $viewer->isOrganizationMember()->willReturn(true);
+        $project->getOwner()->willReturn(null);
         $step->getProject()->willReturn($project);
         $step->isPrivate()->willReturn(true);
+        $step->canDisplay($viewer)->willReturn(true);
         $proposalForm->getStep()->willReturn($step);
         $this->setProposalForm($proposalForm);
         $this->setAuthor($author);
+        $this->setPublishedAt(new \DateTime(datetime: '2026-01-01'));
 
         $viewer->isAdmin()->willReturn(false);
         $viewer->getOrganizationId()->willReturn('1');
@@ -106,7 +108,7 @@ class ProposalSpec extends ObjectBehavior
         ProposalForm $proposalForm,
         CollectStep $collectStep
     ): void {
-        $viewer->isOrganizationMember()->willReturn(false);
+        $viewer->getId()->willReturn('author');
         $collectStep->isPrivate()->willReturn(true);
         $collectStep->getProject()->willReturn($project);
         $project->getOwner()->willReturn(null);
@@ -141,7 +143,7 @@ class ProposalSpec extends ObjectBehavior
         ProposalForm $proposalForm,
         CollectStep $collectStep
     ): void {
-        $author->isOrganizationMember()->willReturn(true);
+        $author->getId()->willReturn('author');
         $author->getOrganizationId()->willReturn('1');
         $author->isAdmin()->willReturn(false);
         $collectStep->isPrivate()->willReturn(true);
@@ -162,7 +164,7 @@ class ProposalSpec extends ObjectBehavior
         ProposalForm $proposalForm,
         CollectStep $collectStep
     ): void {
-        $analyst->isOrganizationMember()->willReturn(false);
+        $analyst->getId()->willReturn('analyst');
         $analyst->isAdmin()->willReturn(false);
         $collectStep->isPrivate()->willReturn(true);
         $collectStep->getProject()->willReturn($project);

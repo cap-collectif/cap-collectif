@@ -14,6 +14,7 @@ use Capco\AppBundle\Entity\Interfaces\Owner;
 use Capco\AppBundle\Entity\Interfaces\SelfLinkableInterface;
 use Capco\AppBundle\Entity\Interfaces\SoftDeleteable;
 use Capco\AppBundle\Entity\Interfaces\Trashable;
+use Capco\AppBundle\Entity\Organization\Organization;
 use Capco\AppBundle\Entity\Responses\AbstractResponse;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\Entity\Steps\CollectStep;
@@ -985,36 +986,38 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function viewerCanSee(?User $viewer = null): bool
     {
-        // Owner, Admin and SuperAdmin can always access
-        if ($this->viewerIsAdminOrOwner(viewer: $viewer) || $viewer && $viewer->isOrganizationMember()) {
+        if ($this->viewerIsAdminOrOwner(viewer: $viewer)) {
             return true;
         }
 
-        if ($this->isPrivate() && $this->viewerIsOfSameOrganization(viewer: $viewer)) {
+        if ($viewer) {
+            $projectOwner = $this->getProjectOwner();
+            if ($projectOwner instanceof Organization && $viewer->isMemberOfOrganization(organization: $projectOwner)) {
+                return true;
+            }
+        }
+
+        $isPrivate = $this->isPrivate();
+        $isPublishedPrivateProposal = $isPrivate && !$this->isDraft() && !$this->isDeleted() && $this->isPublished();
+        if ($isPublishedPrivateProposal && $this->viewerIsOfSameOrganization(viewer: $viewer)
+            && $this->getStep()?->canDisplay(user: $viewer)
+        ) {
             return true;
         }
 
-        if ($this->isPrivate() && !$viewer && empty($this->getSelectionSteps())) {
+        $hasRestrictedPrivateAudience = $isPrivate && (!$this->isSelected() || ($this->isDraft() && !$this->isDeleted()));
+        if ($viewer && ($hasRestrictedPrivateAudience || $isPublishedPrivateProposal)
+            && $this->viewerHasAnalysisAssignment(viewer: $viewer)
+        ) {
+            return true;
+        }
+
+        if ($hasRestrictedPrivateAudience && (null === $viewer || $this->getAuthor() !== $viewer)) {
             return false;
         }
 
-        if ($this->isPrivate() && $viewer && empty($this->getSelectionSteps())) {
-            if (\in_array(needle: $viewer, haystack: $this->getAnalystsArray())) {
-                return true;
-            }
-            if (
-                $this->getDecisionMaker()
-                && $viewer->getId() === $this->getDecisionMaker()->getId()
-            ) {
-                return true;
-            }
-            if ($this->getSupervisor() && $viewer->getId() === $this->getSupervisor()->getId()) {
-                return true;
-            }
-
-            if ($this->getAuthor() !== $viewer) {
-                return false;
-            }
+        if ($this->isDraft()) {
+            return !$this->isDeleted() && null !== $viewer && $this->getAuthor() === $viewer;
         }
 
         // A first visible refusal has never been published but must remain accessible
@@ -1023,10 +1026,9 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             $this->requiresPriorModeration()
             && null !== $this->getModeratedAt()
             && Trashable::STATUS_VISIBLE === $this->getTrashedStatus()
-            && !$this->isDraft()
             && !$this->isDeleted()
             && !$this->isArchived()
-            && !$this->isPrivate()
+            && !$isPrivate
             && $this->getStep()?->canDisplay(user: $viewer)
         ) {
             return true;
@@ -1915,5 +1917,17 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         }
 
         return $this;
+    }
+
+    private function viewerHasAnalysisAssignment(User $viewer): bool
+    {
+        $decisionMaker = $this->getDecisionMaker();
+        $supervisor = $this->getSupervisor();
+        $viewerId = $viewer->getId();
+
+        return $this->getAnalysts()->contains(element: $viewer)
+            || $viewer === $decisionMaker
+            || $viewer === $supervisor
+            || (null !== $viewerId && ($viewerId === $decisionMaker?->getId() || $viewerId === $supervisor?->getId()));
     }
 }
