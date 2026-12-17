@@ -32,6 +32,18 @@ describe('getSideBarItemsFiltered', () => {
   })
 
   it.each([
+    [false, '/admin/settings/pages.registration/list'],
+    [true, '/admin-next/registration-settings'],
+  ] as const)('uses the registration settings route for rollout %s', (enabled, href) => {
+    const flags = { ...defaultFeatureFlags, unstable__sonata_migration_to_admin_next: enabled }
+    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
+    expect(
+      items.find(group => group.id === 'pages')?.items.find(item => item.title === 'admin.label.pages.registration')
+        ?.href,
+    ).toBe(href)
+  })
+
+  it.each([
     [false, '/admin/capco/app/opinion/list'],
     [true, '/admin-next/opinions'],
   ] as const)('uses the opinions route for rollout %s', (enabled, href) => {

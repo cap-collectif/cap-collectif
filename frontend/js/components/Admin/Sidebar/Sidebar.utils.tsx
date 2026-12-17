@@ -81,7 +81,9 @@ export const URL_MAP = {
     '/admin-next/event-settings',
     '/admin-next/theme-settings',
     '/admin-next/project-settings',
+    // Sonata prefix retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
     '/admin/settings/pages.registration/',
+    '/admin-next/registration-settings',
     '/admin-next/login-settings',
     '/admin-next/footer-settings',
     '/admin-next/cookie-settings',

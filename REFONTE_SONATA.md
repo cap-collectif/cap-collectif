@@ -76,6 +76,12 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    `Publishable\DoctrineListener::prePersist` publie une contribution créée : « Publié » en lecture seule dans
    Sonata ne veut pas dire « jamais publié »). Valider l'entité avec le `ValidatorInterface` dans la mutation
    reproduit les contraintes du formulaire Sonata.
+   **Champ déjà édité par une autre page Admin Next : ne jamais le rapatrier.** Les codes personnalisés
+   (`global.site.embed_js`, `*.customcode`… liste dans `CustomCodeVersioningService::ALLOWED_KEYNAMES`) sont édités
+   avec un historique de versions sur `/admin-next/custom-code` : les éditer aussi dans la refonte contournerait cet
+   historique. Retirer le champ de la page refondue, sans poser la question ; un bloc ou un accordéon qui ne
+   contenait que lui (ex: « Avancée » de la page d'inscription, qui ne contenait que `registration.customcode`)
+   disparaît avec lui. Le signaler dans le compte rendu final et dans le « Reste » de la page dans l'inventaire.
 3. **Vérifier l'existant GraphQL** (`schema.internal.graphql` + `src/Capco/AppBundle/Resources/config/graphql/internal/`) :
    - Le type GraphQL existe-t-il déjà ? Est-il exposé en connection paginée (`XConnection`) ou en simple liste (`[X!]!`) ?
    - Les mutations `create`/`update`/`delete` existent-elles déjà ? Si non, il faudra les créer en suivant le
@@ -430,8 +436,9 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
   formulaire doit redevenir « non modifié ». Ajouter un schéma yup dès qu'il y a une règle
   de validation (voir la section « Validation yup »).
   - **Formulaire rendu dans la page : ne pas appeler `reset(values)` seul après succès.** Les champs restent
-    éditables pendant la requête, et `values` est la copie prise par `handleSubmit` au clic. `reset(values)` remet
-    donc ces valeurs et efface ce que l'administrateurice a saisi entre le clic et la réponse. Ne pas non plus
+    éditables pendant la requête, et `values` porte la saisie du clic (avec un `resolver`, à condition de le copier :
+    voir le point suivant). `reset(values)` remet donc ces valeurs et efface ce que l'administrateurice a saisi
+    entre le clic et la réponse. Ne pas non plus
     désactiver les champs pendant la requête : avec Entrée dans un champ texte, le champ qui a le focus devient
     `disabled` et le focus clavier est perdu. Faire de `values` les nouvelles valeurs par défaut, puis remettre la
     saisie courante, pour que seules les modifications faites depuis le clic restent « modifiées » :
@@ -444,6 +451,88 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
     `reset(values, { keepDirtyValues: true })` ne suffit pas : il garde l'ancien `dirtyFields`, donc le bouton
     « Enregistrer » reste actif sans modification à enregistrer. Une modale qui se ferme après succès n'est pas
     concernée. Exemple : `GlobalSettings/GlobalSettingsForm.tsx`.
+  - **Avec un `resolver`, copier `values` en profondeur avant le premier `await` de `onSubmit`.** Sans resolver,
+    `handleSubmit` passe une copie des valeurs. Avec un resolver yup, il passe ce que renvoie yup, qui garde les
+    objets du formulaire (parfois l'objet lui-même). react-hook-form modifie ces objets en place pendant la requête
+    (saisie, `useFieldArray` : déplacement, ajout, suppression), donc `values` change avant la réponse. Une mutation
+    construite après un `await`, la référence des valeurs enregistrées et les nouvelles valeurs par défaut
+    reprendraient alors une saisie jamais envoyée. Un rapprochement par position avec la réponse (identifiants des
+    lignes créées) associerait des lignes différentes. Ne lire ensuite que la copie. Les valeurs étant des données
+    JSON (pas de `Date` ni de `File`), une copie JSON suffit (`structuredClone` n'existe pas dans l'environnement
+    jsdom de Jest) :
+
+    ```ts
+    const onSubmit = async (values: FormValues) => {
+      // The resolver output shares its objects with the form, which changes them in place during the request
+      const submitted: FormValues = JSON.parse(JSON.stringify(values))
+      // From here, only `submitted`: mutation inputs, saved values reference, reset
+    ```
+
+    Pour le tester, soumettre un vrai `useForm` avec le resolver de la page (`renderHook`), et modifier une valeur
+    (`setValue`) pendant une mutation laissée en attente : des objets indépendants pour les valeurs envoyées et
+    courantes ne reproduisent pas ce partage. Exemple : `submitRegistrationSettings` et son test dans
+    `RegistrationSettings/saveRegistrationSettings.test.ts`, qui charge `@hookform/resolvers` depuis son build
+    CommonJS.
+  - **Valeurs d'un `useFieldArray` remplacées après succès** (ex: questions créées, qui reçoivent leur vrai id) : les
+    passer dans le second `reset`, pas dans un `setValue` qui le suit. `reset` vide le registre
+    des tableaux de react-hook-form jusqu'au rendu suivant, et ce `setValue` ne met alors à jour que les valeurs,
+    pas les lignes affichées par le tableau. Les valeurs par défaut reprennent la réponse du serveur, sans
+    identifiant temporaire. Les valeurs affichées gardent les modifications faites depuis le clic (ordre, ajout,
+    édition), avec les identifiants temporaires remplacés par ceux du serveur. Ce dernier enregistre questions et
+    choix dans l'ordre envoyé : rapprocher la réponse de la copie envoyée, et reprendre la réponse telle quelle si
+    une ligne existante ne revient pas à sa position (`getQuestionnaireAfterSave` dans `RegistrationSettings/utils.ts`,
+    appliqué par `submitRegistrationSettings`) :
+
+    ```ts
+    reset({ ...submitted, registrationForm: { questionnaire: savedQuestionnaire } }, { keepValues: true })
+    const currentValues = getValues()
+    reset(
+      {
+        ...currentValues,
+        registrationForm: {
+          questionnaire: getQuestionnaireAfterSave(
+            submitted.registrationForm.questionnaire,
+            savedQuestionnaire,
+            currentValues.registrationForm.questionnaire,
+          ),
+        },
+      },
+      { keepDefaultValues: true },
+    )
+    ```
+- **Feature flags et données dans un seul formulaire** (ex: inscription : interrupteurs de fonctionnalités, domaines,
+  textes, questions) : un seul « Enregistrer ». À l'envoi, comparer chaque partie à la dernière valeur enregistrée
+  (`useRef`) et n'appeler que les mutations concernées, l'une après l'autre : les données qu'un flag met en service
+  (ex: les domaines autorisés de `restrict_registration_via_email_domain`), puis `ToggleFeatureMutation` par flag
+  modifié, puis les autres mutations de données. Ainsi, si les données échouent, le flag reste désactivé au lieu
+  de s'appliquer avec l'ancienne valeur. Mettre à jour la référence après chaque écriture réussie : après un échec
+  partiel, une nouvelle tentative n'envoie que le reste. Une liste dont un flag a besoin (ex: les domaines autorisés
+  de `restrict_registration_via_email_domain` : vide, elle refuse toute inscription par e-mail) se valide avec
+  `.min(1)` tant que le flag est activé, l'erreur affichée sous son bouton d'ajout. Reprendre telles quelles les
+  restrictions d'interface du legacy (ex: interrupteurs `captcha` et `consent_internal_communication` désactivés
+  pour un admin qui n'est pas super admin), même quand `toggleFeature` ne les impose pas
+  (`ToggleFeatureAccessResolver` ne réserve au super admin que `Manager::SUPER_ADMIN_ALLOWED_FEATURES`). Voir
+  `RegistrationSettings/saveRegistrationSettings.ts` (et son test), appelée par `RegistrationSettingsForm.tsx`.
+- **Réutiliser l'éditeur de questions** (`QuestionnaireStepFormQuestionnaire`, avec `proposalFormKey` pour les sauts
+  conditionnels et l'option « privée » sans sections) : il attend `questions` et `questionsWithJumps`, et
+  `mergeQuestionsAndJumpsBeforeSubmit` reprend les sauts de chaque question depuis `questionsWithJumps`. Une question
+  absente de cette liste part sans ses sauts, qui sont alors supprimés. Si le type GraphQL n'expose pas
+  `questions(filter: JUMPS_ONLY)` (ex: `RegistrationForm`), dériver la liste des questions chargées. Vérifier qu'un
+  saut existant survit à un enregistrement qui ne le touche pas.
+
+  ```ts
+  // Questions loaded with ...responsesHelper_adminQuestion @relay(mask: false)
+  export const getQuestionsWithJumps = (questions: ReadonlyArray<AdminQuestion>) =>
+    questions
+      .filter(question => (question.jumps?.length ?? 0) > 0 || !!question.alwaysJumpDestinationQuestion)
+      .map(({ id, title, jumps, destinationJumps, alwaysJumpDestinationQuestion }) => ({
+        id,
+        title,
+        jumps,
+        destinationJumps,
+        alwaysJumpDestinationQuestion,
+      }))
+  ```
 - **Mutation legacy qui n'enregistre qu'une langue par appel** (ex: `updateContactPage(input: { title, description,
   metadescription, picto, locale })`, que le legacy appelait pour la langue du `LanguageButton`) : la réutiliser sans
   toucher au backend, avec toutes les langues chargées dans le formulaire et un seul sélecteur « Langue du contenu
@@ -573,9 +662,6 @@ flag), **à nettoyer** (Admin Next déjà en place, route legacy encore présent
 
 #### Pages et paramètres
 
-- **Inscription** — à refondre
-  - URL : `/admin/settings/pages.registration/list`
-  - Composant : `RegistrationAdminApp` (`SettingsController`)
 - **Sections « projets » et « carte des projets » de la page d'accueil** — à refondre
   - Composants : `HomePageProjectsSectionConfigurationApp`, `HomePageProjectsMapSectionConfigurationApp`
     (`SectionController`)
@@ -606,6 +692,14 @@ sous feature flag**, et non dans une PR de doc préalable : une page de cette se
     dashboard dans `sonata_admin.yaml`), template `Contact/list.html.twig`, composants `Admin/Contact/` et mutations
     legacy. Le code personnalisé `contact.customcode` n'est plus édité sur cette page : il l'est sur
     `/admin-next/custom-code`.
+- **Inscription** — en rollout
+  - URL : `/admin/settings/pages.registration/list` → `/admin-next/registration-settings`
+  - Composant : `RegistrationAdminApp` (`Settings/registration.html.twig`, `SettingsController::registrationAction`)
+  - Reste : validation métier, puis nettoyage : action `registrationAction` et son template, catégorie
+    `pages.registration` de `FeaturesCategoryResolver::$categories` (sinon la route générique
+    `/admin/settings/{category}/list` reprend l'URL), `RegistrationAdminApp`, composants `Admin/Registration*` et
+    mutations legacy (dont `UpdateRegistrationPageMutation`, qui n'enregistrait que le code personnalisé). Le code
+    personnalisé `registration.customcode` n'est plus édité sur cette page : il l'est sur `/admin-next/custom-code`.
 
 #### Déjà sur Admin Next, route legacy à nettoyer
 
@@ -791,6 +885,8 @@ Pour chaque page qui sort :
    générer des URL et n'a pas de contrôleur, Symfony répond donc 404 (un visiteur non connecté est d'abord
    redirigé vers la connexion par la règle `^/admin`). Toute autre route signifie qu'une route Sonata ou Symfony
    sert encore l'ancienne URL.
+   Enfin, `git ls-files 'loco-import-*'` ne doit rien renvoyer : supprimer dans cette PR un fichier d'import Loco
+   committé par la refonte ou par une autre PR, en suivant le piège « Clés de traduction créées par une refonte ».
 
 **Ne jamais supprimer le code qui pourrait servir à une prochaine refonte** (le flag, `withFeatureFlagRequired`,
 `SONATA_URL_BY_ADMIN_NEXT_URL`, les commandes Cypress de feature flag, le contrôleur générique des réglages…) tant
@@ -896,6 +992,35 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     (`capco.module.multilangue`, ouvert par défaut), et le bloc « Avancé » un accordéon « Avancé » (méta-description en
     `textarea` `CapInputSize.Sm`, image réseaux sociaux). Le bouton « Enregistrer » se place **dans** le conteneur
     blanc, sous son dernier élément, jamais seul sur le fond gris de la page. Voir `ContactSettings/ContactSettingsForm.tsx`.
+    Un bloc qui ne contiendrait plus que du code personnalisé ne devient pas un accordéon (étape 2 de la méthodologie).
+    **Pas de `Heading` (`h4`…) pour titrer les blocs du conteneur à 70 %** : la page n'a aucun titre de niveau
+    supérieur, donc ces titres cassent l'ordre des titres (accessibilité) et divergent du reste du BO. Le titre de la
+    carte est un `Text`, comme « Personnaliser votre étape de consultation » (`ConsultationStepForm.tsx`), et les blocs
+    suivants sont des accordéons au style des formulaires d'étape (mêmes props, pour le même espacement) :
+
+    ```tsx
+    <Text color="blue.800" fontWeight={CapUIFontWeight.Semibold} fontSize={CapUIFontSize.Headline} mb="md">
+      {intl.formatMessage({ id: 'communication' })}
+    </Text>
+    {/* champs du premier bloc */}
+    <Accordion
+      color={CapUIAccordionColor.white}
+      defaultAccordion={['registration-settings-collected-data', 'registration-settings-newsletter']}
+      allowMultiple
+      sx={{ summary: { pl: 0 } }}
+      spacing="md"
+    >
+      <Accordion.Item id="registration-settings-collected-data">
+        <Accordion.Button>{intl.formatMessage({ id: 'received-data' })}</Accordion.Button>
+        <Accordion.Panel>{/* champs du bloc */}</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+    ```
+
+    Exemple : la page d'inscription (titre de carte « Communication », accordéons « Données recueillies » et « Lettre
+    d'information », ouverts par défaut pour garder leurs champs visibles), dont les réglages d'accès (autoriser
+    l'inscription, domaines autorisés) forment l'accordéon « Autorisation » (`allow`) de l'encart à 30 % : voir
+    `RegistrationSettings/RegistrationSettingsForm.tsx`.
 - **Page dédiée création/édition avec accordéons à droite (layout de `/post`), multilangue inclus** :
   `components/BackOffice/Themes/ThemeFormWrapper.tsx` (+ `ThemeForm.tsx`, `ThemeFormSide.tsx`) — colonne
   principale à 70 % (titre, auteur, sous-titre, uploader d'image, `TextEditor`), accordéons à 30 % (« Publication »
@@ -1114,12 +1239,9 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     - **Choix calculés en PHP par la classe Admin** (ex: liste des fuseaux de `global.timezone`) : les extraire dans
       une classe partagée appelée par l'Admin et par un resolver GraphQL (`SiteParameter/TimezoneChoices.php`), et
       valider la valeur reçue contre cette même liste dans la mutation, comme le `ChoiceType` de Sonata.
-  - **Paramètre déjà édité par une autre page Admin Next** : avant de reprendre un `keyname`, vérifier qu'il n'est pas
-    géré ailleurs. Les codes personnalisés (`global.site.embed_js`, `homepage.customcode`, `registration.customcode`,
-    `*.customcode`… liste dans `CustomCodeVersioningService::ALLOWED_KEYNAMES`) sont édités avec un historique de
-    versions sur `/admin-next/custom-code` : les éditer aussi dans la refonte contournerait cet historique. Choix
-    retenu sur `settings.global` : retirer le paramètre de la page (exclu de la query et refusé par la mutation avec
-    `X_PARAMETER_NOT_FOUND`). Le proposer à l'utilisateurice pour les autres catégories concernées.
+  - **Paramètre déjà édité par une autre page Admin Next** (ex: codes personnalisés) : ne pas le reprendre (étape 2
+    de la méthodologie). Sur une catégorie `SiteParameter`, l'exclure de la query et le refuser dans la mutation avec
+    `X_PARAMETER_NOT_FOUND`, comme sur `settings.global`.
   - **Snapshots e2e GraphQL, Cypress et dump `var/db.backup`** : `jest-setup-global.e2e.js` (tests e2e
     GraphQL, hors `CI_SHARED_TEST_DATA=1`) commence par `mysqldump … > var/db.backup` et par une sauvegarde du
     snapshot Elasticsearch de test, c'est-à-dire qu'il **écrase les références locales avec l'état courant de la
@@ -1997,7 +2119,7 @@ prop-drillé entre la liste et un ancêtre.
 - **Clés de traduction créées par une refonte : fournir des fichiers JSON prêts à importer dans Loco, en
   français et en anglais.** Un fichier par langue, à la racine du dépôt, nommé
   `loco-import-<ticket>-<slug>-<locale>.json` (`fr-FR` et `en-GB`, ex: `loco-import-20816-proposals-fr-FR.json`
-  et `loco-import-20816-proposals-en-GB.json`, voir le précédent `loco-import-19994-support-fr-FR.json`).
+  et `loco-import-20816-proposals-en-GB.json`).
   Format : un objet JSON **plat** `{ "clé.complète": "texte" }` (pas d'objets imbriqués, clé écrite en entier
   avec son préfixe), textes au format ICU (`{n, plural, one {…} other {…}}`), mêmes clés dans les deux fichiers.
   N'y mettre que les clés **à créer** (absentes de `translations/fr-FR.json`), pas celles réutilisées.
@@ -2007,7 +2129,24 @@ prop-drillé entre la liste et un ancêtre.
     "admin.<entities>.count": "{n, plural, one {{n} <entité>} other {{n} <entités>}}"
   }
   ```
-  Ce fichier ne doit PAS être committé, il doit être importé dans Loco par l'utilisatrice, puis supprimé du dépôt avant merge de la branche.
+  Ces fichiers ne doivent **pas** être committés : l'utilisatrice les importe dans Loco, puis les supprime. Avant de
+  rendre la main, et à chaque relecture de la PR, vérifier que `git ls-files 'loco-import-*'` ne renvoie rien (la
+  commande liste aussi les fichiers seulement indexés). Un fichier déjà committé se supprime dans la première PR qui
+  le repère, sans attendre une PR dédiée : une PR de nettoyage n'existe que pour les refontes sous feature flag, et
+  peut venir des mois plus tard. Avant de le supprimer, vérifier que toutes ses clés sont dans
+  `translations/fr-FR.json` et `translations/en-GB.json` (régénérés par `yarn trad`, donc importées dans Loco) ;
+  sinon, demander à l'utilisatrice, car le fichier est alors la seule trace de ces textes :
+
+  ```bash
+  for f in $(git ls-files 'loco-import-*'); do
+    node -e "
+      const file = process.argv[1]
+      const translations = require('./translations/' + (file.includes('en-GB') ? 'en-GB' : 'fr-FR') + '.json')
+      const missing = Object.keys(require('./' + file)).filter(key => !(key in translations))
+      console.log(file, missing.length ? 'missing: ' + missing.join(', ') : 'imported')
+    " "$f"
+  done
+  ```
 - **Colonne `NOT NULL` sans défaut sur un champ de traduction optionnel côté GraphQL** (variante du piège
   Gedmo `position`, mais pour un champ texte) : si une mutation `create`/`update`
   manuelle (sans Symfony Form) construit l'entité de traduction directement (ex: `$translation->setBody($input['body'] ?? null)`)

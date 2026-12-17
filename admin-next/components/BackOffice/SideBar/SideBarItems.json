@@ -343,7 +343,7 @@
             },
             {
                 "title": "admin.label.pages.registration",
-                "href": "/admin/settings/pages.registration/list",
+                "href": "/admin-next/registration-settings",
                 "rolesRequired": [],
                 "featuresRequired": []
             },

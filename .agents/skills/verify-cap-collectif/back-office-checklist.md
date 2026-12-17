@@ -70,7 +70,7 @@ For per-project screens outside the main sidebar, see [questionnaire replies and
 - [] [Events](features/admin-page-settings.md) — `/admin-next/event-settings`
 - [] [Themes](features/admin-page-settings.md) — `/admin-next/theme-settings`
 - [] [Projects](features/admin-page-settings.md) — `/admin-next/project-settings`
-- [] [Registration](features/admin-page-settings.md) — `/admin/settings/pages.registration/list`
+- [] [Registration](features/admin-page-settings.md) — `/admin-next/registration-settings`
 - [] [Members](features/admin-page-settings.md) — `/admin-next/member-settings`
 - [] [Login](features/admin-page-settings.md) — `/admin-next/login-settings`
 - [] [Footer](features/admin-menu-and-footer.md) — `/admin-next/footer-settings`

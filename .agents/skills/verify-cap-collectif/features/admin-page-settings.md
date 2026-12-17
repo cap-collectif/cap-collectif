@@ -11,7 +11,7 @@ Administrators can edit localized page content and maintain the forms visitors s
 
 ## How to get to it (user POV)
 
-- Use `/admin-next/login-settings`, `/admin-next/cookie-settings`, `/admin-next/privacy-settings`, `/admin-next/blog-settings`, `/admin-next/event-settings`, `/admin-next/theme-settings`, `/admin-next/member-settings`, `/admin-next/legal-settings`, `/admin-next/charter-settings` or `/admin-next/project-settings`. Contact forms are at `/admin/contact/list`; registration copy is at `/admin/settings/pages.registration/list`.
+- Use `/admin-next/login-settings`, `/admin-next/cookie-settings`, `/admin-next/privacy-settings`, `/admin-next/blog-settings`, `/admin-next/event-settings`, `/admin-next/theme-settings`, `/admin-next/member-settings`, `/admin-next/legal-settings`, `/admin-next/charter-settings` or `/admin-next/project-settings`. Contact forms are at `/admin/contact/list`; registration copy is at `/admin/settings/pages.registration/list`, or at `/admin-next/registration-settings` when `unstable__sonata_migration_to_admin_next` is enabled.
 
 ## Driving it with Cypress and Playwright
 

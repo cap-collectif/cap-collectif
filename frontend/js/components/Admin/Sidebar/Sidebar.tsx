@@ -296,7 +296,15 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                   <SidebarLink text="admin.label.pages.events" href="/admin-next/event-settings" />
                   <SidebarLink text="admin.label.pages.themes" href="/admin-next/theme-settings" />
                   <SidebarLink text="admin.label.pages.projects" href="/admin-next/project-settings" />
-                  <SidebarLink text="admin.label.pages.registration" href="/admin/settings/pages.registration/list" />
+                  <SidebarLink
+                    text="admin.label.pages.registration"
+                    // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
+                    href={
+                      features.unstable__sonata_migration_to_admin_next
+                        ? '/admin-next/registration-settings'
+                        : '/admin/settings/pages.registration/list'
+                    }
+                  />
                   {features.members_list && (
                     <SidebarLink text="admin.label.pages.members" href="/admin-next/member-settings" />
                   )}
