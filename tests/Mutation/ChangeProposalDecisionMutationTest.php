@@ -150,6 +150,23 @@ class ChangeProposalDecisionMutationTest extends TestCase
         self::assertSame(ProposalStatementState::IN_PROGRESS, $decision->getState());
     }
 
+    public function testInvalidEstimatedCostLeavesTheDecisionUntouched(): void
+    {
+        $proposal = $this->createImmediatelyEffectiveProposal();
+        $decision = $proposal->getDecision();
+        $decision->setEstimatedCost(estimatedCost: 42);
+
+        $result = $this->mutation->__invoke(args: $this->createArgument(overrides: [
+            'estimatedCost' => -1,
+        ]), viewer: new User());
+
+        self::assertNull($result['decision']);
+        self::assertSame(ProposalStatementErrorCode::INVALID_FORM, $result['errorCode']);
+        self::assertSame(42, $decision->getEstimatedCost());
+        self::assertNull($decision->getOfficialResponse());
+        self::assertSame(ProposalStatementState::IN_PROGRESS, $decision->getState());
+    }
+
     /**
      * @param array<string, mixed> $overrides
      */

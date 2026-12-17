@@ -108,6 +108,10 @@ InternalProposal:
                 type: 'Boolean!'
                 description: 'Whether the viewer can change this proposal status.'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Proposal\\ProposalViewerCanChangeStatusResolver", value)'
+            viewerCanChangeNotation:
+                type: 'Boolean!'
+                description: 'Whether the viewer can edit the estimation and supporters of this proposal.'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Proposal\\ProposalViewerCanChangeNotationResolver", value)'
             requiresPriorModeration:
                 type: 'Boolean!'
                 description: 'Whether this proposal requires a moderation decision before publication.'

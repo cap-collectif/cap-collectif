@@ -180,6 +180,10 @@ class ChangeProposalDecisionMutation implements MutationInterface
             return ProposalStatementErrorCode::NOT_ASSIGNED_PROPOSAL;
         }
 
+        if (($args->offsetGet(offset: 'estimatedCost') ?? 0) < 0) {
+            return ProposalStatementErrorCode::INVALID_FORM;
+        }
+
         $isDoneRequested = (bool) ($args->offsetGet(offset: 'isDone') ?? false);
         if (!$isDoneRequested) {
             return null;

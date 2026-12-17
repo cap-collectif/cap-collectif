@@ -4,7 +4,7 @@ import * as React from 'react'
 import type { IntlShape } from 'react-intl'
 import { FormattedMessage, injectIntl } from 'react-intl'
 import { connect } from 'react-redux'
-import { Field, FieldArray, formValueSelector, reduxForm, submit } from 'redux-form'
+import { Field, FieldArray, formValueSelector, getFormSyncErrors, reduxForm, submit } from 'redux-form'
 import { createFragmentContainer, graphql } from 'react-relay'
 // TODO https://github.com/cap-collectif/platform/issues/7774
 // eslint-disable-next-line no-restricted-imports
@@ -75,12 +75,7 @@ type FormValues = {
   category?: Uuid | null | undefined
   district?: Uuid | null | undefined
   address?: string | null | undefined
-  likers: [
-    {
-      value: Uuid
-      label: string
-    },
-  ]
+  likers: Array<{ value: Uuid; label: string }>
   estimation: number | null | undefined
   webPageUrl: string | null | undefined
   facebookUrl: string | null | undefined
@@ -102,6 +97,7 @@ type Props = ReduxFormFormProps &
     }>
     readonly features: FeatureToggles
     readonly intl: IntlShape
+    readonly invalidEstimate?: boolean
     readonly isAdmin: boolean
     readonly responses: ResponsesInReduxForm
     readonly dispatch: Dispatch
@@ -176,7 +172,32 @@ const NotationCard = styled(Card)`
   }
 `
 
-const onSubmit = (values: FormValues, dispatch: Dispatch, { proposal, isAdmin, features }: Props) => {
+const validateEstimation = (value: FormValues['estimation']) =>
+  value != null && value < 0 ? 'global.invalid.form' : undefined
+
+const canEditEstimation = (proposal: RelayProps['proposal']) => {
+  const config = proposal.form.analysisConfiguration
+  return !config?.costEstimationEnabled || (proposal.decision?.state === 'DONE' && config.isImmediatelyEffective)
+}
+
+const notationChanges = (values: FormValues, proposal: RelayProps['proposal']) => {
+  if (!proposal.viewerCanChangeNotation) return {}
+
+  const likers = values.likers.map(user => user.value)
+  const previous = new Set(proposal.likers.map(user => user.id))
+  const supportersChanged = likers.length !== previous.size || likers.some(id => !previous.has(id))
+  const estimation = values.estimation ?? null
+  return {
+    ...(canEditEstimation(proposal) && estimation !== (proposal.estimation ?? null) ? { estimation } : {}),
+    ...(supportersChanged ? { likers } : {}),
+  }
+}
+
+export const submitProposalContent = (
+  values: FormValues,
+  dispatch: Dispatch,
+  { proposal, isAdmin, features }: Props,
+) => {
   const input = {
     title: values.title,
     summary: values.summary,
@@ -186,12 +207,11 @@ const onSubmit = (values: FormValues, dispatch: Dispatch, { proposal, isAdmin, f
     category: values.category,
     district: values.district,
     draft: values.draft,
-    estimation: values.estimation,
     media: typeof values.media !== 'undefined' && values.media !== null ? values.media.id : null,
     responses: formatSubmitResponses(values.responses, proposal.form.questions),
     author: isAdmin && values.author ? values.author.value : undefined,
     id: proposal.id,
-    likers: values.likers.map(u => u.value),
+    ...notationChanges(values, proposal),
     webPageUrl: '',
     facebookUrl: '',
     twitterUrl: '',
@@ -500,6 +520,7 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
       dispatch,
       onModerationAction,
     } = this.props
+    const showEstimation = canEditEstimation(proposal)
     const { form } = proposal
     const { categories } = proposal.form
     const optional = (
@@ -814,163 +835,142 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
               )}
             </ExternaLinksCard>
           )}
-          <Flex spacing={24} mt={24} mb={24} direction="row">
-            <NotationCard backgroundColor="white" flex="1" px={24}>
-              <Flex spacing="9px">
-                <Text
-                  as="h3"
-                  color={styleGuideColors.blue800}
-                  fontWeight="600"
-                  fontSize="18px"
-                  lineHeight="24px"
-                  margin="0"
-                >
-                  <FormattedMessage id="proposal.estimation" />
-                </Text>
-                <a
-                  style={{
-                    marginTop: 3,
-                  }}
-                  className="link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href={intl.formatMessage({
-                    id: 'admin.help.link.proposal.estimation',
-                  })}
-                >
-                  <Icon name={ICON_NAME.information} size={14} color={colors.blue} />
-                </a>
-              </Flex>
-              <Flex
-                mt={
-                  !proposal.form.analysisConfiguration?.costEstimationEnabled ||
-                  (proposal.form.analysisConfiguration?.costEstimationEnabled &&
-                    proposal.decision?.state === 'DONE' &&
-                    proposal.form?.analysisConfiguration?.isImmediatelyEffective)
-                    ? '8px'
-                    : '24px'
-                }
-                mb="24px"
-              >
-                {!proposal.form.analysisConfiguration?.costEstimationEnabled ||
-                (proposal.form.analysisConfiguration?.costEstimationEnabled &&
-                  proposal.decision?.state === 'DONE' &&
-                  proposal.form?.analysisConfiguration?.isImmediatelyEffective) ? null : (
-                  <AppBox className="excerpt" mr={20}>
-                    <Icon name={ICON_NAME.money} size="7rem" />
-                  </AppBox>
-                )}
-                <AppBox
-                  ml={
-                    !proposal.form.analysisConfiguration?.costEstimationEnabled ||
-                    (proposal.form.analysisConfiguration?.costEstimationEnabled &&
-                      proposal.decision?.state === 'DONE' &&
-                      proposal.form?.analysisConfiguration?.isImmediatelyEffective)
-                      ? 0
-                      : 20
-                  }
-                >
+          {proposal.viewerCanChangeNotation && (
+            <Flex spacing={24} mt={24} mb={24} direction="row">
+              <NotationCard backgroundColor="white" flex="1" px={24}>
+                <Flex spacing="9px">
                   <Text
-                    as="div"
-                    color={styleGuideColors.gray500}
-                    maxWidth="450px"
-                    fontSize="13px"
-                    fontWeight="normal"
-                    lineHeight="16px"
+                    as="h3"
+                    color={styleGuideColors.blue800}
+                    fontWeight="600"
+                    fontSize="18px"
+                    lineHeight="24px"
+                    margin="0"
                   >
-                    <FormattedMessage
-                      id={
-                        !proposal.form.analysisConfiguration?.costEstimationEnabled ||
-                        (proposal.form.analysisConfiguration?.costEstimationEnabled &&
-                          proposal.decision?.state === 'DONE' &&
-                          proposal.form?.analysisConfiguration?.isImmediatelyEffective)
-                          ? 'estimation-help-text-2'
-                          : 'estimation-help-text'
-                      }
-                    />
+                    <FormattedMessage id="proposal.estimation" />
                   </Text>
-                  {!proposal.form.analysisConfiguration?.costEstimationEnabled ||
-                  (proposal.form.analysisConfiguration?.costEstimationEnabled &&
-                    proposal.decision?.state === 'DONE' &&
-                    proposal.form?.analysisConfiguration?.isImmediatelyEffective) ? (
-                    <Field
-                      name="estimation"
-                      className="mt-24 mb-24"
-                      component={component}
-                      normalize={val => parseInt(val, 10)}
-                      type="number"
-                      id="proposal_estimation"
-                      addonBefore={<Glyphicon glyph="euro" />}
-                      placeholder={intl.formatMessage({
-                        id: 'estimation-placeholder',
-                      })}
-                      label={<FormattedMessage id="cost" />}
-                      labelClassName="mb-5"
-                    />
-                  ) : (
-                    <AppBox mt="16px" color={styleGuideColors.blue500} fontWeight="bold" fontSize="11px">
-                      <a href={`${proposal.form.adminUrl}#openAnalysisStep`}>
-                        <FormattedMessage id="link.parameters.check" />
-                      </a>
+                  <a
+                    style={{
+                      marginTop: 3,
+                    }}
+                    className="link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={intl.formatMessage({
+                      id: 'admin.help.link.proposal.estimation',
+                    })}
+                  >
+                    <Icon name={ICON_NAME.information} size={14} color={colors.blue} />
+                  </a>
+                </Flex>
+                <Flex mt={showEstimation ? '8px' : '24px'} mb="24px">
+                  {showEstimation ? null : (
+                    <AppBox className="excerpt" mr={20}>
+                      <Icon name={ICON_NAME.money} size="7rem" />
                     </AppBox>
                   )}
+                  <AppBox ml={showEstimation ? 0 : 20}>
+                    <Text
+                      as="div"
+                      color={styleGuideColors.gray500}
+                      maxWidth="450px"
+                      fontSize="13px"
+                      fontWeight="normal"
+                      lineHeight="16px"
+                    >
+                      <FormattedMessage id={showEstimation ? 'estimation-help-text-2' : 'estimation-help-text'} />
+                    </Text>
+                    {showEstimation ? (
+                      <>
+                        <Field
+                          name="estimation"
+                          className="mt-24 mb-24"
+                          component={component}
+                          normalize={val => (val === '' || val == null ? null : Number(val))}
+                          type="number"
+                          min={0}
+                          validate={validateEstimation}
+                          hideValidationMessage
+                          step="0.01"
+                          id="proposal_estimation"
+                          addonBefore={<Glyphicon glyph="euro" />}
+                          placeholder={intl.formatMessage({
+                            id: 'estimation-placeholder',
+                          })}
+                          label={<FormattedMessage id="cost" />}
+                          labelClassName="mb-5"
+                        />
+                        {this.props.invalidEstimate && (
+                          <span role="alert" className="text-danger">
+                            <FormattedMessage id="proposal.estimation" /> ≥ 0 €
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <AppBox mt="16px" color={styleGuideColors.blue500} fontWeight="bold" fontSize="11px">
+                        <a href={`${proposal.form.adminUrl}#openAnalysisStep`}>
+                          <FormattedMessage id="link.parameters.check" />
+                        </a>
+                      </AppBox>
+                    )}
+                  </AppBox>
+                </Flex>
+              </NotationCard>
+              <NotationCard backgroundColor="white" flex="1" px={24}>
+                <Flex spacing="9px">
+                  <Text
+                    as="h3"
+                    color={styleGuideColors.blue800}
+                    fontWeight="600"
+                    fontSize="18px"
+                    lineHeight="24px"
+                    margin="0"
+                  >
+                    <FormattedMessage id="admin.fields.proposal.likers" />
+                  </Text>
+                  <a
+                    style={{
+                      marginTop: 3,
+                    }}
+                    className="link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={intl.formatMessage({
+                      id: 'admin.help.link.proposal.heart',
+                    })}
+                  >
+                    <Icon name={ICON_NAME.information} size={14} color={colors.blue} />
+                  </a>
+                </Flex>
+                <AppBox
+                  color={styleGuideColors.gray500}
+                  mt="8px"
+                  maxWidth="450px"
+                  fontSize="13px"
+                  fontWeight="normal"
+                  lineHeight="16px"
+                >
+                  <FormattedMessage id="likers-helpText" />
                 </AppBox>
-              </Flex>
-            </NotationCard>
-            <NotationCard backgroundColor="white" flex="1" px={24}>
-              <Flex spacing="9px">
-                <Text
-                  as="h3"
-                  color={styleGuideColors.blue800}
-                  fontWeight="600"
-                  fontSize="18px"
-                  lineHeight="24px"
-                  margin="0"
-                >
-                  <FormattedMessage id="admin.fields.proposal.likers" />
-                </Text>
-                <a
-                  style={{
-                    marginTop: 3,
-                  }}
-                  className="link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href={intl.formatMessage({
-                    id: 'admin.help.link.proposal.heart',
+                <UserListField
+                  id="likers"
+                  name="likers"
+                  ariaControls="ProposalAdminNotationForm-filter-user-listbox"
+                  label={<FormattedMessage id="admin.fields.event_registration.user" />}
+                  labelClassName="mt-0 mb-5"
+                  blockClassName="likers-fields"
+                  autoload={false}
+                  clearable={false}
+                  inputClassName="fake-inputClassName"
+                  placeholder={intl.formatMessage({
+                    id: 'select-users',
                   })}
-                >
-                  <Icon name={ICON_NAME.information} size={14} color={colors.blue} />
-                </a>
-              </Flex>
-              <AppBox
-                color={styleGuideColors.gray500}
-                mt="8px"
-                maxWidth="450px"
-                fontSize="13px"
-                fontWeight="normal"
-                lineHeight="16px"
-              >
-                <FormattedMessage id="likers-helpText" />
-              </AppBox>
-              <UserListField
-                id="likers"
-                name="likers"
-                ariaControls="ProposalAdminNotationForm-filter-user-listbox"
-                label={<FormattedMessage id="admin.fields.event_registration.user" />}
-                labelClassName="mt-0 mb-5"
-                blockClassName="likers-fields"
-                autoload={false}
-                clearable={false}
-                inputClassName="fake-inputClassName"
-                placeholder={intl.formatMessage({
-                  id: 'select-users',
-                })}
-                multi
-                noOptionsMessage="no_result"
-              />
-            </NotationCard>
-          </Flex>
+                  multi
+                  noOptionsMessage="no_result"
+                />
+              </NotationCard>
+            </Flex>
+          )}
           <>
             <Flex spacing={4} className="box-content__toolbar">
               {proposal.viewerCanChangeStatus &&
@@ -1006,7 +1006,7 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
                 type="submit"
                 id="proposal_admin_content_save"
                 bsStyle="primary"
-                disabled={pristine || submitting}
+                disabled={pristine || submitting || !!this.props.invalidEstimate}
                 onSubmit={() => {
                   dispatch(submit(formName))
                 }}
@@ -1054,7 +1054,7 @@ export class ProposalAdminContentForm extends React.Component<Props, State> {
   }
 }
 const form = reduxForm({
-  onSubmit,
+  onSubmit: submitProposalContent,
   validate,
   enableReinitialize: true,
   form: formName,
@@ -1098,11 +1098,7 @@ const mapStateToProps = (state: GlobalState, { proposal }: RelayProps) => {
       media: proposal.media ? proposal.media : null,
       responses: defaultResponses,
       addressText: proposal.address ? proposal.address.formatted : null,
-      estimation: proposal.decision?.estimatedCost
-        ? proposal.decision?.estimatedCost
-        : proposal.estimation
-        ? proposal.estimation
-        : null,
+      estimation: proposal.estimation ?? null,
       likers: proposal.likers.map(u => ({
         value: u.id,
         label: u.displayName,
@@ -1114,6 +1110,7 @@ const mapStateToProps = (state: GlobalState, { proposal }: RelayProps) => {
       linkedInUrl: proposal.linkedInUrl ? proposal.linkedInUrl : null,
       youtubeUrl: proposal.youtubeUrl ? proposal.youtubeUrl : null,
     },
+    invalidEstimate: !!getFormSyncErrors(formName)(state).estimation,
     responses: formValueSelector(formName)(state, 'responses') || defaultResponses,
   }
 }
@@ -1128,6 +1125,7 @@ export default createFragmentContainer(container, {
       id
       requiresPriorModeration
       viewerCanChangeStatus
+      viewerCanChangeNotation
       moderatedAt
       updatedAt
       estimation

@@ -21,6 +21,7 @@ use Capco\AppBundle\Form\ProposalAdminType;
 use Capco\AppBundle\Form\ProposalEvaluersType;
 use Capco\AppBundle\Form\ProposalNotationType;
 use Capco\AppBundle\Form\ProposalProgressStepType;
+use Capco\AppBundle\Form\ProposalType;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalLikersDataLoader;
 use Capco\AppBundle\GraphQL\DataLoader\ProposalForm\ProposalFormProposalsDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
@@ -37,6 +38,7 @@ use Capco\AppBundle\Repository\ProposalFormRepository;
 use Capco\AppBundle\Repository\ProposalRepository;
 use Capco\AppBundle\Repository\SelectionRepository;
 use Capco\AppBundle\Repository\StatusRepository;
+use Capco\AppBundle\Security\ProposalVoter;
 use Capco\AppBundle\Service\ParticipantAuthentication;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
@@ -49,6 +51,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use GraphQL\Error\Error as GraphQLError;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Error\UserError;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Psr\Log\LoggerInterface;
 use Swarrot\Broker\Message;
@@ -139,19 +142,36 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
-        /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['proposalId'], userOrAnon: $user);
-        unset($values['proposalId']); // This only useful to retrieve the proposal
-
-        foreach ($values['likers'] as &$userGlobalId) {
-            $userGlobalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $userGlobalId)['id'];
+        if (($values['estimation'] ?? 0) < 0) {
+            throw new UserError(message: 'The proposal estimation must be zero or greater.');
         }
 
-        $form = $this->formFactory->create(type: ProposalNotationType::class, data: $proposal);
-        $form->submit(submittedData: $values);
+        /** @var Proposal $proposal */
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['proposalId'], userOrAnon: $user);
+        unset($values['proposalId']);
+
+        foreach ($values['likers'] ?? [] as $key => $userGlobalId) {
+            $values['likers'][$key] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $userGlobalId)['id'];
+        }
+
+        $notation = new Proposal();
+        $form = $this->formFactory->create(type: ProposalNotationType::class, data: $notation);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
             throw new UserError(message: 'Input not valid : ' . $form->getErrors(deep: true, flatten: false));
+        }
+
+        if (\array_key_exists(key: 'estimation', array: $values)) {
+            $proposal->setEstimation(estimation: $notation->getEstimation());
+        }
+        if (\array_key_exists(key: 'likers', array: $values)) {
+            foreach ($proposal->getLikers() as $liker) {
+                $proposal->removeLiker(liker: $liker);
+            }
+            foreach ($notation->getLikers() as $liker) {
+                $proposal->addLiker(liker: $liker);
+            }
         }
 
         $this->em->flush();
@@ -728,12 +748,23 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             }
         }
 
-        if (isset($values['likers'])) {
-            foreach ($values['likers'] as &$userGlobalId) {
-                $userGlobalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $userGlobalId)['id'];
+        $canChangeNotation = $viewer && $this->authorizationChecker->isGranted(
+            attribute: ProposalVoter::CHANGE_PROPOSAL_NOTATION,
+            subject: $proposal
+        );
+        if (!$canChangeNotation) {
+            unset($values['estimation'], $values['likers']);
+        } else {
+            if (($values['estimation'] ?? 0) < 0) {
+                throw new UserErrors(errors: ['The proposal estimation must be zero or greater.']);
+            }
+
+            foreach ($values['likers'] ?? [] as $key => $userGlobalId) {
+                $values['likers'][$key] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $userGlobalId)['id'];
             }
         }
 
+        $formType = $canChangeNotation ? ProposalAdminType::class : ProposalType::class;
         $shouldTriggerWorkflow = $this->getShouldTriggerWorkflow(proposalForm: $proposalForm, contributor: $viewer ?? $proposalParticipant);
 
         // Save the previous draft status to send the good notif.
@@ -759,7 +790,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         $draft = false;
         $now = new \DateTime();
 
-        $save = function () use ($proposal, $proposalForm, $proposalParticipant, $author, $viewer, $wasDraft, $publishRequested, $proposalRevisionsEnabled, $revisions, $now, $previousContent, &$shouldTriggerWorkflow, &$values, &$draft): void {
+        $save = function () use ($proposal, $proposalForm, $proposalParticipant, $author, $viewer, $formType, $wasDraft, $publishRequested, $proposalRevisionsEnabled, $revisions, $now, $previousContent, &$shouldTriggerWorkflow, &$values, &$draft): void {
             if ($wasDraft && $publishRequested && null === $proposal->getModeratedAt()) {
                 $step = $proposal->getStep();
                 if ($step) {
@@ -776,10 +807,9 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
             /** @var Form $form */
             // delete field siret and rna from form ?
-            $form = $this->formFactory->create(type: ProposalAdminType::class, data: $proposal, options: [
+            $form = $this->formFactory->create(type: $formType, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => [$draft ? 'ProposalDraft' : 'Default'],
-                'proposalHasParticipant' => (bool) $proposalParticipant,
             ]);
 
             // Handle author/participant update directly with entity setters (admin only)

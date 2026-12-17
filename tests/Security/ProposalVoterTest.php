@@ -2,6 +2,9 @@
 
 namespace Capco\Tests\Security;
 
+use Capco\AppBundle\DBAL\Enum\OrganizationMemberRoleType;
+use Capco\AppBundle\Entity\Organization\Organization;
+use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
@@ -27,7 +30,7 @@ class ProposalVoterTest extends AuthorizationTestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new ProposalForm(), attributes: [ProposalVoter::CHANGE_CONTENT]));
     }
 
-    public function testAnonymousCannotChangeContentOrStatus(): void
+    public function testAnonymousCannotChangeContentStatusOrNotation(): void
     {
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn('anon.');
@@ -35,10 +38,11 @@ class ProposalVoterTest extends AuthorizationTestCase
         $voter = new ProposalVoter();
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
     }
 
     /** @dataProvider projectManagers */
-    public function testAdministratorAndProjectOwnerCanChangeContentAndStatus(bool $administrator): void
+    public function testAdministratorAndProjectOwnerCanChangeContentStatusAndNotation(bool $administrator): void
     {
         $viewer = new User();
         $project = new Project();
@@ -54,6 +58,7 @@ class ProposalVoterTest extends AuthorizationTestCase
         $voter = new ProposalVoter();
         self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
         self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
     }
 
     /** @return iterable<string, array{bool}> */
@@ -64,7 +69,7 @@ class ProposalVoterTest extends AuthorizationTestCase
         yield 'project owner' => [false];
     }
 
-    public function testAuthorCanChangeContentButNotStatus(): void
+    public function testAuthorCanOnlyChangeContent(): void
     {
         $author = (new User());
 
@@ -79,6 +84,54 @@ class ProposalVoterTest extends AuthorizationTestCase
         $voter = new ProposalVoter();
         self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
+    }
+
+    public function testAnalystAssignmentDoesNotGrantNotationAccess(): void
+    {
+        $organization = new Organization();
+        $member = new User();
+        $administrator = new User();
+        $analyst = new User();
+        (new OrganizationMember())->setOrganization(organization: $organization)->setUser(user: $member);
+        (new OrganizationMember())
+            ->setOrganization(organization: $organization)
+            ->setUser(user: $administrator)
+            ->setRole(role: OrganizationMemberRoleType::ADMIN)
+        ;
+        $project = (new Project())->setOwner(owner: $organization);
+        $proposal = new Proposal();
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
+        $voter = new ProposalVoter();
+
+        foreach ([
+            [$member, VoterInterface::ACCESS_DENIED],
+            [$administrator, VoterInterface::ACCESS_GRANTED],
+            [$analyst, VoterInterface::ACCESS_DENIED],
+        ] as [$viewer, $expected]) {
+            $token = $this->createStub(TokenInterface::class);
+            $token->method('getUser')->willReturn($viewer);
+
+            self::assertSame($expected, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
+            $proposal->addAnalyst(analyst: $viewer);
+            self::assertSame($expected, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
+        }
+    }
+
+    public function testOnlyAdministratorsCanChangeNotationWithoutAProject(): void
+    {
+        $author = new User();
+        $administrator = (new User())->addRole(role: 'ROLE_ADMIN');
+        $proposal = (new Proposal())->setAuthor(author: $author)->setProposalForm(proposalForm: new ProposalForm());
+        $voter = new ProposalVoter();
+
+        $authorToken = $this->createStub(TokenInterface::class);
+        $authorToken->method('getUser')->willReturn($author);
+        $administratorToken = $this->createStub(TokenInterface::class);
+        $administratorToken->method('getUser')->willReturn($administrator);
+
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $authorToken, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $administratorToken, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
     }
 
     public function testOtherUsersCannotChangeContentOrStatus(): void

@@ -4,7 +4,7 @@ namespace Capco\AppBundle\Form;
 
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\PositiveOrZero;
 
 class ProposalAdminType extends ProposalType
 {
@@ -13,6 +13,7 @@ class ProposalAdminType extends ProposalType
         $builder
             ->add(child: 'estimation', type: MoneyType::class, options: [
                 'currency' => 'EUR',
+                'constraints' => [new PositiveOrZero(groups: ['Default', 'ProposalDraft'])],
             ])
             ->add(child: 'likers', type: null, options: [
                 'by_reference' => false,
@@ -20,13 +21,5 @@ class ProposalAdminType extends ProposalType
         ;
 
         parent::buildForm(builder: $builder, options: $options);
-    }
-
-    public function configureOptions(OptionsResolver $resolver): void
-    {
-        parent::configureOptions(resolver: $resolver);
-        $resolver->setDefaults(defaults: [
-            'proposalHasParticipant' => false,
-        ]);
     }
 }

@@ -7,5 +7,7 @@ ChangeProposalNotationInput:
                 description: 'The proposal id'
             estimation:
                 type: 'Float'
+                description: 'Omit to keep the current estimate or pass null to clear it.'
             likers:
                 type: '[ID!]'
+                description: 'Omit to keep the current supporters or pass an empty list to clear them.'

@@ -2,12 +2,21 @@
 import * as React from 'react'
 import { shallow } from 'enzyme'
 import { FormattedMessage } from 'react-intl'
-import { ProposalAdminContentForm, checkProposalContent } from './ProposalAdminContentForm'
+import ChangeProposalContentMutation from '~/mutations/ChangeProposalContentMutation'
+import { ProposalAdminContentForm, submitProposalContent, checkProposalContent } from './ProposalAdminContentForm'
 import ChangeProposalPublicationStatusMutation from '~/mutations/ChangeProposalPublicationStatusMutation'
 import { features } from '~/redux/modules/default'
 import { $refType, $fragmentRefs, intlMock, formMock } from '~/mocks'
 
 describe('<ProposalAdminContentForm />', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+  const mockContentSave = () =>
+    jest.spyOn(ChangeProposalContentMutation, 'commit').mockResolvedValue({
+      changeProposalContent: { proposal: { id: '1' } },
+    } as never)
+
   const values = {
     media: null,
     responses: [],
@@ -64,6 +73,7 @@ describe('<ProposalAdminContentForm />', () => {
       body: 'body',
       publicationStatus: 'DRAFT',
       estimation: 1000,
+      viewerCanChangeNotation: true,
       decision: {
         estimatedCost: null,
         state: 'IN_PROGRESS',
@@ -248,6 +258,85 @@ describe('<ProposalAdminContentForm />', () => {
     expect(wrapper).toMatchSnapshot()
   })
 
+  it('shows the minimum and blocks saving until the estimate is corrected', () => {
+    const wrapper = shallow(<ProposalAdminContentForm {...props} pristine={false} invalidEstimate />)
+    const field = wrapper.find('[name="estimation"]')
+    const validate = field.prop('validate') as (amount: number | null) => string | undefined
+    expect(field.prop('min')).toBe(0)
+    expect(validate(-0.01)).toBeDefined()
+    expect(wrapper.find('[role="alert"]').text()).toContain('≥ 0 €')
+    expect(wrapper.find('#proposal_admin_content_save').prop('disabled')).toBe(true)
+    expect(validate(0)).toBeUndefined()
+    expect(validate(125.75)).toBeUndefined()
+    expect(validate(null)).toBeUndefined()
+    wrapper.setProps({ invalidEstimate: false })
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.find('#proposal_admin_content_save').prop('disabled')).toBe(false)
+  })
+
+  it('preserves cents when submitting an estimation', async () => {
+    const wrapper = shallow(<ProposalAdminContentForm {...props} />)
+    const normalize = wrapper.find('[name="estimation"]').prop('normalize') as (value: string) => number
+    const commit = mockContentSave()
+    await submitProposalContent({ ...values, estimation: normalize('125.75') }, jest.fn(), props)
+    expect(commit.mock.calls[0][0].input.estimation).toBe(125.75)
+  })
+
+  it.each([true, false])('matches notation controls and submitted fields to permission %s', async allowed => {
+    const ownProps = { ...props, proposal: { ...props.proposal, viewerCanChangeNotation: allowed } }
+    const wrapper = shallow(<ProposalAdminContentForm {...ownProps} />)
+    expect(wrapper.find('[name="estimation"]').exists()).toBe(allowed)
+    expect(wrapper.find('[name="likers"]').exists()).toBe(allowed)
+
+    const commit = mockContentSave()
+    await submitProposalContent(
+      { ...values, estimation: 0, likers: [{ value: '2', label: 'second' }] },
+      jest.fn(),
+      ownProps,
+    )
+    const { input } = commit.mock.calls[0][0]
+    expect(input.title).toBe(values.title)
+    if (allowed) {
+      expect(input).toMatchObject({ estimation: 0, likers: ['2'] })
+    } else {
+      expect(input).not.toHaveProperty('estimation')
+      expect(input).not.toHaveProperty('likers')
+    }
+  })
+
+  it('omits unchanged notation when only the title changes, including when a decision has zero cost', async () => {
+    const commit = mockContentSave()
+    const proposal = { ...props.proposal, decision: { estimatedCost: 0, state: 'DONE' } }
+    await submitProposalContent({ ...values, estimation: proposal.estimation }, jest.fn(), { ...props, proposal })
+    const { input } = commit.mock.calls[0][0]
+    expect(input).not.toHaveProperty('estimation')
+    expect(input).not.toHaveProperty('likers')
+  })
+
+  it('omits a hidden estimate but allows removing supporters', async () => {
+    const commit = mockContentSave()
+    const proposal = {
+      ...props.proposal,
+      form: {
+        ...props.proposal.form,
+        analysisConfiguration: { costEstimationEnabled: true, isImmediatelyEffective: true },
+      },
+      decision: { estimatedCost: 10000, state: 'IN_PROGRESS' },
+    }
+    await submitProposalContent({ ...values, estimation: 10000, likers: [] }, jest.fn(), { ...props, proposal })
+    const { input } = commit.mock.calls[0][0]
+    expect(input).not.toHaveProperty('estimation')
+    expect(input.likers).toEqual([])
+  })
+
+  it('allows clearing only the estimate', async () => {
+    const commit = mockContentSave()
+    await submitProposalContent(values, jest.fn(), props)
+    const { input } = commit.mock.calls[0][0]
+    expect(input.estimation).toBeNull()
+    expect(input).not.toHaveProperty('likers')
+  })
+
   it('hides moderation actions when the viewer cannot change the status', () => {
     const wrapper = shallow(
       <ProposalAdminContentForm
@@ -305,9 +394,9 @@ describe('<ProposalAdminContentForm />', () => {
       }),
     )
     expect(wrapper.find('#proposal_admin_content_published_success')).toHaveLength(1)
-    expect(wrapper.find(FormattedMessage).filterWhere(message => message.prop('id') === 'admin.proposal.published')).toHaveLength(
-      1,
-    )
+    expect(
+      wrapper.find(FormattedMessage).filterWhere(message => message.prop('id') === 'admin.proposal.published'),
+    ).toHaveLength(1)
     expect(onModerationAction).toHaveBeenCalledWith('TRASHED')
   })
 

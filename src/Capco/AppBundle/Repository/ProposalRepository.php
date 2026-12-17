@@ -16,10 +16,12 @@ use Capco\AppBundle\Enum\ProjectVisibilityMode;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Capco\AppBundle\Traits\ContributionRepositoryTrait;
 use Capco\UserBundle\Entity\User;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -34,6 +36,21 @@ class ProposalRepository extends EntityRepository
     public function setLogger(LoggerInterface $logger): void
     {
         $this->logger = $logger;
+    }
+
+    public function lockForAssessmentUpdate(Proposal $proposal): void
+    {
+        // Lock the parent even for the first draft and refresh any previously loaded assessment.
+        $this->createQueryBuilder(alias: 'p')
+            ->addSelect(select: 'assessment')
+            ->leftJoin(join: 'p.assessment', alias: 'assessment')
+            ->where(predicates: 'p.id = :id')
+            ->setParameter(key: 'id', value: $proposal->getId())
+            ->getQuery()
+            ->setHint(name: Query::HINT_REFRESH, value: true)
+            ->setLockMode(lockMode: LockMode::PESSIMISTIC_WRITE)
+            ->getSingleResult()
+        ;
     }
 
     public function hydrateFromIds(array $ids): array

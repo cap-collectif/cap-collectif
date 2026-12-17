@@ -7,6 +7,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\PositiveOrZero;
 
 class ProposalNotationType extends AbstractType
 {
@@ -15,6 +16,7 @@ class ProposalNotationType extends AbstractType
         $builder
             ->add(child: 'estimation', type: MoneyType::class, options: [
                 'currency' => 'EUR',
+                'constraints' => [new PositiveOrZero(groups: ['Notation'])],
             ])
             ->add(child: 'likers', type: null, options: [
                 'by_reference' => false,

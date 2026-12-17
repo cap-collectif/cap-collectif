@@ -132,7 +132,7 @@ class DecisionSubscriber implements EventSubscriberInterface
         if ($analysisConfig->isCostEstimationEnabled()) {
             $estimatedCost = $decision->getEstimatedCost();
 
-            if ($estimatedCost) {
+            if (null !== $estimatedCost && $estimatedCost > 0) {
                 $proposal->setEstimation(estimation: $estimatedCost);
             }
         }

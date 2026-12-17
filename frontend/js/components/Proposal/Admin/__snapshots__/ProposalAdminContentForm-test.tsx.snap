@@ -146,6 +146,7 @@ exports[`<ProposalAdminContentForm /> render correctly 1`] = `
         "title": "title-1",
         "twitterUrl": "https://twitter.com",
         "updatedAt": null,
+        "viewerCanChangeNotation": true,
         "webPageUrl": "",
         "youtubeUrl": "",
       }
@@ -555,6 +556,7 @@ exports[`<ProposalAdminContentForm /> render correctly 1`] = `
               }
               className="mt-24 mb-24"
               component={[Function]}
+              hideValidationMessage={true}
               id="proposal_estimation"
               label={
                 <FormattedMessage
@@ -563,10 +565,13 @@ exports[`<ProposalAdminContentForm /> render correctly 1`] = `
                 />
               }
               labelClassName="mb-5"
+              min={0}
               name="estimation"
               normalize={[Function]}
               placeholder="estimation-placeholder"
+              step="0.01"
               type="number"
+              validate={[Function]}
             />
           </AppBox>
         </ForwardRef>
@@ -817,6 +822,7 @@ exports[`<ProposalAdminContentForm /> render correctly with estimation 1`] = `
         "title": "title-1",
         "twitterUrl": "https://twitter.com",
         "updatedAt": null,
+        "viewerCanChangeNotation": true,
         "webPageUrl": "",
         "youtubeUrl": "",
       }
@@ -1226,6 +1232,7 @@ exports[`<ProposalAdminContentForm /> render correctly with estimation 1`] = `
               }
               className="mt-24 mb-24"
               component={[Function]}
+              hideValidationMessage={true}
               id="proposal_estimation"
               label={
                 <FormattedMessage
@@ -1234,10 +1241,13 @@ exports[`<ProposalAdminContentForm /> render correctly with estimation 1`] = `
                 />
               }
               labelClassName="mb-5"
+              min={0}
               name="estimation"
               normalize={[Function]}
               placeholder="estimation-placeholder"
+              step="0.01"
               type="number"
+              validate={[Function]}
             />
           </AppBox>
         </ForwardRef>
@@ -1488,6 +1498,7 @@ exports[`<ProposalAdminContentForm /> render correctly with proposals revisions 
         "title": "title-1",
         "twitterUrl": "https://twitter.com",
         "updatedAt": null,
+        "viewerCanChangeNotation": true,
         "webPageUrl": "",
         "youtubeUrl": "",
       }
@@ -1897,6 +1908,7 @@ exports[`<ProposalAdminContentForm /> render correctly with proposals revisions 
               }
               className="mt-24 mb-24"
               component={[Function]}
+              hideValidationMessage={true}
               id="proposal_estimation"
               label={
                 <FormattedMessage
@@ -1905,10 +1917,13 @@ exports[`<ProposalAdminContentForm /> render correctly with proposals revisions 
                 />
               }
               labelClassName="mb-5"
+              min={0}
               name="estimation"
               normalize={[Function]}
               placeholder="estimation-placeholder"
+              step="0.01"
               type="number"
+              validate={[Function]}
             />
           </AppBox>
         </ForwardRef>

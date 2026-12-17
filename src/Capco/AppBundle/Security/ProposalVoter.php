@@ -57,11 +57,26 @@ class ProposalVoter extends AbstractOwnerableVoter
 
         return match ($attribute) {
             self::CHANGE_STATUS => self::canChangeStatus(proposal: $subject, viewer: $viewer),
-            self::EDIT, self::SELECT_PROPOSAL, self::UNSELECT_PROPOSAL, self::CHANGE_PROPOSAL_NOTATION, self::CHANGE_PROPOSAL_PROGRESS_STEPS => self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer),
+            self::EDIT, self::SELECT_PROPOSAL, self::UNSELECT_PROPOSAL, self::CHANGE_PROPOSAL_PROGRESS_STEPS => self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer),
+            self::CHANGE_PROPOSAL_NOTATION => self::canChangeNotation(proposal: $subject, viewer: $viewer),
             self::CHANGE_CONTENT => self::canChangeContent(proposal: $subject, viewer: $viewer),
             self::CREATE_PROPOSAL_FUSION, self::UPDATE_PROPOSAL_FUSION => self::canFusion(proposals: $subject, viewer: $viewer),
             default => false,
         };
+    }
+
+    private static function canChangeNotation(Proposal $proposal, User $viewer): bool
+    {
+        if ($viewer->isAdmin()) {
+            return true;
+        }
+
+        $project = $proposal->getProject();
+
+        return null !== $project && (
+            self::isAdminOrOwner(ownerable: $project, viewer: $viewer)
+            || self::isAdminOrCreatorInTheOwningOrganisation(ownerable: $project, viewer: $viewer)
+        );
     }
 
     private static function canChangeContent(Proposal $proposal, User $viewer): bool

@@ -1,12 +1,12 @@
 import { useDisclosure, useResize } from '@liinkiing/react-hooks'
 import { ICON_NAME } from '@shared/ui/LegacyIcons/Icon'
-import debounce from 'debounce-promise'
+import debounce from 'lodash/debounce'
 import React, { useState } from 'react'
 import { Glyphicon, InputGroup } from 'react-bootstrap'
 import { FormattedMessage, injectIntl, useIntl } from 'react-intl'
 import { connect } from 'react-redux'
 import { createFragmentContainer, graphql } from 'react-relay'
-import { change, Field, formValueSelector, reduxForm, SubmissionError } from 'redux-form'
+import { Field, formValueSelector, reduxForm } from 'redux-form'
 import component from '~/components/Form/Field'
 import ProposalRevisionPanel from '~/components/Proposal/Analysis/ProposalRevisionPanel'
 import { TYPE_FORM } from '~/constants/FormConstants'
@@ -34,67 +34,86 @@ type Props = ReduxFormFormProps & {
   disabled?: boolean
   initialStatus: Decision
   proposalRevisionsEnabled: boolean
-  onValidate: (arg0: SubmittingState, arg1: boolean | null | undefined) => void
+  onValidate: (arg0: SubmittingState, arg1?: boolean | null) => void
+  invalidEstimate?: boolean
   costEstimationEnabled: boolean
 }
 export type FormValues = {
   body: string
-  estimatedCost: number
+  estimatedCost: number | null
   officialResponse: string
   status: Decision
-  validate?: boolean
-  goBack?: boolean
 }
 
-const onSubmit = (values: FormValues, dispatch: Dispatch, props: Props) => {
-  const { proposal, onValidate } = props
-  onValidate(values.validate && values.status ? 'SAVING' : 'DRAFT_SAVING')
+const submitAssessment = async (
+  values: FormValues,
+  { proposal, onValidate, costEstimationEnabled }: Props,
+  final: boolean,
+) => {
+  const negativeCost = values.estimatedCost != null && values.estimatedCost < 0
+  if (costEstimationEnabled && negativeCost) {
+    onValidate('ERROR', false)
+    return
+  }
+
+  onValidate(final ? 'SAVING' : 'DRAFT_SAVING')
   const input = {
     proposalId: proposal.id,
     body: values.body,
-    estimatedCost: values.estimatedCost,
+    // Treat a legacy negative amount as unset when the supervisor cannot correct it.
+    estimatedCost: negativeCost ? null : values.estimatedCost,
     officialResponse: values.officialResponse,
   }
 
-  if (values.validate && values.status) {
-    return EvaluateProposalAssessmentMutation.commit({
-      input: { ...input, decision: values.status, officialResponse: values.officialResponse || '' },
-    })
-      .then(() => {
-        onValidate('SAVED', values.goBack)
-      })
-      .catch(e => {
-        if (e instanceof SubmissionError) {
-          throw e
-        }
+  try {
+    const payload = final
+      ? (
+          await EvaluateProposalAssessmentMutation.commit({
+            input: { ...input, decision: values.status, officialResponse: values.officialResponse || '' },
+          })
+        )?.evaluateProposalAssessment
+      : (await ChangeProposalAssessmentMutation.commit({ input }))?.changeProposalAssessment
 
-        throw new SubmissionError({
-          _error: 'global.error.server.form',
-        })
-      })
+    if (payload?.errorCode || !payload?.assessment) {
+      onValidate(payload?.errorCode === 'INTERNAL_ERROR' ? 'ERROR_SERVER' : 'ERROR', false)
+      return
+    }
+  } catch {
+    onValidate('ERROR_SERVER', false)
+    return
   }
 
-  return ChangeProposalAssessmentMutation.commit({
-    input,
-  })
-    .then(() => {
-      onValidate('DRAFT_SAVED')
-    })
-    .catch(e => {
-      if (e instanceof SubmissionError) {
-        throw e
-      }
+  onValidate(final ? 'SAVED' : 'DRAFT_SAVED', final)
+}
 
-      throw new SubmissionError({
-        _error: 'global.error.server.form',
-      })
-    })
+export const createAssessmentHandlers = () => {
+  // A draft already in flight must finish before the final assessment is saved.
+  let pending = Promise.resolve()
+  const save = (values: FormValues, props: Props, final: boolean) => {
+    pending = pending.then(() => submitAssessment(values, props, final))
+    return pending
+  }
+
+  const onChange = debounce((values: FormValues, dispatch: Dispatch, props: Props) => {
+    const state = props.proposal.assessment?.state
+    if (props.submitting || (state && state !== 'IN_PROGRESS')) return
+    return save(values, props, false)
+  }, 1000)
+
+  const onSubmit = (values: FormValues, dispatch: Dispatch, props: Props) => {
+    onChange.cancel()
+    return save(values, props, true)
+  }
+
+  return { onChange, onSubmit }
 }
 
 const formName = 'proposal-assessment-form'
 export const ProposalAssessmentFormPanel = ({
-  dispatch,
+  handleSubmit,
+  submitting,
   initialStatus,
+  invalidEstimate,
   costEstimationEnabled,
   disabled,
   proposal,
@@ -112,12 +131,9 @@ export const ProposalAssessmentFormPanel = ({
     return label === IN_PROGRESS_KEY || label === TODO_KEY
   })
 
-  const validate = () => {
-    dispatch(change(formName, 'validate', true))
-    dispatch(change(formName, 'goBack', true))
-  }
-
   const hasEmail = !!proposal.authorEmail
+  // React 18 forwards inert as a string attribute, including for the rich text editor.
+  const interactionAttributes: Record<string, string> = submitting ? { inert: '' } : {}
 
   return (
     <>
@@ -126,11 +142,11 @@ export const ProposalAssessmentFormPanel = ({
           onClose={onClose}
           onSubmit={() => {
             onClose()
-            validate()
+            handleSubmit()
           }}
         />
       ) : null}
-      <form id={formName}>
+      <form id={formName} {...interactionAttributes}>
         {proposalRevisionsEnabled && <ProposalRevisionPanel proposal={proposal} />}
         <AnalysisForm>
           <Field
@@ -163,9 +179,14 @@ export const ProposalAssessmentFormPanel = ({
                   min={0}
                   id="proposalAssessment-estimatedCost"
                   name="estimatedCost"
-                  normalize={val => (val ? parseFloat(val) : null)}
+                  normalize={val => (val === '' || val == null ? null : parseFloat(val))}
                 />
               </InputGroup>
+              {invalidEstimate && (
+                <span role="alert" className="text-danger">
+                  <FormattedMessage id="proposal.estimation" /> ≥ 0 €
+                </span>
+              )}
             </>
           )}
 
@@ -220,14 +241,16 @@ export const ProposalAssessmentFormPanel = ({
           </Field>
           <ValidateButton
             id="validate-proposal-assessment-button"
-            disabled={disabled || (!status && !initialStatus)}
+            disabled={
+              disabled || submitting || (costEstimationEnabled && invalidEstimate) || (!status && !initialStatus)
+            }
             type="button"
             onClick={() => {
               if (hasOngoingAnalysis) {
                 onOpen()
                 return
               } else {
-                validate()
+                handleSubmit()
               }
             }}
           >
@@ -259,14 +282,15 @@ export const ProposalAssessmentFormPanel = ({
 }
 
 const mapStateToProps = (state: GlobalState, { proposal }: Props) => {
+  const estimatedCost = formValueSelector(formName)(state, 'estimatedCost')
   const initialStatusValue = formValueSelector(formName)(state, 'status')
   return {
+    invalidEstimate: estimatedCost != null && estimatedCost < 0,
     initialValues: {
       status: proposal.assessment?.state || null,
-      estimatedCost: proposal.assessment?.estimatedCost || null,
+      estimatedCost: proposal.assessment?.estimatedCost ?? null,
       body: proposal.assessment?.body || null,
       officialResponse: proposal.assessment?.officialResponse || null,
-      validate: proposal.assessment?.state && proposal.assessment?.state !== 'IN_PROGRESS',
     },
     proposalRevisionsEnabled: state.default.features.proposal_revisions ?? false,
     costEstimationEnabled: proposal.form?.analysisConfiguration?.costEstimationEnabled || false,
@@ -275,13 +299,13 @@ const mapStateToProps = (state: GlobalState, { proposal }: Props) => {
   }
 }
 
-const form = reduxForm({
-  form: formName,
-  onChange: debounce(onSubmit, 1000),
-  onSubmit,
-})(ProposalAssessmentFormPanel)
+const form = reduxForm({ form: formName })(ProposalAssessmentFormPanel)
+const makeMapStateToProps = () => {
+  const handlers = createAssessmentHandlers()
+  return (state: GlobalState, props: Props) => ({ ...mapStateToProps(state, props), ...handlers })
+}
 // @ts-ignore
-const container = connect(mapStateToProps)(injectIntl(form))
+const container = connect(makeMapStateToProps)(injectIntl(form))
 export default createFragmentContainer(container, {
   proposal: graphql`
     fragment ProposalAssessmentFormPanel_proposal on Proposal

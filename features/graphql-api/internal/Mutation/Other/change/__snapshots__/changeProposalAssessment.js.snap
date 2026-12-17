@@ -1,25 +1,5 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`mutations.changeProposalAssessment should create a new proposal assessment on the proposal. 1`] = `
-Object {
-  "changeProposalAssessment": Object {
-    "assessment": Object {
-      "body": null,
-      "estimatedCost": null,
-      "id": Any<String>,
-      "officialResponse": null,
-      "state": "IN_PROGRESS",
-      "supervisor": Object {
-        "firstname": "supervisor",
-        "id": "VXNlcjp1c2VyU3VwZXJ2aXNvcg==",
-        "lastname": "supervisor",
-      },
-    },
-    "errorCode": null,
-  },
-}
-`;
-
 exports[`mutations.changeProposalAssessment should evaluate the proposal assessment 1`] = `
 Object {
   "evaluateProposalAssessment": Object {

@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
-use Capco\AppBundle\CapcoAppBundleMessagesTypes;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalAssessment;
 use Capco\AppBundle\Entity\ProposalDecision;
@@ -17,8 +16,6 @@ use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Psr\Log\LoggerInterface;
-use Swarrot\Broker\Message;
-use Swarrot\SwarrotBundle\Broker\Publisher;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class ChangeProposalAssessmentMutation implements MutationInterface
@@ -31,7 +28,6 @@ class ChangeProposalAssessmentMutation implements MutationInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly LoggerInterface $logger,
-        private readonly Publisher $publisher
     ) {}
 
     public function __invoke(Argument $args, $viewer): array
@@ -69,35 +65,47 @@ class ChangeProposalAssessmentMutation implements MutationInterface
             ];
         }
 
-        /** @var ProposalDecision $proposalDecision */
-        if (
-            ($proposalDecision = $proposal->getDecision())
-            && ProposalStatementState::DONE === $proposalDecision->getState()
-        ) {
+        if (($estimatedCost ?? 0) < 0) {
             return [
                 'assessment' => null,
-                'errorCode' => ProposalStatementErrorCode::DECISION_ALREADY_GIVEN,
+                'errorCode' => ProposalStatementErrorCode::INVALID_FORM,
             ];
         }
 
-        $proposalAssessment = $proposal->getAssessment();
-        if (null === $proposalAssessment) {
-            $proposalAssessment = new ProposalAssessment(proposal: $proposal);
-        }
-
-        $oldState = $proposalAssessment->getState();
-
-        $proposalAssessment
-            ->setState(state: ProposalStatementState::IN_PROGRESS)
-            ->setUpdatedBy(updatedBy: $viewer)
-            ->setBody(body: $body)
-            ->setOfficialResponse(officialResponse: $officialResponse)
-            ->setEstimatedCost(estimatedCost: $estimatedCost)
-        ;
-
         try {
-            $this->entityManager->persist($proposalAssessment);
-            $this->entityManager->flush();
+            return $this->entityManager->transactional(func: function () use ($proposal, $viewer, $body, $officialResponse, $estimatedCost): array {
+                $this->proposalRepository->lockForAssessmentUpdate(proposal: $proposal);
+
+                /** @var ProposalDecision $proposalDecision */
+                if (
+                    ($proposalDecision = $proposal->getDecision())
+                    && ProposalStatementState::DONE === $proposalDecision->getState()
+                ) {
+                    return [
+                        'assessment' => null,
+                        'errorCode' => ProposalStatementErrorCode::DECISION_ALREADY_GIVEN,
+                    ];
+                }
+
+                $proposalAssessment = $proposal->getAssessment() ?? new ProposalAssessment(proposal: $proposal);
+                if (ProposalStatementState::IN_PROGRESS !== $proposalAssessment->getState()) {
+                    return [
+                        'assessment' => null,
+                        'errorCode' => ProposalStatementErrorCode::INVALID_FORM,
+                    ];
+                }
+
+                $proposalAssessment
+                    ->setUpdatedBy(updatedBy: $viewer)
+                    ->setBody(body: $body)
+                    ->setOfficialResponse(officialResponse: $officialResponse)
+                    ->setEstimatedCost(estimatedCost: $estimatedCost)
+                ;
+
+                $this->entityManager->persist($proposalAssessment);
+
+                return ['assessment' => $proposalAssessment, 'errorCode' => null];
+            });
         } catch (\Exception $exception) {
             $this->logger->alert(
                 message: 'An error occurred when editing ProposalAssessment with proposal id :'
@@ -110,33 +118,6 @@ class ChangeProposalAssessmentMutation implements MutationInterface
                 'assessment' => null,
                 'errorCode' => ProposalStatementErrorCode::INTERNAL_ERROR,
             ];
-        }
-
-        $this->notifyIfDecision(oldState: $oldState, proposalAssessment: $proposalAssessment);
-
-        return [
-            'assessment' => $proposalAssessment,
-            'errorCode' => null,
-        ];
-    }
-
-    private function notifyIfDecision(
-        string $oldState,
-        ProposalAssessment $proposalAssessment
-    ): void {
-        $message = [
-            'type' => 'assessment',
-            'proposalId' => $proposalAssessment->getProposal()->getId(),
-            'date' => $proposalAssessment->getUpdatedAt()->format(format: 'Y-m-d H:i:s'),
-        ];
-        if (
-            $proposalAssessment->getState() !== $oldState
-            && \in_array(needle: $proposalAssessment->getState(), haystack: ProposalStatementState::getDecisionalTypes())
-        ) {
-            $this->publisher->publish(
-                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
-                message: new Message(body: json_encode(value: $message))
-            );
         }
     }
 }

@@ -27,7 +27,11 @@ class EvaluateProposalAssessmentMutationSpec extends ObjectBehavior
         EntityManagerInterface $entityManager,
         LoggerInterface $logger,
         Publisher $publisher
-    ) {
+    ): void {
+        $entityManager->persist(\Prophecy\Argument::any())->willReturn(null);
+        $entityManager->transactional(func: \Prophecy\Argument::type(type: 'callable'))
+            ->will(static fn (array $args) => $args[0]())
+        ;
         $this->beConstructedWith(
             $proposalRepository,
             $authorizationChecker,
@@ -89,9 +93,10 @@ class EvaluateProposalAssessmentMutationSpec extends ObjectBehavior
         $this->__invoke($argument, $viewer);
     }
 
-    private function fixtures($proposalRepository, $authorizationChecker, $proposal): void
+    private function fixtures(object $proposalRepository, object $authorizationChecker, object $proposal): void
     {
         $proposalRepository->find(\Prophecy\Argument::any())->willReturn($proposal);
+        $proposalRepository->lockForAssessmentUpdate($proposal)->shouldBeCalledOnce();
         $authorizationChecker
             ->isGranted(ProposalAnalysisRelatedVoter::EVALUATE, $proposal)
             ->willReturn(true)

@@ -47,28 +47,82 @@ const BASE_ASSESSMENT = {
   estimatedCost: 1500,
 }
 
+const readAssessment = async id => {
+  const { node } = await graphql(
+    /* GraphQL */ `
+      query ReadAssessment($id: ID!) {
+        node(id: $id) {
+          ... on Proposal {
+            assessment {
+              id
+              state
+              body
+              estimatedCost
+              officialResponse
+              supervisor {
+                id
+                firstname
+                lastname
+              }
+            }
+          }
+        }
+      }
+    `,
+    { id },
+    'internal_supervisor',
+  )
+  return node.assessment
+}
+
+/**
+ * @jest-status compliant
+ * @jest-reason Checks the mutation result and re-reads the supervisor's assessment after each write attempt.
+ */
+describe('supervisor assessment drafts', () => {
+  it('creates a draft when the assigned proposal has no assessment', async () => {
+    const proposalId = toGlobalId('Proposal', 'assignedProposals122')
+    expect(await readAssessment(proposalId)).toBeNull()
+
+    const { changeProposalAssessment } = await graphql(
+      ChangeProposalAssessmentMutation,
+      { input: { proposalId } },
+      'internal_supervisor',
+    )
+
+    expect(changeProposalAssessment.errorCode).toBeNull()
+    expect(changeProposalAssessment.assessment).toMatchObject({
+      id: expect.any(String),
+      state: 'IN_PROGRESS',
+      body: null,
+      estimatedCost: null,
+      officialResponse: null,
+      supervisor: { id: toGlobalId('User', 'userSupervisor'), firstname: 'supervisor', lastname: 'supervisor' },
+    })
+    expect(await readAssessment(proposalId)).toEqual(changeProposalAssessment.assessment)
+  })
+
+  it('preserves a completed assessment when a draft arrives late', async () => {
+    const proposalId = toGlobalId('Proposal', 'proposal110')
+    const before = await readAssessment(proposalId)
+    expect(before.state).toBe('UNFAVOURABLE')
+
+    const { changeProposalAssessment } = await graphql(
+      ChangeProposalAssessmentMutation,
+      { input: { proposalId, ...BASE_ASSESSMENT } },
+      'internal_supervisor',
+    )
+
+    expect(changeProposalAssessment).toEqual({ assessment: null, errorCode: 'INVALID_FORM' })
+    expect(await readAssessment(proposalId)).toEqual(before)
+  })
+})
+
 /**
  * @jest-status non-compliant
  * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
  */
 describe('mutations.changeProposalAssessment', () => {
-  it('should create a new proposal assessment on the proposal.', async () => {
-    const createAssessment = await graphql(
-      ChangeProposalAssessmentMutation,
-      {
-        input: { proposalId: 'UHJvcG9zYWw6cHJvcG9zYWwxMTA=' },
-      },
-      'internal_supervisor',
-    )
-    expect(createAssessment).toMatchSnapshot({
-      changeProposalAssessment: {
-        assessment: {
-          id: expect.any(String),
-        },
-      },
-    })
-  })
-
   it('should modify the specified proposal assessment.', async () => {
     const changeAssessment = await graphql(
       ChangeProposalAssessmentMutation,

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { createFragmentContainer, graphql } from 'react-relay'
 import { FormattedMessage } from 'react-intl'
 import styled from 'styled-components'
@@ -79,7 +79,7 @@ const DataStatus = styled.div<{
   hide: boolean
 }>`
   display: ${({ hide }) => hide && 'none'};
-  height: 30px;
+  min-height: 30px;
   background: ${colors.grayF4};
   text-align: center;
   font-size: 14px;
@@ -101,6 +101,7 @@ export type SubmittingState =
   | 'DRAFT_SAVED'
   | 'DRAFT_SAVING'
   | 'ERROR'
+  | 'ERROR_SERVER'
   | 'ERROR_DECISION_REQUIRED'
   | 'ERROR_REFUSED_REASON_REQUIRED'
 const stateToKey: Record<SubmittingState, string> = {
@@ -109,15 +110,29 @@ const stateToKey: Record<SubmittingState, string> = {
   DRAFT_SAVED: 'label.draft.saved',
   DRAFT_SAVING: 'label.draft.being.saved',
   ERROR: 'global.invalid.form',
+  ERROR_SERVER: 'global.failure',
   ERROR_DECISION_REQUIRED: 'decision.is_approved.required',
   ERROR_REFUSED_REASON_REQUIRED: 'decision.refused_reason.required',
 }
 export const ProposalFormSwitcher = ({ onClose, proposal, onBackClick, user, disabled, panelState, viewer }: Props) => {
   const [submittingState, setSubmittingState] = useState<SubmittingState | null | undefined>(null)
 
+  // The switcher stays mounted when the user leaves an editor and opens another one.
+  const session = useRef(0)
+  const editorSession = session.current
+  const leaveEditor = (navigate: () => void) => {
+    session.current += 1
+    setSubmittingState(null)
+    navigate()
+  }
+
   const finishedSubmitting = (newSubmitting: SubmittingState, goBack: boolean) => {
+    if (editorSession !== session.current) return
+    if (goBack) {
+      leaveEditor(onBackClick)
+      return
+    }
     setSubmittingState(newSubmitting)
-    if (goBack) onBackClick()
   }
 
   const isView = panelState === 'VIEW_ANALYSIS' || panelState === 'VIEW_DECISION' || panelState === 'VIEW_ASSESSMENT'
@@ -125,9 +140,14 @@ export const ProposalFormSwitcher = ({ onClose, proposal, onBackClick, user, dis
     <FormPanel>
       <Header hide={isView}>
         <Top border={isView}>
-          <Icon onClick={onBackClick} name={ICON_NAME.chevronLeft} size={14} color={colors.primaryColor} />
+          <Icon
+            onClick={() => leaveEditor(onBackClick)}
+            name={ICON_NAME.chevronLeft}
+            size={14}
+            color={colors.primaryColor}
+          />
           <span>{user.displayName}</span>
-          <CloseIcon onClose={onClose} />
+          <CloseIcon onClose={() => leaveEditor(onClose)} />
         </Top>
         <DataStatus hide={isView || !submittingState}>
           {disabled ? (
@@ -142,7 +162,14 @@ export const ProposalFormSwitcher = ({ onClose, proposal, onBackClick, user, dis
             <FormattedMessage id={stateToKey[submittingState || 'SAVED']}>
               {(txt: string) => (
                 <span
-                  className={submittingState === 'SAVING' || submittingState === 'DRAFT_SAVING' ? 'saving' : 'saved'}
+                  role={submittingState?.startsWith('ERROR') ? 'alert' : 'status'}
+                  className={
+                    submittingState?.startsWith('ERROR')
+                      ? 'text-danger'
+                      : submittingState === 'SAVING' || submittingState === 'DRAFT_SAVING'
+                      ? 'saving'
+                      : 'saved'
+                  }
                 >
                   {txt}
                 </span>

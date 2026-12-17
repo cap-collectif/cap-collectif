@@ -70,38 +70,47 @@ class EvaluateProposalAssessmentMutation implements MutationInterface
             ];
         }
 
-        if (!($proposalAssessment = $proposal->getAssessment())) {
-            $proposalAssessment = new ProposalAssessment(proposal: $proposal);
-        }
-        $oldState = $proposalAssessment->getState();
-
-        $proposalAssessment
-            ->setEstimatedCost(estimatedCost: $cost)
-            ->setBody(body: $body)
-            ->setOfficialResponse(officialResponse: $officialResponse)
-            ->setState(state: $decision)
-            ->setUpdatedBy(updatedBy: $viewer)
-        ;
-
-        if (
-            null !== $proposal->getAnalyses()
-            && \in_array(
-                needle: $proposalAssessment->getState(),
-                haystack: ProposalStatementState::getDecisionalTypes(),
-                strict: true
-            )
-        ) {
-            /** @var ProposalAnalysis $analysis */
-            foreach ($proposal->getAnalyses() as $analysis) {
-                if (ProposalStatementState::IN_PROGRESS === $analysis->getState()) {
-                    $analysis->setState(state: ProposalStatementState::TOO_LATE);
-                }
-            }
+        if (($cost ?? 0) < 0) {
+            return [
+                'assessment' => null,
+                'errorCode' => ProposalStatementErrorCode::INVALID_FORM,
+            ];
         }
 
         try {
-            $this->entityManager->persist($proposalAssessment);
-            $this->entityManager->flush();
+            [$oldState, $proposalAssessment] = $this->entityManager->transactional(func: function () use ($proposal, $viewer, $cost, $body, $officialResponse, $decision): array {
+                $this->proposalRepository->lockForAssessmentUpdate(proposal: $proposal);
+                $proposalAssessment = $proposal->getAssessment() ?? new ProposalAssessment(proposal: $proposal);
+                $oldState = $proposalAssessment->getState();
+
+                $proposalAssessment
+                    ->setEstimatedCost(estimatedCost: $cost)
+                    ->setBody(body: $body)
+                    ->setOfficialResponse(officialResponse: $officialResponse)
+                    ->setState(state: $decision)
+                    ->setUpdatedBy(updatedBy: $viewer)
+                ;
+
+                if (
+                    null !== $proposal->getAnalyses()
+                    && \in_array(
+                        needle: $proposalAssessment->getState(),
+                        haystack: ProposalStatementState::getDecisionalTypes(),
+                        strict: true
+                    )
+                ) {
+                    /** @var ProposalAnalysis $analysis */
+                    foreach ($proposal->getAnalyses() as $analysis) {
+                        if (ProposalStatementState::IN_PROGRESS === $analysis->getState()) {
+                            $analysis->setState(state: ProposalStatementState::TOO_LATE);
+                        }
+                    }
+                }
+
+                $this->entityManager->persist($proposalAssessment);
+
+                return [$oldState, $proposalAssessment];
+            });
             $this->notifyIfDecision(oldState: $oldState, proposalAssessment: $proposalAssessment);
         } catch (\Exception $exception) {
             $this->logger->alert(

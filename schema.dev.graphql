@@ -2161,7 +2161,13 @@ type ChangeProposalDecisionPayload {
 input ChangeProposalNotationInput {
   """The proposal id"""
   proposalId: ID!
+
+  """Omit to keep the current estimate or pass null to clear it."""
   estimation: Float
+
+  """
+  Omit to keep the current supporters or pass an empty list to clear them.
+  """
   likers: [ID!]
   clientMutationId: String
 }
@@ -14196,6 +14202,11 @@ type Proposal implements Node & Publishable & UniformResourceLocatable & Trashab
 
   """Whether the viewer can change this proposal status."""
   viewerCanChangeStatus: Boolean!
+
+  """
+  Whether the viewer can edit the estimation and supporters of this proposal.
+  """
+  viewerCanChangeNotation: Boolean!
 
   """
   Whether this proposal requires a moderation decision before publication.

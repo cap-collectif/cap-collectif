@@ -1511,6 +1511,13 @@ exports[`<ProposalAdminPage /> render correctly 1`] = `
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
+                        "name": "viewerCanChangeNotation",
+                        "storageKey": null,
+                      },
+                      Object {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
                         "name": "estimation",
                         "storageKey": null,
                       },
@@ -2489,7 +2496,7 @@ exports[`<ProposalAdminPage /> render correctly 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "613a335edfdb05b5908d48cf0b804832",
+            "cacheID": "c430798d0db7abafc9d9d425c7101341",
             "id": null,
             "metadata": Object {},
             "name": "ProposalAdminPageQuery",
@@ -2517,6 +2524,7 @@ fragment ProposalAdminContentForm_proposal_2uwUKI on Proposal {
   id
   requiresPriorModeration
   viewerCanChangeStatus
+  viewerCanChangeNotation
   moderatedAt
   updatedAt
   estimation

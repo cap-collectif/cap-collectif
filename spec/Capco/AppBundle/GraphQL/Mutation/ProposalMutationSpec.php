@@ -11,6 +11,7 @@ use Capco\AppBundle\Entity\ProposalRevision;
 use Capco\AppBundle\Entity\ProposalSocialNetworks;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Form\ProposalAdminType;
+use Capco\AppBundle\Form\ProposalType;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalLikersDataLoader;
 use Capco\AppBundle\GraphQL\DataLoader\ProposalForm\ProposalFormProposalsDataLoader;
 use Capco\AppBundle\GraphQL\Mutation\ProposalMutation;
@@ -23,6 +24,7 @@ use Capco\AppBundle\Helper\ResponsesFormatter;
 use Capco\AppBundle\Repository\ParticipantRepository;
 use Capco\AppBundle\Repository\ProposalFormRepository;
 use Capco\AppBundle\Repository\ProposalRepository;
+use Capco\AppBundle\Security\ProposalVoter;
 use Capco\AppBundle\Service\ParticipantAuthentication;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
@@ -132,6 +134,7 @@ class ProposalMutationSpec extends ObjectBehavior
         ProposalRepository $proposalRepository,
         CollectStep $step,
         ProposalAccessResolver $proposalAccessResolver,
+        AuthorizationCheckerInterface $authorizationChecker,
         $wasDraft = true,
     ) {
         $this->setContainer($container);
@@ -139,10 +142,14 @@ class ProposalMutationSpec extends ObjectBehavior
         $values = [];
         $values['id'] = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal21');
         $values['draft'] = false;
+        // Legacy form defaults must be filtered before binding an author's edit.
+        $values['estimation'] = null;
+        $values['likers'] = [];
         $values['title'] = 'new title';
         $values['author'] = 'VXNlcix1c2VyNTAx';
         $user = $author;
         $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
+        $authorizationChecker->isGranted(attribute: ProposalVoter::CHANGE_PROPOSAL_NOTATION, subject: $proposal)->willReturn(false);
 
         $proposalAccessResolver->__invoke(proposal: $proposal, args: \Prophecy\Argument::type(type: Argument::class), viewer: $user)->willreturn([
             'canEdit' => true,
@@ -206,10 +213,9 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->setPublishedAt(publishedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldBeCalled();
 
         $formFactory
-            ->create(type: ProposalAdminType::class, data: $proposal, options: [
+            ->create(type: ProposalType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
-                'proposalHasParticipant' => false,
             ])
             ->willReturn($form)
         ;
@@ -271,6 +277,7 @@ class ProposalMutationSpec extends ObjectBehavior
         ProposalRepository $proposalRepository,
         CollectStep $step,
         ProposalAccessResolver $proposalAccessResolver,
+        AuthorizationCheckerInterface $authorizationChecker,
         $wasDraft = false,
     ) {
         $this->setContainer($container);
@@ -282,6 +289,7 @@ class ProposalMutationSpec extends ObjectBehavior
         $values['author'] = 'VXNlcix1c2VyNTAx';
 
         $user = $author;
+        $authorizationChecker->isGranted(attribute: ProposalVoter::CHANGE_PROPOSAL_NOTATION, subject: $proposal)->willReturn(false);
         $proposalAccessResolver->__invoke(proposal: $proposal, args: \Prophecy\Argument::type(type: Argument::class), viewer: $user)->willreturn([
             'canEdit' => true,
         ]);
@@ -386,10 +394,9 @@ class ProposalMutationSpec extends ObjectBehavior
         $container->get(id: 'swarrot.publisher')->willReturn($publisher);
 
         $formFactory
-            ->create(type: ProposalAdminType::class, data: $proposal, options: [
+            ->create(type: ProposalType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
-                'proposalHasParticipant' => false,
             ])
             ->willReturn($form)
         ;
@@ -447,6 +454,7 @@ class ProposalMutationSpec extends ObjectBehavior
         CollectStep $step,
         ProposalAccessResolver $proposalAccessResolver,
         ProposalRepository $proposalRepository,
+        AuthorizationCheckerInterface $authorizationChecker,
     ) {
         $this->setContainer($container);
 
@@ -455,6 +463,7 @@ class ProposalMutationSpec extends ObjectBehavior
         $values['draft'] = false;
         $values['title'] = 'new title';
         $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
+        $authorizationChecker->isGranted(attribute: ProposalVoter::CHANGE_PROPOSAL_NOTATION, subject: $proposal)->willReturn(true);
         $proposalAuthor->getId()->willReturn('userSpyl');
         $proposalAuthor->getUsername()->willReturn('aUser');
         $proposalAuthor->isEmailConfirmed()->willReturn(true);
@@ -517,7 +526,6 @@ class ProposalMutationSpec extends ObjectBehavior
             ->create(type: ProposalAdminType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
-                'proposalHasParticipant' => false,
             ])
             ->willReturn($form)
         ;
@@ -581,6 +589,7 @@ class ProposalMutationSpec extends ObjectBehavior
         ProposalRepository $proposalRepository,
         CollectStep $step,
         ProposalAccessResolver $proposalAccessResolver,
+        AuthorizationCheckerInterface $authorizationChecker,
     ) {
         $this->setContainer($container);
 
@@ -588,8 +597,10 @@ class ProposalMutationSpec extends ObjectBehavior
         $values['id'] = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal10');
         $values['draft'] = false;
         $values['title'] = 'new title';
+        $values['estimation'] = 125.5;
         $container->get(id: Manager::class)->willReturn($toggleManager);
         $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
+        $authorizationChecker->isGranted(attribute: ProposalVoter::CHANGE_PROPOSAL_NOTATION, subject: $proposal)->willReturn(true);
         $proposalAuthor->getId()->willReturn('userSpyl');
         $proposalAuthor->getUsername()->willReturn('aUser');
         $proposalAuthor->isEmailConfirmed()->willReturn(true);
@@ -649,7 +660,6 @@ class ProposalMutationSpec extends ObjectBehavior
             ->create(type: ProposalAdminType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
-                'proposalHasParticipant' => false,
             ])
             ->willReturn($form)
         ;
@@ -664,6 +674,7 @@ class ProposalMutationSpec extends ObjectBehavior
             ->submit(
                 submittedData: [
                     'title' => 'new title',
+                    'estimation' => 125.5,
                 ],
                 clearMissing: false
             )
