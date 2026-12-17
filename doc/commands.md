@@ -144,7 +144,7 @@ valeurs fictives en conservant les liens entre les contributions et les champs
 vides. Les titres, descriptions et réponses officielles restent des textes
 issus de l'export.
 
-Configurer sur l'étape cible les statuts « Receuil de signatures en cours »
+Configurer sur l'étape cible les statuts « Recueil de signatures en cours »
 et « Rejetée (seuil non atteint) » avant l'import. Le SQL les rattache aux
 pétitions publiées et archivées respectivement. La durée de signature et le
 formulaire de dépôt suivent les réglages existants de l'étape.

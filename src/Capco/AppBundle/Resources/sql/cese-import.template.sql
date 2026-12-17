@@ -17,7 +17,7 @@ INSERT INTO cese_import_checks VALUES
     ('CESE petitions already exist in another collect step'),
     ('CESE petitions already exist in another import mode'),
     ('A CESE synthetic email or account ID is already in use'),
-    ('Expected one CESE status: Receuil de signatures en cours'),
+    ('Expected one CESE status: Recueil de signatures en cours'),
     ('Expected one CESE status: Rejetée (seuil non atteint)'),
     ('A CESE author account could not be resolved'),
     ('A CESE signature could not be linked to a vote');
@@ -54,12 +54,12 @@ WHERE @cese_form_id IS NULL;
 
 -- The destination step must already have the two displayed CESE statuses.
 SELECT IF(COUNT(*) = 1, MIN(id), NULL) INTO @cese_open_status_id
-FROM status WHERE step_id = @cese_step_id AND BINARY name = 'Receuil de signatures en cours';
+FROM status WHERE step_id = @cese_step_id AND BINARY name = 'Recueil de signatures en cours';
 SELECT IF(COUNT(*) = 1, MIN(id), NULL) INTO @cese_rejected_status_id
 FROM status WHERE step_id = @cese_step_id AND BINARY name = 'Rejetée (seuil non atteint)';
 
 INSERT INTO cese_import_checks
-SELECT 'Expected one CESE status: Receuil de signatures en cours' FROM DUAL WHERE @cese_open_status_id IS NULL;
+SELECT 'Expected one CESE status: Recueil de signatures en cours' FROM DUAL WHERE @cese_open_status_id IS NULL;
 INSERT INTO cese_import_checks
 SELECT 'Expected one CESE status: Rejetée (seuil non atteint)' FROM DUAL WHERE @cese_rejected_status_id IS NULL;
 
