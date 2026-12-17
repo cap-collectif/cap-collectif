@@ -159,7 +159,6 @@ parameters:
     env(SYMFONY_RABBITMQ_NODENAME): 'rabbit'
     env(SYMFONY_ASSETS_HOST): null
     env(SYMFONY_REMEMBER_SECRET): 'secretRemember'
-    env(SYMFONY_INSTANCE_REMEMBER_SECRET): 'secretRemember'
     env(SYMFONY_SECRET): 'secretRemember'
     env(SYMFONY_MAGICLINKS_DURATION_IN_MINUTES): '5'
     # Turnstile testing tokens that forces an interactive challenge (same as Google Recaptcha)

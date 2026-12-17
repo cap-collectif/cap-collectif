@@ -107,7 +107,8 @@ function swarrotConsume(string $name): void
 
 function setupDefaultEnvVars(): void
 {
-    $variables = <<<'ENV'
+    $instanceSecret = bin2hex(string: random_bytes(length: 32));
+    $variables = <<<ENV
         APP_ENV=dev
         SYMFONY_ENV=dev
         APP_DEBUG=1
@@ -122,7 +123,7 @@ function setupDefaultEnvVars(): void
         # scopes: "Geocoding API"
         SYMFONY_GOOGLE_MAP_SERVER_KEY=INSERT_A_REAL_SECRET
         SYMFONY_REMEMBER_SECRET=INSERT_A_REAL_SECRET
-        SYMFONY_INSTANCE_REMEMBER_SECRET=INSERT_A_REAL_SECRET
+        SYMFONY_INSTANCE_REMEMBER_SECRET={$instanceSecret}
 
         # If you want to enable captcha, set the variables:
         SYMFONY_RECAPTCHA_PRIVATE_KEY=INSERT_A_REAL_SECRET

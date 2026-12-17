@@ -134,8 +134,9 @@ corepack yarn install --immutable
 ### 4. Dépendances PHP
 
 Si `.env.local` n’existe pas encore, générer les valeurs locales par défaut
-avec `castor app:setup-default-env-vars` ; cette commande écrase le fichier
-s’il existe déjà.
+avec `castor app:setup-default-env-vars`. Cette commande écrase le fichier
+s’il existe déjà et génère un nouveau secret local pour
+`SYMFONY_INSTANCE_REMEMBER_SECRET`. Symfony exige cette variable.
 
 La commande est exécutée dans le container applicatif :
 
