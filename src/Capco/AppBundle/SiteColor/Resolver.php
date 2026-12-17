@@ -4,8 +4,9 @@ namespace Capco\AppBundle\SiteColor;
 
 use Capco\AppBundle\Repository\SiteColorRepository;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class Resolver
+class Resolver implements ResetInterface
 {
     protected $repository;
     protected $logger;
@@ -27,5 +28,10 @@ class Resolver
         }
 
         return $this->colors[$key]['value'];
+    }
+
+    public function reset(): void
+    {
+        $this->colors = null;
     }
 }

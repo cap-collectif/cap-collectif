@@ -5,6 +5,7 @@
 {% set linkText = capco_site_color_value('color.link.default')|default('#16a085') %}
 
 {% block core_mail %}
+    {% import '@CapcoMail/components/ui.html.twig' as ui %}
     <div style="color:#2B2B2B; text-align:left; line-height:1.5;">
         <div style="display:none; max-height:0; max-width:0; overflow:hidden; opacity:0; mso-hide:all;">
             {{ 'front.proposal-vote.confirmation-preview'|trans({projectTitle: projectTitle, stepTitle: stepTitle}, 'CapcoAppBundle', user_locale) }}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
@@ -20,15 +21,22 @@
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #DFE4E9; border-radius:4px;">
             <tr>
                 <td width="120" style="padding:16px;">
-                    {% if proposalMedia %}
-                        <img width="120" height="80" style="display:block; border-radius:4px; object-fit:cover;" src="{{ media_public_url(proposalMedia, 'default_blockHeader') }}" alt="">
+                    {% set proposalImageUrl = vote_confirmation_image_url(proposalMedia) %}
+                    {% if proposalImageUrl %}
+                        <img width="120" height="80" style="display:block; border-radius:4px; object-fit:cover;" src="{{ proposalImageUrl }}" alt="">
                     {% else %}
-                        {% set primaryColor = capco_site_color_value('color.btn.primary.bg')|default('#006CE0') %}
+                        {% set coverColor = proposalCategory.color ?? (capco_site_color_value('color.btn.primary.bg')|default('#006CE0')) %}
+                        {% set categoryIcon = proposalCategory.icon ?? null %}
+                        {# The transparent PNG uses the wave paths from CategoryBackground.tsx. #}
+                        {% set wavesUrl = absolute_url(asset('image/email/proposal-placeholder-waves.png')) %}
                         <table role="presentation" cellspacing="0" cellpadding="0">
                             <tr>
-                                <td bgcolor="{{ primaryColor }}" style="background-color:{{ primaryColor }}; border-radius:4px;">
-                                    {# The transparent PNG uses the wave paths from CategoryBackground.tsx. #}
-                                    <img width="120" height="80" style="display:block;" src="{{ absolute_url(asset('image/email/proposal-placeholder-waves.png')) }}" alt="">
+                                <td width="120" height="80" align="center" valign="middle" bgcolor="{{ coverColor }}"{% if categoryIcon %} background="{{ wavesUrl }}"{% endif %} style="background-color:{{ coverColor }}; border-radius:4px;{% if categoryIcon %} background-size:120px 80px;{% endif %}">
+                                    {% if categoryIcon %}
+                                        <img width="40" height="40" style="display:block;" src="{{ ui.icon_url(baseUrl|trim('/', 'right'), 'category/' ~ categoryIcon) }}" alt="">
+                                    {% else %}
+                                        <img width="120" height="80" style="display:block;" src="{{ wavesUrl }}" alt="">
+                                    {% endif %}
                                 </td>
                             </tr>
                         </table>

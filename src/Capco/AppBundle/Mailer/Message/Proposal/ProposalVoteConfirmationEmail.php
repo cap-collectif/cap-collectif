@@ -32,6 +32,7 @@ class ProposalVoteConfirmationEmail extends AbstractExternalMessage
     {
         $step = $vote->getStep();
         $proposal = $vote->getProposal();
+        $category = $proposal->getCategory();
 
         return [
             'siteName' => $params['siteName'],
@@ -42,7 +43,8 @@ class ProposalVoteConfirmationEmail extends AbstractExternalMessage
             'voteType' => strtolower(string: $step->getActionButtonLabel()),
             'objectType' => $proposal->getType() ?? 'proposal',
             'proposalTitle' => $proposal->getTitle(),
-            'proposalMedia' => $proposal->getMedia(),
+            'proposalMedia' => $proposal->getMedia() ?? $category?->getCategoryImage()?->getImage(),
+            'proposalCategory' => $category,
             'proposalUrl' => $params['proposalUrl'],
             'cancellationUrl' => $params['cancellationUrl'],
             'withAccount' => null !== $vote->getUser(),
@@ -55,7 +57,7 @@ class ProposalVoteConfirmationEmail extends AbstractExternalMessage
             return null;
         }
 
-        $formatter = new \IntlDateFormatter(
+        $formatter = new \IntlDateFormatter( // @phpstan-ignore capcoStyle.namedArguments (The PHPStan stubs and Intl expose different parameter names.)
             $locale,
             \IntlDateFormatter::LONG,
             \IntlDateFormatter::NONE,

@@ -70,6 +70,13 @@ liip_imagine:
             filters:
                 thumbnail: { size: [240, 160], mode: outbound }
 
+        email_vote_confirmation_card:
+            data_loader: vote_confirmation_image
+            format: png
+            filters:
+                upscale: { min: [240, 160] }
+                thumbnail: { size: [240, 160], mode: outbound }
+
         default_proposal:
             quality: 70
             filters:
@@ -247,3 +254,10 @@ liip_imagine:
                 upscale: { min: [800, 500] }
                 thumbnail: { size: [800, 500], mode: outbound }
                 crop: { start: [0, 0], size: [800, 500] }
+
+services:
+    Capco\AppBundle\Provider\VoteConfirmationImageLoader:
+        arguments:
+            $sourceLoader: '@liip_imagine.binary.loader.default'
+        tags:
+            - { name: liip_imagine.binary.loader, loader: vote_confirmation_image }

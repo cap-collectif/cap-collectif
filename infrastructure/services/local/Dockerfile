@@ -12,6 +12,7 @@ RUN apt-get update && \
         ffmpeg \
         curl \
         imagemagick \
+        librsvg2-bin \
         libmagickwand-dev \
         librabbitmq-dev \
         unzip \

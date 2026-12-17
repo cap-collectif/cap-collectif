@@ -20,6 +20,7 @@ RUN set -x \
         ffmpeg \
         git \
         imagemagick \
+        librsvg2-bin \
         libmagickwand-dev \
         librabbitmq-dev \
         unzip \

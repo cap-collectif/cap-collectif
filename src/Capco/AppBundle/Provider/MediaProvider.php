@@ -47,6 +47,11 @@ class MediaProvider
         return $this->filesystem->get(key: $this->getImagePath(media: $media), create: true);
     }
 
+    public function hasOriginal(Media $media): bool
+    {
+        return $this->filesystem->has(key: $this->getImagePath(media: $media));
+    }
+
     public function writeBinaryContentInFile(Media $media): void
     {
         if (null === $media->getBinaryContent()) {
