@@ -174,6 +174,7 @@ const AnalysisProposal = ({
                   size={CapUIIconSize.Sm}
                   color={proposal.publicationStatus === 'PUBLISHED' ? 'green.500' : 'gray.600'}
                   mr={1}
+                  display="inline"
                   aria-hidden
                 />
               )}
