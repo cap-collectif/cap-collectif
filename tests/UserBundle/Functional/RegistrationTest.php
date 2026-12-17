@@ -166,7 +166,8 @@ final class RegistrationTest extends AccountWebTestCase
         $this->assertViewer(authenticated: false);
     }
 
-    public function testConfirmationWithoutPasswordRedirectsToPasswordReset(): void
+    /** @dataProvider initialPasswordRequests */
+    public function testConfirmationWithoutPasswordRedirectsToPasswordReset(bool $deliveryFailed, bool $active): void
     {
         $user = $this->account();
         $id = $user->getId();
@@ -174,17 +175,46 @@ final class RegistrationTest extends AccountWebTestCase
         $user->setEnabled(enabled: false);
         $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
         $user->setResetPasswordToken(token: 'reset-confirmed-account');
+        $requestedAt = new \DateTime(datetime: '-1 minute');
+        if ($active) {
+            $user->setPasswordRequestedAt(passwordRequestedAt: $requestedAt);
+        }
         $this->em->flush();
+
+        if ($deliveryFailed) {
+            $this->mailer->expects(self::once())->method('createAndSendMessage')->willThrowException(new \RuntimeException(message: 'Transport unavailable'));
+            $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $user->getEmail()]);
+            $user = $this->reload(id: $id);
+            self::assertNull($user->getResetPasswordToken());
+            self::assertNull($user->getPasswordRequestedAt());
+        }
 
         $this->request(method: 'GET', uri: '/account/email_confirmation/' . $user->getConfirmationToken());
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertStringEndsWith('/resetting/reset/reset-confirmed-account', $this->browser->getResponse()->headers->get(key: 'Location'));
         $user = $this->reload(id: $id);
+        self::assertNotEmpty($user->getResetPasswordToken());
+        self::assertNotNull($user->getPasswordRequestedAt());
+        self::assertStringEndsWith('/resetting/reset/' . $user->getResetPasswordToken(), $this->browser->getResponse()->headers->get(key: 'Location'));
+        if ($active) {
+            self::assertSame('reset-confirmed-account', $user->getResetPasswordToken());
+            self::assertSame($requestedAt->getTimestamp(), $user->getPasswordRequestedAt()->getTimestamp());
+        } else {
+            self::assertNotSame('reset-confirmed-account', $user->getResetPasswordToken());
+        }
         self::assertTrue($user->isEnabled());
         self::assertTrue($user->isEmailConfirmed());
-        self::assertNotNull($user->getPasswordRequestedAt());
         self::assertNull($user->getPassword());
+    }
+
+    /** @return iterable<string, array{bool, bool}> */
+    public static function initialPasswordRequests(): iterable
+    {
+        yield 'CSV account with an undated token' => [false, false];
+
+        yield 'cancelled after delivery failure' => [true, false];
+
+        yield 'active request keeps its original expiry' => [false, true];
     }
 
     public function testCharacterizationGapOldConfirmationTokenRemainsValid(): void

@@ -4,8 +4,22 @@ declare(strict_types=1);
 
 namespace Capco\Tests\UserBundle\Functional;
 
+use Capco\AppBundle\CapcoAppBundleMessagesTypes;
+use Capco\AppBundle\Elasticsearch\Indexer;
+use Capco\AppBundle\Entity\Proposal;
+use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\PasswordResetService;
+use PHPUnit\Framework\MockObject\Stub;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\Messenger\Event\WorkerRunningEvent;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Transport\InMemoryTransport;
+use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
+use Symfony\Component\Messenger\Worker;
 
 /**
  * @internal
@@ -21,8 +35,11 @@ use Symfony\Component\BrowserKit\Cookie;
 final class PasswordTest extends AccountWebTestCase
 {
     private const CHANGE = 'mutation($input: UpdateProfilePasswordInput!) { updateProfilePassword(input: $input) { user { id } error } }';
-    private const RESET = 'mutation($input: ResetPasswordInput!) { resetPassword(input: $input) { user { id } error } }';
+    private const RESET = 'mutation($input: ResetPasswordInput!) { resetPassword(input: $input) { user { id } error errorCode } }';
     private const NEW_PASSWORD = 'Changed456!';
+
+    /** @var Indexer&Stub */
+    private Indexer $indexer;
 
     public function testPasswordChangeUsesRealValidationAndHashing(): void
     {
@@ -113,7 +130,7 @@ final class PasswordTest extends AccountWebTestCase
         yield 'uppercase request, lowercase stored email' => [false];
     }
 
-    public function testCharacterizationGapExpiredResetRequestReusesToken(): void
+    public function testAcceptedResetRequestReplacesExpiredToken(): void
     {
         $user = $this->resetAccount();
         $id = $user->getId();
@@ -126,7 +143,8 @@ final class PasswordTest extends AccountWebTestCase
         $afterRequest = new \DateTimeImmutable();
         self::assertTrue($this->browser->getResponse()->isRedirection());
         $user = $this->reload(id: $id);
-        self::assertSame($token, $user->getResetPasswordToken());
+        self::assertNotNull($user->getResetPasswordToken());
+        self::assertNotSame($token, $user->getResetPasswordToken());
         self::assertNotNull($user->getPasswordRequestedAt());
         self::assertGreaterThanOrEqual($beforeRequest->getTimestamp(), $user->getPasswordRequestedAt()->getTimestamp());
         self::assertLessThanOrEqual($afterRequest->getTimestamp(), $user->getPasswordRequestedAt()->getTimestamp());
@@ -149,6 +167,196 @@ final class PasswordTest extends AccountWebTestCase
         $this->login(email: $email, password: self::NEW_PASSWORD);
     }
 
+    /** @dataProvider resetChannels */
+    public function testCompletedResetReportsUnavailableLogin(bool $graphql): void
+    {
+        $user = $this->resetAccount();
+        $user->setEnabled(enabled: false);
+        $this->em->flush();
+
+        if ($graphql) {
+            $result = $this->reset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD);
+            self::assertSame('PASSWORD_CHANGED_LOGIN_UNAVAILABLE', $result['errorCode']);
+            self::assertNull($result['user']);
+        } else {
+            $this->submitHttpReset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD);
+            self::assertTrue($this->browser->getResponse()->isRedirection());
+            $flashes = $this->browser->getRequest()->getSession()->getFlashBag();
+            self::assertNotEmpty($flashes->peek(type: 'user_success'));
+            self::assertNotEmpty($flashes->peek(type: 'danger'));
+        }
+
+        $updated = $this->reload(id: $user->getId());
+        self::assertFalse($updated->isEnabled());
+        self::assertTrue(password_verify(password: self::NEW_PASSWORD, hash: (string) $updated->getPassword()));
+        self::assertNull($updated->getResetPasswordToken());
+        $this->assertViewer(authenticated: false);
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function resetChannels(): iterable
+    {
+        yield 'GraphQL' => [true];
+
+        yield 'Web' => [false];
+    }
+
+    public function testResetPublishesEligibleContributionsImmediatelyOnConfirmation(): void
+    {
+        $transport = new InMemoryTransport();
+        self::getContainer()->set(id: 'test.messenger.transport.async', service: $transport);
+        $user = $this->resetAccount();
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
+        $form = (new ProposalForm())->setTitle(title: 'Contributions')->setOwner(owner: $user);
+        $proposal = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'Ready');
+        $this->em->persist($form);
+        $this->em->persist($proposal);
+        $this->em->flush();
+        $this->em->clear();
+
+        $result = $this->reset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD);
+
+        self::assertNull($result['errorCode']);
+        self::assertTrue($this->reload(id: $user->getId())->isEmailConfirmed());
+        self::assertNotNull($this->em->find(className: Proposal::class, id: $proposal->getId())->getPublishedAt());
+        self::assertCount(0, $transport->getSent());
+    }
+
+    public function testResetConfirmsPendingModerationAfterCollectStepClosesWithoutPublishing(): void
+    {
+        $user = $this->resetAccount();
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
+        $form = (new ProposalForm())->setTitle(title: 'Contributions')->setOwner(owner: $user);
+        $step = $this->openCollectStep(form: $form);
+
+        // The moderation policy is stored on each proposal at submission.
+        $ordinary = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'Ordinary');
+        $this->em->persist($ordinary);
+        $step->setIsProposalModerationEnabled(isProposalModerationEnabled: true);
+        $pending = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'Pending');
+        $this->em->persist($pending);
+        $step->setEndAt(endAt: new \DateTime(datetime: '-1 day'));
+        $this->em->flush();
+        $this->em->clear();
+        $this->messages = [];
+
+        $indexed = [];
+        $this->indexer->method('index')->willReturnCallback(static function (string $class, string $id) use (&$indexed): void {
+            $indexed[] = [$class, $id];
+        });
+        $result = $this->reset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD);
+
+        self::assertNull($result['errorCode']);
+        self::assertTrue($this->reload(id: $user->getId())->isEmailConfirmed());
+        $pending = $this->em->find(className: Proposal::class, id: $pending->getId());
+        self::assertFalse($pending->getStep()->isOpen());
+        self::assertTrue($pending->isPendingPriorModerationDecision());
+        self::assertNull($pending->getPublishedAt());
+        self::assertNull($this->em->find(className: Proposal::class, id: $ordinary->getId())->getPublishedAt());
+        self::assertEqualsCanonicalizing([[Proposal::class, $pending->getId()], [Proposal::class, $ordinary->getId()]], $indexed);
+        $events = array_filter(array: $this->messages, callback: static fn (array $message): bool => CapcoAppBundleMessagesTypes::PROPOSAL_CREATE === $message['type']);
+        self::assertSame([['proposalId' => $pending->getId()]], array_column(array: $events, column_key: 'body'));
+    }
+
+    public function testWorkerRecoversPublicationAfterIndexingResumes(): void
+    {
+        $transport = new InMemoryTransport(serializer: new PhpSerializer());
+        self::getContainer()->set(id: 'test.messenger.transport.async', service: $transport);
+        $batches = [];
+        $this->indexer->method('index')->willReturnCallback(function (string $class, string $id): void {
+            $this->indexer->currentDeleteBulk[] = $id;
+        });
+        $this->indexer->method('finishBulk')->willReturnCallback(function () use (&$batches): void {
+            $batches[] = $this->indexer->currentDeleteBulk;
+            if (\count(value: $batches) <= 2) {
+                throw new \RuntimeException(message: 'Index unavailable');
+            }
+            $this->indexer->discardBulk();
+        });
+
+        $user = $this->resetAccount();
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
+        $form = (new ProposalForm())->setTitle(title: 'Contributions')->setOwner(owner: $user);
+        $publishedAt = new \DateTime(datetime: '2020-01-01');
+        $published = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'Published')->setPublishedAt(publishedAt: $publishedAt);
+        $moderatedForm = (new ProposalForm())->setTitle(title: 'Moderated')->setOwner(owner: $user);
+        $this->openCollectStep(form: $moderatedForm)->setIsProposalModerationEnabled(isProposalModerationEnabled: true);
+        $pending = (new Proposal())->setProposalForm(proposalForm: $moderatedForm)->setAuthor(author: $user)->setTitle(title: 'Pending');
+        $new = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'New contribution');
+        $draft = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'Draft')->setDraft(draft: true);
+        $changed = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $user)->setTitle(title: 'Changed before retry');
+        foreach ([$form, $published, $pending, $new, $draft, $changed] as $entity) {
+            $this->em->persist($entity);
+        }
+        $this->em->flush();
+        $this->em->clear();
+        $this->messages = [];
+
+        $result = $this->reset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD);
+        self::assertNull($result['errorCode']);
+        self::assertNull($result['error']);
+        self::assertCount(2, $transport->getSent());
+        self::assertSame([$pending->getId()], $batches[0]);
+        self::assertEqualsCanonicalizing([$published->getId(), $new->getId(), $changed->getId()], $batches[1]);
+        self::assertSame([], $this->indexer->currentDeleteBulk);
+        $this->assertViewer(authenticated: true, accountId: $user->getId());
+        $updated = $this->reload(id: $user->getId());
+        self::assertNull($updated->getResetPasswordToken());
+        self::assertTrue(password_verify(password: self::NEW_PASSWORD, hash: (string) $updated->getPassword()));
+
+        $storedForm = $this->em->find(className: ProposalForm::class, id: $form->getId());
+        $this->em->find(className: ProposalForm::class, id: $moderatedForm->getId())->getStep()->setEndAt(endAt: new \DateTime(datetime: '-1 day'));
+        $later = (new Proposal())->setProposalForm(proposalForm: $storedForm)->setAuthor(author: $updated)->setTitle(title: 'Later')->setDraft(draft: true);
+        $this->em->persist($later);
+        $later->setDraft(draft: false);
+        $this->em->find(className: Proposal::class, id: $changed->getId())->setDraft(draft: true);
+        $this->em->flush();
+        $this->em->clear();
+        $bus = self::getContainer()->get(id: MessageBusInterface::class);
+        self::assertInstanceOf(MessageBusInterface::class, $bus);
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(eventName: WorkerRunningEvent::class, listener: static function (WorkerRunningEvent $event): void {
+            if ($event->isWorkerIdle()) {
+                $event->getWorker()->stop();
+            }
+        });
+        (new Worker(receivers: ['async' => $transport], bus: $bus, eventDispatcher: $dispatcher))->run(options: ['sleep' => 0]);
+
+        self::assertCount(2, $transport->getAcknowledged());
+        self::assertCount(0, $transport->getRejected());
+        self::assertSame([$pending->getId()], $batches[2]);
+        self::assertEqualsCanonicalizing([$published->getId(), $new->getId()], $batches[3]);
+        $this->em->clear();
+        foreach ([$draft, $changed, $later] as $excluded) {
+            self::assertNull($this->em->find(className: Proposal::class, id: $excluded->getId())->getPublishedAt());
+        }
+        self::assertEquals($publishedAt, $this->em->find(className: Proposal::class, id: $published->getId())->getPublishedAt());
+        self::assertNotNull($this->em->find(className: Proposal::class, id: $new->getId())->getPublishedAt());
+        self::assertTrue($this->em->find(className: Proposal::class, id: $pending->getId())->isPendingPriorModerationDecision());
+        $events = array_filter(array: $this->messages, callback: static fn (array $message): bool => CapcoAppBundleMessagesTypes::PROPOSAL_CREATE === $message['type']);
+        self::assertSame([['proposalId' => $pending->getId()]], array_column(array: $events, column_key: 'body'));
+    }
+
+    public function testDeliveryFailureAllowsANewRequest(): void
+    {
+        $user = $this->account();
+        $id = $user->getId();
+        $email = $user->getEmail();
+        $this->mailer->expects(self::exactly(2))->method('createAndSendMessage')->willReturnOnConsecutiveCalls(
+            self::throwException(new \RuntimeException(message: 'Transport unavailable')),
+            true
+        );
+
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $email]);
+        $failed = $this->reload(id: $id);
+        self::assertNull($failed->getResetPasswordToken());
+        self::assertNull($failed->getPasswordRequestedAt());
+
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $email]);
+        self::assertTrue($this->browser->getResponse()->isRedirection());
+        self::assertNotNull($this->reload(id: $id)->getResetPasswordToken());
+    }
+
     /** @dataProvider rejectedResets */
     public function testRejectedResetDoesNotChangeAccount(bool $unknownToken, string $password, string $error): void
     {
@@ -159,7 +367,9 @@ final class PasswordTest extends AccountWebTestCase
         $token = $user->getResetPasswordToken();
         $requestedAt = $user->getPasswordRequestedAt();
         $this->mailer->expects(self::never())->method('createAndSendMessage');
-        self::assertSame($error, $this->reset(token: $unknownToken ? 'unknown-token' : $token, password: $password)['error']);
+        $result = $this->reset(token: $unknownToken ? 'unknown-token' : $token, password: $password);
+        self::assertSame($error, $result['error']);
+        self::assertSame($unknownToken ? 'INVALID_OR_EXPIRED_TOKEN' : 'INVALID_PASSWORD', $result['errorCode']);
         $this->assertViewer(authenticated: false);
         self::assertSame([], $this->messages);
         $user = $this->reload(id: $id);
@@ -171,7 +381,7 @@ final class PasswordTest extends AccountWebTestCase
     /** @return iterable<string, array{bool, string, string}> */
     public static function rejectedResets(): iterable
     {
-        yield 'unknown token' => [true, self::NEW_PASSWORD, 'The user with "confirmation token" does not exist for value "unknown-token"'];
+        yield 'unknown token' => [true, self::NEW_PASSWORD, 'The password reset link is invalid or has expired.'];
 
         yield 'invalid password' => [false, 'weak', 'Form not valid.'];
     }
@@ -183,38 +393,47 @@ final class PasswordTest extends AccountWebTestCase
         $this->assertViewer(authenticated: false);
     }
 
-    public function testCharacterizationGapGraphqlAcceptsExpiredAndReplayedResetToken(): void
+    public function testExpiredRequestRedirectsToTheResetRequestForm(): void
     {
-        $user = $this->resetAccount();
-        $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime(datetime: '2000-01-01 00:00:00 UTC'));
-        $this->em->flush();
-        $id = $user->getId();
-        $email = $user->getEmail();
-        $token = $user->getResetPasswordToken();
-        $this->request(method: 'GET', uri: '/resetting/reset/' . $token);
-        self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertSame('/resetting/request', parse_url(url: (string) $this->browser->getResponse()->headers->get(key: 'Location'), component: \PHP_URL_PATH));
-        self::assertNull($this->reset(token: $token, password: self::NEW_PASSWORD)['error']);
-        self::assertSame($token, $this->reload(id: $id)->getResetPasswordToken());
-        self::assertNull($this->reset(token: $token, password: 'Replayed789!')['error']);
-        $this->logout();
-        $this->login(email: $email, password: 'Replayed789!');
+        $user = (new User())
+            ->setResetPasswordToken(token: 'fixture')
+            ->setPasswordRequestedAt(passwordRequestedAt: new \DateTime(datetime: '2000-01-01 UTC'))
+        ;
+        $users = $this->createStub(UserRepository::class);
+        $users->method('findOneBy')->willReturn($user);
+        self::getContainer()->set(id: UserRepository::class, service: $users);
+
+        $this->request(method: 'GET', uri: '/resetting/reset/fixture');
+
+        self::assertResponseRedirects(expectedLocation: '/resetting/request');
     }
 
-    public function testCharacterizationGapHttpResetHashesPasswordButKeepsTokenReplayable(): void
+    public function testGraphqlResetClearsTheStoredRequest(): void
+    {
+        $user = $this->resetAccount();
+        $confirmedAt = new \DateTime(datetime: '2020-01-01');
+        $user->setConfirmedAccountAt(confirmedAccountAt: $confirmedAt);
+        $this->em->flush();
+        $id = $user->getId();
+        $token = $user->getResetPasswordToken();
+
+        self::assertNull($this->reset(token: $token, password: self::NEW_PASSWORD)['error']);
+
+        $user = $this->reload(id: $id);
+        self::assertEquals($confirmedAt, $user->getConfirmedAccountAt());
+        $this->assertResetConsumed(user: $user);
+    }
+
+    public function testHttpResetClearsTheStoredRequest(): void
     {
         $user = $this->resetAccount();
         $id = $user->getId();
-        $email = $user->getEmail();
         $token = $user->getResetPasswordToken();
+
         $this->submitHttpReset(token: $token, password: self::NEW_PASSWORD);
+
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertTrue(password_verify(password: self::NEW_PASSWORD, hash: (string) $this->reload(id: $id)->getPassword()));
-        self::assertSame($token, $this->reload(id: $id)->getResetPasswordToken());
-        $this->submitHttpReset(token: $token, password: 'Replayed789!');
-        self::assertTrue($this->browser->getResponse()->isRedirection());
-        $this->logout();
-        $this->login(email: $email, password: 'Replayed789!');
+        $this->assertResetConsumed(user: $this->reload(id: $id));
     }
 
     /** @dataProvider passwordUpdates */
@@ -275,6 +494,13 @@ final class PasswordTest extends AccountWebTestCase
         $this->login(email: $email, password: self::PASSWORD, accepted: false);
     }
 
+    protected function createIndexer(): Indexer
+    {
+        $this->indexer = $this->createPartialMock(Indexer::class, ['index', 'finishBulk']);
+
+        return $this->indexer;
+    }
+
     /** @param array<Cookie> $cookies */
     private function selectSession(array $cookies): void
     {
@@ -300,6 +526,31 @@ final class PasswordTest extends AccountWebTestCase
     private function reset(string $token, string $password): array
     {
         return $this->graphql(query: self::RESET, variables: ['input' => ['token' => $token, 'password' => $password]])['resetPassword'];
+    }
+
+    private function openCollectStep(ProposalForm $form): CollectStep
+    {
+        $step = (new CollectStep())
+            ->setTitle(title: 'Collect')
+            ->setLabel(label: 'Collect')
+            ->setProposalForm(proposalForm: $form)
+            ->setStartAt(startAt: new \DateTime(datetime: '-2 days'))
+            ->setEndAt(endAt: new \DateTime(datetime: '+1 day'))
+        ;
+        $this->em->persist($form);
+        $this->em->persist($step);
+
+        return $step;
+    }
+
+    private function assertResetConsumed(User $user): void
+    {
+        self::assertTrue(password_verify(password: self::NEW_PASSWORD, hash: (string) $user->getPassword()));
+        self::assertNull($user->getResetPasswordToken());
+        self::assertNull($user->getPasswordRequestedAt());
+        $reset = self::getContainer()->get(id: PasswordResetService::class);
+        self::assertInstanceOf(PasswordResetService::class, $reset);
+        self::assertFalse($reset->hasActiveResetRequest(user: $user));
     }
 
     private function resetAccount(): User

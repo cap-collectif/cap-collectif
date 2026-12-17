@@ -52,7 +52,7 @@ describe('User account', () => {
     cy.setFeatureFlags({ registration: true, profiles: true })
     cy.visit('/account/email_confirmation/check-my-email-token-with-more-characters-1')
 
-    cy.url().should('include', '/resetting/reset/reset-my-password-token')
+    cy.location('pathname').should('match', /^\/resetting\/reset\/[^/]+$/)
     cy.get('#reset-content-confirm').should('be.visible')
     cy.get('#password-form-new').type('a')
     cy.get('#password-form-confirmation').type('a')

@@ -13,6 +13,7 @@ import ResetPasswordMutation from '~/mutations/ResetPasswordMutation'
 
 export type Props = ReduxFormFormProps & {
   token: string
+  requestUrl: string
 }
 type FormValues = {
   token: string
@@ -45,32 +46,28 @@ export const validate = (values: FormValues) => {
   return errors
 }
 
-const onSubmit = (values: FormValues, dispatch: Dispatch, { intl, token }) => {
-  const input = {
-    token,
-    password: values.new_password,
-  }
-  return ResetPasswordMutation.commit({
-    input,
-  }).then(response => {
-    if (!response.resetPassword || !response.resetPassword.user || response.resetPassword.error) {
-      if (response.resetPassword && response.resetPassword.error) {
-        throw new SubmissionError({
-          _error: response.resetPassword.error,
-        })
-      } else {
-        throw new SubmissionError({
-          _error: intl.formatMessage({
-            id: 'global.error.server.form',
-          }),
-        })
-      }
-    }
-
-    if (response.resetPassword.user) {
-      window.location.href = '/'
-    }
+export const onSubmit = async (values: FormValues, dispatch: Dispatch, { token }: { token: string }) => {
+  const response = await ResetPasswordMutation.commit({
+    input: { token, password: values.new_password },
+  }).catch(() => {
+    throw new SubmissionError({ _error: 'global.error.server.form' })
   })
+
+  const result = response?.resetPassword
+  if (result?.errorCode === 'PASSWORD_CHANGED_LOGIN_UNAVAILABLE') {
+    throw new SubmissionError({ _error: 'impossible-to-login' })
+  }
+  if (result?.errorCode === 'INVALID_OR_EXPIRED_TOKEN') {
+    throw new SubmissionError({ _error: 'invalid-token' })
+  }
+  if (result?.errorCode === 'INVALID_PASSWORD') {
+    throw new SubmissionError({ new_password: 'at-least-8-characters-one-digit-one-uppercase-one-lowercase' })
+  }
+  if (!result?.user || result.errorCode) {
+    throw new SubmissionError({ _error: 'global.error.server.form' })
+  }
+
+  window.location.href = '/'
 }
 
 export const formName = 'recreate_password_form'
@@ -87,13 +84,49 @@ const Container = styled.div`
     flex-direction: column;
   }
 `
-export const ResetPasswordForm = ({ submitting, pristine, dispatch, invalid, handleSubmit }: Props) => {
+export const ResetPasswordForm = ({
+  submitting,
+  pristine,
+  dispatch,
+  invalid,
+  handleSubmit,
+  error,
+  requestUrl,
+}: Props) => {
+  if (error === 'impossible-to-login') {
+    return (
+      <Container>
+        <div className="alert alert-warning" role="alert">
+          <FormattedMessage id="resetting.flash.success" />. <FormattedMessage id="impossible-to-login" />
+        </div>
+      </Container>
+    )
+  }
+
+  if (error === 'invalid-token') {
+    return (
+      <Container>
+        <div className="alert alert-danger" role="alert">
+          <FormattedMessage id="invalid-token" />
+        </div>
+        <a href={requestUrl}>
+          <FormattedMessage id="resetting.request.title" />
+        </a>
+      </Container>
+    )
+  }
+
   return (
     <Container>
       <form className="reset-password-form" onSubmit={handleSubmit}>
         <Panel>
           <Panel.Body>
             <div className="flex-column ml-10 mr-10">
+              {error && (
+                <div className="alert alert-danger" role="alert">
+                  <FormattedMessage id="global.error.server.form" />
+                </div>
+              )}
               <label htmlFor="password-form-new">
                 <FormattedMessage id="change_password.form.password" />
               </label>

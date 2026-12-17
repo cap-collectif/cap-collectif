@@ -62,71 +62,82 @@ class ContributionManager
         });
         $proposalIds = $result['proposalIds'];
 
-        $this->publishPendingModerationContributionsById(proposalIds: $proposalIds);
-        $this->indexer->finishBulk();
+        $this->publishPendingModerationProposalIds(proposalIds: $proposalIds);
 
         return [] !== $proposalIds;
     }
 
     public function publishContributions(ContributorInterface $contributor): bool
     {
-        $republishedCount = 0;
+        $hasContributions = false;
         foreach ($this->getContributions(contributor: $contributor) as $contribution) {
-            if ($contribution instanceof Publishable) {
-                if ($contribution instanceof Proposal && $contribution->requiresPriorModeration()) {
-                    continue;
-                }
-
-                $step = $contribution->getStep();
-                // We only publish comments (no step)
-                // or contributions in an open step
-                if (!$step || $step->isOpen()) {
-                    $contribution->setPublishedAt(publishedAt: new \DateTime());
-                }
-                ++$republishedCount;
-                if ($contribution instanceof IndexableInterface) {
-                    $this->indexer->index(
-                        entityFQN: ClassUtils::getClass(object: $contribution),
-                        identifier: $contribution->getId()
-                    );
-                }
+            if ($contribution instanceof Publishable && $this->publishContribution(contribution: $contribution)) {
+                $hasContributions = true;
             }
         }
 
         try {
             $this->indexer->finishBulk();
         } catch (\RuntimeException) {
-            // In some rare cases indexation could failed
-            // the user will not see his published contributions
-            // Until next indexation
             $this->logger->warning(message: 'Could not index, published contributions of a user.', context: [
                 'userId' => method_exists(object_or_class: $contributor, method: 'getId') ? $contributor->getId() : null,
             ]);
         }
 
-        return $republishedCount > 0;
+        return $hasContributions;
+    }
+
+    public function publishContribution(Publishable $contribution): bool
+    {
+        if ($contribution instanceof Proposal && $contribution->requiresPriorModeration()) {
+            return false;
+        }
+
+        // Closing a step stops new publication dates, but confirmation still affects the index.
+        if (null === $contribution->getPublishedAt() && ($contribution->getStep()?->isOpen() ?? true)) {
+            $contribution->setPublishedAt(publishedAt: new \DateTime());
+        }
+        if ($contribution instanceof IndexableInterface) {
+            $this->indexer->index(
+                entityFQN: ClassUtils::getClass(object: $contribution),
+                identifier: $contribution->getId()
+            );
+        }
+
+        return true;
     }
 
     /** @param list<string> $proposalIds */
     public function publishPendingModerationProposalIds(array $proposalIds): void
     {
-        $this->publishPendingModerationContributionsById(proposalIds: $proposalIds);
-        $this->indexer->finishBulk();
-    }
-
-    /** @param list<string> $proposalIds */
-    private function publishPendingModerationContributionsById(array $proposalIds): void
-    {
         foreach ($proposalIds as $proposalId) {
             $proposal = $this->em->find(className: Proposal::class, id: $proposalId);
             if ($proposal instanceof Proposal && $proposal->isPendingPriorModerationDecision()) {
-                $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
-                $this->publisher->publish(
-                    messageType: CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
-                    message: new Message(body: json_encode(value: ['proposalId' => $proposal->getId()], flags: \JSON_THROW_ON_ERROR))
-                );
+                $this->indexer->index(entityFQN: Proposal::class, identifier: $proposalId);
+                $this->sendModerationEvent(proposalId: $proposalId);
             }
         }
+        $this->indexer->finishBulk();
+    }
+
+    public function publishPendingProposalAfterConfirmation(Proposal $proposal): void
+    {
+        if (!$proposal->isPendingPriorModerationDecision()) {
+            return;
+        }
+
+        // A failed bulk operation must retry this proposal before notifying moderators.
+        $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
+        $this->indexer->finishBulk();
+        $this->sendModerationEvent(proposalId: $proposal->getId());
+    }
+
+    private function sendModerationEvent(string $proposalId): void
+    {
+        $this->publisher->publish(
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
+            message: new Message(body: json_encode(value: ['proposalId' => $proposalId], flags: \JSON_THROW_ON_ERROR))
+        );
     }
 
     /** @return iterable<Publishable> */

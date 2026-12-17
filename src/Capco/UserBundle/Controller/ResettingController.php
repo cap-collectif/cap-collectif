@@ -5,13 +5,11 @@ namespace Capco\UserBundle\Controller;
 use Capco\AppBundle\GraphQL\Resolver\User\UserResettingPasswordUrlResolver;
 use Capco\AppBundle\Mailer\MailerService;
 use Capco\AppBundle\Mailer\Message\User\UserResettingPasswordMessage;
-use Capco\AppBundle\Manager\ContributionManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\RecreatePasswordFormType;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\PasswordResetService;
 use Capco\UserBundle\Security\UserLoginService;
-use Capco\UserBundle\Util\TokenGenerator;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -31,10 +29,9 @@ class ResettingController extends AbstractController
     private const SESSION_EMAIL = 'user_send_resetting_email/email';
 
     public function __construct(
-        private readonly TokenGenerator $tokenGenerator,
+        private readonly PasswordResetService $passwordReset,
         private readonly MailerService $mailerService,
         private readonly UserRepository $userRepository,
-        private readonly EntityManagerInterface $entityManager,
         private readonly FormFactoryInterface $formFactory,
         private readonly SessionInterface $session,
         private readonly RouterInterface $router,
@@ -42,7 +39,6 @@ class ResettingController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly Environment $twig,
         private readonly UserLoginService $loginManager,
-        private readonly ContributionManager $contributionManager,
         private readonly string $firewallName
     ) {}
 
@@ -53,35 +49,22 @@ class ResettingController extends AbstractController
 
     public function resetAction(Request $request, string $token): Response
     {
-        $user = $this->userRepository->findOneBy(criteria: ['resetPasswordToken' => $token]);
+        $user = $this->passwordReset->findUserByToken(token: $token);
         if (null === $user) {
-            throw new NotFoundHttpException(message: sprintf('The user with "confirmation token" does not exist for value "%s"', $token));
+            throw new NotFoundHttpException(message: 'The password reset link is invalid.');
         }
-        if (
-            !$user->isPasswordRequestNonExpired(
-                ttl: $this->container->getParameter('user.resetting.token_ttl')
-            )
-        ) {
-            return new RedirectResponse(url: $this->router->generate(name: 'capco_user_resetting_request'));
+        if (!$this->passwordReset->hasActiveResetRequest(user: $user)) {
+            return $this->restartReset();
         }
 
         $form = $this->formFactory->create(type: RecreatePasswordFormType::class, data: $user);
         $form->handleRequest(request: $request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if (!$user->isEmailConfirmed()) {
-                $this->contributionManager->confirmAndPublish(
-                    contributor: $user,
-                    confirm: static function (User $confirmedUser): void {
-                        $confirmedUser->setEnabled(enabled: true);
-                        $confirmedUser->setConfirmationToken(confirmationToken: null);
-                        $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
-                    }
-                );
-                $this->contributionManager->publishContributions(contributor: $user);
+            if (!$this->passwordReset->resetPassword(user: $user, token: $token, password: $form->get(name: 'plainPassword')->getData())) {
+                return $this->restartReset();
             }
 
-            $this->entityManager->flush();
             $this->addFlash(
                 type: 'user_success',
                 message: $this->translator->trans(id: 'resetting.flash.success', parameters: [], domain: 'CapcoAppBundle')
@@ -119,30 +102,16 @@ class ResettingController extends AbstractController
             return (new Response())->setContent(content: $render);
         }
 
-        /** @var User $user */
         $user = $this->userRepository->findOneByCanonicalEmail(email: $email);
-
-        if (
-            null !== $user
-            && !$user->isPasswordRequestNonExpired(
-                ttl: $this->container->getParameter('user.resetting.token_ttl')
-            )
-        ) {
-            if (null === $user->getResetPasswordToken()) {
-                $token = $this->tokenGenerator->generateToken();
-                $user->setResetPasswordToken(token: $token);
-            }
-
-            $this->session->set(name: static::SESSION_EMAIL, value: $email);
-
-            $this->mailerService->createAndSendMessage(
-                type: UserResettingPasswordMessage::class,
-                element: $user,
-                params: ['confirmationURL' => $this->userResettingPasswordUrlResolver->__invoke(user: $user)],
-                recipient: $user
-            );
-            $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime());
-            $this->entityManager->flush();
+        if (null !== $user) {
+            $this->passwordReset->sendResetLink(user: $user, send: function (User $recipient): void {
+                $this->mailerService->createAndSendMessage(
+                    type: UserResettingPasswordMessage::class,
+                    element: $recipient,
+                    params: ['confirmationURL' => $this->userResettingPasswordUrlResolver->__invoke(user: $recipient)],
+                    recipient: $recipient
+                );
+            });
         }
 
         $this->session->set(name: static::SESSION_EMAIL, value: $email);
@@ -180,8 +149,14 @@ class ResettingController extends AbstractController
                 user: $user
             );
         } catch (AccountStatusException) {
-            // We simply do not authenticate users which do not pass the user
-            // checker (not enabled, locked, etc.).
+            $this->addFlash(type: 'danger', message: $this->translator->trans(id: 'impossible-to-login', domain: 'CapcoAppBundle'));
         }
+    }
+
+    private function restartReset(): RedirectResponse
+    {
+        $this->addFlash(type: 'danger', message: $this->translator->trans(id: 'invalid-token', domain: 'CapcoAppBundle'));
+
+        return new RedirectResponse(url: $this->router->generate(name: 'capco_user_resetting_request'));
     }
 }

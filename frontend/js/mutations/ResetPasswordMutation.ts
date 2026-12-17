@@ -1,10 +1,9 @@
-// @ts-nocheck
 import { graphql } from 'react-relay'
 import environment from '../createRelayEnvironment'
 import commitMutation from './commitMutation'
 import type {
-  ResetPasswordMutationVariables,
-  ResetPasswordMutationResponse as Response,
+  ResetPasswordMutation$variables,
+  ResetPasswordMutation$data as Response,
 } from '~relay/ResetPasswordMutation.graphql'
 
 export type ResetPasswordMutationResponse = Response
@@ -16,12 +15,12 @@ const mutation = graphql`
         username
         ...UserAdminPassword_user
       }
-      error
+      errorCode
     }
   }
 `
 
-const commit = (variables: ResetPasswordMutationVariables): Promise<Response> =>
+const commit = (variables: ResetPasswordMutation$variables): Promise<Response> =>
   commitMutation(environment, {
     mutation,
     variables,

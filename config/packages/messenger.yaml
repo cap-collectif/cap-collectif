@@ -39,3 +39,4 @@ framework:
             Capco\AppBundle\Message\ExportReadyEmailMessage: async
             Capco\AppBundle\Message\ProposalModerationDecisionEmailMessage: async
             Capco\AppBundle\Message\ProposalVoteConfirmationMessage: async
+            Capco\AppBundle\Message\PublishAccountContributions: async

@@ -20,6 +20,7 @@ use Capco\AppBundle\Service\ParticipationWorkflow\VocalContributionReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VotesReconcilier;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\PasswordResetService;
 use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ class ConfirmationController extends Controller
 
     public function __construct(
         private readonly UserLoginService $loginManager,
+        private readonly PasswordResetService $passwordReset,
         private readonly RouterInterface $router,
         private readonly StepUrlResolver $stepUrlResolver,
         private readonly SessionInterface $session,
@@ -103,18 +105,18 @@ class ConfirmationController extends Controller
         $hasPublishedContributions = $this->confirmUser(user: $user);
         $this->reconcileParticipantContributions(request: $request, user: $user);
 
-        // If user has been created via API he has no password yet.
-        // That's why we create a reset password request to let him chose a password
+        $this->em->flush();
         if (null === $user->getPassword()) {
-            $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime());
-            $this->em->flush();
+            $resetToken = $user->getResetPasswordToken();
+            if (null === $resetToken) {
+                return $this->redirectToRoute(route: 'capco_user_resetting_request');
+            }
 
             return $this->redirectToRoute(route: 'capco_user_resetting_reset', parameters: [
-                'token' => $user->getResetPasswordToken(),
+                'token' => $resetToken,
             ]);
         }
 
-        $this->em->flush();
         if ($user->isConsentInternalCommunication()) {
             $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: ['email' => $user->getEmail()]);
         }
@@ -428,10 +430,13 @@ class ConfirmationController extends Controller
     {
         $hasPublishedPendingContributions = $this->contributionManager->confirmAndPublish(
             contributor: $user,
-            confirm: $confirm ?? static function (User $confirmedUser): void {
+            confirm: $confirm ?? function (User $confirmedUser): void {
                 $confirmedUser->setConfirmationToken(confirmationToken: null);
                 $confirmedUser->setEnabled(enabled: true);
                 $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
+                if (null === $confirmedUser->getPassword()) {
+                    $this->passwordReset->prepareInitialPasswordRequest(user: $confirmedUser);
+                }
             }
         );
         $hasPulishedContributions = $this->contributionManager->publishContributions(contributor: $user);

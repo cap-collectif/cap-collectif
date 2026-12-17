@@ -1,5 +1,5 @@
 <section class="section--custom">
     <div class="container">
-        {{ react_render_component('ResetPasswordApp', { 'props': {'token': token} }) }}
+        {{ react_render_component('ResetPasswordApp', { 'props': {'token': token, 'requestUrl': path('capco_user_resetting_request')} }) }}
     </div>
 </section>

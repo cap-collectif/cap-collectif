@@ -155,6 +155,14 @@ services:
         resource: '%kernel.project_dir%/src/Capco/UserBundle/Security/*'
         exclude: '%kernel.project_dir%/src/Capco/UserBundle/Security/Exception/*'
 
+    Capco\UserBundle\Security\PasswordResetService:
+        arguments:
+            $workflow: '@state_machine.password_reset'
+
+    Capco\UserBundle\Security\PasswordResetMarkingStore:
+        arguments:
+            $tokenTtl: '%user.resetting.token_ttl%'
+
     Capco\UserBundle\Security\Core\User\OauthUserProvider:
         autowire: true
         arguments:

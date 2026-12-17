@@ -18603,6 +18603,18 @@ type ResendEmailConfirmationPayload {
   clientMutationId: String
 }
 
+"""Possible errors when resetting a password."""
+enum ResetPasswordErrorCode {
+  """The reset link is invalid or has expired."""
+  INVALID_OR_EXPIRED_TOKEN
+
+  """The new password does not meet the password requirements."""
+  INVALID_PASSWORD
+
+  """The password was changed but automatic login is unavailable."""
+  PASSWORD_CHANGED_LOGIN_UNAVAILABLE
+}
+
 input ResetPasswordInput {
   """The token needed to identify the user"""
   token: String!
@@ -18618,6 +18630,9 @@ type ResetPasswordPayload {
 
   """In case of error a message is given here"""
   error: String
+
+  """A stable code identifying the reset error."""
+  errorCode: ResetPasswordErrorCode
   clientMutationId: String
 }
 

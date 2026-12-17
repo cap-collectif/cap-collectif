@@ -210,6 +210,11 @@ class Indexer
         if (!$isCli) {
             $this->getIndex()->refresh();
         }
+        $this->discardBulk();
+    }
+
+    public function discardBulk(): void
+    {
         $this->currentInsertBulk = [];
         $this->currentDeleteBulk = [];
     }

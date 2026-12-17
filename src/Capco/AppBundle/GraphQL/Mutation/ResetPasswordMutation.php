@@ -2,18 +2,17 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Enum\ResetPasswordErrorCode;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
-use Capco\AppBundle\Manager\ContributionManager;
-use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\PasswordFormType;
-use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\PasswordResetService;
 use Capco\UserBundle\Security\UserLoginService;
-use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Security\Core\Exception\AccountStatusException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ResetPasswordMutation implements MutationInterface
@@ -22,28 +21,21 @@ class ResetPasswordMutation implements MutationInterface
 
     public function __construct(
         private readonly SessionInterface $session,
-        private readonly EntityManagerInterface $em,
         private readonly FormFactoryInterface $formFactory,
-        private readonly UserRepository $userRepository,
+        private readonly PasswordResetService $passwordReset,
         private readonly UserLoginService $loginManager,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
         private readonly string $firewallName,
-        private readonly ContributionManager $contributionManager
     ) {}
 
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);
         $token = $args->offsetGet(offset: 'token');
-        $user = $this->userRepository->findOneBy(criteria: ['resetPasswordToken' => $token]);
-        if (null === $user) {
-            return [
-                'error' => sprintf(
-                    'The user with "confirmation token" does not exist for value "%s"',
-                    $token
-                ),
-            ];
+        $user = $this->passwordReset->findUserByToken(token: $token);
+        if (null === $user || !$this->passwordReset->hasActiveResetRequest(user: $user)) {
+            return $this->invalidLink();
         }
         $data = ['plainPassword' => $args->offsetGet(offset: 'password')];
         $form = $this->formFactory->create(type: PasswordFormType::class, data: $user, options: [
@@ -51,19 +43,19 @@ class ResetPasswordMutation implements MutationInterface
         ]);
         $form->submit(submittedData: $data);
         if ($form->isSubmitted() && $form->isValid()) {
-            if (!$user->isEmailConfirmed()) {
-                $this->contributionManager->confirmAndPublish(
-                    contributor: $user,
-                    confirm: static function (User $confirmedUser): void {
-                        $confirmedUser->setEnabled(enabled: true);
-                        $confirmedUser->setConfirmationToken(confirmationToken: null);
-                        $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
-                    }
-                );
-                $this->contributionManager->publishContributions(contributor: $user);
+            if (!$this->passwordReset->resetPassword(user: $user, token: $token, password: $form->get(name: 'plainPassword')->getData())) {
+                return $this->invalidLink();
             }
 
-            $this->em->flush();
+            try {
+                $this->loginManager->loginUser(firewallName: $this->firewallName, user: $user);
+            } catch (AccountStatusException) {
+                return [
+                    'errorCode' => ResetPasswordErrorCode::PasswordChangedLoginUnavailable->value,
+                    'error' => 'Password changed. Automatic login is unavailable.',
+                ];
+            }
+
             $flashBag = $this->session->getFlashBag();
             if ($flashBag) {
                 $flashBag->add(
@@ -71,7 +63,6 @@ class ResetPasswordMutation implements MutationInterface
                     $this->translator->trans(id: 'resetting.flash.success', parameters: [], domain: 'CapcoAppBundle')
                 );
             }
-            $this->loginManager->loginUser(firewallName: $this->firewallName, user: $user);
 
             return [
                 'user' => $user,
@@ -82,7 +73,17 @@ class ResetPasswordMutation implements MutationInterface
         }
 
         return [
+            'errorCode' => ResetPasswordErrorCode::InvalidPassword->value,
             'error' => 'Form not valid.',
+        ];
+    }
+
+    /** @return array{errorCode: string, error: string} */
+    private function invalidLink(): array
+    {
+        return [
+            'errorCode' => ResetPasswordErrorCode::InvalidOrExpiredToken->value,
+            'error' => 'The password reset link is invalid or has expired.',
         ];
     }
 }

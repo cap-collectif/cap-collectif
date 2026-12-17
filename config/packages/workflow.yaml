@@ -1,2 +1,19 @@
 framework:
-    workflows: null
+    workflows:
+        password_reset:
+            type: state_machine
+            supports: Capco\UserBundle\Entity\User
+            marking_store:
+                service: Capco\UserBundle\Security\PasswordResetMarkingStore
+            events_to_dispatch: []
+            places: [idle, active, expired]
+            transitions:
+                issue:
+                    from: [idle, expired]
+                    to: active
+                consume:
+                    from: active
+                    to: idle
+                cancel:
+                    from: [active, expired]
+                    to: idle

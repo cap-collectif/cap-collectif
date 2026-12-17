@@ -54,49 +54,24 @@ class ContributionManagerSpec extends ObjectBehavior
     ) {
         $user->getId()->willReturn('user1');
         $vote->getId()->willReturn(null);
-        $vote->getStep()->willReturn(null);
-        $vote->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($vote);
-        $proposal->getStep()->willReturn(null);
         $proposal->getId()->willReturn('proposal1');
         $proposal->requiresPriorModeration()->willReturn(false);
         $proposal->isPendingPriorModerationDecision()->willReturn(false);
-        $proposal->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($proposal);
-        $opinion->getStep()->willReturn(null);
         $opinion->getId()->willReturn('opinion1');
-        $opinion->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($opinion);
-        $version->getStep()->willReturn(null);
         $version->getId()->willReturn('version1');
-        $version->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($version);
-        $comment->getStep()->willReturn(null);
         $comment->getId()->willReturn('opinion1');
-        $comment->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($comment);
-        $argument->getStep()->willReturn(null);
         $argument->getId()->willReturn('argument1');
-        $argument->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($argument);
-        $debateArgument->getStep()->willReturn(null);
         $debateArgument->getId()->willReturn('debateArgument1');
-        $debateArgument->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($debateArgument);
-        $source->getStep()->willReturn(null);
         $source->getId()->willReturn('source1');
-        $source->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($source);
-        $reply->getStep()->willReturn(null);
         $reply->getId()->willReturn('reply1');
-        $reply->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($reply);
 
-        $user
-            ->getContributions()
-            ->willReturn([
-                $vote,
-                $proposal,
-                $opinion,
-                $version,
-                $comment,
-                $argument,
-                $debateArgument,
-                $source,
-                $reply,
-            ])
-        ;
+        $contributions = [$vote, $proposal, $opinion, $version, $comment, $argument, $debateArgument, $source, $reply];
+        foreach ($contributions as $contribution) {
+            $contribution->getPublishedAt()->willReturn(null);
+            $contribution->getStep()->willReturn(null);
+            $contribution->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($contribution);
+        }
+        $user->getContributions()->willReturn($contributions);
 
         $this->publishContributions($user)->shouldReturn(true);
     }
