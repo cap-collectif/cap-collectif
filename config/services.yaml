@@ -59,7 +59,7 @@ parameters:
     twilio_default_verify_service_id: '%env(SYMFONY_TWILIO_DEFAULT_VERIFY_SERVICE_ID)%'
     orange_client_id: '%env(SYMFONY_ORANGE_API_CLIENT_ID)%'
     orange_client_secret: '%env(SYMFONY_ORANGE_API_CLIENT_SECRET)%'
-    default_super_admin_password: '%env(SYMFONY_INSTANCE_DEFAULT_ADMIN_PASSWORD)%'
+    default_super_admin_password: '%env(default::SYMFONY_INSTANCE_DEFAULT_ADMIN_PASSWORD)%'
     default_facebook_client_id: '%env(SYMFONY_DEFAULT_FACEBOOK_CLIENT_ID)%'
     default_facebook_secret: '%env(SYMFONY_DEFAULT_FACEBOOK_SECRET)%'
     default_france_connect_client_id: '%env(SYMFONY_DEFAULT_FRANCE_CONNECT_CLIENT_ID)%'
@@ -158,7 +158,6 @@ parameters:
     env(SYMFONY_RABBITMQ_PORT): '5672'
     env(SYMFONY_RABBITMQ_NODENAME): 'rabbit'
     env(SYMFONY_ASSETS_HOST): null
-    env(SYMFONY_INSTANCE_DEFAULT_ADMIN_PASSWORD): 'admin'
     env(SYMFONY_REMEMBER_SECRET): 'secretRemember'
     env(SYMFONY_INSTANCE_REMEMBER_SECRET): 'secretRemember'
     env(SYMFONY_SECRET): 'secretRemember'

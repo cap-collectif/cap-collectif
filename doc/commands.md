@@ -85,7 +85,10 @@ docker exec -w /var/www capco_application_1 bin/console capco:es:populate propos
 capcocli exec <instance> 'php -d memory_limit=-1 bin/console capco:es:populate proposal --id=<uuid>'
 ```
 
-Importer les fixtures de pro ou benchmark
+Importer les fixtures de production ou benchmark. Pour définir le mot de passe
+du super-administrateur initial, fournir `SYMFONY_INSTANCE_DEFAULT_ADMIN_PASSWORD`
+avec une valeur unique et secrète. Sans cette variable ou si elle est vide, le
+compte créé ne peut pas se connecter par mot de passe.
 
       capco:load-benchmark-data                   
       capco:load-prod-data
@@ -227,4 +230,4 @@ Les liens ainsi fournis ont une validitée déterminée par la variable d'enviro
       capco:compute:diff                          
       capco:compute:users-counters                
       capco:create-users-account-from-csv         
-      capco:debate:invite          
+      capco:debate:invite
