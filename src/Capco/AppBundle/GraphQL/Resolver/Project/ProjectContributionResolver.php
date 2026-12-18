@@ -58,17 +58,19 @@ class ProjectContributionResolver implements QueryInterface
                         : null;
                 }
 
-                $response = $this->contributionSearch->getContributionsByProject(
-                    projectId: $project->getId(),
-                    order: $order,
-                    filters: $filters,
-                    limit: $limit,
-                    cursor: $cursor,
-                    viewer: $viewer,
-                    context: $context
-                );
+                if (0 !== $limit || null !== $cursor) {
+                    $response = $this->contributionSearch->getContributionsByProject(
+                        projectId: $project->getId(),
+                        order: $order,
+                        filters: $filters,
+                        limit: $limit,
+                        cursor: $cursor,
+                        viewer: $viewer,
+                        context: $context
+                    );
+                }
 
-                $totalCount = $this->contributionSearch->getContributionsByProject(
+                $count = $this->contributionSearch->getContributionsByProject(
                     projectId: $project->getId(),
                     order: $order,
                     filters: $filters,
@@ -77,9 +79,10 @@ class ProjectContributionResolver implements QueryInterface
                     viewer: $viewer,
                     context: $context,
                     countAll: true
-                )->getTotalCount();
+                );
+                $totalCount = $count->getTotalCount();
 
-                return $response;
+                return $response ?? $count;
             });
             $connection = $paginator->auto(args: $args);
         } else {

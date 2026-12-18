@@ -184,7 +184,9 @@ class ProjectContributorResolver implements QueryInterface
             });
             $connection = $paginator->auto(args: $args, total: $totalCount);
         }
-        $connection->{'anonymousCount'} = $this->getAnonymousCount(project: $project);
+        if (!$info || isset($info->getFieldSelection()['anonymousCount'])) {
+            $connection->{'anonymousCount'} = $this->getAnonymousCount(project: $project);
+        }
         $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;

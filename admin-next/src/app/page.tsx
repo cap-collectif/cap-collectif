@@ -1,9 +1,11 @@
 import { pageHomePageMetadataQuery$data } from '@relay/pageHomePageMetadataQuery.graphql'
 import { pageHomePageMetricsQuery$data } from '@relay/pageHomePageMetricsQuery.graphql'
+import { pageHomePageMapQuery$data } from '@relay/pageHomePageMapQuery.graphql'
 import { Metadata } from 'next'
 import { cookies, headers } from 'next/headers'
 import { cache, Suspense } from 'react'
 import { graphql } from 'relay-runtime'
+import getFeatureFlags from '@utils/feature-flags-resolver'
 import { formatCodeToLocale } from '@utils/locale-helper'
 import { messages } from '@utils/withPageAuthRequired'
 import type { Locale } from 'types'
@@ -13,6 +15,9 @@ import { getHomepageShell } from './server/homepageShell'
 import Home, { HomepageEmailConfirmation, HomepageNotices, HomepageProjects, HomepageShareButtons } from './Home'
 import type { HomepageSectionData } from './Home'
 import HomepageEditorial, { HomepageTextSection } from './HomepageEditorial'
+import HomepageParticipation from './HomepageParticipation'
+import { HomepageCarousel, HomepageVideos } from './HomepageMedia'
+import HomepageMap from './HomepageMap'
 import { HomepageTheme } from './HomepageStyles'
 import './homepage-legacy.scss'
 import './homepage.css'
@@ -65,6 +70,12 @@ const CONTENT_QUERY = graphql`
       metricsToDisplayBasics
       metricsToDisplayEvents
       metricsToDisplayProjects
+      centerLatitude
+      centerLongitude
+      zoomMap
+      carrouselConfiguration {
+        ...Carrousel_configuration @relay(mask: false)
+      }
       projectCards {
         nodes {
           ...ProjectCardshared_project @relay(mask: false)
@@ -116,6 +127,107 @@ const CONTENT_QUERY = graphql`
           url(format: "default_socialIcon")
         }
       }
+      videos {
+        id
+        title
+        body
+        link
+        media {
+          url(format: "default_homepageVideo")
+        }
+      }
+      upcomingEvents {
+        edges {
+          node {
+            id
+            title
+            url
+            timeRange {
+              startAt
+              endAt
+              hasEnded
+              isFuture
+            }
+            media {
+              url(format: "reference")
+            }
+            themes {
+              title
+            }
+            steps {
+              title
+            }
+            author {
+              displayName
+              url
+              avatarUrl
+            }
+            city
+            googleMapsAddress {
+              json
+            }
+            guestListEnabled
+            availableRegistration
+            isMeasurable
+            isViewerParticipatingAtEvent @include(if: $isAuthenticated)
+            isCompleteAndRegistrationPossibleResolver
+          }
+        }
+      }
+      proposalCards {
+        nodes {
+          id
+          title
+          url
+          createdAt
+          publishedAt
+          isArchived
+          trashed
+          trashedStatus
+          trashedReason
+          summaryOrBodyExcerpt
+          theme {
+            title
+          }
+          district {
+            name
+          }
+          category {
+            name
+            color
+            icon
+            categoryImage {
+              image {
+                url
+              }
+            }
+          }
+          media {
+            url
+          }
+          author {
+            username
+            avatarUrl
+            isAnonymized
+            ... on User {
+              url
+              vip
+            }
+          }
+          likers {
+            id
+            displayName
+            avatarUrl
+            isAnonymized
+            ... on User {
+              url
+            }
+          }
+        }
+        step {
+          url
+        }
+      }
     }
   }
 `
@@ -138,6 +250,73 @@ const METRICS_QUERY = graphql`
   }
 `
 
+const MAP_QUERY = graphql`
+  query pageHomePageMapQuery {
+    projects {
+      edges {
+        node {
+          homepageMapMarker {
+            project {
+              id
+              address {
+                lat
+                lng
+              }
+              title
+              url
+              cover {
+                url
+              }
+              isExternal
+              externalLink
+              isContributionsCounterDisplayable
+              isParticipantsCounterDisplayable
+              externalParticipantsCount
+              externalContributionsCount
+            }
+            anonymousVotes
+            contributions {
+              totalCount
+            }
+            contributors {
+              totalCount
+            }
+            anonymousReplies: contributions(type: REPLY_ANONYMOUS) {
+              totalCount
+            }
+          }
+        }
+      }
+    }
+    globalDistricts {
+      edges {
+        node {
+          id
+          slug
+          titleOnMap
+          geojson
+          displayedOnMap
+          border {
+            enabled
+            color
+            opacity
+            size
+          }
+          background {
+            enabled
+            color
+            opacity
+            size
+          }
+        }
+      }
+    }
+  }
+`
+
+const getHomepageMap = cache((locale?: Locale) =>
+  ssrGraphqlWithLocale<pageHomePageMapQuery$data>(MAP_QUERY, {}, { locale }),
+)
 const getHomepageMetrics = cache((locale?: Locale) =>
   ssrGraphqlWithLocale<pageHomePageMetricsQuery$data>(METRICS_QUERY, {}, { locale }),
 )
@@ -146,6 +325,19 @@ type SectionProps = {
   section: HomepageSectionData
   url: string
   locale?: Locale
+}
+
+async function HomepageMapSection({ section, url, locale }: SectionProps) {
+  const [data, context] = await Promise.all([getHomepageMap(locale), getHomepageRequestContext()])
+  const googleMapsApiKey = context?.googleMapsApiKey
+  return (
+    <HomepageMap
+      section={section}
+      data={data}
+      url={url}
+      googleMapsApiKey={googleMapsApiKey === 'INSERT_A_REAL_SECRET' ? undefined : googleMapsApiKey}
+    />
+  )
 }
 
 async function HomepageMetricsSection({ section, url, locale }: SectionProps) {
@@ -234,6 +426,9 @@ export default async function Page() {
     '--homepage-outline': color('color.btn.ghost.base'),
     '--homepage-outline-hover': color('color.btn.ghost.hover'),
   }
+  const displayMap =
+    sections.some(section => section.type === 'projectsMap') &&
+    (await getFeatureFlags(headers().get('host')).then(flags => flags.display_map))
 
   return (
     <Home
@@ -269,7 +464,7 @@ export default async function Page() {
         </div>
       </div>
       <main id="main" className="main" tabIndex={-1} data-homepage-renderer="next">
-        {sections.map(section => {
+        {sections.map((section, index) => {
           if (section.type === 'projects' && section.projectCards) {
             return <HomepageProjects key={section.id} section={section} url={new URL('projects', url).pathname} />
           }
@@ -278,11 +473,45 @@ export default async function Page() {
             return <HomepageTextSection key={section.id} section={section} />
           }
 
+          if (section.type === 'events' || section.type === 'proposals') {
+            return <HomepageParticipation key={section.id} section={section} url={url} />
+          }
+
+          if (section.type === 'videos') return <HomepageVideos key={section.id} section={section} />
+
+          if (section.type === 'projectsMap') {
+            return displayMap ? (
+              <Suspense
+                key={section.id}
+                fallback={
+                  <div className="container">
+                    <div className="homepage-map-canvas" aria-hidden="true" />
+                  </div>
+                }
+              >
+                <HomepageMapSection section={section} url={url} locale={context?.locale} />
+              </Suspense>
+            ) : null
+          }
+
           if (section.type === 'metrics') {
             return (
               <Suspense key={section.id} fallback={null}>
                 <HomepageMetricsSection section={section} url={url} locale={context?.locale} />
               </Suspense>
+            )
+          }
+
+          if (section.type === 'carrousel' || section.type === 'carrouselHighlighted') {
+            return (
+              <HomepageCarousel
+                key={section.id}
+                type={section.type}
+                data={
+                  section.carrouselConfiguration ? { carrouselConfiguration: section.carrouselConfiguration } : null
+                }
+                alt={index % 2 === 0}
+              />
             )
           }
 

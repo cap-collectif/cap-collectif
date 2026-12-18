@@ -10,6 +10,7 @@ use Capco\AppBundle\Entity\Steps\DebateStep;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\GraphQL\Resolver\Step\StepVotesCountResolver;
 use Capco\AppBundle\Search\VoteSearch;
+use GraphQL\Executor\Promise\Promise;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
@@ -53,6 +54,19 @@ class ProjectVotesResolver implements QueryInterface
         }
 
         return $totalCount;
+    }
+
+    public function countAnonymousProjectVotes(Project $project): Promise
+    {
+        $counts = [];
+        foreach ($project->getSteps() as $projectStep) {
+            $step = $projectStep->getStep();
+            if ($step instanceof SelectionStep || $step instanceof CollectStep || $step instanceof DebateStep) {
+                $counts[] = ($this->stepVotesCountResolver)($step, true, true);
+            }
+        }
+
+        return $this->adapter->createAll($counts)->then(array_sum(...));
     }
 
     public function countStepVotes(AbstractStep $step, ?bool $anonymous): int

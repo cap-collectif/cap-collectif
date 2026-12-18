@@ -165,12 +165,29 @@ class UrlResolver
             return $this->getStepUrl(step: $object, absolute: $absolute);
         }
 
-        if ($object instanceof Event && $object->getSlug()) {
-            return $this->router->generate(
-                name: 'app_event_show',
-                parameters: ['slug' => $object->getSlug(), '_locale' => $locale],
-                referenceType: $referenceType
-            );
+        if ($object instanceof Event) {
+            $translations = $object->getTranslations();
+            $translation = $translations->get(key: $locale);
+            if (!$translation?->getSlug()) {
+                $translation = $translations->get(key: $this->defaultLocale);
+            }
+            if (!$translation?->getSlug()) {
+                foreach ($translations as $candidate) {
+                    if ($candidate->getSlug()) {
+                        $translation = $candidate;
+
+                        break;
+                    }
+                }
+            }
+
+            return $translation?->getSlug()
+                ? $this->router->generate(
+                    name: 'app_event_show',
+                    parameters: ['slug' => $translation->getSlug(), '_locale' => $translation->getLocale()],
+                    referenceType: $referenceType
+                )
+                : '';
         }
 
         if ($object instanceof Comment && $object->getRelatedObject()) {

@@ -9038,6 +9038,10 @@ type HomePageSection implements Node {
   themes: [HomepageThemeCard!]!
   posts: [Post!]!
   socialNetworks: [SocialNetwork!]!
+  videos: [Video!]!
+  upcomingEvents: EventConnection
+  proposalCards: HomepageProposalCards
+  carrouselConfiguration: CarrouselConfiguration
 
   """Whether the section is enabled."""
   enabled: Boolean!
@@ -9191,10 +9195,23 @@ input HomePageSectionTranslationInput {
   body: String
 }
 
+type HomepageMapMarker {
+  project: Project!
+  contributions(first: Int = 0, type: ContributionType): ContributionConnection
+  contributors(first: Int = 0, orderBy: UserOrder = {field: CREATED_AT, direction: DESC}): ContributorConnection
+  anonymousVotes: Int
+}
+
 """Project cards displayed in a homepage section."""
 type HomepageProjectCards {
   nodes: [Project!]!
   showAll: Boolean!
+}
+
+"""Proposal cards displayed in a homepage section."""
+type HomepageProposalCards {
+  nodes: [Proposal!]!
+  step: CollectStep
 }
 
 """A theme displayed in a homepage section."""
@@ -13589,6 +13606,7 @@ type Project implements Node & UniformResourceLocatable & UniformResourceAdminLo
 
   """The address of the project."""
   address: GoogleMapsAddress
+  homepageMapMarker: HomepageMapMarker
 
   """Wether or not the logged in user has the authorization to edit"""
   canEdit: Boolean

@@ -297,6 +297,9 @@ InternalProject:
                 description: 'The address of the project.'
                 type: 'PreviewGoogleMapsAddress'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\ProjectAddressResolver", value)'
+            homepageMapMarker:
+                type: 'HomepageMapMarker'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\HomepageMapMarkerResolver", value, getUser())'
             canEdit:
                 description: 'Wether or not the logged in user has the authorization to edit'
                 type: 'Boolean'

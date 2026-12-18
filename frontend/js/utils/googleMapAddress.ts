@@ -1,5 +1,5 @@
-import type { AddressComplete, AddressCompleteFormatted, AddressType } from '~/components/Form/Address/Address.type'
-import type { MapCenterObject } from '~/components/Proposal/Map/Map.types'
+import type { AddressComplete, AddressCompleteFormatted, AddressType } from '../components/Form/Address/Address.type'
+import type { MapCenterObject } from '../components/Proposal/Map/Map.types'
 
 export const getCityFromGoogleAddress = (address: AddressCompleteFormatted): string | null | undefined => {
   const locality = address.address_components.find(({ types }) => {

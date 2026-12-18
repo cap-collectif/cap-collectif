@@ -1,0 +1,29 @@
+HomepageMapMarker:
+    type: object
+    config:
+        fields:
+            project:
+                type: 'InternalProject!'
+                resolve: '@=value'
+            contributions:
+                type: 'ContributionConnection'
+                args:
+                    first:
+                        type: Int
+                        defaultValue: 0
+                    type:
+                        type: ContributionType
+                resolve: '@=not value.isExternal() and (args["type"] == "REPLY_ANONYMOUS" ? value.isParticipantsCounterDisplayable() : value.isContributionsCounterDisplayable()) ? query("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\ProjectContributionResolver", value, args, getUser(), context) : null'
+            contributors:
+                type: 'InternalContributorConnection'
+                args:
+                    first:
+                        type: Int
+                        defaultValue: 0
+                    orderBy:
+                        type: UserOrder
+                        defaultValue: { field: CREATED_AT, direction: DESC }
+                resolve: '@=not value.isExternal() and value.isParticipantsCounterDisplayable() ? query("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\ProjectContributorResolver", value, info, args, getUser(), context) : null'
+            anonymousVotes:
+                type: Int
+                resolve: '@=not value.isExternal() and value.isParticipantsCounterDisplayable() ? service("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\ProjectVotesResolver").countAnonymousProjectVotes(value) : null'

@@ -52,6 +52,7 @@ class HomepageController extends Controller
                     : null,
                 'isAuthenticated' => null !== $this->getUser(),
                 'notices' => $consumeNotices && $request->hasPreviousSession() ? $request->getSession()->getFlashBag()->all() : [],
+                'googleMapsApiKey' => $this->getParameter('google_map_public_key'),
             ], headers: ['Cache-Control' => 'private, no-store']);
         }
 

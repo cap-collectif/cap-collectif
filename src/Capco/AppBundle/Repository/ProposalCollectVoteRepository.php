@@ -612,24 +612,37 @@ class ProposalCollectVoteRepository extends EntityRepository
         CollectStep $step,
         bool $onlyAccounted
     ): int {
+        return (int) ($this->countDistinctParticipantPublishedVotesBySteps(stepIds: [$step->getId()], onlyAccounted: $onlyAccounted)[$step->getId()] ?? 0);
+    }
+
+    /**
+     * @param list<string> $stepIds
+     *
+     * @return array<array-key, int>
+     */
+    public function countDistinctParticipantPublishedVotesBySteps(array $stepIds, bool $onlyAccounted): array
+    {
         $qb = $this->createQueryBuilder(alias: 'pv')
-            ->select(select: 'COUNT(DISTINCT pv.participant)')
-            ->andWhere('pv.collectStep = :step')
+            ->select('IDENTITY(pv.collectStep) AS stepId', 'COUNT(DISTINCT pv.participant) AS voteCount')
+            ->andWhere('pv.collectStep IN (:stepIds)')
             ->innerJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('proposal.draft = 0')
             ->andWhere('proposal.trashedAt IS NULL')
-            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'stepIds', value: $stepIds)
+            ->groupBy(groupBy: 'pv.collectStep')
         ;
 
         if ($onlyAccounted) {
             $qb->andWhere('pv.isAccounted = 1');
         }
 
-        return (int) $qb
-            ->getQuery()
-            ->getSingleScalarResult()
-        ;
+        $counts = [];
+        foreach ($qb->getQuery()->getScalarResult() as $row) {
+            $counts[(string) $row['stepId']] = (int) $row['voteCount'];
+        }
+
+        return $counts;
     }
 
     /**

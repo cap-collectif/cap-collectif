@@ -5,7 +5,7 @@ import { pxToRem } from '@shared/utils/pxToRem'
 import { useIntl } from 'react-intl'
 import CarrouselItem, { BIG_SCREEN_BAND_HEIGHT, Item, RATIO, SMALL_SCREEN_BAND_HEIGHT } from './CarrouselItem'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { CarrouselQuery } from '@relay/CarrouselQuery.graphql'
+import { CarrouselQuery, CarrouselQuery$data } from '@relay/CarrouselQuery.graphql'
 import WhatsNew from './WhatsNew'
 
 export type Mode = 'inside' | 'below'
@@ -146,37 +146,46 @@ const CarrouselFullView: FC<{ mode?: Mode; items: Item[] } & BoxProps> = ({ mode
 export const QUERY = graphql`
   query CarrouselQuery($type: String = "carrousel") {
     carrouselConfiguration(type: $type) {
-      enabled
-      title
-      isLegendEnabledOnImage
-      carrouselElements {
-        edges {
-          node {
-            title
-            position
-            description
-            isDisplayed
-            buttonLabel
-            type
-            redirectLink
-            image {
-              id
-              url
-            }
-            startAt
-            endAt
+      ...Carrousel_configuration @relay(mask: false)
+    }
+  }
+`
+
+graphql`
+  fragment Carrousel_configuration on CarrouselConfiguration {
+    enabled
+    title
+    isLegendEnabledOnImage
+    carrouselElements {
+      edges {
+        node {
+          title
+          position
+          description
+          isDisplayed
+          buttonLabel
+          type
+          redirectLink
+          image {
+            id
+            url
           }
+          startAt
+          endAt
         }
       }
     }
   }
 `
 
-type SectionType = 'carrousel' | 'carrouselHighlighted'
+export type SectionType = 'carrousel' | 'carrouselHighlighted'
 
-const Carrousel: FC<{ type: SectionType; alt: boolean }> = ({ type = 'carrousel' }) => {
-  const data = useLazyLoadQuery<CarrouselQuery>(QUERY, { type })
-  if (!data || !data?.carrouselConfiguration?.enabled) return null
+export const CarrouselContent: FC<{ type: SectionType; alt: boolean; data: CarrouselQuery$data }> = ({
+  type,
+  alt,
+  data,
+}) => {
+  if (!data?.carrouselConfiguration?.enabled) return null
 
   const { carrouselConfiguration } = data
   const { isLegendEnabledOnImage, carrouselElements, title } = carrouselConfiguration
@@ -185,13 +194,20 @@ const Carrousel: FC<{ type: SectionType; alt: boolean }> = ({ type = 'carrousel'
     .filter(item => item.isDisplayed)
     .sort((item1, item2) => (item1.position > item2.position ? 1 : -1))
 
-  const isOdd = !!document?.querySelector('.section--custom:nth-of-type(odd)#whats-new')
+  if (!items.length) return null
 
   return type === 'carrouselHighlighted' ? (
-    <WhatsNew items={items} title={title} backgroundColor={isOdd ? 'GRAY' : 'WHITE'} />
+    <WhatsNew items={items} title={title || ''} backgroundColor={alt ? 'GRAY' : 'WHITE'} />
   ) : (
     <CarrouselFullView mode={isLegendEnabledOnImage ? 'inside' : 'below'} items={items} />
   )
+}
+
+const Carrousel: FC<{ type: SectionType; alt: boolean }> = ({ type = 'carrousel' }) => {
+  const data = useLazyLoadQuery<CarrouselQuery>(QUERY, { type })
+  const alt = !!document.querySelector('.section--custom:nth-of-type(odd)#whats-new')
+
+  return <CarrouselContent type={type} alt={alt} data={data} />
 }
 
 export default Carrousel

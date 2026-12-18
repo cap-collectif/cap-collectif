@@ -1,0 +1,9 @@
+HomepageProposalCards:
+    type: object
+    config:
+        description: 'Proposal cards displayed in a homepage section.'
+        fields:
+            nodes:
+                type: '[InternalProposal!]!'
+            step:
+                type: 'InternalCollectStep'

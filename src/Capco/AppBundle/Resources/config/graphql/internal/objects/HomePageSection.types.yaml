@@ -39,6 +39,18 @@ HomePageSection:
             socialNetworks:
                 type: '[InternalSocialNetwork!]!'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageEditorialItemsResolver", value, "social-networks")'
+            videos:
+                type: '[InternalVideo!]!'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageEditorialItemsResolver", value, "videos")'
+            upcomingEvents:
+                type: 'InternalEventConnection'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageParticipationItemsResolver", value, "events")'
+            proposalCards:
+                type: 'HomepageProposalCards'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageParticipationItemsResolver", value, "proposals", getUser())'
+            carrouselConfiguration:
+                type: 'CarrouselConfiguration'
+                resolve: '@=value.isEnabled() and value.getType() in ["carrousel", "carrouselHighlighted"] ? value : null'
             enabled:
                 type: 'Boolean!'
                 description: 'Whether the section is enabled.'

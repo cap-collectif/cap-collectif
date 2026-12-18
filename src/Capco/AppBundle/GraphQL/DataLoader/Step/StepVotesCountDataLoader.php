@@ -53,11 +53,32 @@ class StepVotesCountDataLoader extends BatchDataLoader
 
     public function all(array $keys)
     {
-        $connections = [];
+        $collectSteps = [];
+        $selectionSteps = [];
 
         foreach ($keys as $key) {
-            $connections[] = $this->resolve(step: $key['step'], onlyAccounted: $key['onlyAccounted'], anonymous: $key['anonymous']);
+            if (true !== $key['anonymous'] || !$key['onlyAccounted']) {
+                continue;
+            }
+            $step = $key['step'];
+            if ($step instanceof CollectStep) {
+                $collectSteps[] = $step->getId();
+            } elseif ($step instanceof SelectionStep) {
+                $selectionSteps[] = $step->getId();
+            }
         }
+
+        $counts = ($collectSteps ? $this->proposalCollectVoteRepository->countDistinctParticipantPublishedVotesBySteps($collectSteps, true) : [])
+            + ($selectionSteps ? $this->proposalSelectionVoteRepository->countDistinctParticipantPublishedVotesBySteps($selectionSteps, true) : []);
+
+        $connections = array_map(function (array $key) use ($counts): int {
+            $step = $key['step'];
+            if (true === $key['anonymous'] && $key['onlyAccounted'] && ($step instanceof CollectStep || $step instanceof SelectionStep)) {
+                return (int) ($counts[$step->getId()] ?? 0);
+            }
+
+            return $this->resolve($step, $key['onlyAccounted'], $key['anonymous']);
+        }, $keys);
 
         return $this->getPromiseAdapter()->createAll($connections);
     }

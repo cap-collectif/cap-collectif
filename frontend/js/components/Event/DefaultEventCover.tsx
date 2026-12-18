@@ -1,18 +1,19 @@
-import React from 'react'
+import React, { useId } from 'react'
 
-const DefaultEventCover = ({ isMobile }: { isMobile?: boolean }) =>
-  isMobile ? (
+const DefaultEventCover = ({ isMobile }: { isMobile?: boolean }) => {
+  const id = useId()
+  return isMobile ? (
     <svg viewBox="0 0 180 120">
       <defs>
-        <path id="prefix__a" d="M0 0h306v121H0z" />
+        <path id={`${id}-shape`} d="M0 0h306v121H0z" />
       </defs>
       <g fill="none" fillRule="evenodd">
         <path d="M-63-1h306v121H-63z" fill="#D3D3D3" fillRule="nonzero" />
         <g transform="translate(-63 -1)">
-          <mask id="prefix__b" fill="#fff">
-            <use xlinkHref="#prefix__a" />
+          <mask id={`${id}-mask`} fill="#fff">
+            <use xlinkHref={`#${id}-shape`} />
           </mask>
-          <g fillRule="nonzero" mask="url(#prefix__b)">
+          <g fillRule="nonzero" mask={`url(#${id}-mask)`}>
             <path
               d="M309.967-41.671c-36.484-6.166-72.805 3.018-108.964 27.552C184.901-3.194 93.706-15.168 70.615-6.6 15.93 13.694 27.558 48.944-8.92 48.944l132.67 2.286h186.217V-41.67z"
               fill="#DBE1E7"
@@ -40,14 +41,14 @@ const DefaultEventCover = ({ isMobile }: { isMobile?: boolean }) =>
   ) : (
     <svg viewBox="0 0 260 83">
       <defs>
-        <path id="prefix__a" d="M0 0h260v83H0z" />
+        <path id={`${id}-shape`} d="M0 0h260v83H0z" />
       </defs>
       <g fill="none" fillRule="evenodd">
         <path d="M0 0h260v83H0z" fill="#D3D3D3" fillRule="nonzero" />
-        <mask id="prefix__b" fill="#fff">
-          <use xlinkHref="#prefix__a" />
+        <mask id={`${id}-mask`} fill="#fff">
+          <use xlinkHref={`#${id}-shape`} />
         </mask>
-        <g fillRule="nonzero" mask="url(#prefix__b)">
+        <g fillRule="nonzero" mask={`url(#${id}-mask)`}>
           <path
             d="M263.371-28.584c-31-4.23-61.861 2.07-92.584 18.899C157.105-2.191 79.619-10.405 60-4.527c-46.465 13.92-36.585 38.1-67.58 38.1l112.727 1.568h158.224v-63.725z"
             fill="#DBE1E7"
@@ -72,5 +73,6 @@ const DefaultEventCover = ({ isMobile }: { isMobile?: boolean }) =>
       </g>
     </svg>
   )
+}
 
 export default DefaultEventCover

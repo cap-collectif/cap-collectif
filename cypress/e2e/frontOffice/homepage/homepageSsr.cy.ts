@@ -30,6 +30,46 @@ describe('Server-rendered homepage', () => {
     })
   })
 
+  it('keeps the legacy homepage typography and themed sections at desktop and mobile widths', () => {
+    cy.viewport(1440, 900)
+    cy.visit('/')
+    cy.get('body').should('have.css', 'color', 'rgb(51, 51, 51)')
+    cy.get('.homepage-custom-html')
+      .first()
+      .then($content => {
+        for (const tag of ['ul', 'ol']) {
+          const $list = Cypress.$(`<${tag}><li>Item</li></${tag}>`).appendTo($content)
+          expect($list.css('padding-inline-start')).to.equal('0px')
+          expect($list.css('margin-bottom')).to.equal('0px')
+          $list.remove()
+        }
+      })
+    cy.get('.home-page-jumbotron h1').should('have.css', 'font-size', '63px')
+    cy.get('.home-page-jumbotron .btn--outline').should('have.css', 'border-top-width', '1px')
+    cy.get('.section--header').should('have.css', 'background-color', 'rgb(0, 108, 224)')
+    cy.get('#projects').should('have.css', 'background-color', 'rgb(246, 246, 246)')
+    cy.get('#videos .video-title').first().should('have.css', 'font-size', '17.6px')
+    cy.get('#topics .bg--theme').first().should('have.css', 'height', '200px')
+    cy.get('#topics .theme').should($cards => {
+      const firstRow = $cards.toArray().filter(card => card.offsetTop === $cards[0].offsetTop)
+      expect(firstRow.length).to.be.greaterThan(1)
+      expect(new Set(firstRow.map(card => card.offsetHeight)).size).to.equal(1)
+    })
+    cy.get('#news .bg--post').first().should('have.css', 'width', '225px')
+    cy.get('#proposals .proposal-preview-list')
+      .first()
+      .should($list => expect($list.css('grid-template-columns').split(' ')).to.have.length(4))
+    cy.get('#share-button').click()
+    cy.get('[role="menuitem"]').should('have.length', 5)
+    cy.get('#share-button').type('{esc}')
+
+    cy.viewport(390, 844)
+    cy.get('.home-page-jumbotron h1').should('have.css', 'font-size', '40px')
+    cy.get('#proposals .proposal-preview-list')
+      .first()
+      .should($list => expect($list.css('grid-template-columns').split(' ')).to.have.length(1))
+  })
+
   it('keeps the localized homepage at its public URL', () => {
     cy.setFeatureFlags({ multilangue: true })
     cy.request({
@@ -114,6 +154,42 @@ describe('Server-rendered homepage', () => {
       expect(postWithoutAbstract?.querySelector('.media--news__text')).to.be.null
       expect(document.querySelector('.home-page-section')?.textContent).to.include('Section activée')
       expect(document.querySelector('#main')?.textContent).not.to.include('Section désactivée')
+    })
+  })
+
+  it('renders upcoming events and proposal cards from the configured steps in the initial HTML', () => {
+    cy.setFeatureFlags({ calendar: true })
+    cy.request('/').then(({ body }) => {
+      const document = new DOMParser().parseFromString(body, 'text/html')
+
+      expect(document.querySelectorAll('article.eventPreview').length).to.be.greaterThan(0)
+      expect(document.querySelector('article.eventPreview .card__title a')).not.to.equal(null)
+      expect(document.querySelector('section#proposals .proposal-preview .card__title a')).not.to.equal(null)
+    })
+
+    cy.intercept('POST', '**/graphql/internal').as('homepageGraphql')
+    cy.visit('/')
+    cy.get('.homepage-proposal-likes').first().click()
+    cy.get('[role="dialog"] .homepage-proposal-likers li').should('have.length.greaterThan', 0)
+    cy.get('@homepageGraphql.all').should('have.length', 0)
+  })
+
+  it('renders video titles and links in the initial HTML', () => {
+    cy.request('/').then(({ body }) => {
+      const document = new DOMParser().parseFromString(body, 'text/html')
+
+      expect(document.querySelectorAll('#videos .video-title').length).to.be.greaterThan(0)
+      expect(document.querySelector('#videos .video .play')?.getAttribute('href')).to.match(/^https?:\/\//)
+    })
+  })
+
+  it('includes the project map section in the initial HTML when enabled', () => {
+    cy.setFeatureFlags({ display_map: true })
+    cy.request('/').then(({ body }) => {
+      const document = new DOMParser().parseFromString(body, 'text/html')
+
+      expect(document.querySelector('#projectsMap h2')?.textContent).not.to.be.empty
+      expect(document.querySelector('#projectsMap .homepage-map-canvas')).not.to.equal(null)
     })
   })
 })

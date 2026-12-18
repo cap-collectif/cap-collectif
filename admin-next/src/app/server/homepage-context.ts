@@ -14,6 +14,7 @@ type HomepageIdentity = {
 type HomepageRequestContext = HomepageIdentity & {
   preferredLocale?: Locale | null
   notices: Record<string, string[]>
+  googleMapsApiKey?: string | null
 }
 
 const getHomepagePath = () => {
