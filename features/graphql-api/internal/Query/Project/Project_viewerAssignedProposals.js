@@ -1,12 +1,19 @@
 /* eslint-env jest */
+import '../../../_setupESOnce'
 
 const ProjectViewerAssignedProposalsQuery = /* GraphQL */ `
-  query getProjectViewerAssignedProposals($projectId: ID!, $category: ID, $district: ID, $term: String) {
+  query getProjectViewerAssignedProposals(
+    $projectId: ID!
+    $category: ID
+    $district: ID
+    $term: String
+    $analysts: [ID!]
+  ) {
     project: node(id: $projectId) {
       __typename
       id
       ... on Project {
-        viewerAssignedProposals(category: $category, district: $district, term: $term) {
+        viewerAssignedProposals(category: $category, district: $district, term: $term, analysts: $analysts) {
           totalCount
           edges {
             node {
@@ -36,6 +43,25 @@ const ProjectViewerAssignedProposalsQuery = /* GraphQL */ `
 `
 
 describe('Internal|Project.viewerAssignedProposals', () => {
+  /**
+   * @jest-status compliant
+   * @jest-reason Checks the intersection of real analyst assignments on the IDF project.
+   */
+  it('only returns proposals assigned to every selected analyst', async () => {
+    const response = await graphql(
+      ProjectViewerAssignedProposalsQuery,
+      {
+        projectId: toGlobalId('Project', 'projectIdf'),
+        analysts: [toGlobalId('User', 'userTheo'), toGlobalId('User', 'userAgui')],
+      },
+      { email: 'maxime.pouessel@cap-collectif.com', password: 'toto' },
+    )
+
+    const { totalCount, edges } = response.project.viewerAssignedProposals
+    expect(totalCount).toBe(1)
+    expect(edges.map(({ node }) => node.id)).toEqual([toGlobalId('Proposal', 'proposalIdf1')])
+  })
+
   /**
    * @jest-status non-compliant
    * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.

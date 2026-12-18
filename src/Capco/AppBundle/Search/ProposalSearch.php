@@ -18,7 +18,6 @@ use Elastica\Query;
 use Elastica\Query\BoolQuery;
 use Elastica\Query\GeoBoundingBox;
 use Elastica\Query\Term;
-use Elastica\Query\Terms;
 use Elastica\ResultSet;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -182,13 +181,7 @@ class ProposalSearch extends Search
         $this->excludePendingModeration(boolQuery: $boolQuery, filters: $filters);
         foreach ($filters as $key => $value) {
             if ('proposalAnalysts.analyst.id' === $key) {
-                foreach ($value as $analyst) {
-                    if (!Uuid::isValid(uuid: $analyst)) {
-                        $analyst = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $analyst, returnId: true);
-                    }
-
-                    $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $analyst]]));
-                }
+                $this->addAnalystFilters(boolQuery: $boolQuery, analysts: $value);
 
                 continue;
             }
@@ -377,11 +370,12 @@ class ProposalSearch extends Search
             $filters = $this->getFilters(providedFilters: $providedFilters);
             foreach ($filters as $key => $value) {
                 if ('proposalAnalysts.analyst.id' === $key) {
-                    $term = new Terms(field: $key, terms: $value);
-                } else {
-                    $term = new Term(term: [$key => ['value' => $value]]);
+                    $this->addAnalystFilters(boolQuery: $boolQuery, analysts: $value);
+
+                    continue;
                 }
-                $boolQuery->addFilter(filter: $term);
+
+                $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $value]]));
             }
         }
 
@@ -415,6 +409,20 @@ class ProposalSearch extends Search
         $cursors = $this->getCursors(resultSet: $resultSet);
 
         return $this->getData(cursors: $cursors, response: $resultSet);
+    }
+
+    /**
+     * @param string[] $analysts
+     */
+    private function addAnalystFilters(BoolQuery $boolQuery, array $analysts): void
+    {
+        foreach ($analysts as $analyst) {
+            if (!Uuid::isValid(uuid: $analyst)) {
+                $analyst = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $analyst, returnId: true);
+            }
+
+            $boolQuery->addFilter(filter: new Term(term: ['proposalAnalysts.analyst.id' => ['value' => $analyst]]));
+        }
     }
 
     private function addAssignedViewerProposalsTodo(BoolQuery $boolQuery, string $viewerId): void
