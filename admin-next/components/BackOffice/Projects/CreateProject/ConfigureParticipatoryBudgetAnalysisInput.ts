@@ -252,6 +252,9 @@ const getParticipatoryBudgetAnalysisInput = ({
               type: 'CONSENT_PRIVACY_POLICY',
             },
             {
+              type: 'EMAIL_VERIFIED',
+            },
+            {
               type: 'FIRSTNAME',
             },
             {
