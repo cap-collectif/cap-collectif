@@ -16585,6 +16585,11 @@ type Query {
   """
   vocalContributionStep: CollectStep
 
+  """
+  A homepage vocal contribution accessible to its user or anonymous participant.
+  """
+  homepageVocalContribution(id: ID!, participantToken: String): VocalContribution
+
   """List all site colors."""
   siteColors: [SiteColor!]!
   appearanceColors: [SiteColor!]!

@@ -128,17 +128,25 @@ describe('Multilangue', () => {
     cy.getCookie('locale').should('exist')
   })
 
-  it('should allow an anonymous user to change the locale via the footer', () => {
+  /**
+   * @cypress-status compliant
+   * @cypress-reason Checks native language names, the localized homepage URL and the persisted locale.
+   */
+  it('lets an anonymous visitor switch languages in the homepage footer', () => {
     Base.visitHomepage()
-    cy.get('.footer-links').should('exist')
-    cy.get('.footer-links').contains('french').should('exist')
+    cy.intercept('POST', '**/api/change-locale/de-DE').as('ChangeLocaleToDe')
+    cy.get('#cookie-consent').should('be.visible').click()
 
-    cy.get('#cookie-consent').click({ force: true }) // Otherwise the footer is hidden and fail test
     cy.get('footer').within(() => {
-      cy.get('#language-change-button-dropdown').click()
-      cy.get('#language-choice-de-DE').click()
+      cy.contains('#language-change-button-dropdown [lang="fr-FR"]', /français/i).should('be.visible')
+      cy.get('#language-change-button-dropdown').should('be.visible').click()
+      cy.get('#language-choice-de-DE').should('be.visible').click()
     })
-    cy.document().its('cookie').should('include', 'locale=de-DE')
+
+    cy.wait('@ChangeLocaleToDe')
+    cy.location('pathname').should('eq', '/de/')
+    cy.getCookie('locale').should('have.property', 'value', 'de-DE')
+    cy.contains('footer #language-change-button-dropdown [lang="de-DE"]', /deutsch/i).should('be.visible')
   })
 
   it('should allow a logged-in user to change the locale from the profile page', () => {

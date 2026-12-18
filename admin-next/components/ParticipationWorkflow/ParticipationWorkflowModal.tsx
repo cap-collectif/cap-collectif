@@ -6,7 +6,10 @@ import BirthdayRequirementModal from './BirthdayRequirementModal'
 import AddressRequirementModal from './AddressRequirementModal'
 import NamesRequirementModal from './NamesRequirementModal'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { ParticipationWorkflowModalQuery } from '@relay/ParticipationWorkflowModalQuery.graphql'
+import type {
+  ParticipationWorkflowModalQuery,
+  ParticipationWorkflowModalQuery$variables,
+} from '@relay/ParticipationWorkflowModalQuery.graphql'
 import CookieMonster from '@shared/utils/CookieMonster'
 import ContributionValidationModal from './ContributionValidationModal'
 import CheckboxesRequirementModal from './CheckboxesRequirementModal'
@@ -45,6 +48,7 @@ type Props = {
   stepId: string
   contributionId: string
   returnUrl?: string
+  homepageVariables?: ParticipationWorkflowModalQuery$variables
 }
 
 export type FormValues = {
@@ -74,6 +78,7 @@ export const QUERY = graphql`
     $participantToken: String
     $isAuthenticated: Boolean!
     $contributionId: ID!
+    $homepageVoice: Boolean!
   ) {
     ...EmailMagicLinkCheckEmail_query
     ...EmailParticipantCheckEmail_query
@@ -141,7 +146,12 @@ export const QUERY = graphql`
         }
       }
     }
-    contribution: node(id: $contributionId) {
+    vocalContribution: homepageVocalContribution(id: $contributionId, participantToken: $participantToken)
+      @include(if: $homepageVoice) {
+      __typename
+      completionStatus
+    }
+    contribution: node(id: $contributionId) @skip(if: $homepageVoice) {
       __typename
       ... on Reply {
         url
@@ -196,20 +206,20 @@ const getParticipantToken = (): string | null => {
   return encodedToken ? window.atob(encodedToken) : null
 }
 
-const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, returnUrl }) => {
+const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, returnUrl, homepageVariables }) => {
   const { viewerSession } = useAppContext()
-  const isAuthenticated = !!viewerSession?.id
-  const participantToken = getParticipantToken()
-  const contributionGlobalId = ensureGlobalId('AbstractVote', contributionId)
+  const isAuthenticated = homepageVariables?.isAuthenticated ?? !!viewerSession?.id
+  const contributionGlobalId = homepageVariables?.contributionId ?? ensureGlobalId('AbstractVote', contributionId)
   const query = useLazyLoadQuery<ParticipationWorkflowModalQuery>(
     QUERY,
-    {
+    homepageVariables ?? {
+      homepageVoice: false,
       stepId,
-      participantToken,
+      participantToken: getParticipantToken(),
       isAuthenticated,
       contributionId: contributionGlobalId,
     },
-    { fetchPolicy: 'network-only' },
+    homepageVariables ? { fetchPolicy: 'store-only' } : { fetchPolicy: 'network-only' },
   )
 
   const viewer = query?.viewer ?? null
@@ -219,20 +229,24 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
 
   const intl = useIntl()
 
-  const { step, siteColors, contribution, siteImage } = query
+  const { step, siteColors, contribution, siteImage, vocalContribution } = query
 
   const logo = siteImage?.media ?? null
-  const giveUpUrl = step?.url ?? ''
+  const giveUpUrl = returnUrl ?? step?.url ?? ''
   const successMessage =
     validatedSuccessMessage ??
     getProposalSuccessMessage(
       contribution?.__typename === 'Proposal' ? contribution : null,
       'your-participation-is-confirmed',
     )
-  const contributionTypeName = contribution?.__typename as string
+  const contributionTypeName = vocalContribution?.__typename ?? (contribution?.__typename as string)
   const contributionUrl =
-    contribution?.__typename === 'Proposal' && contribution.url ? contribution.url : step?.url ?? '/'
-  const requirementsUrl = contribution?.__typename !== '%other' ? (contribution?.requirementsUrl as string) : ''
+    returnUrl ?? (contribution?.__typename === 'Proposal' && contribution.url ? contribution.url : step?.url ?? '/')
+  const requirementsUrl = homepageVariables
+    ? window.location.href
+    : contribution?.__typename !== '%other'
+    ? (contribution?.requirementsUrl as string)
+    : ''
 
   useEffect(() => {
     clearToasts()
@@ -247,9 +261,12 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
       !requirement.optional &&
       !(isAuthenticated ? requirement.viewerMeetsTheRequirement : requirement.participantMeetsTheRequirement),
   )
+  const completionStatus =
+    vocalContribution?.completionStatus ??
+    (contribution?.__typename !== '%other' ? contribution?.completionStatus : null)
   const shouldAskOptionalInformation =
     hasMissingMandatoryInformation ||
-    (!isAuthenticated && contribution?.__typename !== '%other' && contribution?.completionStatus !== 'COMPLETED')
+    (!isAuthenticated && contribution?.__typename !== '%other' && completionStatus !== 'COMPLETED')
   let filteredRequirements = requirements.map(requirement => {
     return {
       ...requirement,
@@ -379,12 +396,11 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
     r => !['PhoneRequirement', 'PhoneVerifiedRequirement'].includes(r.__typename),
   )
 
-  const completionStatus = contribution?.__typename !== '%other' ? contribution?.completionStatus : null
   const hasMetAllRequirements = filteredRequirements.length === 0 && completionStatus === 'COMPLETED'
   const email = viewer?.email ?? participant?.email
   const consentInternalCommunication = viewer?.consentInternalCommunication ?? participant?.consentInternalCommunication
 
-  if (!contribution && step?.url) {
+  if (!homepageVariables && !contribution && step?.url) {
     window.location.href = buildToastUrl(step.url, {
       variant: 'danger',
       message: 'participant-already-contributed-title',

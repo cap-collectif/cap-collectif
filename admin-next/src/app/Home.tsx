@@ -6,6 +6,7 @@ import { CookieConsentScriptProvider } from '@components/FrontOffice/Cookies/Coo
 import { ImageOriginContext } from '@shared/ui/Image'
 import { ProjectCardContent } from '@shared/projectCard/ProjectCard'
 import { pageHomePageMetadataQuery$data } from '@relay/pageHomePageMetadataQuery.graphql'
+import workflowQuery from '@relay/ParticipationWorkflowModalQuery.graphql'
 import getEnvironment, { createRelayEnvironment } from '@utils/relay-environement'
 import unescape from 'lodash/unescape'
 export { default as HomepageShareButtons } from '@components/FrontOffice/SocialNetworks/ShareButtons'
@@ -17,6 +18,7 @@ import { createOperationDescriptor, getRequest, GraphQLResponse, Network } from 
 import MainLayout from './MainLayout'
 import { HomepageLayoutContext } from './Providers'
 import type { PreparedHomepageCode } from './server/homepage-custom-code'
+import type { HomepageVoiceWorkflow } from './server/homepage-voice-workflow'
 import HomepageCustomCode, { installHomepageConsentCode } from './HomepageCustomCode'
 
 const SHELL_STORE_QUERY = graphql`
@@ -141,6 +143,7 @@ export function HomepageNotices({ notices = {} }: { notices?: Record<string, str
 export const Home = ({
   children,
   currentUrl,
+  workflow,
   siteCode,
   homepageCode,
   initialLocaleCookie,
@@ -149,6 +152,7 @@ export const Home = ({
 }: {
   children: ReactNode
   currentUrl: string
+  workflow?: HomepageVoiceWorkflow
   siteCode?: PreparedHomepageCode | null
   homepageCode?: PreparedHomepageCode | null
   initialLocaleCookie: string | null
@@ -160,9 +164,12 @@ export const Home = ({
     const relay = getEnvironment(featureFlags, createRelayEnvironment(mutationNetwork))
 
     relay.commitPayload(createOperationDescriptor(getRequest(SHELL_STORE_QUERY), {}), SSRData)
+    if (workflow) {
+      relay.commitPayload(createOperationDescriptor(getRequest(workflowQuery), workflow.variables), workflow.data)
+    }
 
     return relay
-  }, [featureFlags, SSRData])
+  }, [featureFlags, SSRData, workflow])
 
   return (
     <RelayEnvironmentProvider environment={environment}>

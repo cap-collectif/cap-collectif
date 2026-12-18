@@ -19,9 +19,9 @@ final class HomepageMapMarkerResolverTest extends TestCase
         $project->expects(self::once())->method('canDisplay')->with(null)->willReturn($visible);
         $project->expects($visible ? self::once() : self::never())->method('getAddress')->willReturn($address);
 
-        $resolver = new HomepageMapMarkerResolver(new ProjectAddressResolver());
+        $resolver = new HomepageMapMarkerResolver(addressResolver: new ProjectAddressResolver());
 
-        self::assertSame($shown ? $project : null, $resolver($project, null));
+        self::assertSame($shown ? $project : null, $resolver(project: $project, viewer: null));
     }
 
     /** @return iterable<string, array{bool, null|string, bool}> */

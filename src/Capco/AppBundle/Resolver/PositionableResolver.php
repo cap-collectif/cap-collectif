@@ -24,7 +24,7 @@ class PositionableResolver
         $all = $this->repository->getAllOrderedByPosition();
         $objects = [];
         foreach ($all as $object) {
-            if ($this->isFeatureVisible($object)) {
+            if ($this->isFeatureVisible(object: $object)) {
                 $objects[] = $object;
             }
         }
@@ -40,7 +40,7 @@ class PositionableResolver
         $all = $this->repository->getEnabledOrderedByPosition();
         $objects = [];
         foreach ($all as $object) {
-            if ($this->isFeatureVisible($object)) {
+            if ($this->isFeatureVisible(object: $object)) {
                 $objects[] = $object;
             }
         }

@@ -15,6 +15,6 @@ class SectionResolver extends PositionableResolver
 
     public function isDisplayable(Section $section): bool
     {
-        return $section->isEnabled() && $this->isFeatureVisible($section);
+        return $section->isEnabled() && $this->isFeatureVisible(object: $section);
     }
 }

@@ -4,7 +4,6 @@ import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import { AppProvider } from '@components/BackOffice/AppProvider/AppProvider'
 import { layoutQuery$data } from '@relay/layoutQuery.graphql'
 import { GlobalTheme } from '@shared/navbar/NavBar.utils'
-import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import { ADS_COOKIE, ANALYTICS_COOKIE } from '@shared/utils/cookies'
 import NoSSR from '@utils/NoSSR'
 import getEnvironment from '@utils/relay-environement'
@@ -54,11 +53,10 @@ const UIProviderWithTheme: FC<{
   fonts: layoutQuery$data['fonts']
   children: React.ReactNode
   captchaKey?: string
+  hideFooter: boolean
   getGlobalFontFamily?: (font?: Font) => string
-}> = ({ children, fonts, captchaKey, getGlobalFontFamily }) => {
+}> = ({ children, fonts, captchaKey, hideFooter, getGlobalFontFamily }) => {
   const { siteColors } = useAppContext()
-
-  const hideFooter = useFeatureFlag('idf_project_header')
 
   const bodyFont = fonts.find(f => f.useAsBody)
   const titleFont = fonts.find(f => f.useAsHeading)
@@ -154,6 +152,7 @@ export default function Providers({
               <UIProviderWithTheme
                 fonts={SSRData.fonts}
                 captchaKey={captchaKey}
+                hideFooter={featureFlags.idf_project_header}
                 getGlobalFontFamily={homepageFontFamily}
               >
                 {children}
@@ -164,7 +163,11 @@ export default function Providers({
           <RelayEnvironmentProvider environment={getEnvironment(featureFlags)}>
             <NoSSR>
               <SiteCustomCode SSRData={SSRData}>
-                <UIProviderWithTheme fonts={SSRData.fonts} captchaKey={captchaKey}>
+                <UIProviderWithTheme
+                  fonts={SSRData.fonts}
+                  captchaKey={captchaKey}
+                  hideFooter={featureFlags.idf_project_header}
+                >
                   <MainLayout SSRData={SSRData}>{children}</MainLayout>
                 </UIProviderWithTheme>
               </SiteCustomCode>

@@ -686,6 +686,15 @@ InternalQuery:
                 description: 'The collect step that receives the vocal contributions submitted from the homepage, if the feature is enabled.'
                 type: 'InternalCollectStep'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\QueryVocalContributionStepResolver", getUser())'
+            homepageVocalContribution:
+                description: 'A homepage vocal contribution accessible to its user or anonymous participant.'
+                type: 'InternalVocalContribution'
+                args:
+                    id:
+                        type: 'ID!'
+                    participantToken:
+                        type: 'String'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\QueryHomepageVocalContributionResolver", args["id"], args["participantToken"], getUser())'
             siteColors:
                 description: 'List all site colors.'
                 type: '[InternalSiteColor!]!'

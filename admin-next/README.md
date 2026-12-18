@@ -18,6 +18,17 @@ castor infrastructures:up
 
 The `pages/*` directory is mapped to `/*` with auto reloading. 
 
+### Public homepage
+
+Symfony authorizes the request and passes the locale and authentication state
+through Nginx. Next.js fetches the shell, homepage content, and private context
+for scripts and notices in parallel. It streams the map and metrics in the same
+HTML response. The homepage reads GraphQL on the server and keeps participation
+mutations in the browser.
+
+Compare cold and warm requests on a production Next.js build when profiling.
+Check time to first byte, hero paint, and map readiness. Use an origin request to measure SSR.
+
 ## How to install deps
 
 We use a workspace, so use something like :

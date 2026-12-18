@@ -31,17 +31,17 @@ final class HomepageEditorialItemsResolver implements QueryInterface
      */
     public function __invoke(Section $section, string $type): array
     {
-        if ($section->getType() !== $type || !$this->sections->isDisplayable($section)) {
+        if ($section->getType() !== $type || !$this->sections->isDisplayable(section: $section)) {
             return [];
         }
 
         $limit = $section->getNbObjects() ?? 4;
 
         return match ($type) {
-            'themes' => iterator_to_array($this->themes->getLast($limit), false),
-            'news' => iterator_to_array($this->posts->getLast($limit), false),
+            'themes' => iterator_to_array(iterator: $this->themes->getLast(limit: $limit), preserve_keys: false),
+            'news' => iterator_to_array(iterator: $this->posts->getLast(limit: $limit), preserve_keys: false),
             'social-networks' => $this->socialNetworks->getEnabled(),
-            'videos' => $this->videos->getLast($limit),
+            'videos' => $this->videos->getLast(limit: $limit),
         };
     }
 }

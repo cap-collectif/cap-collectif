@@ -54,16 +54,16 @@ class HomepageController extends Controller
                     : null,
                 'isAuthenticated' => null !== $this->getUser(),
                 'notices' => $consumeNotices && $request->hasPreviousSession() ? $request->getSession()->getFlashBag()->all() : [],
-                'siteCode' => $this->siteParameters->getSiteParameterValue('global.site.embed_js'),
-                'homepageCode' => $this->siteParameters->getSiteParameterValue('homepage.customcode'),
-                'googleMapsApiKey' => $this->getParameter('google_map_public_key'),
+                'siteCode' => $this->siteParameters->getSiteParameterValue(key: 'global.site.embed_js'),
+                'homepageCode' => $this->siteParameters->getSiteParameterValue(key: 'homepage.customcode'),
+                'googleMapsApiKey' => $this->getParameter(name: 'google_map_public_key'),
             ], headers: ['Cache-Control' => 'private, no-store']);
         }
 
         $afterLogoutRedirectUrl = FranceConnectLogoutHandler::consumeAfterLogoutRedirectUrl(request: $request);
         if (null !== $afterLogoutRedirectUrl) {
             $response = $this->redirect(url: $afterLogoutRedirectUrl);
-            $response->headers->set('Cache-Control', 'private, no-store');
+            $response->headers->set(key: 'Cache-Control', values: 'private, no-store');
 
             return $response;
         }
@@ -74,7 +74,7 @@ class HomepageController extends Controller
             unset($parameters['participationCookies'], $parameters['deleteType']);
             $target = $request->getBaseUrl() . $request->getPathInfo();
             $response = $this->redirect(url: $parameters ? $target . '?' . http_build_query(data: $parameters) : $target);
-            $response->headers->set('Cache-Control', 'private, no-store');
+            $response->headers->set(key: 'Cache-Control', values: 'private, no-store');
             $this->addParticipationCookies(request: $request, response: $response);
 
             return $response;
@@ -103,7 +103,7 @@ class HomepageController extends Controller
                 $target = $request->getBaseUrl() . $request->getPathInfo();
                 $query = $request->getQueryString();
                 $response = $this->redirect(url: null === $query ? $target : $target . '?' . $query);
-                $response->headers->set('Cache-Control', 'private, no-store');
+                $response->headers->set(key: 'Cache-Control', values: 'private, no-store');
                 $response->headers->clearCookie(name: ParticipationCookieManager::PARTICIPANT_COOKIE);
                 $response->headers->clearCookie(name: ParticipationCookieManager::REPLY_COOKIE);
 

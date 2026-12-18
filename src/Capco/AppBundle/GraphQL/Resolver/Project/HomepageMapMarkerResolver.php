@@ -14,12 +14,12 @@ final class HomepageMapMarkerResolver implements QueryInterface
 
     public function __invoke(Project $project, ?User $viewer): ?Project
     {
-        if (!$project->canDisplay($viewer)) {
+        if (!$project->canDisplay(user: $viewer)) {
             return null;
         }
 
-        $address = ($this->addressResolver)($project);
+        $address = ($this->addressResolver)(proposal: $project);
 
-        return $address && is_finite($address->getLat()) && is_finite($address->getLng()) ? $project : null;
+        return $address && is_finite(num: $address->getLat()) && is_finite(num: $address->getLng()) ? $project : null;
     }
 }

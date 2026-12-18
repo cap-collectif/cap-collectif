@@ -13,6 +13,7 @@ import { ssrGraphqlWithLocale } from './server/ssr-graphql-with-locale'
 import { getHomepageIdentity, getHomepageRequestContext } from './server/homepage-context'
 import { prepareHomepageCode } from './server/homepage-custom-code'
 import { getHomepageShell } from './server/homepageShell'
+import { loadHomepageVoiceWorkflow } from './server/homepage-voice-workflow'
 import Home, { HomepageEmailConfirmation, HomepageNotices, HomepageProjects, HomepageShareButtons } from './Home'
 import type { HomepageSectionData } from './Home'
 import HomepageEditorial, { HomepageTextSection } from './HomepageEditorial'
@@ -21,6 +22,7 @@ import { HomepageCarousel, HomepageVideos } from './HomepageMedia'
 import HomepageMap from './HomepageMap'
 import HomepageNewsletter from './HomepageNewsletter'
 import { HomepageTheme } from './HomepageStyles'
+import HomepageVoice from './HomepageVoice'
 import './homepage-legacy.scss'
 import './homepage.css'
 import 'fancybox/dist/css/jquery.fancybox.css'
@@ -33,6 +35,10 @@ const CONTENT_QUERY = graphql`
     }
     organizationName: siteParameter(keyname: "global.site.organization_name") {
       value
+    }
+    vocalContributionStep {
+      id
+      url
     }
     heroTitle: siteParameter(keyname: "homepage.jumbotron.title") {
       value
@@ -384,11 +390,12 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Record<string, string | string[]> }) {
   const [home, context, shell] = await Promise.all([getHomepage(), getHomepageRequestContext(), getHomepageShell()])
   const localeLabels = Object.fromEntries(
     shell.locales.map(({ code, traductionKey }) => [code, messages[formatCodeToLocale(code)]?.[traductionKey]]),
   )
+  const isAuthenticated = context?.isAuthenticated === true
 
   const color = (keyname: string) => {
     const value = home.siteColors.find(item => item.keyname === keyname)?.value?.trim()
@@ -432,13 +439,16 @@ export default async function Page() {
     '--homepage-outline': color('color.btn.ghost.base'),
     '--homepage-outline-hover': color('color.btn.ghost.hover'),
   }
-  const displayMap =
+  const [displayMap, workflow] = await Promise.all([
     sections.some(section => section.type === 'projectsMap') &&
-    (await getFeatureFlags(headers().get('host')).then(flags => flags.display_map))
+      getFeatureFlags(headers().get('host')).then(flags => flags.display_map),
+    loadHomepageVoiceWorkflow(searchParams, home.vocalContributionStep?.id, isAuthenticated, context?.locale),
+  ])
 
   return (
     <Home
       currentUrl={url}
+      workflow={workflow}
       siteCode={prepareHomepageCode(context?.siteCode)}
       homepageCode={prepareHomepageCode(context?.homepageCode)}
       initialLocaleCookie={cookies().get('locale')?.value ?? null}
@@ -472,6 +482,14 @@ export default async function Page() {
         </div>
       </div>
       <main id="main" className="main" tabIndex={-1} data-homepage-renderer="next">
+        {home.vocalContributionStep && (
+          <HomepageVoice
+            isAuthenticated={isAuthenticated}
+            step={home.vocalContributionStep}
+            homepageUrl={new URL(url).pathname}
+            workflow={workflow?.variables}
+          />
+        )}
         {sections.map((section, index) => {
           if (section.type === 'projects' && section.projectCards) {
             return <HomepageProjects key={section.id} section={section} url={new URL('projects', url).pathname} />

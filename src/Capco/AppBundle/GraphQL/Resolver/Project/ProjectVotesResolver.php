@@ -62,11 +62,11 @@ class ProjectVotesResolver implements QueryInterface
         foreach ($project->getSteps() as $projectStep) {
             $step = $projectStep->getStep();
             if ($step instanceof SelectionStep || $step instanceof CollectStep || $step instanceof DebateStep) {
-                $counts[] = ($this->stepVotesCountResolver)($step, true, true);
+                $counts[] = ($this->stepVotesCountResolver)(step: $step, onlyAccounted: true, anonymous: true);
             }
         }
 
-        return $this->adapter->createAll($counts)->then(array_sum(...));
+        return $this->adapter->createAll(promisesOrValues: $counts)->then(array_sum(...));
     }
 
     public function countStepVotes(AbstractStep $step, ?bool $anonymous): int

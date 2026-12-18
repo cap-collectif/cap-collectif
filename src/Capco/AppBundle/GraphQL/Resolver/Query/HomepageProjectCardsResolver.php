@@ -24,26 +24,33 @@ final class HomepageProjectCardsResolver implements QueryInterface
     /** @return null|array{nodes: list<Project>, showAll: bool} */
     public function __invoke(Section $section, ?User $viewer): ?array
     {
-        if ('projects' !== $section->getType() || !$this->sections->isDisplayable($section)) {
+        if ('projects' !== $section->getType() || !$this->sections->isDisplayable(section: $section)) {
             return null;
         }
 
-        $count = $this->projects->countPublished($viewer);
+        $count = $this->projects->countPublished(viewer: $viewer);
         if (0 === $count) {
             return null;
         }
 
         if (HomePageProjectsSectionConfigurationDisplayMode::CUSTOM === $section->getDisplayMode()) {
-            $cards = $section->getSectionProjects()
-                ->map(static fn ($selection) => $selection->getProject())
-                ->filter(static fn ($project) => $project->viewerCanSee($viewer))
-            ;
+            $cards = [];
+            foreach ($section->getSectionProjects() as $selection) {
+                $project = $selection->getProject();
+                if ($project->viewerCanSee(viewer: $viewer)) {
+                    $cards[] = $project;
+                }
+            }
 
-            return ['nodes' => array_values($cards->toArray()), 'showAll' => true];
+            return ['nodes' => $cards, 'showAll' => true];
         }
 
         $limit = $section->getNbObjects() ?? 3;
-        $projects = $this->projectsQuery->resolve(new Argument(['first' => $limit]), $this->requestStack, $viewer);
+        $projects = $this->projectsQuery->resolve(
+            args: new Argument(rawArguments: ['first' => $limit]),
+            request: $this->requestStack,
+            viewer: $viewer
+        );
         $nodes = [];
         foreach ($projects->getEdges() as $edge) {
             $nodes[] = $edge->getNode();

@@ -68,17 +68,24 @@ class StepVotesCountDataLoader extends BatchDataLoader
             }
         }
 
-        $counts = ($collectSteps ? $this->proposalCollectVoteRepository->countDistinctParticipantPublishedVotesBySteps($collectSteps, true) : [])
-            + ($selectionSteps ? $this->proposalSelectionVoteRepository->countDistinctParticipantPublishedVotesBySteps($selectionSteps, true) : []);
+        $counts = ($collectSteps ? $this->proposalCollectVoteRepository->countDistinctParticipantPublishedVotesBySteps(stepIds: $collectSteps, onlyAccounted: true) : [])
+            + ($selectionSteps ? $this->proposalSelectionVoteRepository->countDistinctParticipantPublishedVotesBySteps(stepIds: $selectionSteps, onlyAccounted: true) : []);
 
-        $connections = array_map(function (array $key) use ($counts): int {
+        $connections = [];
+        foreach ($keys as $index => $key) {
             $step = $key['step'];
             if (true === $key['anonymous'] && $key['onlyAccounted'] && ($step instanceof CollectStep || $step instanceof SelectionStep)) {
-                return (int) ($counts[$step->getId()] ?? 0);
+                $connections[$index] = (int) ($counts[$step->getId()] ?? 0);
+
+                continue;
             }
 
-            return $this->resolve($step, $key['onlyAccounted'], $key['anonymous']);
-        }, $keys);
+            $connections[$index] = $this->resolve(
+                step: $step,
+                onlyAccounted: $key['onlyAccounted'],
+                anonymous: $key['anonymous']
+            );
+        }
 
         return $this->getPromiseAdapter()->createAll($connections);
     }

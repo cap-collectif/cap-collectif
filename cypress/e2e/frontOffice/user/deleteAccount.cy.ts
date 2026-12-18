@@ -44,12 +44,15 @@ describe('Account deletion', () => {
               ? new URLSearchParams(request.body).get('csrfToken')
               : request.body.csrfToken
           cy.get('@csrfToken').should('eq', bodyToken)
-          return cy.wrap(response?.statusCode).should('eq', 302)
+          cy.wrap(response?.statusCode).should('eq', 302)
+          return cy.wrap(response?.headers.location).should('include', `?deleteType=${mode}`)
         })
         .wait('@NavbarRightQuery')
         .then(() => {
           cy.location('pathname').should('eq', '/')
-          cy.location('search').should('eq', `?deleteType=${mode}`)
+          cy.location('search').should('eq', '')
+          const notice = mode === 'SOFT' ? 'account-and-contents-anonymized' : 'account-and-contents-deleted'
+          cy.contains('#symfony-flash-messages [role="alert"]', notice).should('be.visible')
           return cy.get('#navbar-username').should('not.exist')
         })
     })

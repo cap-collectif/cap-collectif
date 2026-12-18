@@ -23,68 +23,68 @@ final class HomepageReturnTest extends IdentityWebTestCase
 {
     public function testAccountNoticeSurvivesRedirectAndIsReadOnce(): void
     {
-        $this->browser->request('GET', '/?deleteType=SOFT');
-        self::assertResponseRedirects('/');
-        self::assertNotNull($this->browser->getCookieJar()->get('PHPSESSID'));
+        $this->browser->request(method: 'GET', uri: '/?deleteType=SOFT');
+        self::assertResponseRedirects(expectedLocation: '/');
+        self::assertNotNull($this->browser->getCookieJar()->get(name: 'PHPSESSID'));
 
-        $this->browser->request('GET', '/', server: ['HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'locale']);
+        $this->browser->request(method: 'GET', uri: '/', server: ['HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'locale']);
         $prefetch = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame([], $prefetch['notices']);
 
-        $this->browser->request('GET', '/', server: ['HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'notices']);
+        $this->browser->request(method: 'GET', uri: '/', server: ['HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'notices']);
         $render = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, flags: \JSON_THROW_ON_ERROR);
         self::assertCount(1, $render['notices']['success']);
 
-        $this->browser->request('GET', '/', server: ['HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'notices']);
+        $this->browser->request(method: 'GET', uri: '/', server: ['HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'notices']);
         $reload = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame([], $reload['notices']);
     }
 
     public function testParticipationReturnSetsItsCookieBeforeHandoff(): void
     {
-        $encryptor = self::getContainer()->get(Encryptor::class);
-        $payload = $encryptor->encryptData(json_encode([
+        $encryptor = self::getContainer()->get(id: Encryptor::class);
+        $payload = $encryptor->encryptData(json_encode(value: [
             'participantCookie' => $encryptor->encryptData('test-participant-token'),
-        ], \JSON_THROW_ON_ERROR));
+        ], flags: \JSON_THROW_ON_ERROR));
 
-        $this->browser->request('GET', '/?' . http_build_query([
+        $this->browser->request(method: 'GET', uri: '/?' . http_build_query(data: [
             'participationCookies' => $payload,
             'workflow' => 'requirements',
         ]));
 
-        self::assertResponseRedirects('/?workflow=requirements');
-        self::assertSame('test-participant-token', $this->browser->getCookieJar()->get('CapcoParticipant')?->getValue());
-        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective('no-store'));
+        self::assertResponseRedirects(expectedLocation: '/?workflow=requirements');
+        self::assertSame('test-participant-token', $this->browser->getCookieJar()->get(name: 'CapcoParticipant')?->getValue());
+        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective(key: 'no-store'));
     }
 
     public function testInternalContextIsPrivate(): void
     {
-        $this->browser->request('GET', '/', server: [
+        $this->browser->request(method: 'GET', uri: '/', server: [
             'HTTP_X_CAPCO_HOMEPAGE_CONTEXT' => 'locale',
             'REMOTE_ADDR' => '127.0.0.1',
         ]);
         self::assertResponseIsSuccessful();
-        self::assertResponseHeaderSame('Content-Type', 'application/json');
-        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective('no-store'));
+        self::assertResponseHeaderSame(headerName: 'Content-Type', expectedValue: 'application/json');
+        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective(key: 'no-store'));
     }
 
     public function testHomepageDiscardsStaleParticipationCookiesBeforeHandoff(): void
     {
-        $this->setFeatureFlags(['multilangue' => false, 'homepage_nextjs' => true]);
+        $this->setFeatureFlags(overrides: ['multilangue' => false, 'homepage_nextjs' => true]);
         $cookies = $this->browser->getCookieJar();
-        $cookies->set(new Cookie('CapcoParticipant', 'stale-participant-token', null, '/', 'capco.test', true));
-        $cookies->set(new Cookie('CapcoAnonReply', 'stale-reply-token', null, '/', 'capco.test', true));
+        $cookies->set(cookie: new Cookie(name: 'CapcoParticipant', value: 'stale-participant-token', domain: 'capco.test', secure: true));
+        $cookies->set(cookie: new Cookie(name: 'CapcoAnonReply', value: 'stale-reply-token', domain: 'capco.test', secure: true));
 
-        $this->browser->request('GET', '/?utm_source=newsletter');
+        $this->browser->request(method: 'GET', uri: '/?utm_source=newsletter');
 
-        self::assertResponseRedirects('/?utm_source=newsletter');
+        self::assertResponseRedirects(expectedLocation: '/?utm_source=newsletter');
         $headers = $this->browser->getResponse()->headers;
-        self::assertTrue($headers->hasCacheControlDirective('private'));
-        self::assertTrue($headers->hasCacheControlDirective('no-store'));
-        self::assertNull($cookies->get('CapcoParticipant'));
-        self::assertNull($cookies->get('CapcoAnonReply'));
+        self::assertTrue($headers->hasCacheControlDirective(key: 'private'));
+        self::assertTrue($headers->hasCacheControlDirective(key: 'no-store'));
+        self::assertNull($cookies->get(name: 'CapcoParticipant'));
+        self::assertNull($cookies->get(name: 'CapcoAnonReply'));
 
         $this->browser->followRedirect();
-        self::assertResponseStatusCodeSame(418);
+        self::assertResponseStatusCodeSame(expectedCode: 418);
     }
 }

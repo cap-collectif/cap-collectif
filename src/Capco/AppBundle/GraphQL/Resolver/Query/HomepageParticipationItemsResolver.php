@@ -23,7 +23,7 @@ final class HomepageParticipationItemsResolver implements QueryInterface
     /** @return null|array{nodes: list<Proposal>, step: null|CollectStep}|ConnectionInterface */
     public function __invoke(Section $section, string $type, ?User $viewer = null): array|ConnectionInterface|null
     {
-        if ($section->getType() !== $type || !$this->sections->isDisplayable($section)) {
+        if ($section->getType() !== $type || !$this->sections->isDisplayable(section: $section)) {
             return null;
         }
 
@@ -37,16 +37,19 @@ final class HomepageParticipationItemsResolver implements QueryInterface
         }
 
         $step = $section->getStep();
-        if ($step instanceof CollectStep && !$step->canDisplay($viewer)) {
+        if ($step instanceof CollectStep && !$step->canDisplay(user: $viewer)) {
             return null;
         }
 
         $proposals = $step instanceof CollectStep
-            ? $this->proposals->getLastByStep($limit, 0, $step)
-            : $this->proposals->getLast($limit, 0);
+            ? $this->proposals->getLastByStep(limit: $limit, offset: 0, step: $step)
+            : $this->proposals->getLast(limit: $limit, offset: 0);
 
         return [
-            'nodes' => array_values(array_filter($proposals, static fn ($proposal) => $proposal->viewerCanSee($viewer))),
+            'nodes' => array_values(array: array_filter(
+                array: $proposals,
+                callback: static fn ($proposal) => $proposal->viewerCanSee($viewer)
+            )),
             'step' => $step instanceof CollectStep ? $step : null,
         ];
     }
