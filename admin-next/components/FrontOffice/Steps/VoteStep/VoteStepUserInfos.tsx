@@ -232,22 +232,20 @@ const VoteStepUserInfos: FC<Props> = ({ step: stepKey }) => {
   const titleKey = getTitleKey(isEnded, isValidated)
   const descKey = getDescKey(isEnded, isValidated, voteProgress)
   const terminologyDescKey = terminology && descKey ? terminology.descKeys[descKey] : undefined
-  const titleNamespace =
-    terminology && (titleKey === 'proposals' || titleKey === 'proposal-number') ? terminology.namespace : 'votes'
   const descNamespace = terminology && terminologyDescKey ? terminology.namespace : 'votes'
   const buttonNamespace = terminology?.namespace ?? 'votes'
   const displayButtonKey = terminology && buttonKey === 'votes' ? terminology.namespace : buttonKey
   const helpLabelId = terminology?.helpLabelId ?? 'front.proposal.votes-popup.help'
-  const titleTranslationKey = terminology
-    ? `proposal.step.user.${titleNamespace}.infos.title.${titleKey}`
-    : titleKey === 'proposals' || titleKey === 'proposal-number'
-    ? `front.contribution.${objectType}.votes.title.${titleKey}`
-    : `proposal.step.user.votes.infos.title.${titleKey}`
-  const descTranslationKey = terminology
-    ? `proposal.step.user.${descNamespace}.infos.desc.${terminologyDescKey ?? descKey}`
-    : descKey === 'vote-more' || descKey === 'vote-others'
-    ? `front.contribution.${objectType}.votes.desc.${descKey}`
-    : `proposal.step.user.votes.infos.desc.${descKey}`
+  // Messages naming the contributions use the object type chosen in the form (e.g. "petitions"),
+  // whatever the action of the button (vote, support or sign)
+  const titleTranslationKey =
+    titleKey === 'proposals' || titleKey === 'proposal-number'
+      ? `front.contribution.${objectType}.${buttonNamespace}.title.${titleKey}`
+      : `proposal.step.user.votes.infos.title.${titleKey}`
+  const descTranslationKey =
+    descKey === 'vote-more' || descKey === 'vote-others'
+      ? `front.contribution.${objectType}.${buttonNamespace}.desc.${terminologyDescKey ?? descKey}`
+      : `proposal.step.user.${descNamespace}.infos.desc.${terminologyDescKey ?? descKey}`
   const hasVotesHelpText = !isWYSIWYGContentEmpty(step.votesHelpText)
 
   // Remaining votes/budget toward the next milestone, used by `proposal-number` title
@@ -303,11 +301,11 @@ const VoteStepUserInfos: FC<Props> = ({ step: stepKey }) => {
           />
         )}
         <Box color="text.primary" fontSize={CapUIFontSize.BodyLarge} flex="1">
-          <Box fontWeight={CapUIFontWeight.Semibold}>
+          <Box id="vote-step-user-infos-title" fontWeight={CapUIFontWeight.Semibold}>
             {intl.formatMessage({ id: titleTranslationKey }, { n: titleValue })}
           </Box>
           {descKey && (
-            <Box as="p">
+            <Box id="vote-step-user-infos-description" as="p">
               {intl.formatMessage(
                 { id: descTranslationKey },
                 { n: descriptionValue, v: (step.votesLimit ?? 0) - voteProgress },

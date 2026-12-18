@@ -160,8 +160,7 @@ export const ProposalCard: React.FC<Props> = ({
   const descriptionLineClamp = isMapShown !== 0 ? 3 : 4
   // In a step with a vote threshold, the action line is dedicated to the gauge (or its outcome) and the vote button
   const hasVoteThreshold = Boolean(step.votable) && (step.voteThreshold ?? 0) > 0
-  // The threshold outcome already tells an archived proposal apart, so the archived look is kept for the other steps
-  const showArchivedState = proposal.isArchived && !hasVoteThreshold
+  const showArchivedState = proposal.isArchived
   const numericPointsCount = proposal.votes?.totalPointsCount ?? 0
   const paperPointsCount = proposal.paperVotesTotalPointsCount ?? 0
   const pointsTooltip =
@@ -188,6 +187,37 @@ export const ProposalCard: React.FC<Props> = ({
   const hasLeftCounters = step.votable || step.budget !== null || !!step.votesRanking || showComments
 
   const hasCover = listView === 'grid' || form?.usingIllustration || (proposalIcon && proposalCover)
+
+  // Status and archived tags sit on the image, or above the title when the card has no image
+  const statusLabel = status ? (
+    <CardTagLabel overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+      {status.name}
+    </CardTagLabel>
+  ) : null
+  const statusColor = status ? STATUS_COLOR_MAP[status.color] ?? 'infoGray' : 'infoGray'
+  const statusSx = status?.color === 'INFO' ? { bg: 'blue.150', color: 'blue.800' } : undefined
+  // An archived proposal shows its status in gray, next to the archived tag
+  const archivedTags = showArchivedState ? (
+    <>
+      {status ? (
+        <Tag className="cap-proposal-card-status-tag" variantColor="infoGray" minWidth={0}>
+          {statusLabel}
+        </Tag>
+      ) : null}
+      <Tag className="cap-proposal-card-archived-tag" variantColor="infoGray" flexShrink={0}>
+        <CardTagLabel whiteSpace="nowrap">
+          {intl.formatMessage(
+            {
+              id: 'front.proposal.archived-tag',
+              defaultMessage: '{feminine, select, true {Archivée} other {Archivé}}',
+            },
+            { feminine: String(isFeminineObjectType(step.form?.objectType)) },
+          )}
+        </CardTagLabel>
+      </Tag>
+    </>
+  ) : null
+
   const privateBadge = isPrivate ? (
     <CardRestricted
       variant="square"
@@ -234,34 +264,16 @@ export const ProposalCard: React.FC<Props> = ({
               gap="xs"
               maxWidth="calc(100% - 16px)"
             >
-              {status ? (
-                <Tag variantColor="infoGray" minWidth={0}>
-                  <CardTagLabel overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
-                    {status.name}
-                  </CardTagLabel>
-                </Tag>
-              ) : null}
-              <Tag variantColor="infoGray" flexShrink={0}>
-                <CardTagLabel whiteSpace="nowrap">
-                  {intl.formatMessage(
-                    {
-                      id: 'front.proposal.archived-tag',
-                      defaultMessage: '{feminine, select, true {Archivée} other {Archivé}}',
-                    },
-                    { feminine: String(isFeminineObjectType(step.form?.objectType)) },
-                  )}
-                </CardTagLabel>
-              </Tag>
+              {archivedTags}
             </Flex>
           ) : status ? (
             <CardStatusTag
-              variantColor={STATUS_COLOR_MAP[status.color] ?? 'infoGray'}
+              className="cap-proposal-card-status-tag"
+              variantColor={statusColor}
               maxWidth="calc(100% - 16px)"
-              sx={status.color === 'INFO' ? { bg: 'blue.150', color: 'blue.800' } : undefined}
+              sx={statusSx}
             >
-              <CardTagLabel overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
-                {status.name}
-              </CardTagLabel>
+              {statusLabel}
             </CardStatusTag>
           ) : null}
         </CardCover>
@@ -297,6 +309,19 @@ export const ProposalCard: React.FC<Props> = ({
           } as any
         }
       >
+        {/* Without an image, the tags go above the title: CardContent renders its children after the title,
+            so the row is moved first with `order` */}
+        {!hasCover && (showArchivedState || status) ? (
+          <Flex className="cap-proposal-card-content-tags" order={-1} gap="xs" maxWidth="100%">
+            {showArchivedState ? (
+              archivedTags
+            ) : status ? (
+              <Tag className="cap-proposal-card-status-tag" variantColor={statusColor} minWidth={0} sx={statusSx}>
+                {statusLabel}
+              </Tag>
+            ) : null}
+          </Flex>
+        ) : null}
         {/* With a threshold, the action line sticks to the bottom to keem gauges and threshold aligned */}
         <CardTagList mt={hasVoteThreshold ? 'auto' : undefined}>
           {hasVoteThreshold ? (
@@ -326,7 +351,10 @@ export const ProposalCard: React.FC<Props> = ({
                       {/* The icon alone does not say what the number counts. The text stays outside the Tag:
                           Tag builds its title from its whole text content. */}
                       <span className="sr-only">
-                        {intl.formatMessage({ id: 'global.comments' }, { num: proposal.comments.totalCountWithAnswers })}
+                        {intl.formatMessage(
+                          { id: 'global.comments' },
+                          { num: proposal.comments.totalCountWithAnswers },
+                        )}
                       </span>
                       <Tag variantColor="infoGray" transparent flexShrink={0} aria-hidden="true">
                         <Icon name={CapUIIcon.BubbleO} />

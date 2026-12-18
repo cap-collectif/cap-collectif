@@ -277,16 +277,10 @@ describe('VoteStepUserInfos', () => {
 
     render(<VoteStepUserInfos step={{} as any} />)
 
-    expect(formatMessage).toHaveBeenCalledWith(
-      { id: getTitleTranslationKey(testCase.title) },
-      expect.any(Object),
-    )
+    expect(formatMessage).toHaveBeenCalledWith({ id: getTitleTranslationKey(testCase.title) }, expect.any(Object))
 
     if (testCase.titleN !== undefined) {
-      expect(formatMessage).toHaveBeenCalledWith(
-        { id: getTitleTranslationKey(testCase.title) },
-        { n: testCase.titleN },
-      )
+      expect(formatMessage).toHaveBeenCalledWith({ id: getTitleTranslationKey(testCase.title) }, { n: testCase.titleN })
     }
 
     if (testCase.desc) {
@@ -298,6 +292,119 @@ describe('VoteStepUserInfos', () => {
       expect(formatMessage).not.toHaveBeenCalledWith(
         expect.objectContaining({ id: expect.stringMatching(/\.infos\.desc\./) }),
         expect.anything(),
+      )
+    }
+  })
+})
+
+type WordingCase = {
+  name: string
+  actionButtonLabel: string | null
+  objectType: string
+  voteTypes: string[]
+  votes: number
+  votesMin?: number | null
+  votesLimit?: number | null
+  voteThreshold?: number | null
+  titleId: string
+  titleN?: number
+  descId?: string
+  descN?: number
+}
+
+const wordingCases: WordingCase[] = [
+  {
+    name: 'voter pour des pétitions',
+    actionButtonLabel: null,
+    objectType: 'PETITION',
+    voteTypes: [],
+    votes: 0,
+    titleId: 'front.contribution.petition.votes.title.proposals',
+  },
+  {
+    name: 'signer des pétitions',
+    actionButtonLabel: 'SIGN',
+    objectType: 'PETITION',
+    voteTypes: [],
+    votes: 0,
+    titleId: 'front.contribution.petition.signatures.title.proposals',
+  },
+  {
+    name: 'soutenir un nombre de pétitions',
+    actionButtonLabel: 'SUPPORT',
+    objectType: 'PETITION',
+    voteTypes: ['MAX'],
+    votes: 0,
+    votesLimit: 4,
+    titleId: 'front.contribution.petition.supports.title.proposal-number',
+    titleN: 4,
+  },
+  {
+    name: 'signer encore des pétitions',
+    actionButtonLabel: 'SIGN',
+    objectType: 'PETITION',
+    voteTypes: ['MIN', 'MAX'],
+    votes: 2,
+    votesMin: 2,
+    votesLimit: 4,
+    titleId: 'proposal.step.user.votes.infos.title.validated',
+    descId: 'front.contribution.petition.signatures.desc.sign-more',
+    descN: 2,
+  },
+  {
+    name: "soutenir d'autres idées",
+    actionButtonLabel: 'SUPPORT',
+    objectType: 'IDEA',
+    voteTypes: ['MIN'],
+    votes: 2,
+    votesMin: 2,
+    titleId: 'proposal.step.user.votes.infos.title.validated',
+    descId: 'front.contribution.idea.supports.desc.support-others',
+  },
+  {
+    name: 'signer avec un seuil',
+    actionButtonLabel: 'SIGN',
+    objectType: 'PETITION',
+    voteTypes: ['THRESHOLD'],
+    votes: 0,
+    voteThreshold: 3,
+    titleId: 'front.contribution.petition.signatures.title.proposals',
+    descId: 'proposal.step.user.signatures.infos.desc.threshold',
+    descN: 3,
+  },
+]
+
+describe('VoteStepUserInfos wording', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it.each(wordingCases)('uses the object type and the button action: $name', testCase => {
+    ;(useFragment as jest.Mock).mockReturnValue({
+      voteTypes: testCase.voteTypes,
+      votesMin: testCase.votesMin ?? null,
+      votesLimit: testCase.votesLimit ?? null,
+      budget: null,
+      voteThreshold: testCase.voteThreshold ?? null,
+      actionButtonLabel: testCase.actionButtonLabel,
+      votesHelpText: null,
+      form: { objectType: testCase.objectType },
+      viewerVotes: {
+        totalCount: testCase.votes,
+        edges: Array.from({ length: testCase.votes }, () => ({ node: { proposal: { estimation: 0 } } })),
+      },
+    })
+
+    render(<VoteStepUserInfos step={{} as any} />)
+
+    expect(formatMessage).toHaveBeenCalledWith({ id: testCase.titleId }, expect.any(Object))
+
+    if (testCase.titleN !== undefined) {
+      expect(formatMessage).toHaveBeenCalledWith({ id: testCase.titleId }, { n: testCase.titleN })
+    }
+
+    if (testCase.descId) {
+      expect(formatMessage).toHaveBeenCalledWith(
+        { id: testCase.descId },
+        { n: testCase.descN, v: (testCase.votesLimit ?? 0) - testCase.votes },
       )
     }
   })

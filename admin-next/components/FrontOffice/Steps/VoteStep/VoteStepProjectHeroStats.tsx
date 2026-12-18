@@ -5,11 +5,37 @@ import { graphql, useFragment } from 'react-relay'
 import { useIntl } from 'react-intl'
 import moment from 'moment'
 import { Box, CapUIFontSize, CapUILineHeight, Text, Tooltip } from '@cap-collectif/ui'
-import { VoteStepProjectHeroStats_project$key } from '@relay/VoteStepProjectHeroStats_project.graphql'
+import {
+  VoteStepProjectHeroStats_project$data,
+  VoteStepProjectHeroStats_project$key,
+} from '@relay/VoteStepProjectHeroStats_project.graphql'
 import { formatBigNumber } from '@utils/format-number'
+import { getVoteAction, VoteAction } from '@shared/utils/getVoteAction'
 
 type Props = {
   project: VoteStepProjectHeroStats_project$key
+}
+
+const VOTE_ACTION_LABEL_IDS: Record<VoteAction, { titleId: string; numericLabelId: string; paperLabelId: string }> = {
+  VOTE: { titleId: 'vote-plural', numericLabelId: 'numeric-votes-count', paperLabelId: 'paper-votes-count' },
+  SUPPORT: {
+    titleId: 'project.preview.counters.supports',
+    numericLabelId: 'numeric-supports-count',
+    paperLabelId: 'paper-supports-count',
+  },
+  SIGN: {
+    titleId: 'front.project.counters.signatures',
+    numericLabelId: 'numeric-signatures-count',
+    paperLabelId: 'paper-signatures-count',
+  },
+}
+
+// The counter adds up the votes of the whole project: it is named after the button action shared by
+// its votable steps, and keeps the word "votes" when they use different actions.
+const getProjectVoteAction = (votableSteps: VoteStepProjectHeroStats_project$data['votableSteps']): VoteAction => {
+  const actions = votableSteps.map(step => getVoteAction(step.actionButtonLabel))
+
+  return actions.length > 0 && actions.every(action => action === actions[0]) ? actions[0] : 'VOTE'
 }
 
 const FRAGMENT = graphql`
@@ -17,6 +43,9 @@ const FRAGMENT = graphql`
     isVotesCounterDisplayable
     isContributionsCounterDisplayable
     isParticipantsCounterDisplayable
+    votableSteps {
+      actionButtonLabel
+    }
     firstCollectStep {
       form {
         objectType
@@ -74,6 +103,7 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
   const votesTotalCount = numericVotesTotalCount + project.paperVotesTotalCount
   const contributionsTotalCount = project.contributions.totalCount
   const participantsTotalCount = project.contributors.totalCount
+  const voteLabelIds = VOTE_ACTION_LABEL_IDS[getProjectVoteAction(project.votableSteps)]
 
   const getDaysLeftBlock = () => {
     if (project.steps.length !== 1 || project.steps[0].state !== 'OPENED' || !project.steps[0].timeRange?.endAt) {
@@ -104,7 +134,13 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
           )
         : null
 
-    return renderBlock('', count, intl.formatMessage({ id: 'count.daysLeft' }, { count }), tooltipLabel)
+    return renderBlock(
+      'vote-step-project-hero-stats-days-left-count',
+      'vote-step-project-hero-stats-days-left-label',
+      count,
+      intl.formatMessage({ id: 'count.daysLeft' }, { count }),
+      tooltipLabel,
+    )
   }
 
   const getContributionsTooltip = () => {
@@ -164,13 +200,13 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
   const getVotesTooltip = () => (
     <Box padding={1} textAlign="center">
       {numericVotesTotalCount > 0 ? (
-        <Text marginBottom="0px !important">
-          {intl.formatMessage({ id: 'numeric-votes-count' }, { num: numericVotesTotalCount })}
+        <Text id="vote-step-project-hero-stats-numeric-votes" marginBottom="0px !important">
+          {intl.formatMessage({ id: voteLabelIds.numericLabelId }, { num: numericVotesTotalCount })}
         </Text>
       ) : null}
       {project.paperVotesTotalCount > 0 ? (
-        <Text marginBottom="0px !important">
-          {intl.formatMessage({ id: 'paper-votes-count' }, { num: project.paperVotesTotalCount })}
+        <Text id="vote-step-project-hero-stats-paper-votes" marginBottom="0px !important">
+          {intl.formatMessage({ id: voteLabelIds.paperLabelId }, { num: project.paperVotesTotalCount })}
         </Text>
       ) : null}
     </Box>
@@ -184,7 +220,14 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
     </Box>
   )
 
-  const renderBlock = (contentId: string, content: number, title: string, tooltipLabel?: React.ReactNode) => {
+  // Each label has its own id so that a platform can target one counter (e.g. rename it with custom code)
+  const renderBlock = (
+    contentId: string,
+    titleId: string,
+    content: number,
+    title: string,
+    tooltipLabel?: React.ReactNode,
+  ) => {
     const block = (
       <Box
         className="projectHeader__block"
@@ -216,6 +259,7 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
         </Text>
         <Text
           className="projectHeader__block__title platform__body"
+          id={titleId}
           color="neutral-gray.900"
           fontSize={[CapUIFontSize.Caption, CapUIFontSize.Headline]}
           lineHeight={CapUILineHeight.M}
@@ -258,6 +302,7 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
       {project.isContributionsCounterDisplayable
         ? renderBlock(
             'contributions-count',
+            'vote-step-project-hero-stats-contributions-label',
             contributionsTotalCount,
             intl.formatMessage({ id: 'contribution-plural' }, { num: contributionsTotalCount }),
             getContributionsTooltip(),
@@ -266,14 +311,16 @@ const VoteStepProjectHeroStats: React.FC<Props> = ({ project: projectKey }) => {
       {project.isVotesCounterDisplayable && votesTotalCount > 0
         ? renderBlock(
             'votes-counter-pill',
+            'vote-step-project-hero-stats-votes-label',
             votesTotalCount,
-            intl.formatMessage({ id: 'vote-plural' }, { num: votesTotalCount }),
+            intl.formatMessage({ id: voteLabelIds.titleId }, { num: votesTotalCount }),
             getVotesTooltip(),
           )
         : null}
       {project.isParticipantsCounterDisplayable
         ? renderBlock(
             'contributors-count',
+            'vote-step-project-hero-stats-participants-label',
             participantsTotalCount,
             intl.formatMessage({ id: 'project.preview.counters.contributors' }, { num: participantsTotalCount }),
             getParticipantsTooltip(),

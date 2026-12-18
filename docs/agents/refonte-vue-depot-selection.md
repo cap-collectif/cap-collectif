@@ -4,9 +4,12 @@
 
 ## Where it lives
 
-- Routes (admin-next, App Router): `admin-next/src/app/project/[projectSlug]/test-collect/[stepSlug]/page.tsx`
-  and `.../test-selection/[stepSlug]/page.tsx` (the latter reuses the collect page).
-- Gated by the `new_new_vote_step` feature flag (toggled in the back office).
+- Routes (admin-next, App Router): `admin-next/src/app/project/[projectSlug]/collect/[stepSlug]/page.tsx`
+  and `.../selection/[stepSlug]/page.tsx` (the latter reuses the collect page).
+- Gated by the `new_new_vote_step` feature flag (toggled in the back office). The public URLs stay
+  `/project/{project}/collect/{step}` and `/project/{project}/selection/{step}`: when the flag is enabled,
+  Symfony answers with an internal 418 and nginx serves the Next.js page instead
+  (see `infrastructure/services/remote/nginx/README.md`).
 - Main components: `admin-next/components/FrontOffice/Steps/VoteStep/`
   - `VoteStep.tsx`: query + hero + layout
   - `VoteStepWebLayout.tsx`: body, drafts, list header (filters/views/map toggle), list, map
