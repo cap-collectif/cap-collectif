@@ -27,6 +27,18 @@ HomePageSection:
             nbObjects:
                 type: 'Int'
                 description: 'The number of objects to display in the section.'
+            projectCards:
+                type: 'HomepageProjectCards'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageProjectCardsResolver", value, getUser())'
+            themes:
+                type: '[HomepageThemeCard!]!'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageEditorialItemsResolver", value, "themes")'
+            posts:
+                type: '[InternalPost!]!'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageEditorialItemsResolver", value, "news")'
+            socialNetworks:
+                type: '[InternalSocialNetwork!]!'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\HomepageEditorialItemsResolver", value, "social-networks")'
             enabled:
                 type: 'Boolean!'
                 description: 'Whether the section is enabled.'

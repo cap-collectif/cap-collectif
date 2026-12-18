@@ -1,0 +1,17 @@
+HomepageThemeCard:
+    type: object
+    config:
+        description: 'A theme displayed in a homepage section.'
+        fields:
+            theme:
+                type: 'InternalTheme!'
+                resolve: '@=value'
+            projectsCount:
+                type: 'Int!'
+                resolve: '@=value.countEnabledProjects()'
+            postsCount:
+                type: 'Int!'
+                resolve: '@=value.countEnabledPosts()'
+            eventsCount:
+                type: 'Int!'
+                resolve: '@=value.countEnabledEvents()'

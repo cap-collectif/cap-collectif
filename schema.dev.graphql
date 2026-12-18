@@ -9034,6 +9034,10 @@ type HomePageSection implements Node {
 
   """The number of objects to display in the section."""
   nbObjects: Int
+  projectCards: HomepageProjectCards
+  themes: [HomepageThemeCard!]!
+  posts: [Post!]!
+  socialNetworks: [SocialNetwork!]!
 
   """Whether the section is enabled."""
   enabled: Boolean!
@@ -9185,6 +9189,20 @@ input HomePageSectionTranslationInput {
 
   """The content of the section, ignored for section types without one."""
   body: String
+}
+
+"""Project cards displayed in a homepage section."""
+type HomepageProjectCards {
+  nodes: [Project!]!
+  showAll: Boolean!
+}
+
+"""A theme displayed in a homepage section."""
+type HomepageThemeCard {
+  theme: Theme!
+  projectsCount: Int!
+  postsCount: Int!
+  eventsCount: Int!
 }
 
 """A URL redirect managed in the admin."""
@@ -16371,6 +16389,9 @@ type Query {
     """Filter by contributor of section."""
     user: ID
   ): [Section!]!
+
+  """Enabled homepage sections in their configured display order."""
+  displayableHomePageSections: [HomePageSection!]!
 
   """List all home page sections."""
   homePageSections(

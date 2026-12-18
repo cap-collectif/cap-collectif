@@ -460,6 +460,10 @@ InternalQuery:
                     user:
                         type: 'ID'
                         description: 'Filter by contributor of section.'
+            displayableHomePageSections:
+                type: '[HomePageSection!]!'
+                description: 'Enabled homepage sections in their configured display order.'
+                resolve: '@=service("Capco\\AppBundle\\Resolver\\SectionResolver").getDisplayableEnabledOrdered()'
             homePageSections:
                 type: 'HomePageSectionConnection!'
                 description: 'List all home page sections.'

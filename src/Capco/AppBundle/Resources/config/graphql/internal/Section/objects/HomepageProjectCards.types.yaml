@@ -1,0 +1,9 @@
+HomepageProjectCards:
+    type: object
+    config:
+        description: 'Project cards displayed in a homepage section.'
+        fields:
+            nodes:
+                type: '[InternalProject!]!'
+            showAll:
+                type: 'Boolean!'

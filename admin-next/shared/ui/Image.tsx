@@ -10,9 +10,19 @@ export type ImageProps = BoxProps & {
   loading?: 'lazy' | 'eager'
 }
 
-export const getSrcSet = src => {
-  const baseUrl = getBaseUrl()
+export const ImageOriginContext = React.createContext<string | undefined>(undefined)
+
+export const getSrcSet = (src: string, origin?: string) => {
+  const baseUrl = origin ?? getBaseUrl()
   const devOrTest = isDevOrTest(baseUrl)
+  if (origin && src && !devOrTest) {
+    return {
+      src,
+      srcSet: [320, 640, 960, 1280, 2560]
+        .map(width => `${origin}/cdn-cgi/image/width=${width},format=auto/${src} ${width}w`)
+        .join(', '),
+    }
+  }
   if (!devOrTest)
     return {
       srcSet: `
@@ -29,23 +39,16 @@ export const getSrcSet = src => {
 }
 
 const Image = ({ src, alt, ...props }: ImageProps) => {
-  const baseUrl = getBaseUrl()
-  const devOrTest = isDevOrTest(baseUrl)
+  const origin = React.useContext(ImageOriginContext)
   if (!src) return null
+  const source = getSrcSet(src, origin)
+  if (!source.srcSet) return <Box as="img" loading="lazy" src={src} alt={alt} {...props} />
 
-  return !devOrTest ? (
+  return (
     <Box
       as="img"
       loading="lazy"
-      srcSet={`
-        ${baseUrl}/cdn-cgi/image/width=320,format=auto/${src}   320w,
-         ${baseUrl}/cdn-cgi/image/width=640,format=auto/${src}   640w,
-         ${baseUrl}/cdn-cgi/image/width=960,format=auto/${src}   960w,
-         ${baseUrl}/cdn-cgi/image/width=1280,format=auto/${src} 1280w,
-         ${baseUrl}/cdn-cgi/image/width=2560,format=auto/${src} 2560w,
-         ${baseUrl}/cdn-cgi/image/dpr=2,format=auto/${src} 2x,
-         ${baseUrl}/cdn-cgi/image/dpr=3,format=auto/${src} 3x,
-         `}
+      {...source}
       sizes="(max-width: 320px) 320px,
         (max-width: 640px) 640px,
         (max-width: 960px) 960px,
@@ -54,8 +57,6 @@ const Image = ({ src, alt, ...props }: ImageProps) => {
       alt={alt}
       {...props}
     />
-  ) : (
-    <Box as="img" loading="lazy" src={src} alt={alt} {...props} />
   )
 }
 

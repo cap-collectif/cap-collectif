@@ -2,7 +2,11 @@
 
 import type { HomepageEmailConfirmationMutation } from '@relay/HomepageEmailConfirmationMutation.graphql'
 import type { homepageShellQuery$data } from '@relay/homepageShellQuery.graphql'
+import { ImageOriginContext } from '@shared/ui/Image'
+import { ProjectCardContent } from '@shared/projectCard/ProjectCard'
+import { pageHomePageMetadataQuery$data } from '@relay/pageHomePageMetadataQuery.graphql'
 import getEnvironment, { createRelayEnvironment } from '@utils/relay-environement'
+import unescape from 'lodash/unescape'
 export { default as HomepageShareButtons } from '@components/FrontOffice/SocialNetworks/ShareButtons'
 import executeFunction from 'network/executeFunction'
 import { ReactNode, useContext, useMemo, useState } from 'react'
@@ -22,6 +26,8 @@ const mutationNetwork = Network.create((operation, variables, cacheConfig, uploa
   if (operation.operationKind !== 'mutation') throw new Error(`Missing homepage server data for ${operation.name}`)
   return executeFunction(operation, variables, cacheConfig, uploadables) as Promise<GraphQLResponse>
 })
+
+export type HomepageSectionData = pageHomePageMetadataQuery$data['displayableHomePageSections'][number]
 
 const RESEND_CONFIRMATION = graphql`
   mutation HomepageEmailConfirmationMutation {
@@ -64,6 +70,34 @@ export function HomepageEmailConfirmation({ email }: { email: string }) {
         </div>
       </div>
     </div>
+  )
+}
+
+export function HomepageProjects({ section, url }: { section: HomepageSectionData; url: string }) {
+  const intl = useIntl()
+  const { nodes, showAll } = section.projectCards
+
+  return (
+    <section id="projects" className="section--custom">
+      <div className="container">
+        {section.title && <h2 className="h2">{section.title}</h2>}
+        {section.teaser && <p className="block">{section.teaser}</p>}
+        {section.body && <div dangerouslySetInnerHTML={{ __html: section.body }} />}
+        <div className="row homepage-card-grid">
+          {nodes.map(project => (
+            <ProjectCardContent key={project.id} project={project} title={unescape(project.title)} />
+          ))}
+          {nodes.length === 0 && intl.formatMessage({ id: 'project.none' })}
+        </div>
+        {showAll && (
+          <div className="homepage-section-links">
+            <a href={url} className="btn btn-primary btn--outline see-more-projects-button">
+              {intl.formatMessage({ id: 'project.see_all' })}
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -125,18 +159,20 @@ export const Home = ({
 
   return (
     <RelayEnvironmentProvider environment={environment}>
-      <div id="app-wrapper">
-        <MainLayout
-          SSRData={SSRData}
-          currentUrl={currentUrl}
-          initialLocaleCookie={initialLocaleCookie}
-          preferredLocale={preferredLocale}
-          homepageShell={SSRData as homepageShellQuery$data}
-          localeLabels={localeLabels}
-        >
-          {children}
-        </MainLayout>
-      </div>
+      <ImageOriginContext.Provider value={new URL(currentUrl).origin}>
+        <div id="app-wrapper">
+          <MainLayout
+            SSRData={SSRData}
+            currentUrl={currentUrl}
+            initialLocaleCookie={initialLocaleCookie}
+            preferredLocale={preferredLocale}
+            homepageShell={SSRData as homepageShellQuery$data}
+            localeLabels={localeLabels}
+          >
+            {children}
+          </MainLayout>
+        </div>
+      </ImageOriginContext.Provider>
     </RelayEnvironmentProvider>
   )
 }

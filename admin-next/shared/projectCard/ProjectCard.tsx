@@ -9,8 +9,11 @@ import {
   CardProps,
   CardTagList,
 } from '@cap-collectif/ui'
-import type { ProjectCardshared_project$key } from '@relay/ProjectCardshared_project.graphql'
-import { getSrcSet } from '@shared/ui/Image'
+import type {
+  ProjectCardshared_project$data,
+  ProjectCardshared_project$key,
+} from '@relay/ProjectCardshared_project.graphql'
+import { getSrcSet, ImageOriginContext } from '@shared/ui/Image'
 import htmlDecode from '@shared/utils/htmlDecode'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
@@ -49,10 +52,10 @@ const FRAGMENT = graphql`
     }
     status
     paperVotesTotalCount
-    contributions {
+    contributions(first: 0) {
       totalCount
     }
-    contributors {
+    contributors(first: 0) {
       totalCount
     }
     hasParticipativeStep
@@ -84,9 +87,15 @@ const FRAGMENT = graphql`
   }
 `
 
-export const ProjectCard = ({ project: projectKey, primaryInfoTag, ...props }: Props) => {
+export const ProjectCardContent = ({
+  project,
+  title,
+  primaryInfoTag,
+  ...props
+}: Omit<Props, 'project'> & { project: Omit<ProjectCardshared_project$data, ' $fragmentType'>; title: string }) => {
   const intl = useIntl()
-  const project = useFragment(FRAGMENT, projectKey)
+
+  const imageOrigin = React.useContext(ImageOriginContext)
 
   const { isExternal, externalParticipantsCount, archived, externalVotesCount, paperVotesTotalCount, id } = project
 
@@ -98,14 +107,14 @@ export const ProjectCard = ({ project: projectKey, primaryInfoTag, ...props }: P
     <Card id={`cap-project-card-${id}`} className="cap-project-card" isArchived={archived} {...props}>
       <CardCover>
         {project.cover?.url ? (
-          <CardCoverImage {...getSrcSet(project?.cover?.url)} />
+          <CardCoverImage {...getSrcSet(project.cover.url, imageOrigin)} />
         ) : (
           <CardCoverPlaceholder icon={CapUIIcon.FolderO} color="primary.base" />
         )}
         {renderTag(project, intl)}
       </CardCover>
       <CardContent
-        primaryInfo={htmlDecode(project.title)}
+        primaryInfo={title}
         href={project.externalLink || project.url}
         primaryInfoTag={primaryInfoTag}
         sx={{
@@ -142,6 +151,11 @@ export const ProjectCard = ({ project: projectKey, primaryInfoTag, ...props }: P
       </CardContent>
     </Card>
   )
+}
+
+export const ProjectCard = ({ project: projectKey, ...props }: Props) => {
+  const project = useFragment(FRAGMENT, projectKey)
+  return <ProjectCardContent project={project} title={htmlDecode(project.title)} {...props} />
 }
 
 export default ProjectCard

@@ -22,7 +22,9 @@ describe('Server-rendered homepage', () => {
       expect(
         document.querySelector('html.home-page body.app_homepage #app-wrapper .home-page-jumbotron h1')?.textContent,
       ).not.to.be.empty
-      expect(document.querySelector('main[data-homepage-renderer="next"]')).not.to.equal(null)
+      expect(document.querySelector('main#main.main[data-homepage-renderer="next"] .section--header')).not.to.equal(
+        null,
+      )
       expect(document.querySelector('header nav')).not.to.equal(null)
       expect(document.querySelector('footer')).not.to.equal(null)
     })
@@ -88,5 +90,30 @@ describe('Server-rendered homepage', () => {
     cy.get('#navbar-username').should('be.visible').click()
     cy.get('#logout-button').should('be.visible')
     cy.get('@homepageGraphql.all').should('have.length', 0)
+  })
+
+  it('includes the configured number of recent projects and the project list link in the initial HTML', () => {
+    cy.request('/').then(({ body }) => {
+      const document = new DOMParser().parseFromString(body, 'text/html')
+
+      expect(document.querySelectorAll('#projects .cap-project-card')).to.have.length(4)
+      expect(document.querySelector('#projects .see-more-projects-button')?.getAttribute('href')).to.equal('/projects')
+    })
+  })
+
+  it('includes enabled editorial sections and leaves disabled custom content out of the initial HTML', () => {
+    cy.setFeatureFlags({ blog: true, themes: true })
+    cy.request('/').then(({ body }) => {
+      const document = new DOMParser().parseFromString(body, 'text/html')
+
+      expect(document.querySelectorAll('#topics .theme').length).to.be.greaterThan(0)
+      expect(document.querySelectorAll('#news .media--news').length).to.be.greaterThan(0)
+      const postWithoutAbstract = Array.from(document.querySelectorAll('#news .media--news')).find(post =>
+        post.querySelector('.media-title')?.textContent?.includes("Post d'un projet privé"),
+      )
+      expect(postWithoutAbstract?.querySelector('.media--news__text')).to.be.null
+      expect(document.querySelector('.home-page-section')?.textContent).to.include('Section activée')
+      expect(document.querySelector('#main')?.textContent).not.to.include('Section désactivée')
+    })
   })
 })

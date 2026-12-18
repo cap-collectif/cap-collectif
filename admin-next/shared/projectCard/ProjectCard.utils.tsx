@@ -48,7 +48,7 @@ export const formatInfo = (iconName: CapUIIcon, text: string | null | undefined,
   )
 }
 
-export const renderTag = (project: ProjectCardshared_project$data, intl: IntlShape) => {
+export const renderTag = (project: Omit<ProjectCardshared_project$data, ' $fragmentType'>, intl: IntlShape) => {
   const restrictedTag = () => <CardRestricted srOnlyText={intl.formatMessage({ id: 'restrictedaccess' })} />
 
   const tag = (icon: CapUIIcon | null, variant: TagProps['variantColor'], message: string, isRestricted?: boolean) => (

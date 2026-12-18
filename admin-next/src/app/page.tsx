@@ -1,14 +1,18 @@
 import { pageHomePageMetadataQuery$data } from '@relay/pageHomePageMetadataQuery.graphql'
+import { pageHomePageMetricsQuery$data } from '@relay/pageHomePageMetricsQuery.graphql'
 import { Metadata } from 'next'
 import { cookies, headers } from 'next/headers'
-import { cache } from 'react'
+import { cache, Suspense } from 'react'
 import { graphql } from 'relay-runtime'
 import { formatCodeToLocale } from '@utils/locale-helper'
 import { messages } from '@utils/withPageAuthRequired'
+import type { Locale } from 'types'
 import { ssrGraphqlWithLocale } from './server/ssr-graphql-with-locale'
 import { getHomepageIdentity, getHomepageRequestContext } from './server/homepage-context'
 import { getHomepageShell } from './server/homepageShell'
-import Home, { HomepageEmailConfirmation, HomepageNotices, HomepageShareButtons } from './Home'
+import Home, { HomepageEmailConfirmation, HomepageNotices, HomepageProjects, HomepageShareButtons } from './Home'
+import type { HomepageSectionData } from './Home'
+import HomepageEditorial, { HomepageTextSection } from './HomepageEditorial'
 import { HomepageTheme } from './HomepageStyles'
 import './homepage-legacy.scss'
 import './homepage.css'
@@ -52,8 +56,102 @@ const CONTENT_QUERY = graphql`
       keyname
       value
     }
+    displayableHomePageSections {
+      id
+      type
+      title
+      teaser
+      body
+      metricsToDisplayBasics
+      metricsToDisplayEvents
+      metricsToDisplayProjects
+      projectCards {
+        nodes {
+          ...ProjectCardshared_project @relay(mask: false)
+        }
+        showAll
+      }
+      themes {
+        projectsCount
+        postsCount
+        eventsCount
+        theme {
+          id
+          title
+          url
+          status
+          media {
+            url(format: "default_theme")
+          }
+        }
+      }
+      posts {
+        id
+        title
+        url
+        publishedAt
+        translations {
+          locale
+          abstract
+        }
+        media {
+          url(format: "default_post")
+        }
+        themes {
+          id
+          title
+          url
+        }
+        authors {
+          id
+          displayName
+          url
+        }
+      }
+      socialNetworks {
+        id
+        title
+        link
+        media {
+          url(format: "default_socialIcon")
+        }
+      }
+    }
   }
 `
+
+const METRICS_QUERY = graphql`
+  query pageHomePageMetricsQuery {
+    votes(first: 0) {
+      totalCount
+    }
+    contributions: allContributions
+    contributors: allContributors(first: 0) {
+      totalCount
+    }
+    events(first: 0) {
+      totalCount
+    }
+    projects(first: 0, onlyPublic: true) {
+      totalCount
+    }
+  }
+`
+
+const getHomepageMetrics = cache((locale?: Locale) =>
+  ssrGraphqlWithLocale<pageHomePageMetricsQuery$data>(METRICS_QUERY, {}, { locale }),
+)
+
+type SectionProps = {
+  section: HomepageSectionData
+  url: string
+  locale?: Locale
+}
+
+async function HomepageMetricsSection({ section, url, locale }: SectionProps) {
+  const metrics = await getHomepageMetrics(locale)
+  return <HomepageEditorial section={section} metrics={metrics} url={url} />
+}
 
 const getHomepage = cache(async () => {
   const context = await getHomepageIdentity()
@@ -99,6 +197,7 @@ export default async function Page() {
     return value && /^[#\w.%+,()/ -]+$/.test(value) ? value : undefined
   }
   const image = home.headerImage?.media
+  const sections = home.displayableHomePageSections
   const url = getCanonicalUrl()
   const cssImage = (source?: string) => {
     if (!source) return undefined
@@ -169,7 +268,27 @@ export default async function Page() {
           </div>
         </div>
       </div>
-      <main id="main" className="main" tabIndex={-1} data-homepage-renderer="next" />
+      <main id="main" className="main" tabIndex={-1} data-homepage-renderer="next">
+        {sections.map(section => {
+          if (section.type === 'projects' && section.projectCards) {
+            return <HomepageProjects key={section.id} section={section} url={new URL('projects', url).pathname} />
+          }
+
+          if (section.type === 'introduction' || section.type === 'custom') {
+            return <HomepageTextSection key={section.id} section={section} />
+          }
+
+          if (section.type === 'metrics') {
+            return (
+              <Suspense key={section.id} fallback={null}>
+                <HomepageMetricsSection section={section} url={url} locale={context?.locale} />
+              </Suspense>
+            )
+          }
+
+          return <HomepageEditorial key={section.id} section={section} metrics={null} url={url} />
+        })}
+      </main>
     </Home>
   )
 }
