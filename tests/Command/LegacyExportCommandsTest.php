@@ -2,6 +2,8 @@
 
 namespace Capco\Tests\Command;
 
+use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -62,6 +64,40 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
     public static function featureFlagOverrides(): array
     {
         return [Manager::export => true, Manager::export_legacy_users => true, Manager::multilangue => false];
+    }
+
+    public function testAnalysisAndDecisionExportsContinueAfterProposalWithoutAccount(): void
+    {
+        $proposal = $this->entityManager->getRepository(Proposal::class)->find(id: 'proposalIdf1');
+        $participant = $this->entityManager->getRepository(Participant::class)->find(id: 'participant1');
+        self::assertInstanceOf(Proposal::class, $proposal);
+        self::assertInstanceOf(Participant::class, $participant);
+        $proposal->setContributor(contributor: $participant);
+        $this->entityManager->flush();
+
+        foreach (['analysis', 'decision'] as $export) {
+            $tester = $this->executeCommand(
+                commandName: 'capco:export:analysis',
+                arguments: ['--delimiter' => ',', '--only-decisions' => 'decision' === $export]
+            );
+            self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+
+            $csv = new \SplFileObject(filename: self::EXPORT_DIRECTORY . "/project-budget-participatif-idf-{$export}.csv");
+            $headers = $csv->fgetcsv();
+            self::assertIsArray($headers);
+            $proposalColumn = array_search(needle: 'proposal_id', haystack: $headers, strict: true);
+            $authorColumn = array_search(needle: 'proposal_author_id', haystack: $headers, strict: true);
+            self::assertIsInt($proposalColumn);
+            self::assertIsInt($authorColumn);
+
+            $authors = [];
+            while (false !== ($row = $csv->fgetcsv()) && [null] !== $row) {
+                $authors[$row[$proposalColumn]] = $row[$authorColumn];
+            }
+
+            self::assertSame(base64_encode(string: 'Participant:participant1'), $authors[base64_encode(string: 'Proposal:proposalIdf1')]);
+            self::assertArrayHasKey(base64_encode(string: 'Proposal:proposalIdf2'), $authors);
+        }
     }
 
     /**

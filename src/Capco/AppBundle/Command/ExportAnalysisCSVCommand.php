@@ -118,6 +118,9 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
                 ...userInfos
                 userType{name}
             }
+            ...on Participant {
+                id
+            }
           }
           status{
             name
@@ -377,7 +380,7 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         }
         $value = $proposal;
         foreach ($fragmentDot as $fragment) {
-            if (!$value || ($value && !\array_key_exists(key: $fragment, array: $value))) {
+            if (!\is_array(value: $value) || !\array_key_exists(key: $fragment, array: $value)) {
                 return '';
             }
             $value = $value[$fragment];
