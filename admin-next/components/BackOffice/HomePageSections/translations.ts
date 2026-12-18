@@ -22,22 +22,32 @@ const normalizeBodyForComparison = (body: string): string => {
   return template.content.childElementCount === 0 ? `<p>${template.innerHTML}</p>` : template.innerHTML
 }
 
+/**
+ * Whether the translation of a locale differs from the initial one: on an edition, only those translations are sent.
+ */
+export const isSectionTranslationChanged = (
+  code: TranslationLocale,
+  fields: SectionFields,
+  values: Record<string, unknown>,
+  initialValues: Record<string, unknown>,
+): boolean => {
+  const translation = formatTranslation(values, code, fields)
+  const initial = formatTranslation(initialValues, code, fields)
+  const bodyChanged =
+    translation.body !== initial.body &&
+    normalizeBodyForComparison(translation.body ?? '') !== normalizeBodyForComparison(initial.body ?? '')
+
+  return translation.title !== initial.title || translation.teaser !== initial.teaser || bodyChanged
+}
+
 export const getSectionTranslations = (
   locales: ReadonlyArray<{ readonly code: TranslationLocale }>,
   fields: SectionFields,
   values: Record<string, unknown>,
   initialValues?: Record<string, unknown>,
 ) =>
-  locales.flatMap(({ code }) => {
-    const translation = formatTranslation(values, code, fields)
-    if (!initialValues) return [translation]
-
-    const initial = formatTranslation(initialValues, code, fields)
-    const bodyChanged =
-      translation.body !== initial.body &&
-      normalizeBodyForComparison(translation.body ?? '') !== normalizeBodyForComparison(initial.body ?? '')
-
-    return translation.title !== initial.title || translation.teaser !== initial.teaser || bodyChanged
-      ? [translation]
-      : []
-  })
+  locales.flatMap(({ code }) =>
+    !initialValues || isSectionTranslationChanged(code, fields, values, initialValues)
+      ? [formatTranslation(values, code, fields)]
+      : [],
+  )

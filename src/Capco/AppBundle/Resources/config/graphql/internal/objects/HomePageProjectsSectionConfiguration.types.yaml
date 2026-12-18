@@ -29,3 +29,8 @@ HomePageProjectsSectionConfiguration:
             projects:
                 type: 'InternalProjectConnection!'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\HomePageProjectsSectionConfiguration\\HomePageProjectsSectionConfigurationProjectsResolver", value)'
+            translations:
+                type: '[HomePageSectionTranslation!]!'
+                description: 'The translations of the section, in every locale.'
+                # The query is open to every viewer: the translations of every locale are only exposed to admins
+                access: "@=hasRole('ROLE_ADMIN')"

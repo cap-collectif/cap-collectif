@@ -699,14 +699,15 @@ flag), **à nettoyer** (Admin Next déjà en place, route legacy encore présent
 
 #### Pages et paramètres
 
-- **Sections « projets » et « carte des projets » de la page d'accueil** — à refondre
-  - Composants : `HomePageProjectsSectionConfigurationApp`, `HomePageProjectsMapSectionConfigurationApp`
-    (`SectionController`)
-  - Les sections carrousel redirigent déjà vers Admin Next. La liste des sections est refondue derrière le flag
-    (`/admin-next/sections`, branche `20722-refonte-sonata-section-list`) : pour ces deux types, son crayon mène
-    encore à `/admin/capco/app/section/{id}/edit` (`getDedicatedEditUrl` dans `HomePageSections/utils.ts`). Au
-    nettoyage de la liste, garder `SectionAdmin` et l'action `edit` de `SectionController` tant que ces deux pages ne
-    sont pas refondues.
+- **Section « carte des projets » de la page d'accueil** — à refondre
+  - URL : `/admin/capco/app/section/{id}/edit` (section de type `projectsMap`)
+  - Composant : `HomePageProjectsMapSectionConfigurationApp` (`Section/edit_projects_map.html.twig`,
+    `SectionController`)
+  - Reste : refonte. La liste des sections est refondue derrière le flag (`/admin-next/sections`) : pour ce type, son
+    crayon mène encore à la page Sonata (`getDedicatedEditUrl` dans `HomePageSections/utils.ts`, marqueur d'attente
+    `projects map section`). Les sections carrousel redirigent déjà vers Admin Next et la section « projets » est en
+    rollout. Au nettoyage de la liste, garder `SectionAdmin` et l'action `edit` de `SectionController` tant que ces
+    deux pages ne sont pas sorties du rollout.
 
 
 #### Refontes fusionnées sous feature flag
@@ -737,6 +738,15 @@ sous feature flag**, et non dans une PR de doc préalable : une page de cette se
     `/admin/settings/{category}/list` reprend l'URL), `RegistrationAdminApp`, composants `Admin/Registration*` et
     mutations legacy (dont `UpdateRegistrationPageMutation`, qui n'enregistrait que le code personnalisé). Le code
     personnalisé `registration.customcode` n'est plus édité sur cette page : il l'est sur `/admin-next/custom-code`.
+- **Section « projets » de la page d'accueil** — en rollout
+  - URL : `/admin/capco/app/section/{id}/edit` (section de type `projects`) → `/admin-next/section/projects`
+  - Composant : `HomePageProjectsSectionConfigurationApp` (`Section/edit_projects.html.twig`, `SectionController`)
+  - La page Admin Next n'a pas d'id : la section est unique et la query `homePageProjectsSectionConfiguration` la
+    trouve par son type. Sans le flag, son garde renvoie donc vers la liste Sonata des sections.
+  - Reste : validation métier, puis nettoyage : branche `projects` de `SectionController::editAction` et son
+    template, entrée `startup/`, composants `Admin/Section/HomePageProjectsSectionConfigurationPage*` et
+    `DraggableProjectCard`, mutation legacy. Garder `HomePageProjectsSectionConfigurationPage.style.ts` tant que la
+    page de la carte des projets l'importe.
 
 #### Déjà sur Admin Next, route legacy à nettoyer
 
@@ -1003,6 +1013,10 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   prend une URL fixe, donc envelopper le garde dans un `getServerSideProps` qui décode l'id (`fromGlobalId`) pour
   construire l'URL Sonata de repli (voir `withUserAdminPageRequired` dans `components/BackOffice/UserAdmin/utils.ts`).
   Ajouter la page dans `relatedHrefs` de l'entrée de la liste, même si celle-ci pointe encore vers Sonata.
+- **Page d'édition d'un objet unique, sans id dans l'URL** (ex: section « projets » de la page d'accueil,
+  `/admin-next/section/projects`, que la query trouve par son type) : la route Sonata contient l'id, que le garde ne
+  connaît pas. Le garde renvoie alors vers la liste Sonata (`withFeatureFlagRequired(flag, <URL de la liste>)`),
+  avec le marqueur de rollout, plutôt que de charger l'objet côté serveur pour construire l'URL d'édition.
 - **Liste + fiche Sonata (`show`) migrées en une liste avec modale de détail** (ex: signalements, `/admin/reporting` et
   `/admin/capco/app/reporting/{id}/show` → `/admin-next/reporting`) : la page lit `?id=` au montage pour ouvrir la
   modale directement. Pendant le rollout, l'action `show` du contrôleur Sonata redirige vers
@@ -2267,7 +2281,10 @@ prop-drillé entre la liste et un ancêtre.
   **toute** requête `capco.test` répond 500 (`Compile Error: Declaration of ... must be compatible`) — l'env
   `dev` recompile seul en debug. Vider le cache avec `castor app:clear-cache --environment=test`
   (qui fait `rm -rf var/cache/test`), **pas** avec `bin/console cache:clear --env=test` via `docker exec`, qui
-  reconstruit le conteneur avec les variables d'env du shell et non celles du serveur.
+  reconstruit le conteneur avec les variables d'env du shell et non celles du serveur. Même remède quand un champ
+  GraphQL ajouté référence un type jusque-là absent du schéma interne (ex: `translations:
+  [HomePageSectionTranslation!]!`) : après `castor app:generate-graphql`, `capco.dev` répond, mais `capco.test` répond
+  500 `Could not find type with alias "<Type>"` (`var/log/test.log`) et tous les tests API de ce champ échouent.
 - **Ne jamais passer un fichier `.json` (ex: `SideBarItems.json`) dans la même commande `prettier --write`
   que des fichiers `.ts`/`.tsx`.** Observé sur cette migration : une commande `prettier --write` regroupant
   plusieurs fichiers `.ts(x)` et un `.json` a fait détecter le mauvais parser pour le `.json` (parser

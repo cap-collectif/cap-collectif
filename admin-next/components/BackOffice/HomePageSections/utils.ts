@@ -1,3 +1,5 @@
+import { PROJECTS_SECTION_URL } from '@components/BackOffice/Sections/Projects/utils'
+
 export const CONNECTION_NODES_PER_PAGE = 20
 
 export const EXPORT_URL = '/export-home-page-sections'
@@ -29,8 +31,11 @@ export const FIELDS_BY_TYPE: Record<string, SectionFields> = {
 export const getDedicatedEditUrl = (type: string, id: string): string | null => {
   switch (type) {
     case 'projects':
+      // The only projects section, loaded by its type
+      return PROJECTS_SECTION_URL
     case 'projectsMap':
-      // Legacy route retained until these two pages are migrated to Admin Next.
+      // Sonata page not migrated yet (projects map section): when its Admin Next page is merged, mark this link and
+      // switch it to Admin Next at the cleanup, see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
       return `/admin/capco/app/section/${encodeURIComponent(id)}/edit`
     case 'carrousel':
       return `/admin-next/section/carrousel/${btoa(`Section:${id}`)}`

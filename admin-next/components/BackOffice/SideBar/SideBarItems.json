@@ -302,6 +302,7 @@
             {
                 "title": "admin.label.section",
                 "href": "/admin-next/sections",
+                "relatedHrefs": ["/admin-next/section/projects"],
                 "rolesRequired": [],
                 "featuresRequired": []
             },

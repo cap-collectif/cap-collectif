@@ -8978,6 +8978,9 @@ type HomePageProjectsSectionConfiguration {
   """Whether it is published or not"""
   enabled: Boolean!
   projects: ProjectConnection!
+
+  """The translations of the section, in every locale."""
+  translations: [HomePageSectionTranslation!]!
 }
 
 enum HomePageProjectsSectionConfigurationDisplayMode {
