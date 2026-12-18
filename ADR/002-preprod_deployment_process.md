@@ -1,5 +1,7 @@
 # Mise en place d'une branche `preprod`
 
+**Version 002** : ajout des conditions et de la validation d'une self-QA. La [version précédente](./archive/001-preprod_deployment_process.md) est archivée.
+
 ## Historique
 
 Avant d'avoir une branche `preprod` et une branche `master` distinctes
@@ -29,7 +31,7 @@ Toutes les nouvelles branches doivent être tirées de `preprod` et toutes les P
 
 ### Cycle de vie d'une PR
 
-#### Dans le cas d'une nouvelle feature / tâche technique  
+#### Dans le cas d'une nouvelle feature / tâche technique
 
 ```mermaid
 flowchart TD
@@ -48,6 +50,15 @@ flowchart TD
 ```
 
 Dans le cas d'une tâche technique ne nécessitant pas de recette et ayant été approuvée, nous pouvons directement merger la PR dans preprod si la ci passe.
+
+#### Self-QA
+
+Lorsque le périmètre d'une PR est relativement petit et que le ou la développeuse se sent
+en confiance pour réaliser la recette, cette personne peut effectuer une self-QA : des tests
+manuels sur l'instance QA de la PR.
+
+Si la self-QA est concluante, ajouter le label `Validated test`. Une fois la PR également
+approuvée, ajouter le label `Go to preprod`, conformément au cycle de vie ci-dessus.
 
 #### Dans le cas d'un bug bloquant
 

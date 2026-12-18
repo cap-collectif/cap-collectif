@@ -71,7 +71,7 @@ run `node --test .circleci/cache-keys.test.cjs`. See the cache contract in
 | File | Topic |
 |------|-------|
 | `001-git.md` | Git workflow and branching strategy |
-| `001-preprod_deployment_process.md` | Deployment process to preprod |
+| `002-preprod_deployment_process.md` | Deployment process to preprod |
 | `001-frontend_tests.md` | Frontend testing strategy |
 | `001-phpunit_tests.md` | PHPUnit testing decision; topic guides indexed in `docs/tests/README.md` |
 | `001-jest_tests.md` | Jest testing decision (frontend, admin-next, GraphQL API); topic guides indexed in `docs/tests/README.md` |
