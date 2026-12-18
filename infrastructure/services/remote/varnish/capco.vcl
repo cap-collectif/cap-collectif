@@ -23,6 +23,15 @@ sub vcl_recv {
   # https://httpoxy.org/#fix-now
   unset req.http.proxy;
 
+  # Only Next.js can request this representation directly from Nginx on loopback.
+  unset req.http.X-Capco-Homepage-Context;
+  unset req.http.X-Capco-Homepage-Identity;
+
+  # Pass homepage requests to Symfony so it can select the renderer and handle return flows.
+  if (req.url ~ "^/(\?|$)" && (req.method == "GET" || req.method == "HEAD")) {
+    return (pass);
+  }
+
   # Media access can depend on user or participant cookies, including cached images.
   if (req.url ~ "^/media/" || req.url ~ "^/download/") {
     return (pass);

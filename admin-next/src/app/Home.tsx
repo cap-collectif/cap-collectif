@@ -1,16 +1,144 @@
 'use client'
 
-import { useNavBarContext } from '@shared/navbar/NavBar.context'
-import { useEffect } from 'react'
+import type { HomepageEmailConfirmationMutation } from '@relay/HomepageEmailConfirmationMutation.graphql'
+import type { homepageShellQuery$data } from '@relay/homepageShellQuery.graphql'
+import getEnvironment, { createRelayEnvironment } from '@utils/relay-environement'
+export { default as HomepageShareButtons } from '@components/FrontOffice/SocialNetworks/ShareButtons'
+import executeFunction from 'network/executeFunction'
+import { ReactNode, useContext, useMemo, useState } from 'react'
+import { useIntl } from 'react-intl'
+import { graphql, RelayEnvironmentProvider, useMutation } from 'react-relay'
+import { createOperationDescriptor, getRequest, GraphQLResponse, Network } from 'relay-runtime'
+import MainLayout from './MainLayout'
+import { HomepageLayoutContext } from './Providers'
 
-export const Home = () => {
-  const { setBreadCrumbItems } = useNavBarContext()
+const SHELL_STORE_QUERY = graphql`
+  query HomeShellStoreQuery {
+    ...homepageShell_store
+  }
+`
 
-  useEffect(() => {
-    setBreadCrumbItems([])
-  }, [setBreadCrumbItems])
+const mutationNetwork = Network.create((operation, variables, cacheConfig, uploadables) => {
+  if (operation.operationKind !== 'mutation') throw new Error(`Missing homepage server data for ${operation.name}`)
+  return executeFunction(operation, variables, cacheConfig, uploadables) as Promise<GraphQLResponse>
+})
 
-  return <main role="main">Homepage - not ready and not accessible</main>
+const RESEND_CONFIRMATION = graphql`
+  mutation HomepageEmailConfirmationMutation {
+    resendEmailConfirmation {
+      errorCode
+    }
+  }
+`
+
+export function HomepageEmailConfirmation({ email }: { email: string }) {
+  const intl = useIntl()
+  const [resend, sending] = useMutation<HomepageEmailConfirmationMutation>(RESEND_CONFIRMATION)
+  const [sent, setSent] = useState(false)
+  const label = sent ? 'user.confirm.sent' : sending ? 'user.confirm.sending' : 'user.confirm.resend'
+
+  return (
+    <div id="alert-email-not-confirmed" className="alert alert-warning mb-0" role="alert">
+      <div className="container">
+        <div className="col-md-7">
+          {intl.formatMessage(
+            { id: 'email-address-confirmation-banner-message' },
+            { emailAddress: email, b: chunks => <b>{chunks}</b> },
+          )}{' '}
+          <a href="https://aide-utilisateurs.helpscoutdocs.com/article/347-pourquoi-dois-je-confirmer-mon-adresse-electronique">
+            {intl.formatMessage({ id: 'cnil.learn' })}
+          </a>
+        </div>
+        <div className="col-md-5">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={sent || sending}
+            onClick={() => resend({ variables: {}, onCompleted: () => setSent(true), onError: () => setSent(true) })}
+          >
+            {intl.formatMessage({ id: label })}
+          </button>{' '}
+          <a className="btn btn-default" href="/profile/edit-profile#account">
+            {intl.formatMessage({ id: 'user.confirm.update' })}
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function HomepageNotices({ notices = {} }: { notices?: Record<string, string[]> }) {
+  const [dismissed, setDismissed] = useState<string[]>([])
+  const intl = useIntl()
+
+  return (
+    <div id="symfony-flash-messages">
+      {Object.entries(notices).flatMap(([type, messages]) =>
+        messages.map((message, index) => {
+          const key = `${type}-${index}`
+          if (dismissed.includes(key)) return null
+
+          return (
+            <div
+              key={key}
+              className={`alert alert-${type} alert-dismissible flash-notif alert--no-radius`}
+              role="alert"
+            >
+              <button
+                type="button"
+                className="close"
+                aria-label={intl.formatMessage({ id: 'global.close' })}
+                onClick={() => setDismissed(previous => [...previous, key])}
+              >
+                ×
+              </button>
+              <span>{message}</span>
+            </div>
+          )
+        }),
+      )}
+    </div>
+  )
+}
+
+export const Home = ({
+  children,
+  currentUrl,
+  initialLocaleCookie,
+  preferredLocale,
+  localeLabels,
+}: {
+  children: ReactNode
+  currentUrl: string
+  initialLocaleCookie: string | null
+  preferredLocale?: string | null
+  localeLabels: Record<string, string>
+}) => {
+  const { featureFlags, SSRData } = useContext(HomepageLayoutContext)
+  const environment = useMemo(() => {
+    const relay = getEnvironment(featureFlags, createRelayEnvironment(mutationNetwork))
+
+    relay.commitPayload(createOperationDescriptor(getRequest(SHELL_STORE_QUERY), {}), SSRData)
+
+    return relay
+  }, [featureFlags, SSRData])
+
+  return (
+    <RelayEnvironmentProvider environment={environment}>
+      <div id="app-wrapper">
+        <MainLayout
+          SSRData={SSRData}
+          currentUrl={currentUrl}
+          initialLocaleCookie={initialLocaleCookie}
+          preferredLocale={preferredLocale}
+          homepageShell={SSRData as homepageShellQuery$data}
+          localeLabels={localeLabels}
+        >
+          {children}
+        </MainLayout>
+      </div>
+    </RelayEnvironmentProvider>
+  )
 }
 
 export default Home

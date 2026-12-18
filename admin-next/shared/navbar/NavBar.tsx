@@ -28,6 +28,7 @@ const NavBarContent = ({
   const [containerRef, seeMoreRef, handleItemWidth, overflowIndex, shouldDisplaySeeMore] = useShowMore(
     !isMobile,
     links.length,
+    { showInitially: false },
   )
 
   const renderSeeMore = () => {
@@ -57,6 +58,7 @@ const NavBarContent = ({
       ref={containerRef}
       flex={1}
       flexWrap="wrap"
+      minWidth={0}
       width="100%"
       direction={['column', 'column', 'row']}
       sx={{
@@ -96,7 +98,15 @@ const NavBarContent = ({
           />
         )
       })}
-      {shouldDisplaySeeMore ? renderSeeMore() : null}
+      {!isMobile &&
+        (shouldDisplaySeeMore ? (
+          renderSeeMore()
+        ) : (
+          // Keep the button measurable without taking up space in the navigation.
+          <div aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden' }}>
+            {renderSeeMore()}
+          </div>
+        ))}
     </Flex>
   )
 }
@@ -130,7 +140,7 @@ const NavBarWeb = ({ children, links, theme, showBorder, logo }: NavBarProps) =>
         <NavBar.SkipLinks />
         <Flex direction="column" zIndex={navBarZIndex} maxWidth={pxToRem(1280)} width="100%" margin="auto">
           <Flex px={6} justifyContent="space-between" alignItems="center" minHeight="4rem">
-            <Flex alignItems="center">
+            <Flex alignItems="center" flex={1} minWidth={0}>
               <NavBar.Logo logo={logo} />
               {isExtended ? null : <NavBar.Content links={links} isExtended={isExtended} theme={theme} />}
             </Flex>

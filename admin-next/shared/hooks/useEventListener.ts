@@ -1,26 +1,25 @@
 import { useEffect, useRef } from 'react'
 
-export const useEventListener = (
+export const useEventListener = <TEvent extends Event = Event>(
   eventName: string,
-  handler: (e: MessageEvent) => void,
-  element: any = window,
+  handler: (event: TEvent) => void,
+  element?: EventTarget,
 ): void => {
-  const savedHandler: any = useRef()
+  const savedHandler = useRef(handler)
 
   useEffect(() => {
     savedHandler.current = handler
   }, [handler])
 
   useEffect(() => {
-    const isSupported = element && element.addEventListener
-    if (!isSupported) return
+    const target = element ?? window
 
-    const eventListener = (event: MessageEvent) => savedHandler.current(event)
+    const eventListener = (event: Event) => savedHandler.current(event as TEvent)
 
-    element.addEventListener(eventName, eventListener)
+    target.addEventListener(eventName, eventListener)
 
     return () => {
-      element.removeEventListener(eventName, eventListener)
+      target.removeEventListener(eventName, eventListener)
     }
   }, [eventName, element])
 }

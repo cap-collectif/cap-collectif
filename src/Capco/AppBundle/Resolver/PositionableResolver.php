@@ -24,7 +24,7 @@ class PositionableResolver
         $all = $this->repository->getAllOrderedByPosition();
         $objects = [];
         foreach ($all as $object) {
-            if ($this->toggleManager->containsEnabledFeature($object->getAssociatedFeatures())) {
+            if ($this->isFeatureVisible($object)) {
                 $objects[] = $object;
             }
         }
@@ -40,7 +40,7 @@ class PositionableResolver
         $all = $this->repository->getEnabledOrderedByPosition();
         $objects = [];
         foreach ($all as $object) {
-            if ($this->toggleManager->containsEnabledFeature($object->getAssociatedFeatures())) {
+            if ($this->isFeatureVisible($object)) {
                 $objects[] = $object;
             }
         }
@@ -82,5 +82,10 @@ class PositionableResolver
         }
 
         return false;
+    }
+
+    protected function isFeatureVisible(mixed $object): bool
+    {
+        return $this->toggleManager->containsEnabledFeature($object->getAssociatedFeatures());
     }
 }

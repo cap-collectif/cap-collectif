@@ -25,12 +25,18 @@ export const getPrefixedPath = (localeCode: string, pathname: string, localeCode
   return basePath === '/' ? `/${prefix}/` : `/${prefix}${basePath}`
 }
 
-const ChangeLanguageNavBar: React.FC<{ locales: layoutQuery$data['locales'] }> = ({ locales: queryLocales }) => {
+const ChangeLanguageNavBar: React.FC<{
+  locales: layoutQuery$data['locales']
+  initialLocaleCookie?: string | null
+  currentHomepageLocale?: string
+  preferredHomepageLocale?: string | null
+}> = ({ locales: queryLocales, initialLocaleCookie, currentHomepageLocale, preferredHomepageLocale }) => {
   const cookies = useCookies()
   const intl = useIntl()
   const [show, setShow] = React.useState(true)
   const multilangue = useFeatureFlag('multilangue')
-  const locale = cookies.get('locale')
+  const [hydrated, setHydrated] = React.useState(false)
+  const locale = hydrated || initialLocaleCookie === undefined ? cookies.get('locale') : initialLocaleCookie
   const pathname = usePathname()
   const locales = queryLocales
     .filter(l => l.isEnabled && l.isPublished)
@@ -38,9 +44,14 @@ const ChangeLanguageNavBar: React.FC<{ locales: layoutQuery$data['locales'] }> =
 
   const defaultLocale = queryLocales.find(e => e.isDefault)
   const defaultLanguage = { code: formatCodeToLocale(defaultLocale.code), translationKey: defaultLocale.traductionKey }
+  const suggestedLanguage = locales.find(language => language.code === preferredHomepageLocale) ?? defaultLanguage
 
-  const [currentLanguage, updateLanguage] = React.useState(defaultLanguage)
+  const [currentLanguage, updateLanguage] = React.useState(currentHomepageLocale ? suggestedLanguage : defaultLanguage)
   const currentLanguageRef = React.useRef(currentLanguage)
+
+  React.useEffect(() => {
+    setHydrated(true)
+  }, [])
 
   React.useEffect(() => {
     currentLanguageRef.current = currentLanguage
@@ -49,7 +60,10 @@ const ChangeLanguageNavBar: React.FC<{ locales: layoutQuery$data['locales'] }> =
   const pathPrefix = pathname?.split('/').filter(Boolean)[0]?.toLowerCase() ?? ''
   const pathLocale = locales.find(language => getLocalePrefix(language.code) === pathPrefix)?.code
 
-  if (locale || pathLocale || !multilangue) return null
+  const shouldSuggestLanguage = currentHomepageLocale
+    ? suggestedLanguage.code !== currentHomepageLocale
+    : !locale && !pathLocale
+  if (!multilangue || !shouldSuggestLanguage) return null
 
   const stripLocalePrefix = (pathname: string): string => {
     const prefixes = new Set(locales.map(l => getLocalePrefix(l.code)))
@@ -123,7 +137,7 @@ const ChangeLanguageNavBar: React.FC<{ locales: layoutQuery$data['locales'] }> =
       })
   }
   const onClose = () => {
-    persistLocaleCookie(currentLanguageRef.current.code)
+    persistLocaleCookie(currentHomepageLocale ?? currentLanguageRef.current.code)
     setShow(false)
   }
 
@@ -148,7 +162,7 @@ const ChangeLanguageNavBar: React.FC<{ locales: layoutQuery$data['locales'] }> =
                 <SiteLanguageChangeButton
                   id="language-header-change-button"
                   languageList={locales}
-                  defaultLanguage={defaultLanguage.code}
+                  defaultLanguage={currentLanguage.code}
                   onChange={onLanguageSelect}
                   backgroundColor="neutral-gray.600"
                   textColor="white"

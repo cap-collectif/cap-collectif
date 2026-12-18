@@ -1,9 +1,8 @@
 import { Base } from '../../../pages/index'
+import { setupFeatureFlags } from '../../../support/setupFeatureFlags'
 
 describe('rgpd', () => {
-  beforeEach(() => {
-    cy.interceptGraphQLOperation({ operationName: 'NavbarRightQuery' })
-  })
+  setupFeatureFlags({ homepage_nextjs: true })
 
   it('should toggle cookies performance', () => {
     Base.visitHomepage()
@@ -11,8 +10,8 @@ describe('rgpd', () => {
     cy.contains('global.disabled')
     cy.get('#cookies-enable-analytic').click({ force: true })
     cy.contains('list.label_enabled')
-    cy.get('#cookies-save').click({ force: true })
-    cy.contains('cookies.content.page').should('not.be.visible')
+    cy.contains('[role="dialog"] button', 'global.save').click()
+    cy.get('[role="dialog"]').should('not.exist')
     cy.getCookie('analyticConsentValue').should('have.property', 'value', 'true')
   })
   it('should toggle cookies advertising', () => {
@@ -21,8 +20,8 @@ describe('rgpd', () => {
     cy.contains('global.disabled')
     cy.get('#cookies-enable-ads').click({ force: true })
     cy.contains('list.label_enabled')
-    cy.get('#cookies-save').click({ force: true })
-    cy.contains('cookies.content.page').should('not.be.visible')
+    cy.contains('[role="dialog"] button', 'global.save').click()
+    cy.get('[role="dialog"]').should('not.exist')
     cy.getCookie('adCookieConsentValue').should('have.property', 'value', 'true')
   })
 })
@@ -30,7 +29,6 @@ describe('rgpd', () => {
 describe('RGPD - Gestion des cookies', () => {
   beforeEach(() => {
     cy.clearCookies()
-    cy.interceptGraphQLOperation({ operationName: 'NavbarRightQuery' })
   })
 
   it('should allow an anonymous user to accept cookies and load the associated cookie', () => {
@@ -38,7 +36,7 @@ describe('RGPD - Gestion des cookies', () => {
     cy.getCookie('hasFullConsent').should('not.exist')
     cy.get('#cookie-banner').should('be.visible')
     cy.get('#cookie-consent').click({ force: true })
-    Base.reload({ operationName: 'NavbarRightQuery' })
+    cy.reload()
     cy.get('#cookie-banner').should('not.be.visible')
     cy.getCookie('hasFullConsent').should('exist')
   })
@@ -65,7 +63,7 @@ describe('RGPD - Gestion des cookies', () => {
     Base.visitHomepage()
     cy.get('#cookie-banner').should('be.visible')
     cy.get('#cookie-decline-button').click({ force: true })
-    Base.reload({ operationName: 'NavbarRightQuery' })
+    cy.reload()
     cy.get('#cookie-banner').should('not.be.visible')
     cy.getCookie('hasFullConsent').should('exist')
   })
@@ -76,7 +74,7 @@ describe('RGPD - Gestion des cookies', () => {
     cy.getCookie('hasFullConsent').should('not.exist')
     cy.get('#cookie-banner').should('be.visible')
     cy.get('#cookie-consent').click({ force: true })
-    Base.reload({ operationName: 'NavbarRightQuery' })
+    cy.reload()
     cy.get('#cookie-banner').should('not.be.visible')
     cy.getCookie('hasFullConsent').should('exist')
   })
@@ -92,7 +90,7 @@ describe('RGPD - Gestion des cookies', () => {
 
     cy.get('#cookies-management').click({ force: true })
     cy.get('#cookies-enable-analytic').click({ force: true })
-    cy.get('#cookies-save').click({ force: true })
+    cy.contains('[role="dialog"] button', 'global.save').click()
     cy.getCookie('hasFullConsent').should('have.property', 'value', 'false')
   })
 

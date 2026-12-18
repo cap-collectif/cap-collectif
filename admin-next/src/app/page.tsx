@@ -1,29 +1,175 @@
 import { pageHomePageMetadataQuery$data } from '@relay/pageHomePageMetadataQuery.graphql'
 import { Metadata } from 'next'
+import { cookies, headers } from 'next/headers'
+import { cache } from 'react'
 import { graphql } from 'relay-runtime'
+import { formatCodeToLocale } from '@utils/locale-helper'
+import { messages } from '@utils/withPageAuthRequired'
 import { ssrGraphqlWithLocale } from './server/ssr-graphql-with-locale'
-import Home from './Home'
+import { getHomepageIdentity, getHomepageRequestContext } from './server/homepage-context'
+import { getHomepageShell } from './server/homepageShell'
+import Home, { HomepageEmailConfirmation, HomepageNotices, HomepageShareButtons } from './Home'
+import { HomepageTheme } from './HomepageStyles'
+import './homepage-legacy.scss'
+import './homepage.css'
 
-export const METADATA_QUERY = graphql`
-  query pageHomePageMetadataQuery {
-    title: siteParameter(keyname: "global.site.fullname") {
+const CONTENT_QUERY = graphql`
+  query pageHomePageMetadataQuery($isAuthenticated: Boolean!) {
+    viewer @include(if: $isAuthenticated) {
+      email
+      isEmailConfirmed
+    }
+    heroTitle: siteParameter(keyname: "homepage.jumbotron.title") {
       value
     }
-    description: siteParameter(keyname: "homepage.metadescription") {
+    heroBody: siteParameter(keyname: "homepage.jumbotron.body") {
+      value
+    }
+    button: siteParameter(keyname: "homepage.jumbotron.button") {
+      value
+    }
+    buttonLink: siteParameter(keyname: "homepage.jumbotron.button_link") {
+      value
+    }
+    share: siteParameter(keyname: "homepage.jumbotron.share_button") {
+      value
+    }
+    margin: siteParameter(keyname: "homepage.jumbotron.margin") {
+      value
+    }
+    darken: siteParameter(keyname: "homepage.jumbotron.darken") {
+      value
+    }
+    headerImage: siteImage(keyname: "image.header") {
+      media {
+        url(format: "default_header")
+        small: url(format: "default_header_xs")
+        medium: url(format: "default_header_sm")
+        large: url(format: "default_header_md")
+      }
+    }
+    siteColors {
+      keyname
       value
     }
   }
 `
 
+const getHomepage = cache(async () => {
+  const context = await getHomepageIdentity()
+  return ssrGraphqlWithLocale<pageHomePageMetadataQuery$data>(
+    CONTENT_QUERY,
+    { isAuthenticated: context?.isAuthenticated === true },
+    { locale: context?.locale },
+  )
+})
+
+const getCanonicalUrl = () => {
+  const requestHeaders = headers()
+  const locale = requestHeaders.get('x-capco-locale')
+  return `https://${requestHeaders.get('host')}${locale ? `/${locale.split('-')[0]}/` : '/'}`
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const { title, description } = await ssrGraphqlWithLocale<pageHomePageMetadataQuery$data>(METADATA_QUERY, {})
+  const { title, description, heroTitle, shareImage } = await getHomepageShell()
+  const siteName = title?.value || 'Cap Collectif'
+  const url = getCanonicalUrl()
 
   return {
-    title: `${title?.value || 'Cap Collectif'}`,
-    description: description.value,
+    title: heroTitle?.value ? `${siteName} - ${heroTitle.value}` : siteName,
+    description: description?.value,
+    alternates: { canonical: url },
+    openGraph: {
+      title: heroTitle?.value || siteName,
+      description: description?.value,
+      url,
+      images: shareImage?.media?.url ? [shareImage.media.url] : undefined,
+    },
   }
 }
 
-export default function Page() {
-  return <Home />
+export default async function Page() {
+  const [home, context, shell] = await Promise.all([getHomepage(), getHomepageRequestContext(), getHomepageShell()])
+  const localeLabels = Object.fromEntries(
+    shell.locales.map(({ code, traductionKey }) => [code, messages[formatCodeToLocale(code)]?.[traductionKey]]),
+  )
+
+  const color = (keyname: string) => {
+    const value = home.siteColors.find(item => item.keyname === keyname)?.value?.trim()
+    return value && /^[#\w.%+,()/ -]+$/.test(value) ? value : undefined
+  }
+  const image = home.headerImage?.media
+  const url = getCanonicalUrl()
+  const cssImage = (source?: string) => {
+    if (!source) return undefined
+    const asset = new URL(source, url)
+    const path = asset.host === headers().get('host') ? asset.pathname + asset.search : asset.href
+    return `url(${JSON.stringify(path).replace(/</g, '\\3c ')})`
+  }
+  const heroPadding = home.margin?.value ? Number(home.margin.value) : undefined
+  const theme = {
+    '--homepage-hero-text': color('color.header.text'),
+    '--homepage-hero-background': color('color.home.bg'),
+    '--homepage-hero-title': color('color.home.title'),
+    '--homepage-hero-image': cssImage(image?.url),
+    '--homepage-hero-image-small': cssImage(image?.small),
+    '--homepage-hero-image-medium': cssImage(image?.medium),
+    '--homepage-hero-image-large': cssImage(image?.large),
+    '--homepage-hero-button-text': color('color.btn.text'),
+    '--homepage-hero-button-hover': color('color.btn.bg'),
+    '--homepage-hero-padding': Number.isFinite(heroPadding) && heroPadding >= 0 ? `${heroPadding}px` : undefined,
+    '--homepage-body-background': color('color.body.bg'),
+    '--homepage-body-text': color('color.body.text'),
+    '--homepage-section-background': color('color.section.bg'),
+    '--homepage-section-text': color('color.section.text'),
+    '--homepage-intro-background': color('color.header2.bg'),
+    '--homepage-intro-text': color('color.header2.text'),
+    '--homepage-intro-heading': color('color.header2.title'),
+    '--homepage-primary': color('color.btn.primary.bg'),
+    '--homepage-primary-text': color('color.btn.primary.text'),
+    '--homepage-primary-hover': color('color.btn.ghost.hover'),
+    '--homepage-cover-background': color('color.header2.bg') ? color('color.btn.primary.bg') : undefined,
+    '--homepage-vip-background': color('color.user.vip.bg'),
+    '--homepage-link': color('color.link.default'),
+    '--homepage-link-hover': color('color.link.hover'),
+    '--homepage-outline': color('color.btn.ghost.base'),
+    '--homepage-outline-hover': color('color.btn.ghost.hover'),
+  }
+
+  return (
+    <Home
+      currentUrl={url}
+      initialLocaleCookie={cookies().get('locale')?.value ?? null}
+      preferredLocale={context?.preferredLocale}
+      localeLabels={localeLabels}
+    >
+      <HomepageTheme $variables={theme} />
+      {home.viewer?.email && !home.viewer.isEmailConfirmed && <HomepageEmailConfirmation email={home.viewer.email} />}
+      <HomepageNotices notices={context?.notices} />
+      <div className="jumbotron jumbotron--custom jumbotron--bg-1 text-center home-page-jumbotron">
+        <div className="header-img old-editor" data-darken={image && home.darken?.value === '1' ? '' : undefined}>
+          <div className="container">
+            {home.heroTitle?.value && <h1>{home.heroTitle.value}</h1>}
+            {home.heroBody?.value && (
+              <div
+                className="homepage-hero-copy homepage-custom-html"
+                dangerouslySetInnerHTML={{ __html: home.heroBody.value }}
+              />
+            )}
+            {home.button?.value && home.buttonLink?.value && (
+              <p>
+                <a className="btn btn--outline btn-custom-1 btn-lg" href={home.buttonLink.value}>
+                  {home.button.value}
+                </a>
+              </p>
+            )}
+            {home.share?.value === '1' && (
+              <HomepageShareButtons variant="dropdown" url={url} title={home.heroTitle?.value} />
+            )}
+          </div>
+        </div>
+      </div>
+      <main id="main" className="main" tabIndex={-1} data-homepage-renderer="next" />
+    </Home>
+  )
 }

@@ -2,7 +2,7 @@
 import 'server-only'
 import gql from 'graphql-tag'
 import { print } from 'graphql/language/printer'
-import { GraphQLTaggedNode } from 'relay-runtime'
+import { ConcreteRequest, GraphQLTaggedNode } from 'relay-runtime'
 import { cookies, headers } from 'next/headers'
 import nodeFetch from 'node-fetch'
 import { Locale } from 'types'
@@ -26,13 +26,14 @@ export const ssrGraphqlWithLocale = async <T, U = any>(
   const host = headers().get('host')
   const env = getEnv(host)
   const endpoint = env === 'prod' ? 'http://127.0.0.1/graphql/internal' : 'http://application:8080/graphql/internal'
-  const response = await nodeFetch(`${endpoint}?tl=${encodeURIComponent(locale)}`, {
+  const artifact = request as ConcreteRequest & { default?: ConcreteRequest }
+  const response = await nodeFetch(endpoint, {
     method: 'POST',
     headers: createHeaders({
       Cookie: cookieHeader,
       ...(host ? { Host: host } : {}),
     }),
-    body: JSON.stringify({ query: print(gql((request as any)?.default?.params?.text)), variables }),
+    body: JSON.stringify({ query: print(gql((artifact.default ?? artifact).params.text)), variables }),
   })
 
   if (!response.ok) throw new Error(response.statusText)

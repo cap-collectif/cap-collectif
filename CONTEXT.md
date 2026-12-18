@@ -67,6 +67,11 @@ Direct response identifiers grant no additional permissions. Private proposal an
 
 Questionnaire result permissions require no data migration or `private_result` column. Deploy the backend with GraphQL definitions rebuilt and Symfony caches renewed. The word-cloud cache uses a new namespace, and authorization runs before cache reads. Production resolution requires targeted anonymous checks on the reported questionnaires, followed by checks of authorized participation and management flows; do not retain personal response values during verification.
 
+## Homepage
+
+**Homepage section**:
+A block of content that administrators configure for the public homepage. Sections appear in the configured order when enabled and allowed by the site's feature settings.
+
 ## Voice messages
 
 **Voice message**:

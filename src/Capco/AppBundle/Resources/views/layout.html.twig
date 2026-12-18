@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html {% if page_class is defined %} class="{{ page_class }}"{% endif %} prefix="og: http://ogp.me/ns#" lang="fr">
+<html {% if page_class is defined %} class="{{ page_class }}"{% endif %} prefix="og: http://ogp.me/ns#" lang="{{ app.request.locale|split('-')|first }}">
 <head>
     <meta charset="utf-8">
     <!--[if IE]> <meta http-equiv="X-UA-Compatible" content="IE=edge" /> <![endif]-->

@@ -277,7 +277,7 @@ export const VoteStepMap = ({
     }
   }, [filterBounds, DEFAULT_CENTER])
 
-  useEventListener(VoteStepEvent.HoverCardStart, e => {
+  useEventListener(VoteStepEvent.HoverCardStart, (e: MessageEvent<{ id: string }>) => {
     const proposalId = e?.data?.id
     if (proposalId) setHoveredProposal(proposalId)
   })

@@ -254,6 +254,7 @@ COPY nginx/ssl/capco.crt            /etc/ssl/certs/capco.crt
 COPY nginx/ssl/capco.key            /etc/ssl/private/capco.key
 COPY nginx/ssl/capco.pem            /etc/ssl/certs/capco.pem
 COPY nginx/nginx.conf               /etc/nginx/nginx.conf
+COPY --from=nginx_shared next_public_uri.conf /etc/nginx/next_public_uri.conf
 COPY nginx/proxy.conf               /etc/nginx/proxy.conf
 COPY nginx/fastcgi.conf             /etc/nginx/fastcgi.conf
 COPY nginx/default_headers.conf     /etc/nginx/default_headers.conf

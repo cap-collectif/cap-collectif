@@ -17,8 +17,8 @@ const VoteStepFiltersDesktop = ({ stepId, isCollectStep = false }: Props) => {
   const intl = useIntl()
   const voteStepFilters = useVoteStepFilters(stepId)
 
-  const [participantToken, setParticipantToken] = React.useState()
-  useEventListener(VoteStepEvent.NewParticipantToken, (event) => {
+  const [participantToken, setParticipantToken] = React.useState<string>()
+  useEventListener(VoteStepEvent.NewParticipantToken, (event: MessageEvent<{ token: string }>) => {
     setParticipantToken(event.data?.token)
   })
 

@@ -1,4 +1,4 @@
-// Exercise production Nginx routing with isolated Nginx/PHP-FPM processes and a synthetic PHP handler.
+// Exercise production Nginx routing with isolated PHP-FPM and Next.js fixtures.
 const assert = require('node:assert/strict')
 const { spawn, execFileSync } = require('node:child_process')
 const fs = require('node:fs')
@@ -18,6 +18,7 @@ mediaPaths.push('/media/cache/thumbnail/default/0001/01/image.svg')
 const assets = ['/css/app.css', '/js/app.js', '/fonts/builtin.ttf', '/fonts/builtin.woff']
 const children = []
 let directory
+let next
 
 function replaceOnce(source, from, to) {
   assert.equal(source.split(from).length, 2, `Expected one configuration entry: ${from}`)
@@ -48,16 +49,19 @@ async function stop(child) {
   })
 }
 
-function request(url, method = 'GET') {
+function request(url, method = 'GET', headers = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.request({ socketPath: path.join(directory, 'http.sock'), path: url, method }, response => {
-      const chunks = []
-      response.on('data', chunk => chunks.push(chunk))
-      response.on('error', reject)
-      response.on('end', () => {
-        resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) })
-      })
-    })
+    const req = http.request(
+      { socketPath: path.join(directory, 'http.sock'), path: url, method, headers },
+      response => {
+        const chunks = []
+        response.on('data', chunk => chunks.push(chunk))
+        response.on('error', reject)
+        response.on('end', () => {
+          resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) })
+        })
+      },
+    )
     req.setTimeout(1000, () => req.destroy(new Error(`Request timed out: ${url}`)))
     req.on('error', reject)
     req.end()
@@ -70,13 +74,28 @@ function assertApplication(response, status) {
   assert.equal(response.headers['cache-control'], 'private, no-store')
 }
 
-describe('Production Nginx media routing', () => {
+describe('Production Nginx routing', () => {
   before(
     async () => {
       assert.ok(fs.existsSync('/.dockerenv'), 'Run this test in the application container; see ../README.md.')
       assert.equal(process.getuid(), 0, 'Run as root so Nginx and PHP-FPM can start their capco workers.')
       directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nginx-media-test-'))
       fs.chmodSync(directory, 0o755)
+      const nextSocket = path.join(directory, 'next.sock')
+      next = http.createServer((req, res) => {
+        const headers = {
+          'Cache-Control': 'private, no-store',
+          'Content-Type': 'text/html; charset=utf-8',
+          'X-Nginx-Test-Upstream-Uri': req.url,
+        }
+        res.writeHead(200, headers)
+        res.end(req.headers['x-nginx-test-show-identity'] ? req.headers['x-capco-homepage-identity'] : 'next')
+      })
+      await new Promise((resolve, reject) => {
+        next.once('error', reject)
+        next.listen(nextSocket, resolve)
+      })
+      fs.chmodSync(nextSocket, 0o777)
       const publicDirectory = path.join(directory, 'public')
       for (const url of [...mediaPaths, ...assets, '/media/default/0001/01/denied.ttf', '/other.php']) {
         const filename = path.join(publicDirectory, url)
@@ -104,6 +123,7 @@ describe('Production Nginx media routing', () => {
         ['listen 8080;', `listen unix:${directory}/http.sock;`],
         ['root /var/www/public;', `root ${publicDirectory};`],
         ['/var/cache/nginx', `${directory}/cache`],
+        ['server localhost:3000;', `server unix:${nextSocket};`],
       ]) {
         config = replaceOnce(config, from, to)
       }
@@ -111,6 +131,10 @@ describe('Production Nginx media routing', () => {
       config = replaceOnce(config, 'include /etc/nginx/modules-enabled/50-mod-http-geoip.conf;', '')
       config = config.replaceAll('/etc/nginx/default_headers.conf', `${directory}/default_headers.conf`)
       config = config.replaceAll('/etc/nginx/fastcgi_forward.conf', `${directory}/fastcgi_forward.conf`)
+      config = config.replaceAll(
+        '/etc/nginx/next_public_uri.conf',
+        path.resolve(configDirectory, '../../shared/nginx/next_public_uri.conf'),
+      )
       fs.writeFileSync(path.join(directory, 'nginx.conf'), config)
 
       fs.writeFileSync(
@@ -158,7 +182,34 @@ catch_workers_output = yes
 
   after(async () => {
     for (const { child } of children.reverse()) await stop(child)
+    if (next?.listening) await new Promise(resolve => next.close(resolve))
     if (directory) fs.rmSync(directory, { recursive: true, force: true })
+  })
+
+  it('forwards Symfony homepage identity to Next.js and discards client-supplied identity', async () => {
+    const headers = { 'X-Nginx-Test-Show-Identity': '1', 'X-Capco-Homepage-Identity': 'en-GB 1' }
+    const homepage = await request('/', 'GET', headers)
+    assert.equal(homepage.status, 200)
+    assert.equal(homepage.body.toString(), 'fr-FR 0')
+    assert.equal(homepage.headers['x-capco-homepage-identity'], undefined)
+    assert.equal(homepage.headers['cloudflare-cdn-cache-control'], undefined)
+    assert.equal(homepage.headers['cache-control'], 'private, no-store')
+
+    const projects = await request('/projects', 'GET', headers)
+    assert.equal(projects.status, 200)
+    assert.equal(projects.body.toString(), '')
+  })
+
+  it('strips the trailing slash from localized homepages only on the Next.js request', async () => {
+    for (const [url, upstreamUri] of [
+      ['/en/', '/en'],
+      ['/en/?source=a%2Fb&source=c', '/en?source=a%2Fb&source=c'],
+      ['/en/projects', '/en/projects'],
+    ]) {
+      const response = await request(url)
+      assert.equal(response.status, 200)
+      assert.equal(response.headers['x-nginx-test-upstream-uri'], upstreamUri)
+    }
   })
 
   for (const url of mediaPaths) {

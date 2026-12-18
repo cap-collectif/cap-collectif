@@ -11,6 +11,7 @@ export type LinkProps = {
 export type NavBarContextProps = {
   breadCrumbItems?: LinkProps[]
   skipLinks?: LinkProps[]
+  currentUrl?: string
 }
 
 type NavBarContextActionProps = {
@@ -44,6 +45,7 @@ export const NavBarContextProvider = ({ children, ...props }: React.PropsWithChi
     setBreadCrumbItems,
     skipLinks,
     setSkipLinks,
+    currentUrl: props.currentUrl,
   }
 
   return <NavBarContext.Provider value={contextValue}>{children}</NavBarContext.Provider>

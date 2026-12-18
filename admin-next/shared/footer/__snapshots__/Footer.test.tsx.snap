@@ -23,15 +23,15 @@ exports[`<Footer /> renders correctly 1`] = `
           >
             À Propos
           </h3>
-          <p
-            class="sc-bcXGCL iBrZdF cap-text"
-          />
           <div
-            class=" ql-editor wysiwyg-render"
+            class="sc-bcXGCL iBrZdF cap-text"
           >
-            La démocratie et tout et tout
+            <div
+              class=" ql-editor wysiwyg-render"
+            >
+              La démocratie et tout et tout
+            </div>
           </div>
-          <p />
           <div
             class="sc-bcXGCL ljxGQo"
           >

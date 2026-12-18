@@ -14,6 +14,8 @@ import { graphql } from 'relay-runtime'
 import { layoutQuery$data } from '@relay/layoutQuery.graphql'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { getRequestLocale } from './server/request-locale'
+import { getHomepageIdentity } from './server/homepage-context'
+import { getHomepageShell } from './server/homepageShell'
 import { ssrGraphqlWithLocale } from './server/ssr-graphql-with-locale'
 import './fonts.css'
 import 'slick-carousel/slick/slick.css'
@@ -21,6 +23,12 @@ import 'slick-carousel/slick/slick-theme.css'
 
 export const layoutQuery = graphql`
   query layoutQuery {
+    ...layout_data @relay(mask: false)
+  }
+`
+
+export const layoutData = graphql`
+  fragment layout_data on Query {
     siteColors {
       keyname
       value
@@ -134,15 +142,17 @@ export default async function RootLayout({
     if (redisSession) viewerSession = getViewerJsonFromRedisSession(redisSession)
   }
 
-  const featureFlags = await getFeatureFlags(host)
-  const locale = getRequestLocale()
+  const [featureFlags, homepage] = await Promise.all([getFeatureFlags(host), getHomepageIdentity()])
+  const locale = homepage?.locale ?? getRequestLocale()
 
   const intl: IntlType = {
     locale,
     messages: isTest ? {} : messages[locale] || messages[Locale.frFR],
   }
 
-  const SSRData = await ssrGraphqlWithLocale<layoutQuery$data>(layoutQuery, null, { locale })
+  const SSRData = homepage
+    ? await getHomepageShell()
+    : await ssrGraphqlWithLocale<layoutQuery$data>(layoutQuery, null, { locale })
 
   if (!SSRData) throw new Error('Something went wrong')
 
@@ -155,9 +165,9 @@ export default async function RootLayout({
   const captchaKey = process.env.SYMFONY_TURNSTILE_PUBLIC_KEY
 
   return (
-    <html lang={locale.split('-')[0] || 'fr'} style={{ fontSize: 14 }}>
+    <html lang={locale.split('-')[0] || 'fr'} className={homepage ? 'home-page' : undefined} style={{ fontSize: 14 }}>
       {favicon?.media?.url ? <link rel="icon" href={favicon?.media?.url} sizes="any" /> : null}
-      <body>
+      <body className={homepage ? 'app_homepage' : undefined}>
         <CookiesProvider>
           <Providers
             featureFlags={featureFlags}

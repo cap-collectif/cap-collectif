@@ -16,6 +16,7 @@ const nextConfig = {
   i18n: {
     defaultLocale: 'fr-FR',
     locales: ['fr-FR', 'es-ES', 'en-GB', 'de-DE', 'nl-NL', 'sv-SE', 'eu-EU', 'oc-OC', 'ur-IN'],
+    localeDetection: false,
   },
   excludeDefaultMomentLocales: false,
   experimental: {

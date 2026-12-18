@@ -30,6 +30,7 @@ class FranceConnectLogoutSubscriber implements EventSubscriberInterface
             !$event->isMainRequest()
             || !$request->isMethod(method: 'GET')
             || !$request->hasSession()
+            || (!$request->hasPreviousSession() && !$request->getSession()->isStarted())
             || !$this->toggleManager->isActive(name: 'login_franceconnect')
             || '/profile/franceconnect/association-return' === $request->getPathInfo()
         ) {

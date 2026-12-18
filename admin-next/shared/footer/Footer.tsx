@@ -42,6 +42,7 @@ type FooterProps = layoutQuery$data['footer'] & {
 export interface Locale {
   code: TranslationLocale | string
   translationKey: string
+  label?: string
 }
 
 interface Props {
@@ -51,6 +52,7 @@ interface Props {
   onLanguageChange: (language: Locale) => void
   defaultLanguage: Locale
   cookieManager: ReactNode
+  locale?: string
 }
 
 export const Footer: FC<Props> = props => {
@@ -71,7 +73,7 @@ export const Footer: FC<Props> = props => {
   const pathPrefix = pathname?.split('/').filter(Boolean)[0]?.toLowerCase() ?? ''
   const pathLocale = locales.find(locale => getLocalePrefix(locale.code) === pathPrefix)?.code
   const cookiesLocale = cookies?.get(LOCALE_COOKIE)
-  const currentLocale = pathLocale || cookiesLocale
+  const currentLocale = props.locale || pathLocale || cookiesLocale
   const cookiesLanguage = locales.find(locale => normalizeLocale(locale.code) === normalizeLocale(currentLocale))
 
   return (
@@ -101,6 +103,7 @@ export const Footer: FC<Props> = props => {
               </Heading>
             ) : null}
             <Text
+              as="div"
               lineHeight="S"
               color={footer.textColor}
               fontSize={CapUIFontSize.BodySmall}

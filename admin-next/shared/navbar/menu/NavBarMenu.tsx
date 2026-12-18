@@ -7,6 +7,7 @@ import { Menu, MenuItem as ReactMenuItem } from '@szhsin/react-menu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import type { NavBarMenuQuery as NavBarMenuQueryType, NavBarMenuQuery$data } from '@relay/NavBarMenuQuery.graphql'
 import { NavBarTheme, getTheme } from '../NavBar.utils'
+import { useNavBarContext } from '../NavBar.context'
 
 type Props = {
   currentLanguage: string
@@ -128,6 +129,8 @@ export const NavBarMenuContent = ({
   const prefix = multilangue ? `/${currentLanguage.split('-')[0]}` : ''
   const { width } = useWindowWidth()
   const isMobile = width < 1133
+  const { currentUrl } = useNavBarContext()
+  const ssoProfileHref = `/sso/profile?referrer=${currentUrl ?? window.location.href}`
 
   const logout = () => {
     if (typeof window !== 'undefined' && window.Beacon) {
@@ -157,7 +160,7 @@ export const NavBarMenuContent = ({
         {!profiles && loginWithOpenId && (
           <ActionItem
             as="a"
-            href={`/sso/profile?referrer=${window.location.href}`}
+            href={ssoProfileHref}
             target="_blank"
             rel="noopener"
             avatar={<MenuAvatar user={user} defaultImage={defaultImage} />}
@@ -258,7 +261,7 @@ export const NavBarMenuContent = ({
           </MenuItem>
         )}
         {!profiles && loginWithOpenId && (
-          <MenuItem theme={theme} href={`/sso/profile?referrer=${window.location.href}`} target="_blank" rel="noopener">
+          <MenuItem theme={theme} href={ssoProfileHref} target="_blank" rel="noopener">
             <Icon name={CapUIIcon.User} size={CapUIIconSize.Md} color={theme.textColor} mr={1} />
             {intl.formatMessage({
               id: 'user.profile.title',
@@ -293,29 +296,41 @@ export const NavBarMenuContent = ({
 export const QUERY = graphql`
   query NavBarMenuQuery {
     viewer {
-      username
-      slug
-      isAdmin
-      isEvaluerOnNewTool
-      roles
-      isProjectAdmin
-      isOrganizationMember
-      media {
-        url
-      }
-      projectsMediator {
-        edges {
-          node {
-            id
-          }
+      ...NavBarMenu_viewer @relay(mask: false)
+    }
+    ...NavBarMenu_site @relay(mask: false)
+  }
+`
+
+export const VIEWER_FRAGMENT = graphql`
+  fragment NavBarMenu_viewer on User {
+    username
+    slug
+    isAdmin
+    isEvaluerOnNewTool
+    roles
+    isProjectAdmin
+    isOrganizationMember
+    media {
+      url
+    }
+    projectsMediator {
+      edges {
+        node {
+          id
         }
       }
     }
+  }
+`
+
+export const SITE_FRAGMENT = graphql`
+  fragment NavBarMenu_site on Query {
     siteColors {
       keyname
       value
     }
-    ssoConfigurations(ssoType: OAUTH2) {
+    oauth2sso: ssoConfigurations(ssoType: OAUTH2) {
       edges {
         node {
           enabled
@@ -336,14 +351,14 @@ const NavBarMenu: React.FC<Props> = props => {
 
   if (!query) return null
 
-  const { siteColors, viewer, ssoConfigurations, siteImage } = query
+  const { siteColors, viewer, oauth2sso, siteImage } = query
 
   return (
     <NavBarMenuContent
       {...props}
       theme={getTheme(siteColors)}
       user={viewer}
-      loginWithOpenId={ssoConfigurations.edges.some(({ node }) => node.enabled)}
+      loginWithOpenId={oauth2sso.edges.some(({ node }) => node.enabled)}
       defaultImage={siteImage?.media?.url}
     />
   )

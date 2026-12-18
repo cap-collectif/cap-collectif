@@ -19,8 +19,14 @@ binaires, les réponses GET/HEAD, les refus et les fichiers absents. Les permiss
 Symfony restent couvertes par les suites applicatives.
 
 Les assertions couvrent notamment les polices sous `/media/`, les miniatures SVG
-et le maintien du cache des fichiers JS/CSS et des polices intégrées. La CI exécute
-ce test une fois dans `prepare-test-data`, avant la préparation des données.
+et le maintien du cache des fichiers JS/CSS et des polices intégrées. Le test vérifie
+aussi le transfert de l’identité Symfony vers Next.js.
+Les deux images copient le fichier partagé [`next_public_uri.conf`](../../shared/nginx/next_public_uri.conf).
+Docker Compose fournit ce répertoire au build local via le contexte `nginx_shared`.
+Le test vérifie que ce fichier normalise le chemin des accueils localisés côté
+Next.js et conserve la chaîne de requête.
+La CI exécute ce test une fois dans `prepare-test-data`, avant la préparation des
+données.
 
 Pour vérifier une autre révision de la configuration, fournir un chemin accessible
 dans le conteneur avec `docker exec -e NGINX_TEST_CONFIG=/tmp/nginx-before.conf …`.

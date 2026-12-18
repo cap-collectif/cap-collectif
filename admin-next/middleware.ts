@@ -66,6 +66,13 @@ function clearLegacyLocaleCookies(response: NextResponse, hostname: string, path
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.delete('x-capco-homepage-path')
+  if (pathname === '/') {
+    requestHeaders.set('x-capco-homepage-path', pathname)
+    return NextResponse.next({ request: { headers: requestHeaders } })
+  }
+
   const prefix = getLocalePrefix(pathname)
   if (!prefix) return NextResponse.next()
 
@@ -75,8 +82,8 @@ export function middleware(req: NextRequest) {
   const url = req.nextUrl.clone()
   url.pathname = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, '/')
 
-  const requestHeaders = new Headers(req.headers)
   requestHeaders.set('x-capco-locale', locale)
+  if (url.pathname === '/') requestHeaders.set('x-capco-homepage-path', `/${prefix}/`)
 
   const response = NextResponse.rewrite(url, {
     request: {
@@ -104,6 +111,8 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    '/',
+    '/:locale(en|fr|es|de|nl|sv|eu|oc|ur)',
     '/:locale(en|fr|es|de|nl|sv|eu|oc|ur)/sitemap',
     '/:locale(en|fr|es|de|nl|sv|eu|oc|ur)/admin-next/:path*',
     '/:locale(en|fr|es|de|nl|sv|eu|oc|ur)/profile/organization/:path*',

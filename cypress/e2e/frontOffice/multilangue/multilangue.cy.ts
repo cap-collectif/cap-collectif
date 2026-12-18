@@ -2,7 +2,7 @@ import { Base, Multilangue } from '~e2e-pages/index'
 import { setupFeatureFlags } from '../../../support/setupFeatureFlags'
 
 describe('Multilangue', () => {
-  setupFeatureFlags({ multilangue: true, new_vote_step: false })
+  setupFeatureFlags({ multilangue: true, new_vote_step: false, homepage_nextjs: true })
 
   const acceptCookiesIfBannerIsVisible = () => {
     cy.get('body').then($body => {
@@ -61,7 +61,7 @@ describe('Multilangue', () => {
    */
   it('keeps the selected language when an administrator opens the back office', () => {
     cy.directLoginAs('admin')
-    Base.visitHomepage({ lang: 'en', operationName: 'NavBarMenuQuery' })
+    Base.visitHomepage({ lang: 'en' })
     cy.getCookie('locale').should('have.property', 'value', 'en-GB')
     Base.visit({ path: '/admin-next/projects', operationName: 'projectsQuery' })
     cy.location('pathname').should('eq', '/admin-next/projects')
@@ -75,70 +75,69 @@ describe('Multilangue', () => {
   it('uses the default homepage locale and canonicalizes the explicit English prefix', () => {
     cy.setCookie('locale', 'en-GB', { hostOnly: true })
     Base.visitHomepage()
-    cy.getCookie('locale').should('have.property', 'value', 'fr-FR')
-    Base.visit({ path: '/en', operationName: 'NavbarRightQuery' })
+    cy.document().its('cookie').should('include', 'locale=fr-FR')
+    cy.visit('/en')
     cy.location('pathname').should('eq', '/en/')
     cy.getCookie('locale').should('have.property', 'value', 'en-GB')
   })
 
   it('should show the locale selection banner only once after selecting a language from the header', () => {
     cy.intercept('POST', '**/api/change-locale/fr-FR').as('ChangeLocaleToFr')
+    cy.setCookie('locale', 'fr-FR', { hostOnly: true })
     Base.visitHomepage({ lang: 'de' })
     acceptCookiesIfBannerIsVisible()
-    cy.getCookie('locale').should('have.property', 'value', 'de-DE')
-    cy.get('#changeLanguageProposalContainer').should('be.visible')
-    cy.get('#language-change-button-dropdown').click({ force: true })
-    cy.get('#language-choice-fr-FR').click({ force: true })
-    cy.interceptGraphQLOperation({ operationName: 'NavbarRightQuery' })
-    cy.get('#language-header-continue-button').click({ force: true })
+    cy.document().its('cookie').should('include', 'locale=de-DE')
+    cy.get('#change-language-navBar')
+      .should('be.visible')
+      .within(() => {
+        cy.get('#language-change-button-dropdown').click()
+        cy.get('#language-choice-fr-FR').click()
+        cy.contains('button', 'global.continue').click()
+      })
     cy.wait('@ChangeLocaleToFr')
-    cy.wait('@NavbarRightQuery')
     cy.document().its('cookie').should('include', 'locale=fr-FR')
-    cy.get('#changeLanguageProposalContainer').should('not.exist')
-    Base.reload({ operationName: 'NavbarRightQuery' })
-    cy.get('#changeLanguageProposalContainer').should('not.exist')
+    cy.get('#change-language-navBar').should('not.exist')
+    cy.reload()
+    cy.get('#change-language-navBar').should('not.exist')
   })
 
   it('should not show the locale selection banner again after dismissing it', () => {
+    cy.setCookie('locale', 'fr-FR', { hostOnly: true })
     Base.visitHomepage({ lang: 'de' })
     acceptCookiesIfBannerIsVisible()
-    cy.getCookie('locale').should('have.property', 'value', 'de-DE')
-    cy.get('#changeLanguageProposalContainer').should('be.visible')
-    cy.get('#language-header-close').click({ force: true })
-    Base.reload({ operationName: 'NavbarRightQuery' })
+    cy.document().its('cookie').should('include', 'locale=de-DE')
+    cy.get('#change-language-navBar').should('be.visible').find('button[aria-label]').click()
+    cy.reload()
     cy.getCookie('locale').should('exist')
-    cy.get('#changeLanguageProposalContainer').should('not.exist')
+    cy.get('#change-language-navBar').should('not.exist')
   })
 
-  it('should show the locale selection banner again on other non-localized pages after a previous dismissal', () => {
+  it('should show the locale selection banner again on a homepage in another language after a dismissal', () => {
+    cy.setCookie('locale', 'fr-FR', { hostOnly: true })
     Base.visitHomepage({ lang: 'de' })
     acceptCookiesIfBannerIsVisible()
     cy.contains('error.404.title').should('not.exist')
-    cy.getCookie('locale').should('have.property', 'value', 'de-DE')
-    cy.get('#changeLanguageProposalContainer').should('be.visible')
-    cy.get('#language-header-close').click({ force: true })
-    Base.reload({ operationName: 'NavbarRightQuery' })
+    cy.document().its('cookie').should('include', 'locale=de-DE')
+    cy.get('#change-language-navBar').should('be.visible').find('button[aria-label]').click()
+    cy.reload()
     cy.getCookie('locale').should('exist')
-    cy.get('#changeLanguageProposalContainer').should('not.exist')
+    cy.get('#change-language-navBar').should('not.exist')
 
     Base.visitHomepage({ lang: 'en' })
-    cy.get('#changeLanguageProposalContainer').should('be.visible')
+    cy.get('#change-language-navBar').should('be.visible')
     cy.getCookie('locale').should('exist')
   })
 
   it('should allow an anonymous user to change the locale via the footer', () => {
     Base.visitHomepage()
     cy.get('.footer-links').should('exist')
-    cy.getCookie('locale').should('exist')
     cy.get('.footer-links').contains('french').should('exist')
 
-    cy.get('#projects .cap-project-card').should('exist')
-    cy.get('#proposals .row .card__title').should('exist')
-    cy.scrollTo('bottom')
     cy.get('#cookie-consent').click({ force: true }) // Otherwise the footer is hidden and fail test
-    cy.get('#language-change-button-dropdown').click({ force: true })
-    cy.get('#language-choice-de-DE').click({ force: true })
-    cy.wait('@NavbarRightQuery')
+    cy.get('footer').within(() => {
+      cy.get('#language-change-button-dropdown').click()
+      cy.get('#language-choice-de-DE').click()
+    })
     cy.document().its('cookie').should('include', 'locale=de-DE')
   })
 

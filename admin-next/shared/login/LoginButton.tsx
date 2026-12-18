@@ -10,6 +10,7 @@ import { LoginButton_query$key } from '@relay/LoginButton_query.graphql'
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay'
 import LoginFormWrapper from '@shared/login/LoginFormWrapper'
 import { useEventListener } from '@shared/hooks/useEventListener'
+import { useNavBarContext } from '@shared/navbar/NavBar.context'
 
 export const openLoginModal = 'openLoginModal'
 
@@ -46,13 +47,13 @@ export const LoginButton: React.FC<ButtonProps & { query: LoginButton_query$key 
   const byPassLoginModal = useFeatureFlag('sso_by_pass_auth')
   const oauth2SwitchUser = useFeatureFlag('oauth2_switch_user')
   const loginWithOpenID = query.oauth2sso?.edges?.some(edge => edge?.node?.enabled) ?? false
-  const baseUrl = getBaseUrl()
+  const { currentUrl } = useNavBarContext()
+  const baseUrl = currentUrl ? new URL(currentUrl).origin : getBaseUrl()
   let redirectUrl: string = baseUrl
 
   if (loginWithOpenID && byPassLoginModal) {
-    const redirectUri = oauth2SwitchUser
-      ? `${baseUrl}/sso/switch-user?_destination=${window && window.location.href}`
-      : `${window && window.location.href}`
+    const destination = currentUrl ?? window.location.href
+    const redirectUri = oauth2SwitchUser ? `${baseUrl}/sso/switch-user?_destination=${destination}` : destination
     redirectUrl = `/login/openid?_destination=${redirectUri}`
   }
 

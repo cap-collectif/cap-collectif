@@ -27,7 +27,7 @@ export default new (class Base {
     this.cy.wait(`@${operationName}`, { timeout: timeout ?? 10000 })
   }
 
-  visitHomepage({ lang = '', operationName = 'NavbarRightQuery' }: { lang?: string; operationName?: string } = {}) {
+  visitHomepage({ lang = '', operationName = '' }: { lang?: string; operationName?: string } = {}) {
     this.visit({ path: `${lang}/`, operationName })
   }
 })()

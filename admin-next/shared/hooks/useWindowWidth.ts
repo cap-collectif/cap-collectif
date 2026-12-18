@@ -4,10 +4,7 @@ type WindowSize = {
   readonly height: number
 }
 export function useWindowWidth(): WindowSize {
-  const [size, setSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  })
+  const [size, setSize] = useState({ width: Infinity, height: Infinity })
   useEffect(() => {
     const handleResize = () => {
       setSize({
@@ -16,6 +13,7 @@ export function useWindowWidth(): WindowSize {
       })
     }
 
+    handleResize()
     window.addEventListener('resize', handleResize)
     return () => {
       window.removeEventListener('resize', handleResize)

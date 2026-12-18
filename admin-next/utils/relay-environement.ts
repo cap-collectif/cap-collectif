@@ -3,7 +3,6 @@ import { Environment, Network, RecordSource, Store } from 'relay-runtime'
 import executeFunction from 'network/executeFunction'
 import { FeatureFlags } from '../types'
 
-const store = new Store(new RecordSource())
 // @ts-ignore fixme
 const network = Network.create(executeFunction)
 
@@ -15,14 +14,13 @@ const getDataID = (fieldValue: Record<string, unknown>, typeName: string) => {
   return typeof id === 'string' ? id : null
 }
 
-export const environment = new Environment({
-  network,
-  store,
-  getDataID,
-})
+export const createRelayEnvironment = (relayNetwork = network) =>
+  new Environment({ network: relayNetwork, store: new Store(new RecordSource()), getDataID })
 
-const getEnvironment = (featureFlags: FeatureFlags) => {
-  commitLocalUpdate(environment, storeProxy => {
+export const environment = createRelayEnvironment()
+
+const getEnvironment = (featureFlags: FeatureFlags, relayEnvironment = environment) => {
+  commitLocalUpdate(relayEnvironment, storeProxy => {
     if (storeProxy.get(`client:root:featureFlags:shield_mode`) !== undefined) {
       // If features flags are already set, we don't need to do anything.
       return
@@ -37,7 +35,7 @@ const getEnvironment = (featureFlags: FeatureFlags) => {
     storeProxy.getRoot().setLinkedRecords(newFeatureFlagsRecords, 'featureFlags')
   })
 
-  return environment
+  return relayEnvironment
 }
 
 export default getEnvironment

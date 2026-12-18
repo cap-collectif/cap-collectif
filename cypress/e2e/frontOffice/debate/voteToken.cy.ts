@@ -17,7 +17,7 @@ describe('Vote Token', () => {
 
   describe('when user uses an invalid token', () => {
     it('displays invalid token error', () => {
-      Base.visit({ path: '/voteByToken?token=wrong&value=FOR', operationName: 'NavbarRightQuery' })
+      cy.visit('/voteByToken?token=wrong&value=FOR')
       cy.get('.flash-notif').should('be.visible').and('contain.text', 'invalid-token')
     })
   })

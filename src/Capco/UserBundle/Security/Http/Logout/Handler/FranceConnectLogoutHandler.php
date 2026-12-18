@@ -100,7 +100,7 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
 
     public static function consumeAfterLogoutRedirectUrl(Request $request): ?string
     {
-        if (!$request->hasSession()) {
+        if (!$request->hasSession() || (!$request->hasPreviousSession() && !$request->getSession()->isStarted())) {
             return null;
         }
 

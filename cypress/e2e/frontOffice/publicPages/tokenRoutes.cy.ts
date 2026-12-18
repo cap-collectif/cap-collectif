@@ -20,7 +20,7 @@ describe('Public token routes', () => {
     })
     cy.get('.flash-notif').should('be.visible').and('contain.text', 'argument.published.confirmation')
 
-    Base.visit({ path: '/publishDebateArgument?token=jenexistepas', operationName: 'NavbarRightQuery' })
+    cy.visit('/publishDebateArgument?token=jenexistepas')
     cy.get('.flash-notif').should('be.visible').and('contain.text', 'invalid-token')
 
     Base.visit({

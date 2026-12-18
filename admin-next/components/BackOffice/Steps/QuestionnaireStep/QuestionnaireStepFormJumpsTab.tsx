@@ -44,7 +44,7 @@ const QuestionnaireStepFormJumpsTab: React.FC<{ fieldName: string }> = ({ fieldN
   const questionsWithJumpsValues = watch(`${fieldName}.questionsWithJumps`, questionsWithJumps)
   const temporaryJump = watch('temporaryJump')
 
-  useEventListener('removeJump', e => {
+  useEventListener('removeJump', (e: MessageEvent<{ index: number }>) => {
     const index = e?.data?.index
     remove(index)
   })

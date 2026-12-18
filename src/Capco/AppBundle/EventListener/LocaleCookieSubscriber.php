@@ -36,6 +36,11 @@ class LocaleCookieSubscriber implements EventSubscriberInterface
         }
 
         $request = $event->getRequest();
+        // Media requests can resolve a different locale from the page that loads them.
+        if (str_starts_with(haystack: $request->getPathInfo(), needle: '/media/')) {
+            return;
+        }
+
         $resolvedLocale = $this->localeRepository->getValidCode(userLocaleCode: $request->getLocale() ?: null);
 
         if ('' === $resolvedLocale) {

@@ -24,9 +24,9 @@ describe('ssrGraphqlWithLocale', () => {
     await ssrGraphqlWithLocale({ default: { params: { text: 'query HostTest { __typename }' } } } as any)
 
     expect(nodeFetch).toHaveBeenCalledWith(
-      'http://application:8080/graphql/internal?tl=fr-FR',
+      'http://application:8080/graphql/internal',
       expect.objectContaining({
-        headers: expect.objectContaining({ Host: 'capco.dev' }),
+        headers: expect.objectContaining({ Host: 'capco.dev', Cookie: 'locale=fr-FR' }),
       }),
     )
   })

@@ -6,8 +6,9 @@ import { useRef, useEffect, useState } from 'react'
 const useShowMore = (
   overflowEnable?: boolean,
   length: number,
+  { showInitially = overflowEnable } = {},
 ): [React.MutableRefObject<any>, React.MutableRefObject<any>, React.MutableRefObject<any>, number, boolean] => {
-  const [shouldDisplaySeeMore, setShouldDisplaySeeMore] = useState(overflowEnable || false)
+  const [shouldDisplaySeeMore, setShouldDisplaySeeMore] = useState(Boolean(showInitially))
   const [overflowIndex, setOverflowIndex] = useState(length)
   const containerRef = useRef<any | null>(null)
   const seeMoreRef = useRef<any | null>(null)
@@ -22,11 +23,11 @@ const useShowMore = (
   }
 
   const getContainerWidth = (): number => {
-    if (containerRef && containerRef.current) {
-      return containerRef.current.getBoundingClientRect().width
-    }
+    const container = containerRef.current
+    if (!container) return 0
 
-    return 0
+    const { paddingLeft, paddingRight } = getComputedStyle(container)
+    return container.getBoundingClientRect().width - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0)
   }
 
   const getTotalItemsWidth = (): number => itemsWidth.reduce((acc, val) => acc + val, 0)
@@ -47,7 +48,7 @@ const useShowMore = (
       for (let index = 0; index < maxIndex; index++) {
         counter += itemsWidth[index]
 
-        if (counter >= maxWidth) {
+        if (counter > maxWidth) {
           maxIndex = index
           break
         }

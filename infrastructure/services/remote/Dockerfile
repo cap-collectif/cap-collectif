@@ -192,6 +192,7 @@ COPY infrastructure/services/remote/mysql/capco.cnf                /etc/mysql/co
 COPY infrastructure/services/remote/nginx/fastcgi_forward.conf     /etc/nginx/fastcgi_forward.conf
 COPY infrastructure/services/remote/nginx/default_headers.conf     /etc/nginx/default_headers.conf
 COPY infrastructure/services/remote/nginx/nginx.conf               /etc/nginx/nginx.conf
+COPY infrastructure/services/shared/nginx/next_public_uri.conf     /etc/nginx/next_public_uri.conf
 COPY infrastructure/services/remote/php-fpm/capco.ini              /etc/php/${PHP_VERSION}/fpm/conf.d/capco.ini
 COPY infrastructure/services/remote/php-fpm/capco.ini              /etc/php/${PHP_VERSION}/cli/conf.d/capco.ini
 COPY infrastructure/services/remote/php-fpm/fpm.conf               /etc/service/php-fpm/fpm.conf

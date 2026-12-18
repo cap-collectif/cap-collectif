@@ -34,7 +34,8 @@ class BrowserLanguageRuntime implements RuntimeExtensionInterface
             }
             $chosenLocale = $this->defaultLocaleCodeDataloader->__invoke();
 
-            if (null !== ($acceptLanguages = $request->headers->get(key: 'Accept-Language'))) {
+            $acceptLanguages = trim(string: $request->headers->get(key: 'Accept-Language') ?? '');
+            if ('' !== $acceptLanguages) {
                 $negotiator = new LanguageNegotiator();
                 $bestLanguage = $negotiator->getBest(header: $acceptLanguages, priorities: $availableLocales);
 

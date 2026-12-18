@@ -100,6 +100,7 @@ class Manager
     final public const mailjet_sandbox = 'mailjet_sandbox';
     final public const new_project_page = 'new_project_page';
     final public const hub_api_green = 'hub_api_green';
+    final public const homepage_nextjs = 'homepage_nextjs';
 
     public const ADMIN_ALLOWED_FEATURES = [
         self::blog,
@@ -159,6 +160,7 @@ class Manager
     ];
 
     public static $toggles = [
+        self::homepage_nextjs,
         self::private_media_read_enforcement,
         self::noindex_on_profiles,
         self::graphql_query_analytics,

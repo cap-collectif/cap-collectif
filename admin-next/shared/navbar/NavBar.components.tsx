@@ -7,7 +7,10 @@ import { LinkProps, useNavBarContext } from './NavBar.context'
 import { unescapeHTML } from './NavBar.utils'
 import ExternalLinkIcon, { externalLinkProps, externalLinkStyle } from '@shared/ui/ExternalLinkIcon'
 
-const isCurrent = href => typeof window && (href === window?.location?.href || href === window?.location?.pathname)
+const isCurrent = (href: string, currentUrl?: string) => {
+  if (currentUrl) return href === currentUrl || href === new URL(currentUrl).pathname
+  return typeof window !== 'undefined' && (href === window.location.href || href === window.location.pathname)
+}
 
 export const NavBarMenu = React.forwardRef<
   HTMLElement,
@@ -21,8 +24,9 @@ export const NavBarMenu = React.forwardRef<
   }
 >(({ title, links, isExtended, color, hoverColor, bg, hoverBg, isMobile, ...rest }, ref) => {
   const [isOpen, setIsOpen] = React.useState(false)
+  const { currentUrl } = useNavBarContext()
 
-  const isCurrentLinkInMenu = links.some(({ href }) => isCurrent(href))
+  const isCurrentLinkInMenu = links.some(({ href }) => isCurrent(href, currentUrl))
 
   const MenuButton = React.forwardRef<HTMLElement, { open: boolean; onClick?: () => void }>(
     ({ open, onClick }, ref) => (
@@ -51,7 +55,7 @@ export const NavBarMenu = React.forwardRef<
   const renderLinks = () =>
     links.map((link, idx) => {
       const { href, title, isExternalLink } = link
-      const isCurrentPage = isCurrent(href)
+      const isCurrentPage = isCurrent(href, currentUrl)
       return (
         <Box
           key={idx}
@@ -143,7 +147,7 @@ export const NavBarLink = React.forwardRef<
   HTMLElement,
   BoxProps & LinkProps & { isExtended?: boolean; hoverColor: string }
 >(({ href, title, isExtended, isExternalLink, color, hoverColor, bg, ...rest }, ref) => {
-  const isCurrentPage = isCurrent(href)
+  const isCurrentPage = isCurrent(href, useNavBarContext().currentUrl)
   return (
     <Box
       ref={ref}

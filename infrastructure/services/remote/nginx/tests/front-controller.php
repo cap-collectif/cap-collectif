@@ -10,6 +10,16 @@ if (!\is_string(value: $path)) {
     return;
 }
 
+if (\in_array(needle: $path, haystack: ['/', '/projects', '/en/', '/en/projects'], strict: true)) {
+    header('Cache-Control: private, no-store');
+    if ('/' === $path) {
+        header('X-Capco-Homepage-Identity: fr-FR 0');
+    }
+    http_response_code(418);
+
+    return;
+}
+
 if (!str_starts_with(haystack: $path, needle: '/media/')) {
     echo 'application';
 

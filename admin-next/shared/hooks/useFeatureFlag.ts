@@ -91,6 +91,7 @@ export const defaultFeatureFlags: FeatureFlags = {
   vocal_contribution: false,
   mailjet_sandbox: false,
   new_project_page: false,
+  homepage_nextjs: false,
   hub_api_green: false,
 }
 

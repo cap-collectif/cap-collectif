@@ -9,6 +9,8 @@ import { formatCodeToLocale, setLocaleCookie } from '@utils/locale-helper'
 
 interface Props {
   SSRData: layoutQuery$data
+  locale?: string
+  localeLabels?: Record<string, string>
 }
 
 const getLocalePrefix = (localeCode: string): string => localeCode.split(/[-_]/)[0].toLowerCase()
@@ -26,14 +28,18 @@ export const getPrefixedPath = (localeCode: string, pathname: string, localeCode
   return basePath === '/' ? `/${prefix}/` : `/${prefix}${basePath}`
 }
 
-const FooterWrapper = ({ SSRData }: Props) => {
+const FooterWrapper = ({ SSRData, locale, localeLabels }: Props) => {
   const { footer, footerTitle, footerBody, locales: queryLocales } = SSRData
 
   const cookies = useCookies()
   const { siteColors } = useAppContext()
   const locales = queryLocales
     .filter(l => l.isEnabled && l.isPublished)
-    .map(l => ({ translationKey: l.traductionKey, code: formatCodeToLocale(l.code) }))
+    .map(l => ({
+      translationKey: l.traductionKey,
+      code: formatCodeToLocale(l.code),
+      label: localeLabels?.[l.code],
+    }))
   const localeCodes = locales.map(l => l.code)
 
   const stripLocalePrefix = (pathname: string): string => {
@@ -110,6 +116,7 @@ const FooterWrapper = ({ SSRData }: Props) => {
     },
     cookies,
     locales,
+    locale,
     onLanguageChange,
     defaultLanguage,
     cookieManager: <CookieManager mode="LINK" SSRData={SSRData} display="inline" />,

@@ -31,7 +31,7 @@ context('Event registration as anonymous user', () => {
     Event.openRegistrationModal()
     Event.fillRegistration()
 
-    Base.visitHomepage({ operationName: 'NavBarQueryNewQuery' })
+    Base.visitHomepage()
     visitEventPage()
 
     Event.openRegistrationModal()

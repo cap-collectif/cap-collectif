@@ -1,0 +1,80 @@
+$icon-font-path: '/fonts/bootstrap/';
+@import 'bootstrap-sass/assets/stylesheets/bootstrap/variables';
+@import 'bootstrap-sass/assets/stylesheets/bootstrap/mixins';
+
+.home-page :where(.homepage-custom-html) {
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/glyphicons';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/grid';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/tables';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/forms';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/buttons';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/component-animations';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/dropdowns';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/button-groups';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/input-groups';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/navs';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/navbar';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/breadcrumbs';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/pagination';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/pager';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/labels';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/badges';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/jumbotron';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/thumbnails';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/alerts';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/progress-bars';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/media';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/list-group';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/panels';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/responsive-embed';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/wells';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/close';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/modals';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/tooltip';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/popovers';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/carousel';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/utilities';
+  @import 'bootstrap-sass/assets/stylesheets/bootstrap/responsive-utilities';
+
+  ul:not([class]),
+  ol:not([class]) {
+    margin: 0;
+    padding-inline-start: 0;
+  }
+
+  ul:not([class]) {
+    list-style-type: disc;
+  }
+
+  ol:not([class]) {
+    list-style-type: decimal;
+  }
+
+  .btn-primary {
+    color: var(--homepage-primary-text, #fff);
+    background-color: var(--homepage-primary, #337ab7);
+    border-color: var(--homepage-primary, #2e6da4);
+
+    &:hover,
+    &:focus,
+    &:active {
+      color: var(--homepage-primary-text, #fff);
+      background-color: var(--homepage-primary-hover, #286090);
+      border-color: var(--homepage-primary-hover, #204d74);
+    }
+  }
+}
+
+.home-page .homepage-custom-html {
+  color: var(--homepage-body-text, #333);
+  font-size: 16px;
+}
+
+.home-page .section--header .homepage-custom-html {
+  color: var(--homepage-intro-text, var(--homepage-section-text, var(--homepage-body-text, #333)));
+}
+
+.home-page .home-page-jumbotron .homepage-custom-html {
+  color: inherit;
+  font-size: inherit;
+}

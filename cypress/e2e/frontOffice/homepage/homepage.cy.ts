@@ -1,9 +1,6 @@
 import { Base } from '../../../pages/index'
 
 describe('Homepage', () => {
-  beforeEach(() => {
-    cy.interceptGraphQLOperation({ operationName: 'NavbarRightQuery' })
-  })
   it('should display section', () => {
     Base.visitHomepage()
 
@@ -28,7 +25,7 @@ describe('Homepage', () => {
       operationName: 'AdminRightNavbarAppQuery',
     })
 
-    Base.visitHomepage({ operationName: 'NavBarMenuQuery' })
+    Base.visitHomepage()
     cy.get('.footer-links').should('exist')
     cy.contains('.footer-links', 'Développeurs').should('exist')
   })
@@ -42,7 +39,7 @@ describe('Homepage', () => {
       operationName: 'AdminRightNavbarAppQuery',
     })
 
-    Base.visitHomepage({ operationName: 'NavBarMenuQuery' })
+    Base.visitHomepage()
     cy.get('.footer-links').should('exist')
     cy.contains('.footer-links', 'Développeurs').should('not.exist')
   })

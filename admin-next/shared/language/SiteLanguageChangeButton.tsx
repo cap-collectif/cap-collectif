@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl'
 
 export type LocaleMap = {
   translationKey: string
+  label?: string
   code: string
 }
 type Props = {
@@ -71,7 +72,9 @@ const SiteLanguageChangeButton = ({
               <Box as="div" color={textColor} fontSize={CapUIFontSize.BodyRegular}>
                 <span>
                   {withLabel && intl.formatMessage({ id: 'footer.lang-selector.label' })}
-                  {intl.formatMessage({ id: currentLanguage.translationKey })}
+                  <span lang={currentLanguage.label ? currentLanguage.code : undefined}>
+                    {currentLanguage.label ?? intl.formatMessage({ id: currentLanguage.translationKey })}
+                  </span>
                 </span>
               </Box>
             </Flex>
@@ -79,7 +82,7 @@ const SiteLanguageChangeButton = ({
           </Flex>
         }
       >
-        {languageList
+        {[...languageList]
           .sort((l1: LocaleMap, l2: LocaleMap) => {
             return l1.translationKey >= l2.translationKey ? 1 : -1 // gitleaks:allow
           })
@@ -112,8 +115,13 @@ const SiteLanguageChangeButton = ({
                 onChange(language)
               }}
             >
-              <Box as="span" color="initial" sx={{ textDecoration: 'none' }}>
-                {intl.formatMessage({ id: language.translationKey })}
+              <Box
+                as="span"
+                lang={language.label ? language.code : undefined}
+                color="initial"
+                sx={{ textDecoration: 'none' }}
+              >
+                {language.label ?? intl.formatMessage({ id: language.translationKey })}
               </Box>
             </Flex>
           ))}

@@ -1,0 +1,194 @@
+@font-face {
+  font-family: 'OpenSans';
+  src: url('/fonts/openSans/OpenSans-Light.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+.home-page .home-page-jumbotron,
+.home-page main.main {
+  font-size: 16px;
+  line-height: 1.42857143;
+}
+
+.home-page .home-page-jumbotron {
+  background-color: var(--homepage-hero-background, #16a085);
+  background-image: var(--homepage-hero-image-small, var(--homepage-hero-image, none));
+  background-position: center;
+  background-size: cover;
+  color: var(--homepage-hero-text, #fff);
+  text-align: center;
+}
+
+.home-page .home-page-jumbotron h1 {
+  color: var(--homepage-hero-title, #fff);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0 0 5px;
+  overflow-wrap: break-word;
+}
+
+.home-page .home-page-jumbotron h1:only-child {
+  margin-bottom: 0;
+}
+
+.home-page .home-page-jumbotron .homepage-hero-copy p {
+  font-size: 21px;
+  font-weight: 200;
+  line-height: 30px;
+}
+
+.home-page .home-page-jumbotron p {
+  margin: 0;
+  padding-block: 10px;
+}
+
+.home-page .home-page-jumbotron .container > p:last-child,
+.home-page .homepage-hero-copy:last-child p:last-child {
+  padding-bottom: 0;
+}
+
+.home-page .home-page-jumbotron .btn--outline {
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: var(--homepage-hero-button-text, #fff);
+  display: inline-block;
+  font-size: 18px;
+  line-height: 24px;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+.home-page .home-page-jumbotron .btn--outline:is(:hover, :focus-visible, :active) {
+  background-color: var(--homepage-hero-button-hover, #1abc9c);
+  border-color: var(--homepage-hero-button-hover, #1abc9c);
+}
+
+.home-page .homepage-share-trigger {
+  align-items: center;
+  background-color: #fff;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  color: #000;
+  display: inline-flex;
+  font-size: 20px;
+  gap: 8px;
+  line-height: 26px;
+  padding: 3px 12px;
+}
+
+.home-page .homepage-share-trigger svg {
+  color: #8492a0;
+  height: 18px;
+  width: 18px;
+}
+
+.home-page .header-img {
+  padding-block: var(--homepage-hero-padding, 3rem);
+}
+
+.home-page .home-page-jumbotron .header-img[data-darken] {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.home-page .container {
+  margin-inline: auto;
+  padding-inline: 15px;
+}
+
+.home-page main.main {
+  background-color: var(--homepage-body-background, #fff);
+  color: var(--homepage-body-text, #333);
+}
+.home-page .text-center {
+  text-align: center;
+}
+
+.home-page #cookie-banner {
+  font-size: 14px;
+  gap: 0;
+  line-height: 20px;
+  padding: 32px 37px;
+}
+
+.home-page #cookie-banner .cookie-text-wrapper p {
+  line-height: 33.6px;
+}
+
+.home-page #cookie-banner .cookie-button {
+  align-items: center;
+  gap: 20px;
+  justify-content: flex-end;
+  width: 400px;
+}
+
+.home-page #cookie-banner #cookie-consent {
+  line-height: 24px;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1079px) {
+  .home-page #cookie-banner {
+    flex-direction: column;
+    padding: 32px;
+  }
+
+  .home-page #cookie-banner .cookie-button {
+    justify-content: center;
+    margin-top: 24px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 479px) {
+  .home-page #cookie-banner {
+    padding: 16px;
+  }
+
+  .home-page #cookie-banner .cookie-button {
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+
+  .home-page #cookie-banner #cookie-consent {
+    padding: 4px 8px;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-page .container {
+    max-width: 750px;
+  }
+
+  .home-page .home-page-jumbotron {
+    background-image: var(--homepage-hero-image-medium, var(--homepage-hero-image, none));
+  }
+
+  .home-page .home-page-jumbotron h1 {
+    font-size: 63px;
+    margin-bottom: 15px;
+  }
+}
+
+@media (min-width: 992px) {
+  .home-page .container {
+    max-width: 970px;
+  }
+
+  .home-page .home-page-jumbotron {
+    background-image: var(--homepage-hero-image-large, var(--homepage-hero-image, none));
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-page .container {
+    max-width: 1170px;
+  }
+
+  .home-page .home-page-jumbotron {
+    background-image: var(--homepage-hero-image, none);
+  }
+}

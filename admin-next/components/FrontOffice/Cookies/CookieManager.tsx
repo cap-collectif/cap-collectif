@@ -18,8 +18,13 @@ import { successToast } from '@shared/utils/toasts'
 import { useCookies } from 'next-client-cookies'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
-import { evalCustomCode } from 'src/app/custom-code'
+import { runSharedCodeOnce } from 'src/app/custom-code'
 import CookieBanner from './CookieBanner'
+
+const CookieConsentScriptContext = React.createContext<(category: 'analytics' | 'ads', code: string) => void>(
+  runSharedCodeOnce,
+)
+export const CookieConsentScriptProvider = CookieConsentScriptContext.Provider
 
 type Props = {
   SSRData: {
@@ -78,15 +83,26 @@ export const CookieManager: React.FC<BoxProps & Props> = ({
   const intl = useIntl()
   const { isOpen, onOpen, onClose } = useDisclosure(false)
   const cookies = useCookies()
-  const initialIsAnalyticsEnabled = cookies?.get(ANALYTICS_COOKIE)
-  const initialIsAdvertisingEnabled = cookies?.get(ADS_COOKIE)
-  const [showBanner, setShowBanner] = React.useState(!initialIsAnalyticsEnabled && !initialIsAdvertisingEnabled)
-  const [isAnalyticEnabled, setIsAnalyticEnabled] = React.useState(initialIsAnalyticsEnabled)
-  const [isAdvertisingEnabled, setIsAdvertisingEnabled] = React.useState(initialIsAdvertisingEnabled)
-  const doNotTrack = isDoNotTrackActive()
+  const applyConsent = React.useContext(CookieConsentScriptContext)
+  const [showBanner, setShowBanner] = React.useState(false)
+  const [isAnalyticEnabled, setIsAnalyticEnabled] = React.useState<CookieBoolean>('false')
+  const [isAdvertisingEnabled, setIsAdvertisingEnabled] = React.useState<CookieBoolean>('false')
+  const doNotTrack = isOpen && isDoNotTrackActive()
 
   const { analytics, ads } = SSRData
   const isLink = mode === 'LINK'
+
+  React.useEffect(() => {
+    const analyticsConsent = cookies?.get(ANALYTICS_COOKIE)
+    const adsConsent = cookies?.get(ADS_COOKIE)
+    setShowBanner(!analyticsConsent && !adsConsent)
+  }, [cookies])
+
+  const openSettings = () => {
+    setIsAnalyticEnabled(cookies?.get(ANALYTICS_COOKIE) === 'true' ? 'true' : 'false')
+    setIsAdvertisingEnabled(cookies?.get(ADS_COOKIE) === 'true' ? 'true' : 'false')
+    onOpen()
+  }
 
   const onSuccess = () => {
     setShowBanner(false)
@@ -103,20 +119,22 @@ export const CookieManager: React.FC<BoxProps & Props> = ({
         expires: 395,
       },
     )
-    if (analytics?.value && isAnalyticEnabled) evalCustomCode(analytics.value)
-    if (ads?.value && isAdvertisingEnabled) evalCustomCode(ads.value)
+    if (analytics?.value && isAnalyticEnabled === 'true') applyConsent('analytics', analytics.value)
+    if (ads?.value && isAdvertisingEnabled === 'true') applyConsent('ads', ads.value)
     onSuccess()
   }
 
   const onBannerAction = (choice: CookieBoolean) => {
+    const previousAnalyticsConsent = cookies?.get(ANALYTICS_COOKIE)
+    const previousAdsConsent = cookies?.get(ADS_COOKIE)
     cookies?.set(FULL_CONSENT_COOKIE, choice, {
       expires: 395,
     })
     cookies?.set(ANALYTICS_COOKIE, choice)
     cookies?.set(ADS_COOKIE, choice)
     if (choice === 'true') {
-      if (analytics?.value && !initialIsAnalyticsEnabled) evalCustomCode(analytics.value)
-      if (ads?.value && !initialIsAdvertisingEnabled) evalCustomCode(ads.value)
+      if (analytics?.value && previousAnalyticsConsent !== 'true') applyConsent('analytics', analytics.value)
+      if (ads?.value && previousAdsConsent !== 'true') applyConsent('ads', ads.value)
     }
     onSuccess()
   }
@@ -134,7 +152,7 @@ export const CookieManager: React.FC<BoxProps & Props> = ({
             type="button"
             id="cookies-management"
             fontWeight={CapUIFontWeight.Semibold}
-            onClick={onOpen}
+            onClick={openSettings}
             {...rest}
           >
             {intl.formatMessage({ id: cookieTrad || 'cookies-management' })}
@@ -143,7 +161,7 @@ export const CookieManager: React.FC<BoxProps & Props> = ({
       ) : showBanner ? (
         <Box display={display}>
           <CookieBanner
-            onOpen={onOpen}
+            onOpen={openSettings}
             onRefuse={() => onBannerAction('false')}
             onAccept={() => onBannerAction('true')}
           />
@@ -188,7 +206,7 @@ export const CookieManager: React.FC<BoxProps & Props> = ({
                 title={intl.formatMessage({
                   id: 'performance',
                 })}
-                isEnabled={isAnalyticEnabled as CookieBoolean}
+                isEnabled={isAnalyticEnabled}
                 setIsEnabled={setIsAnalyticEnabled}
                 switchId="cookies-enable-analytic"
                 body={intl.formatMessage({
@@ -202,7 +220,7 @@ export const CookieManager: React.FC<BoxProps & Props> = ({
                 title={intl.formatMessage({
                   id: 'advertising',
                 })}
-                isEnabled={isAdvertisingEnabled as CookieBoolean}
+                isEnabled={isAdvertisingEnabled}
                 setIsEnabled={setIsAdvertisingEnabled}
                 switchId="cookies-enable-ads"
                 body={intl.formatMessage({

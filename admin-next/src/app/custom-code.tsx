@@ -1,3 +1,20 @@
+const installedCode = new Map<string, string>()
+
+export const isJavaScript = (type?: string | null) =>
+  !type?.trim() ||
+  /^(?:module|(?:application|text)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/i.test(
+    type.trim(),
+  )
+
+export const shouldDeferCustomScript = (type?: string | null) =>
+  isJavaScript(type) || ['importmap', 'speculationrules'].includes(type?.trim().toLowerCase())
+
+export const markCustomCodeInstalled = (key: string, code: string) => {
+  if (installedCode.get(key) === code) return false
+  installedCode.set(key, code)
+  return true
+}
+
 const getNodes = str => {
   const doc = new window.DOMParser().parseFromString(str, 'text/html')
   return [...Array.from(doc.head.childNodes), ...Array.from(doc.body.childNodes)]
@@ -46,6 +63,10 @@ export const evalCustomCode = (code?: string | null | undefined) => {
       }
     }
   }
+}
+
+export const runSharedCodeOnce = (key: string, code?: string | null) => {
+  if (code && markCustomCodeInstalled(key, code)) evalCustomCode(code)
 }
 
 export const formatCustomCode = (code?: string | null | undefined) => {

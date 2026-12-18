@@ -3,6 +3,8 @@ services:
         container_name: capco_application_1
         build:
             context: ../services/local
+            additional_contexts:
+                nginx_shared: ../services/shared/nginx
             args:
                 DOCKER_BUILDKIT: 1
         ports:

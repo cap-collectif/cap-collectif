@@ -10,6 +10,9 @@ backend default {
 
 # Called at the beginning of a request, after the complete request has been received and parsed.
 sub vcl_recv {
+  unset req.http.X-Capco-Homepage-Context;
+  unset req.http.X-Capco-Homepage-Identity;
+
   # Preserve credentials and bypass stored copies for protected media.
   if (req.url ~ "^/media/" || req.url ~ "^/download/") {
     return (pass);
