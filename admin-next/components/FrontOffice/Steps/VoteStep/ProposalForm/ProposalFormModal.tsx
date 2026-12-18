@@ -35,6 +35,7 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useIntl } from 'react-intl'
 import { fetchQuery, graphql, useFragment, useLazyLoadQuery } from 'react-relay'
 import { buildVoteStepQueryVariables, VOTE_STEP_POST_CREATE_REFRESH_QUERY } from '../VoteStep.queries'
+import useVoteStepQueryFilters from '../Filters/useVoteStepQueryFilters'
 import { SubmitButtonType } from '../VoteStep.type'
 import ExternalLinks from './ExternalLinks'
 import {
@@ -74,6 +75,10 @@ const PROPOSAL_FORM_FRAGMENT = graphql`
     id
     description
     objectType
+    step {
+      defaultSort
+      defaultState
+    }
     usingDescription
     descriptionMandatory
     descriptionHelpText
@@ -249,6 +254,11 @@ const ProposalFormModal: React.FC<Props> = props => {
   const canSaveDraft = !!viewerSession?.id
   const proposalForm = useFragment(PROPOSAL_FORM_FRAGMENT, proposalFormKey)
   const proposal = useFragment(PROPOSAL_FRAGMENT, mode === 'edit' ? props.proposal : null)
+  // Filters of the displayed list, to refresh it after a proposal creation
+  const { filters: listFilters } = useVoteStepQueryFilters({
+    defaultSort: proposalForm.step?.defaultSort,
+    defaultState: proposalForm.step?.defaultState,
+  })
   const addressJsonRef = React.useRef<AddressComplete | null>(null)
   const createdProposalIdRef = React.useRef<string | null>(null)
   const [selectedAddress, setSelectedAddress] = React.useState<AddressComplete | null>(null)
@@ -691,26 +701,14 @@ const ProposalFormModal: React.FC<Props> = props => {
             return
           }
 
-          if (shouldRefetchAnonymousPublishedProposal && typeof window !== 'undefined') {
-            const searchParams = new URLSearchParams(window.location.search)
-
+          if (shouldRefetchAnonymousPublishedProposal) {
             await fetchQuery(
               environment as any,
               VOTE_STEP_POST_CREATE_REFRESH_QUERY,
               buildVoteStepQueryVariables({
                 stepId: props.stepId,
                 isAuthenticated: false,
-                searchParams: {
-                  sort: searchParams.get('sort'),
-                  category: searchParams.get('category'),
-                  theme: searchParams.get('theme'),
-                  status: searchParams.get('status'),
-                  state: searchParams.get('state'),
-                  userType: searchParams.get('userType'),
-                  district: searchParams.get('district'),
-                  term: searchParams.get('term'),
-                  latlngBounds: searchParams.get('latlngBounds'),
-                },
+                searchParams: listFilters,
               }),
               { fetchPolicy: 'network-only' },
             ).toPromise()

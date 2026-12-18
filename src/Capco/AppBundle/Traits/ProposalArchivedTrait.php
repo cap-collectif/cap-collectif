@@ -4,6 +4,7 @@ namespace Capco\AppBundle\Traits;
 
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\Enum\ProposalArchivedUnitTime;
+use Capco\AppBundle\Enum\ProposalsState;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -43,5 +44,14 @@ trait ProposalArchivedTrait
         $this->proposalArchivedUnitTime = $proposalArchivedUnitTime;
 
         return $this;
+    }
+
+    /**
+     * State the proposals list is filtered by when the visitor has not chosen one:
+     * a step that archives proposals automatically hides the archived ones.
+     */
+    public function getDefaultProposalsState(): string
+    {
+        return $this->proposalArchivedTime > 0 ? ProposalsState::PUBLISHED : ProposalsState::ALL;
     }
 }

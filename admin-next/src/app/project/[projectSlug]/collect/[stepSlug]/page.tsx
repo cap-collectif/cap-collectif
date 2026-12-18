@@ -25,6 +25,7 @@ const COLLECT_SELECTION_STEP_METADATA_QUERY = graphql`
         metaDescription
         votable
         defaultSort
+        defaultState
         form {
           contribuable
           isMapViewEnabled

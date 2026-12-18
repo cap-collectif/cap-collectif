@@ -12,11 +12,11 @@ import {
 } from '@cap-collectif/ui'
 import { useDisclosure } from '@liinkiing/react-hooks'
 import useInertOutside from '@shared/hooks/useInertOutside'
-import { parseAsString, useQueryStates } from 'nuqs'
 import { useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getDefaultAccordions } from './utils'
-import useVoteStepFilters, { DEFAULT_FILTERS, FilterState } from './useVoteStepFilters'
+import useVoteStepFilters, { FilterState } from './useVoteStepFilters'
+import useVoteStepQueryFilters from './useVoteStepQueryFilters'
 import VoteStepFiltersAccordions from './VoteStepFiltersAccordions'
 import VoteStepSearchBar from './VoteStepSearchBar'
 import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
@@ -37,7 +37,7 @@ const VoteStepMobileFiltersModal: React.FC<Props> = ({
   onModalClose,
 }) => {
   const intl = useIntl()
-  const { filters, defaultSort, form } = useVoteStepFilters(stepId)
+  const { filters, defaultSort, defaultState, form } = useVoteStepFilters(stepId)
   const objectType = getContributionObjectTypeTranslationKey(form?.objectType)
   const { isOpen, onOpen, onClose } = useDisclosure(false)
   const [searchContainer, setSearchContainer] = useState<HTMLDivElement | null>(null)
@@ -50,27 +50,12 @@ const VoteStepMobileFiltersModal: React.FC<Props> = ({
     onButtonClick?.()
   }
 
-  const [currentFilters, setFilters] = useQueryStates(
-    {
-      sort: parseAsString.withDefault(defaultSort),
-      category: parseAsString.withDefault(DEFAULT_FILTERS.category),
-      theme: parseAsString.withDefault(DEFAULT_FILTERS.theme),
-      status: parseAsString.withDefault(DEFAULT_FILTERS.status),
-      state: parseAsString.withDefault(DEFAULT_FILTERS.state),
-      userType: parseAsString.withDefault(DEFAULT_FILTERS.userType),
-      district: parseAsString.withDefault(DEFAULT_FILTERS.district),
-      contributor: parseAsString.withDefault(DEFAULT_FILTERS.contributor),
-      term: parseAsString,
-      latlng: parseAsString,
-      latlngBounds: parseAsString,
-    },
-    { history: 'push' },
-  )
+  const { filters: currentFilters, setFilters, defaultFilters } = useVoteStepQueryFilters({ defaultSort, defaultState })
 
   const handleFilterChange = (key: keyof FilterState, value: string | null) => {
     setFilters(prev => ({
       ...prev,
-      [key]: value !== DEFAULT_FILTERS[key] ? value : null,
+      [key]: value !== defaultFilters[key] ? value : null,
     }))
   }
 
@@ -84,7 +69,10 @@ const VoteStepMobileFiltersModal: React.FC<Props> = ({
   }
 
   // Currently active filters determine which accordions are open by default
-  const defaultAccordions = useMemo(() => getDefaultAccordions(currentFilters), [currentFilters])
+  const defaultAccordions = useMemo(
+    () => getDefaultAccordions(currentFilters, defaultFilters),
+    [currentFilters, defaultFilters],
+  )
 
   return (
     <>

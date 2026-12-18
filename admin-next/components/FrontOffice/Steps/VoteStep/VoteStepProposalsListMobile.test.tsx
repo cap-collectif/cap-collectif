@@ -9,12 +9,7 @@ import VoteStepProposalsList from './VoteStepProposalsList'
 
 const originalMatchMedia = window.matchMedia
 
-jest.mock('nuqs', () => ({
-  parseAsInteger: {},
-  useQueryState: (name, options) => [
-    new URLSearchParams(window.location.search).get(name) ?? options?.defaultValue ?? null,
-  ],
-}))
+jest.mock('nuqs', () => jest.requireActual('tests/nuqsUrlMock').nuqsUrlMock)
 
 const QUERY = graphql`
   query VoteStepProposalsListMobileTestQuery($stepId: ID!, $isAuthenticated: Boolean!) @relay_test_operation {

@@ -7,7 +7,7 @@ import type { OperationDescriptor } from 'relay-runtime'
 import query, { VoteStepWebLayoutQuery } from '@relay/VoteStepWebLayoutQuery.graphql'
 import VoteStepProposalsList from './VoteStepProposalsList'
 
-jest.mock('nuqs', () => ({ useQueryState: () => [null] }))
+jest.mock('nuqs', () => jest.requireActual('tests/nuqsUrlMock').nuqsUrlMock)
 jest.mock(
   '@components/FrontOffice/ProposalCard/ProposalCard',
   () =>

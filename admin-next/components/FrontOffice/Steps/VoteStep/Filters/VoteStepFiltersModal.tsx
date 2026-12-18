@@ -1,10 +1,10 @@
 import { Button, CapUIIcon, CapUIModalSize, Flex, Heading, Modal } from '@cap-collectif/ui'
 import { useDisclosure } from '@liinkiing/react-hooks'
-import { parseAsString, useQueryStates } from 'nuqs'
 import { useEffect, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { filtersToUrlParams, getActiveFiltersCount, getDefaultAccordions, urlFiltersToLocalState } from './utils'
-import useVoteStepFilters, { DEFAULT_FILTERS, FilterState } from './useVoteStepFilters'
+import useVoteStepFilters, { FilterState } from './useVoteStepFilters'
+import useVoteStepQueryFilters from './useVoteStepQueryFilters'
 import VoteStepFiltersAccordions from './VoteStepFiltersAccordions'
 import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
 
@@ -14,27 +14,12 @@ type Props = {
 
 const VoteStepFiltersModal: React.FC<Props> = ({ stepId }) => {
   const intl = useIntl()
-  const { filters, totalCount, defaultSort, form } = useVoteStepFilters(stepId)
+  const { filters, totalCount, defaultSort, defaultState, form } = useVoteStepFilters(stepId)
   const objectType = getContributionObjectTypeTranslationKey(form?.objectType)
 
   const { isOpen, onOpen, onClose } = useDisclosure(false)
 
-  const [urlFilters, setFilters] = useQueryStates(
-    {
-      sort: parseAsString.withDefault(defaultSort),
-      category: parseAsString.withDefault(DEFAULT_FILTERS.category),
-      theme: parseAsString.withDefault(DEFAULT_FILTERS.theme),
-      status: parseAsString.withDefault(DEFAULT_FILTERS.status),
-      state: parseAsString.withDefault(DEFAULT_FILTERS.state),
-      userType: parseAsString.withDefault(DEFAULT_FILTERS.userType),
-      district: parseAsString.withDefault(DEFAULT_FILTERS.district),
-      contributor: parseAsString.withDefault(DEFAULT_FILTERS.contributor),
-      term: parseAsString,
-      latlng: parseAsString,
-      latlngBounds: parseAsString,
-    },
-    { history: 'push' },
-  )
+  const { filters: urlFilters, setFilters, defaultFilters } = useVoteStepQueryFilters({ defaultSort, defaultState })
 
   const [localFilters, setLocalFilters] = useState<FilterState>(urlFiltersToLocalState(urlFilters))
 
@@ -54,12 +39,12 @@ const VoteStepFiltersModal: React.FC<Props> = ({ stepId }) => {
   }
 
   const applyFilters = () => {
-    setFilters(filtersToUrlParams(localFilters))
+    setFilters(filtersToUrlParams(localFilters, defaultFilters))
     onClose()
   }
 
   const handleReset = () => {
-    setFilters(filtersToUrlParams({ ...DEFAULT_FILTERS, sort: defaultSort }))
+    setFilters(null)
     onClose()
   }
 
@@ -68,10 +53,13 @@ const VoteStepFiltersModal: React.FC<Props> = ({ stepId }) => {
     onClose()
   }
 
-  const activeFiltersCount = getActiveFiltersCount(urlFilters)
+  const activeFiltersCount = getActiveFiltersCount(urlFilters, defaultFilters)
 
   // Currently active filters determine which accordions are open by default
-  const defaultAccordions = useMemo(() => getDefaultAccordions(urlFilters), [urlFilters])
+  const defaultAccordions = useMemo(
+    () => getDefaultAccordions(urlFilters, defaultFilters),
+    [urlFilters, defaultFilters],
+  )
 
   return (
     <>

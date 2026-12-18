@@ -39,6 +39,10 @@ ProposalStep:
                 type: '[ProposalStepStatus!]!'
             defaultSort:
                 type: 'String' # should be an enum
+            defaultState:
+                type: 'ProposalsState!'
+                description: 'The state the proposals list is filtered by until the visitor chooses one. Archived proposals are hidden in steps that archive them automatically.'
+                resolve: '@=value.getDefaultProposalsState()'
             open:
                 type: 'Boolean!'
             sendVoteConfirmationEmail:

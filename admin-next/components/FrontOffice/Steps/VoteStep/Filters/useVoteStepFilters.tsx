@@ -40,6 +40,7 @@ const QUERY = graphql`
         canDisplayBallot
         actionButtonLabel
         defaultSort
+        defaultState
         votesRanking
         voteType
         proposalArchivedTime
@@ -103,7 +104,8 @@ export type Filters = Record<FilterType, Filter>
 
 type ReturnType = {
   totalCount: number
-  defaultSort: string
+  defaultSort: string | null
+  defaultState: string
   filters: Filters
   form: {
     objectType: string
@@ -307,7 +309,8 @@ export const useVoteStepFilters = (stepId: string): ReturnType => {
   }
   return {
     totalCount: proposals?.totalCount ?? 0,
-    defaultSort: step.defaultSort?.toLowerCase() ?? DEFAULT_FILTERS.sort,
+    defaultSort: step.defaultSort,
+    defaultState: step.defaultState,
     filters,
     form,
   }

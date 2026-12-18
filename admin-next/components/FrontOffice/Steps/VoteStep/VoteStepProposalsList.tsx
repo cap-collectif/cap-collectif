@@ -11,6 +11,8 @@ import ProjectsListPlaceholder from '@shared/projectCard/ProjectsListSkeleton'
 import { VOTE_STEP_PROPOSALS_COUNT } from './VoteStep.queries'
 import useIsMobile from '@shared/hooks/useIsMobile'
 import { useAnnounceResults } from './VoteStepResultsAnnouncer'
+import useVoteStepQueryFilters from './Filters/useVoteStepQueryFilters'
+import { differsFromDefaultFilters } from './Filters/utils'
 
 type TemplateColumns = {
   base: string
@@ -59,6 +61,7 @@ const PROPOSALS_FRAGMENT = graphql`
       objectType
     }
     defaultSort
+    defaultState
     proposals(
       first: $count
       after: $cursor
@@ -102,17 +105,15 @@ export const VoteStepProposalsList: React.FC<Props> = ({
   const { data, refetch, loadNext, hasNext, isLoadingNext } = usePaginationFragment(PROPOSALS_FRAGMENT, stepKey)
   const isMobile = useIsMobile()
 
-  const [latlngBounds] = useQueryState('latlngBounds')
-  const [sort] = useQueryState('sort')
-  const [term] = useQueryState('term')
-  const [category] = useQueryState('category')
-  const [theme] = useQueryState('theme')
-  const [status] = useQueryState('status')
-  const [userType] = useQueryState('userType')
-  const [district] = useQueryState('district')
+  const { filters, setFilters, defaultFilters } = useVoteStepQueryFilters({
+    defaultSort: data.defaultSort,
+    defaultState: data.defaultState,
+  })
+  const { latlngBounds, sort, term, category, theme, status, state, userType, district } = filters
   const announceResults = useAnnounceResults()
   const resultsConnection = data?.proposals
-  const filtersKey = JSON.stringify([sort, term, category, theme, status, userType, district, latlngBounds])
+  // Only the filters of the proposals query: the other URL values do not change the results
+  const filtersKey = JSON.stringify([sort, term, category, theme, status, state, userType, district, latlngBounds])
   const lastAnnounced = React.useRef<{ filtersKey: string; connection: unknown } | null>(null)
 
   // Announces the number of results once per filters change, with the data fetched for these filters:
@@ -177,19 +178,18 @@ export const VoteStepProposalsList: React.FC<Props> = ({
   }, [isMapShown, listView, onSelectedIdChange])
 
   const proposalsLength = data?.proposals?.edges?.length
-  const currentSort = sort ?? (data.defaultSort === 'LEAST_VOTE' ? 'least-votes' : data.defaultSort?.toLowerCase())
   const sortedEdges = React.useMemo(() => {
     const edges = data.proposals?.edges ?? []
-    if (!['votes', 'least-votes', 'points', 'least-points'].includes(currentSort ?? '')) return edges
+    if (!['votes', 'least-votes', 'points', 'least-points'].includes(sort)) return edges
 
-    const isPointsSort = currentSort?.includes('points')
-    const isAscending = currentSort?.startsWith('least')
+    const isPointsSort = sort.includes('points')
+    const isAscending = sort.startsWith('least')
     return [...edges].sort((first, second) => {
       const firstCount = isPointsSort ? first.node.votes?.totalPointsCount ?? 0 : first.node.votes?.totalCount ?? 0
       const secondCount = isPointsSort ? second.node.votes?.totalPointsCount ?? 0 : second.node.votes?.totalCount ?? 0
       return (firstCount - secondCount) * (isAscending ? 1 : -1)
     })
-  }, [currentSort, data.proposals?.edges])
+  }, [sort, data.proposals?.edges])
 
   const gridTemplateColumns =
     listView === 'grid' ? [templateColumns.base, templateColumns.tablet, templateColumns.desktop] : '1fr'
@@ -232,7 +232,11 @@ export const VoteStepProposalsList: React.FC<Props> = ({
       )}
     </InfiniteScroll>
   ) : (
-    <VoteStepEmptyList objectType={data.form?.objectType} />
+    <VoteStepEmptyList
+      objectType={data.form?.objectType}
+      hasActiveFilters={differsFromDefaultFilters(filters, defaultFilters)}
+      onResetFilters={() => setFilters(null)}
+    />
   )
 }
 export default VoteStepProposalsList

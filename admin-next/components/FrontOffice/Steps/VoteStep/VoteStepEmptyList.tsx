@@ -1,41 +1,21 @@
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { Box, Button, CapUIFontSize, Flex, Text, useTheme } from '@cap-collectif/ui'
-import { parseAsString, useQueryStates } from 'nuqs'
-import { checkIfAllFiltersAreNull } from '@shared/utils/filtersHelper'
 import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
-
-const filterParsers = {
-  term: parseAsString,
-  sort: parseAsString,
-  userType: parseAsString,
-  theme: parseAsString,
-  category: parseAsString,
-  district: parseAsString,
-  status: parseAsString,
-  latlng: parseAsString,
-  latlngBounds: parseAsString,
-}
 
 type Props = {
   objectType?: string | null
+  // A filter, the search, the sort or the map area differs from the step defaults
+  hasActiveFilters: boolean
+  onResetFilters: () => void
 }
 
-const VoteStepEmptyList: React.FC<Props> = ({ objectType }) => {
+const VoteStepEmptyList: React.FC<Props> = ({ objectType, hasActiveFilters, onResetFilters }) => {
   const intl = useIntl()
   const { colors } = useTheme()
-  const [filters, setFilters] = useQueryStates(filterParsers, {
-    history: 'push',
-  })
 
   /* We need it for svg color */
   const fill = colors.primary.base
-
-  const resetFilters = () => {
-    setFilters(null)
-  }
-
-  const hasData = !checkIfAllFiltersAreNull(filters)
 
   return (
     <Flex
@@ -632,20 +612,26 @@ const VoteStepEmptyList: React.FC<Props> = ({ objectType }) => {
           />
         </svg>
       </Box>
-      <Box width={!hasData ? '100%' : ''} p="md">
+      <Box width={!hasActiveFilters ? '100%' : ''} p="md">
         <Text as="h2" mb="xxs" color="text.primary" fontSize={CapUIFontSize.Headline} fontWeight="700">
           {intl.formatMessage({
-            id: !hasData
+            id: !hasActiveFilters
               ? `front.contribution.${getContributionObjectTypeTranslationKey(objectType)}.empty-list`
               : 'no-result-on-search',
           })}
         </Text>
-        {hasData ? (
+        {hasActiveFilters ? (
           <>
             <Text as="p" fontSize={CapUIFontSize.BodyLarge}>
               {intl.formatMessage({ id: 'try-new-keywords' })}
             </Text>
-            <Button onClick={resetFilters} variantSize="small" variant="secondary" mt="md">
+            <Button
+              id="vote-step-empty-list-reset-filters"
+              onClick={onResetFilters}
+              variantSize="small"
+              variant="secondary"
+              mt="md"
+            >
               {intl.formatMessage({ id: 'start-over' })}
             </Button>
           </>

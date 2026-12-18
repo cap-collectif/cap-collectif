@@ -1,5 +1,25 @@
 import { DEFAULT_FILTERS, FilterState } from './useVoteStepFilters'
 
+export type StepFilterDefaults = {
+  defaultSort?: string | null
+  defaultState?: string | null
+}
+
+/**
+ * Default filters of a step: the API gives its default sort and state, the other filters show everything
+ */
+export const getStepDefaultFilters = ({ defaultSort, defaultState }: StepFilterDefaults): FilterState => ({
+  ...DEFAULT_FILTERS,
+  sort: defaultSort?.toLowerCase() ?? DEFAULT_FILTERS.sort,
+  state: defaultState ?? DEFAULT_FILTERS.state,
+})
+
+/**
+ * Whether a filter, the search, the sort or the map area differs from the step defaults
+ */
+export const differsFromDefaultFilters = (filters: FilterState, defaultFilters: FilterState): boolean =>
+  (Object.keys(defaultFilters) as (keyof FilterState)[]).some(key => (filters[key] ?? null) !== defaultFilters[key])
+
 /**
  * Convert URL filters to local state
  */
@@ -32,10 +52,10 @@ export const urlFiltersToLocalState = (urlFilters: {
 /**
  * Convert filters to URL params, removing default values
  */
-export const filtersToUrlParams = (filters: FilterState) => {
+export const filtersToUrlParams = (filters: FilterState, defaultFilters: FilterState) => {
   return Object.fromEntries(
     Object.entries(filters).map(([key, value]) => {
-      const defaultValue = DEFAULT_FILTERS[key as keyof FilterState]
+      const defaultValue = defaultFilters[key as keyof FilterState]
       return [key, value !== defaultValue ? value : null]
     }),
   )
@@ -44,15 +64,18 @@ export const filtersToUrlParams = (filters: FilterState) => {
 /**
  * Count active filters (excluding sort, term, latlng, latlngBounds)
  */
-export const getActiveFiltersCount = (urlFilters: {
-  category: string | null
-  theme: string | null
-  status: string | null
-  state: string | null
-  userType: string
-  district: string | null
-  contributor: string | null
-}): number => {
+export const getActiveFiltersCount = (
+  urlFilters: {
+    category: string | null
+    theme: string | null
+    status: string | null
+    state: string | null
+    userType: string
+    district: string | null
+    contributor: string | null
+  },
+  defaultFilters: FilterState,
+): number => {
   let count = 0
   const filtersToCount: (keyof FilterState)[] = [
     'category',
@@ -66,7 +89,7 @@ export const getActiveFiltersCount = (urlFilters: {
 
   filtersToCount.forEach(key => {
     const currentValue = urlFilters[key]
-    const defaultValue = DEFAULT_FILTERS[key]
+    const defaultValue = defaultFilters[key]
     if (currentValue && currentValue !== defaultValue) {
       count++
     }
@@ -79,14 +102,17 @@ export const getActiveFiltersCount = (urlFilters: {
  * Get accordion IDs that should be open by default based on active filters
  * Always includes 'sort', plus any accordion with an active filter
  */
-export const getDefaultAccordions = (urlFilters: {
-  category: string | null
-  theme: string | null
-  district: string | null
-  status: string | null
-  state: string | null
-  userType: string
-}): string[] => {
+export const getDefaultAccordions = (
+  urlFilters: {
+    category: string | null
+    theme: string | null
+    district: string | null
+    status: string | null
+    state: string | null
+    userType: string
+  },
+  defaultFilters: FilterState,
+): string[] => {
   const accordions: string[] = ['sort'] // sort must always be open by default
 
   // Map filter keys to their corresponding accordion IDs
@@ -102,7 +128,7 @@ export const getDefaultAccordions = (urlFilters: {
   // Check each filter and open its accordion if it's currently amongst active filters
   Object.entries(filterToAccordionMap).forEach(([filterKey, accordionId]) => {
     const currentValue = urlFilters[filterKey as keyof typeof urlFilters]
-    const defaultValue = DEFAULT_FILTERS[filterKey as keyof FilterState]
+    const defaultValue = defaultFilters[filterKey as keyof FilterState]
     if (currentValue && currentValue !== defaultValue) {
       accordions.push(accordionId)
     }

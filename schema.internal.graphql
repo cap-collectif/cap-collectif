@@ -2644,6 +2644,12 @@ type CollectStep implements NodeSlug & Node & Step & ProposalStep & RequirementS
   actionButtonLabel: ActionButtonLabel!
   statuses: [ProposalStepStatus!]!
   defaultSort: String
+
+  """
+  The state the proposals list is filtered by until the visitor chooses one.
+  Archived proposals are hidden in steps that archive them automatically.
+  """
+  defaultState: ProposalsState!
   open: Boolean!
 
   """Whether a confirmation email is sent for simple votes."""
@@ -15611,6 +15617,12 @@ interface ProposalStep implements NodeSlug {
   actionButtonLabel: ActionButtonLabel!
   statuses: [ProposalStepStatus!]!
   defaultSort: String
+
+  """
+  The state the proposals list is filtered by until the visitor chooses one.
+  Archived proposals are hidden in steps that archive them automatically.
+  """
+  defaultState: ProposalsState!
   open: Boolean!
 
   """Whether a confirmation email is sent for simple votes."""
@@ -19407,6 +19419,12 @@ type SelectionStep implements NodeSlug & Node & Step & ProposalStep & Requiremen
   actionButtonLabel: ActionButtonLabel!
   statuses: [ProposalStepStatus!]!
   defaultSort: String
+
+  """
+  The state the proposals list is filtered by until the visitor chooses one.
+  Archived proposals are hidden in steps that archive them automatically.
+  """
+  defaultState: ProposalsState!
   open: Boolean!
 
   """Whether a confirmation email is sent for simple votes."""
