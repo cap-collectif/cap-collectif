@@ -2,7 +2,7 @@ $icon-font-path: '/fonts/bootstrap/';
 @import 'bootstrap-sass/assets/stylesheets/bootstrap/variables';
 @import 'bootstrap-sass/assets/stylesheets/bootstrap/mixins';
 
-.home-page :where(.homepage-custom-html) {
+.home-page :where(.homepage-custom-html, .homepage-custom-modal) {
   @import 'bootstrap-sass/assets/stylesheets/bootstrap/glyphicons';
   @import 'bootstrap-sass/assets/stylesheets/bootstrap/grid';
   @import 'bootstrap-sass/assets/stylesheets/bootstrap/tables';
@@ -65,7 +65,8 @@ $icon-font-path: '/fonts/bootstrap/';
   }
 }
 
-.home-page .homepage-custom-html {
+.home-page .homepage-custom-html,
+.home-page .homepage-custom-modal {
   color: var(--homepage-body-text, #333);
   font-size: 16px;
 }

@@ -192,4 +192,14 @@ describe('Server-rendered homepage', () => {
       expect(document.querySelector('#projectsMap .homepage-map-canvas')).not.to.equal(null)
     })
   })
+
+  it('includes the enabled newsletter form and its email label in the initial HTML', () => {
+    cy.setFeatureFlags({ newsletter: true })
+    cy.request('/').then(({ body }) => {
+      const document = new DOMParser().parseFromString(body, 'text/html')
+
+      expect(document.querySelector('#newsletterSubscriptionForm input[type="email"]')?.getAttribute('aria-label')).not
+        .to.be.empty
+    })
+  })
 })

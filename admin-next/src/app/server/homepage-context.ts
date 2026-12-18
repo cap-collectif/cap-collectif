@@ -14,6 +14,8 @@ type HomepageIdentity = {
 type HomepageRequestContext = HomepageIdentity & {
   preferredLocale?: Locale | null
   notices: Record<string, string[]>
+  siteCode: string | null
+  homepageCode: string | null
   googleMapsApiKey?: string | null
 }
 

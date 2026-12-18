@@ -5990,6 +5990,7 @@ __metadata:
     node-fetch: "npm:^2.6.7"
     nookies: "npm:^2.5.2"
     nuqs: "npm:^2.8.1"
+    parse5: "npm:^7.1.1"
     react: "npm:18.2.0"
     react-dom: "npm:18.2.0"
     react-qr-code: "npm:^2.0.11"

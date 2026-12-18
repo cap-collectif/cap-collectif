@@ -10,7 +10,6 @@ import { useIntl } from 'react-intl'
 import CaptchetatCaptcha from './CaptchetatCaptcha'
 
 const canUseDOM = !!(typeof window !== 'undefined' && window.document && window.document.createElement)
-const isTest = getBaseUrl() === 'https://capco.test'
 
 /**
  * Allow Google ReCaptcha to work in test mode
@@ -37,6 +36,7 @@ export const CaptchaSwitch = React.forwardRef<React.Ref<any>, Props>(({ onChange
   const captcha = React.useRef(null)
   const captchetat = useFeatureFlag('captchetat')
   const turnstile_captcha = useFeatureFlag('turnstile_captcha')
+  const isTest = getBaseUrl() === 'https://capco.test'
 
   if (disabled) {
     return null
@@ -59,14 +59,14 @@ export const CaptchaSwitch = React.forwardRef<React.Ref<any>, Props>(({ onChange
   }
 
   if (turnstile_captcha) {
+    if (!canUseDOM) return null
+
     // @ts-ignore TURNSTILE_PUBLIC_KEY not on DOM by default
-    if (typeof window === 'undefined' || !canUseDOM || (!isTest && !window.TURNSTILE_PUBLIC_KEY)) {
+    const siteKey = isTest ? '1x00000000000000000000AA' : window.TURNSTILE_PUBLIC_KEY
+    if (!siteKey) {
       console.warn('[TURNSTILE_PUBLIC_KEY] must be defined to use a captcha !')
       return null
     }
-    // @ts-ignore TURNSTILE_PUBLIC_KEY not on DOM by default
-    const siteKey = isTest ? '1x00000000000000000000AA' : window.TURNSTILE_PUBLIC_KEY
-
     return (
       <Turnstile
         // @ts-ignore wait for React19 for better ref handling

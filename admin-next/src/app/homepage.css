@@ -819,6 +819,39 @@
   mask: url('./homepage-assets/project-pin.svg') center / contain no-repeat;
 }
 
+.home-page .homepage-newsletter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-block: 17px 31px;
+}
+
+.home-page .homepage-newsletter-fields input {
+  background: #fafafa;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  height: 34px;
+  max-width: 100%;
+  padding: 0.5rem;
+  width: 250px;
+}
+
+.home-page #newsletter .btn-primary {
+  background: var(--homepage-primary, #0388cc);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 6px 12px;
+}
+
+.home-page #newsletter .btn-primary:disabled {
+  opacity: 0.65;
+}
+
 .home-page #cookie-banner {
   font-size: 14px;
   gap: 0;

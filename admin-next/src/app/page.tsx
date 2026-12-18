@@ -11,6 +11,7 @@ import { messages } from '@utils/withPageAuthRequired'
 import type { Locale } from 'types'
 import { ssrGraphqlWithLocale } from './server/ssr-graphql-with-locale'
 import { getHomepageIdentity, getHomepageRequestContext } from './server/homepage-context'
+import { prepareHomepageCode } from './server/homepage-custom-code'
 import { getHomepageShell } from './server/homepageShell'
 import Home, { HomepageEmailConfirmation, HomepageNotices, HomepageProjects, HomepageShareButtons } from './Home'
 import type { HomepageSectionData } from './Home'
@@ -18,15 +19,20 @@ import HomepageEditorial, { HomepageTextSection } from './HomepageEditorial'
 import HomepageParticipation from './HomepageParticipation'
 import { HomepageCarousel, HomepageVideos } from './HomepageMedia'
 import HomepageMap from './HomepageMap'
+import HomepageNewsletter from './HomepageNewsletter'
 import { HomepageTheme } from './HomepageStyles'
 import './homepage-legacy.scss'
 import './homepage.css'
+import 'fancybox/dist/css/jquery.fancybox.css'
 
 const CONTENT_QUERY = graphql`
   query pageHomePageMetadataQuery($isAuthenticated: Boolean!) {
     viewer @include(if: $isAuthenticated) {
       email
       isEmailConfirmed
+    }
+    organizationName: siteParameter(keyname: "global.site.organization_name") {
+      value
     }
     heroTitle: siteParameter(keyname: "homepage.jumbotron.title") {
       value
@@ -433,6 +439,8 @@ export default async function Page() {
   return (
     <Home
       currentUrl={url}
+      siteCode={prepareHomepageCode(context?.siteCode)}
+      homepageCode={prepareHomepageCode(context?.homepageCode)}
       initialLocaleCookie={cookies().get('locale')?.value ?? null}
       preferredLocale={context?.preferredLocale}
       localeLabels={localeLabels}
@@ -478,6 +486,12 @@ export default async function Page() {
           }
 
           if (section.type === 'videos') return <HomepageVideos key={section.id} section={section} />
+
+          if (section.type === 'newsletter') {
+            return (
+              <HomepageNewsletter key={section.id} section={section} organizationName={home.organizationName?.value} />
+            )
+          }
 
           if (section.type === 'projectsMap') {
             return displayMap ? (

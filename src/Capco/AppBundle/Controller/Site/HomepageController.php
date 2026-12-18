@@ -11,6 +11,7 @@ use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ParticipationWorkflow\ParticipationCookieManager;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Twig\BrowserLanguageRuntime;
+use Capco\AppBundle\Twig\SiteParameterRuntime;
 use Capco\UserBundle\Security\Http\Logout\Handler\FranceConnectLogoutHandler;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as Controller;
@@ -25,6 +26,7 @@ class HomepageController extends Controller
     public function __construct(
         private readonly TranslatorInterface $translator,
         private readonly Encryptor $encryptor,
+        private readonly SiteParameterRuntime $siteParameters,
         private readonly Manager $featureFlags,
         private readonly SectionResolver $sectionResolver,
         private readonly QueryEventsResolver $eventsResolver,
@@ -52,6 +54,8 @@ class HomepageController extends Controller
                     : null,
                 'isAuthenticated' => null !== $this->getUser(),
                 'notices' => $consumeNotices && $request->hasPreviousSession() ? $request->getSession()->getFlashBag()->all() : [],
+                'siteCode' => $this->siteParameters->getSiteParameterValue('global.site.embed_js'),
+                'homepageCode' => $this->siteParameters->getSiteParameterValue('homepage.customcode'),
                 'googleMapsApiKey' => $this->getParameter('google_map_public_key'),
             ], headers: ['Cache-Control' => 'private, no-store']);
         }

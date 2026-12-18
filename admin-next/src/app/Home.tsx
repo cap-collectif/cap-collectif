@@ -2,6 +2,7 @@
 
 import type { HomepageEmailConfirmationMutation } from '@relay/HomepageEmailConfirmationMutation.graphql'
 import type { homepageShellQuery$data } from '@relay/homepageShellQuery.graphql'
+import { CookieConsentScriptProvider } from '@components/FrontOffice/Cookies/CookieManager'
 import { ImageOriginContext } from '@shared/ui/Image'
 import { ProjectCardContent } from '@shared/projectCard/ProjectCard'
 import { pageHomePageMetadataQuery$data } from '@relay/pageHomePageMetadataQuery.graphql'
@@ -15,6 +16,8 @@ import { graphql, RelayEnvironmentProvider, useMutation } from 'react-relay'
 import { createOperationDescriptor, getRequest, GraphQLResponse, Network } from 'relay-runtime'
 import MainLayout from './MainLayout'
 import { HomepageLayoutContext } from './Providers'
+import type { PreparedHomepageCode } from './server/homepage-custom-code'
+import HomepageCustomCode, { installHomepageConsentCode } from './HomepageCustomCode'
 
 const SHELL_STORE_QUERY = graphql`
   query HomeShellStoreQuery {
@@ -138,12 +141,16 @@ export function HomepageNotices({ notices = {} }: { notices?: Record<string, str
 export const Home = ({
   children,
   currentUrl,
+  siteCode,
+  homepageCode,
   initialLocaleCookie,
   preferredLocale,
   localeLabels,
 }: {
   children: ReactNode
   currentUrl: string
+  siteCode?: PreparedHomepageCode | null
+  homepageCode?: PreparedHomepageCode | null
   initialLocaleCookie: string | null
   preferredLocale?: string | null
   localeLabels: Record<string, string>
@@ -161,16 +168,24 @@ export const Home = ({
     <RelayEnvironmentProvider environment={environment}>
       <ImageOriginContext.Provider value={new URL(currentUrl).origin}>
         <div id="app-wrapper">
-          <MainLayout
-            SSRData={SSRData}
-            currentUrl={currentUrl}
-            initialLocaleCookie={initialLocaleCookie}
-            preferredLocale={preferredLocale}
-            homepageShell={SSRData as homepageShellQuery$data}
-            localeLabels={localeLabels}
-          >
-            {children}
-          </MainLayout>
+          <CookieConsentScriptProvider value={installHomepageConsentCode}>
+            <MainLayout
+              SSRData={SSRData}
+              currentUrl={currentUrl}
+              initialLocaleCookie={initialLocaleCookie}
+              preferredLocale={preferredLocale}
+              homepageShell={SSRData as homepageShellQuery$data}
+              localeLabels={localeLabels}
+            >
+              {children}
+            </MainLayout>
+          </CookieConsentScriptProvider>
+          <HomepageCustomCode
+            siteCode={siteCode}
+            homepageCode={homepageCode}
+            analytics={SSRData.analytics?.value}
+            ads={SSRData.ads?.value}
+          />
         </div>
       </ImageOriginContext.Provider>
     </RelayEnvironmentProvider>

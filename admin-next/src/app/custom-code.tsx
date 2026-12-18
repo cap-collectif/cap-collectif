@@ -1,3 +1,5 @@
+export const INERT_HOMEPAGE_SCRIPT = 'application/x-capco-homepage-script'
+
 const installedCode = new Map<string, string>()
 
 export const isJavaScript = (type?: string | null) =>

@@ -2,11 +2,20 @@ import { Base } from '~e2e-pages/index'
 import { setupFeatureFlags } from '../../../support/setupFeatureFlags'
 
 describe('Newsletter', () => {
-  setupFeatureFlags({ newsletter: true, turnstile_captcha: false })
+  setupFeatureFlags({ newsletter: true, turnstile_captcha: false, display_map: false, homepage_nextjs: true })
 
   beforeEach(() => {
     cy.task('db:restore')
-    cy.interceptGraphQLOperation({ operationName: 'SubscribeNewsletterMutation' })
+    cy.interceptGraphQLOperation({ operationName: 'HomepageNewsletterSubscribeMutation' })
+  })
+
+  const typeEmail = (email: string) =>
+    cy.get('#newsletter_subscription_email').type(email, { scrollBehavior: 'center' })
+  const submit = () => cy.get('#newsletterSubscriptionForm button[type="submit"]').click({ scrollBehavior: 'center' })
+
+  beforeEach(() => {
+    cy.setCookie('analyticConsentValue', 'false')
+    cy.setCookie('adCookieConsentValue', 'false')
   })
 
   Cypress.on('uncaught:exception', (err, runnable) => {
@@ -19,11 +28,11 @@ describe('Newsletter', () => {
 
     // Subscribing with a non-subscribed email should work the first time
     Base.visitHomepage()
-    cy.get('#newsletter_subscription_email').type('iwantsomenews@gmail.com')
-    cy.contains('global.register').should('be.enabled').click()
-    cy.get('registration.constraints.captcha.invalid').should('not.exist')
+    typeEmail('iwantsomenews@gmail.com')
+    submit()
+    cy.contains('registration.constraints.captcha.invalid').should('not.exist')
 
-    cy.wait('@SubscribeNewsletterMutation')
+    cy.wait('@HomepageNewsletterSubscribeMutation')
     cy.contains('homepage.newsletter.success').should('exist').and('be.visible')
 
     // reload page after successfully subscribing
@@ -31,19 +40,20 @@ describe('Newsletter', () => {
 
     // after reload, try subscribing again:
     // it should not work since the email is already registered now
-    cy.get('#newsletter_subscription_email').type('iwantsomenews@gmail.com')
-    cy.contains('global.register').should('be.enabled').click()
-    cy.contains('registration.constraints.captcha.invalid').should('not.be.visible')
-    cy.wait('@SubscribeNewsletterMutation')
+    typeEmail('iwantsomenews@gmail.com')
+    submit()
+    cy.contains('registration.constraints.captcha.invalid').should('not.exist')
+    cy.wait('@HomepageNewsletterSubscribeMutation')
     cy.contains('newsletter.already_subscribed')
   })
 
   it('User wants to subscribe to newsletter, with unchecked captcha', () => {
     cy.setFeatureFlags({ captcha: true, turnstile_captcha: true })
+    cy.intercept('GET', 'https://challenges.cloudflare.com/turnstile/v0/api.js*', { forceNetworkError: true })
 
     Base.visitHomepage()
-    cy.get('#newsletter_subscription_email').type('iwantsomenews2@gmail.com')
-    cy.contains('global.register').should('be.enabled').click()
+    typeEmail('iwantsomenews2@gmail.com')
+    submit()
     cy.contains('registration.constraints.captcha.invalid').should('be.visible')
   })
 
@@ -51,14 +61,12 @@ describe('Newsletter', () => {
     cy.setFeatureFlags({ captcha: true, turnstile_captcha: true })
 
     Base.visitHomepage()
-    cy.get('#newsletter_subscription_email').type('iwantsomenews2@gmail.com')
-    cy.confirmCaptcha()
-    // eslint-disable-next-line no-fixed-wait -- Captcha takes longer to complete here.
-    cy.wait(1500)
+    typeEmail('iwantsomenews2@gmail.com')
+    cy.get('input[name="cf-turnstile-response"]').invoke('val').should('not.be.empty')
 
-    cy.contains('global.register').should('be.enabled').click()
-    cy.contains('registration.constraints.captcha.invalid').should('not.be.visible')
-    cy.wait('@SubscribeNewsletterMutation')
+    submit()
+    cy.contains('registration.constraints.captcha.invalid').should('not.exist')
+    cy.wait('@HomepageNewsletterSubscribeMutation')
     cy.contains('homepage.newsletter.success')
   })
 })
