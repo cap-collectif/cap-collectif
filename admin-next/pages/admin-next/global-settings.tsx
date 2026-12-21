@@ -1,5 +1,5 @@
 import { CapUIIconSize, Flex, Spinner } from '@cap-collectif/ui'
-import GlobalSettingsForm from '@components/BackOffice/GlobalSettings/GlobalSettingsForm'
+import GlobalSettingsList from '@components/BackOffice/GlobalSettings/GlobalSettingsList'
 import Layout from '@components/BackOffice/Layout/Layout'
 import { withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import * as React from 'react'
@@ -18,7 +18,7 @@ const GlobalSettings: React.FC = () => {
           </Flex>
         }
       >
-        <GlobalSettingsForm />
+        <GlobalSettingsList />
       </Suspense>
     </Layout>
   )

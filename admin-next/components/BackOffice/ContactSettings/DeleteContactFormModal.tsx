@@ -40,6 +40,7 @@ const DeleteContactFormModal: React.FC<Props> = ({ contactFormId, title }) => {
     <Modal
       size={CapUIModalSize.Md}
       ariaLabel={intl.formatMessage({ id: 'delete-confirmation' })}
+      alwaysOpenInPortal
       disclosure={
         <ButtonQuickAction
           id={`delete-contact-form-${contactFormId}`}

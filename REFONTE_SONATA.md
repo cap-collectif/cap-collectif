@@ -286,6 +286,18 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
     de rôles différents** (ex: un admin et un simple project admin) pour vérifier que la restriction d'accès
     de l'étape 4 fonctionne réellement (accès autorisé pour l'un, redirection/refus pour l'autre), pas
     seulement que la page s'affiche.
+    **Une fois la page terminée, relire l'ordre des titres (accessibilité, heading order)** dans le DOM rendu,
+    par exemple avec `document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]')` dans la console, puis
+    dans chaque modale ou drawer ouvert. Le layout admin-next ne rend aucun titre : le `navTitle` est un simple
+    texte. Corriger avant de rendre la main tout ce qui ne va pas :
+    - aucun niveau sauté (un `h3` suit un `h2`, pas un `h4`), et pas de titre sans titre de niveau supérieur
+      dans la page. Les titres de blocs du conteneur à 70 % sont des `Text` (voir « Pas de `Heading` » dans
+      « Patterns de référence ») ;
+    - la taille visuelle suit la hiérarchie : un sous-titre n'est jamais plus petit que le texte qu'il introduit.
+      Le style de `Heading` dépend de sa balise (`h5` = `Caption`) : pour un autre rendu, fixer `fontSize`
+      explicitement plutôt que changer de niveau ;
+    - le titre d'une modale ou d'un drawer (`Modal.Header`) part de son propre dialogue et n'entre pas dans
+      l'ordre de la page.
 13. **Tests Cypress et vérification des tests existants** :
     - Pour le contrat GraphQL (create/update/delete, `errorCode`, accès refusé), écrire un test de la suite Jest API
       (`features/graphql-api/internal/Mutation/<Feature>/`, `import '../../../_setupDB'`, relecture de l'effet par
@@ -455,7 +467,7 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
 
     `reset(values, { keepDirtyValues: true })` ne suffit pas : il garde l'ancien `dirtyFields`, donc le bouton
     « Enregistrer » reste actif sans modification à enregistrer. Une modale qui se ferme après succès n'est pas
-    concernée. Exemple : `GlobalSettings/GlobalSettingsForm.tsx`.
+    concernée. Exemple : `ContactSettings/ContactSettingsForm.tsx`.
   - **Avec un `resolver`, copier `values` en profondeur avant le premier `await` de `onSubmit`.** Sans resolver,
     `handleSubmit` passe une copie des valeurs. Avec un resolver yup, il passe ce que renvoie yup, qui garde les
     objets du formulaire (parfois l'objet lui-même). react-hook-form modifie ces objets en place pendant la requête
@@ -1049,11 +1061,13 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     Un bloc qui ne contiendrait plus que du code personnalisé ne devient pas un accordéon (étape 2 de la méthodologie).
     **Pas de `Heading` (`h4`…) pour titrer les blocs du conteneur à 70 %** : la page n'a aucun titre de niveau
     supérieur, donc ces titres cassent l'ordre des titres (accessibilité) et divergent du reste du BO. Le titre de la
-    carte est un `Text`, comme « Personnaliser votre étape de consultation » (`ConsultationStepForm.tsx`), et les blocs
+    carte est un `Text` `blue.800` en `Semibold`, comme « Personnaliser votre étape de consultation »
+    (`ConsultationStepForm.tsx`), mais **en `CapUIFontSize.BodyLarge`, jamais en `Headline`** : c'est la taille par
+    défaut de tous les titres de blocs d'une refonte (titre de la carte, titre d'une liste dans la carte). Les blocs
     suivants sont des accordéons au style des formulaires d'étape (mêmes props, pour le même espacement) :
 
     ```tsx
-    <Text color="blue.800" fontWeight={CapUIFontWeight.Semibold} fontSize={CapUIFontSize.Headline} mb="md">
+    <Text color="blue.800" fontWeight={CapUIFontWeight.Semibold} fontSize={CapUIFontSize.BodyLarge} mb="md">
       {intl.formatMessage({ id: 'communication' })}
     </Text>
     {/* champs du premier bloc */}
@@ -1278,31 +1292,28 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     `privacy_policy` pour `pages.privacy`), les tests unitaires des menus doivent l'activer
     (`{ ...features, privacy_policy: true }`), sinon l'entrée n'est pas rendue ; la page Sonata, elle, n'exigeait
     pas ce flag (`FeaturesCategoryResolver` sans condition), donc ne pas l'ajouter à la query/mutation.
-  - **Catégorie à plusieurs paramètres éditée directement dans la page** (ex: `settings.global` →
-    `/admin-next/global-settings`, à la demande : pas de liste ni de modale, un formulaire unique avec un bouton
-    « Enregistrer » en bas, sur le modèle de la configuration d'un projet) : voir
-    `GlobalSettings/GlobalSettingsForm.tsx`, `UpdateGlobalSettingsMutation.php` et
-    `src/Capco/AppBundle/Resources/config/graphql/internal/GlobalSettings/`.
-    - **Une seule mutation groupée** `updateXSettings(input: { settings: [{ id, isEnabled, translations }] })` : elle
-      valide tous les paramètres avant d'écrire quoi que ce soit (un `errorCode` = rien d'enregistré), puis applique la
-      logique de la recette traduisible paramètre par paramètre, un seul `flush()`, un `refresh()` par paramètre et une
-      invalidation de cache par langue modifiée. Le front n'envoie que les paramètres dont la valeur ou `isEnabled` a
-      changé, comparés aux valeurs du dernier enregistrement (`useRef` mis à jour après succès, avec le `reset`
-      en deux temps de la règle « Formulaire » de « Réécriture côté `admin-next/` », pour conserver la saisie faite
-      pendant la requête).
-    - **Noms de champs** : react-hook-form lit les points comme des chemins imbriqués, transformer le `keyname`
-      (`global.site.fullname` → `global_site_fullname`). Valeurs rangées par langue (`<clé>.values.fr-FR`), un
-      paramètre non traduisible n'ayant qu'une clé, la langue par défaut. Id DOM d'une valeur traduisible :
-      `<clé>-FR_FR`.
-    - **Un seul sélecteur de langue en haut du formulaire** (`global.current-content-language`), affiché si
-      `multilangue` est actif et qu'au moins un paramètre est traduisible ; il ne change que les champs traduisibles.
-      Le `key` du `FormControl` inclut la langue pour remonter le champ au changement de langue.
-    - **Chaque paramètre dans un `fieldset`** : `legend` = libellé du paramètre, puis `Switch` « Publié »
-      (`global.published`) **avant** le champ, puis le champ « Valeur » (`global.value`) et son texte d'aide. Le
-      `legend` donne au lecteur d'écran le contexte des « Publié » répétés.
+  - **Catégorie à plusieurs paramètres de types différents, scripts compris** (ex: `settings.global` →
+    `/admin-next/global-settings` : textes, fuseau horaire, scripts de suivi) : une `Table` avec une modale
+    d'édition par paramètre, comme les autres catégories, même quand des paramètres sont de longs scripts. Pas de
+    formulaire unique rendu dans la page : des champs d'une ligne et des scripts sur toute la largeur s'y alignent
+    mal. Voir `GlobalSettings/GlobalSettingsList.tsx`, `GlobalSettings/GlobalSettingModal.tsx`,
+    `UpdateGlobalSettingsMutation.php` et `src/Capco/AppBundle/Resources/config/graphql/internal/GlobalSettings/`.
+    - **Colonne « Valeur »** : `Text truncate={128}` (coupe à 128 caractères, texte complet en infobulle) avec
+      `sx={{ overflowWrap: 'anywhere' }}` pour les scripts sans espace, `-` pour une valeur vide. Le script complet
+      se lit dans la modale (`textarea`). Pas de `WebkitLineClamp` : `WebkitBoxOrient` n'est pas accepté par le type
+      de `sx`.
+    - **Modale** : celle de la recette traduisible (un champ par langue, `Select` de langue
+      `global.current-content-language` si `multilangue` est actif et le paramètre traduisible, `Switch` « Publié »),
+      avec le champ choisi d'après le paramètre : `select` pour le fuseau horaire, `textarea` pour un script
+      (`TYPE_JS`, modale `CapUIModalSize.Lg`), texte sinon. `hideOnClickOutside={false}`, pour qu'un clic à côté ne
+      perde pas un script en cours d'édition.
+    - **Mutation groupée** `updateGlobalSettings(input: { settings: [{ id, isEnabled, translations }] })` : la modale
+      l'appelle avec un seul paramètre. Elle valide tous les paramètres reçus avant d'écrire quoi que ce soit (un
+      `errorCode` = rien d'enregistré), puis applique la logique de la recette traduisible paramètre par paramètre.
+      Pour une nouvelle catégorie, la mutation unitaire de la recette suffit.
     - **Texte d'aide Sonata** (`help_text`, clés de traduction séparées par des espaces, traduites une à une par
       `SiteParameterAdmin::getHelpText()`) : exposé par le champ `SiteParameter.helpText` (`access` admin), à
-      découper sur les espaces côté front.
+      découper sur les espaces côté front, affiché en `FormGuideline` sous le libellé « Valeur » de la modale.
     - **Choix calculés en PHP par la classe Admin** (ex: liste des fuseaux de `global.timezone`) : les extraire dans
       une classe partagée appelée par l'Admin et par un resolver GraphQL (`SiteParameter/TimezoneChoices.php`), et
       valider la valeur reçue contre cette même liste dans la mutation, comme le `ChoiceType` de Sonata.
@@ -2026,6 +2037,15 @@ prop-drillé entre la liste et un ancêtre.
   reproduire au moins `hideOnClickOutside={false}` sur tout `Modal` qui contient un `Jodit`/`TextEditor`.
   Repéré en testant `LoginSettingModal.tsx` (refonte de `pages.login`) : cliquer dans le corps de l'éditeur
   pour positionner le curseur fermait la modale.
+- **`Modal` ouverte par un `disclosure` placé dans un `ButtonGroup` (ou un `Flex` avec `spacing`) : passer
+  `alwaysOpenInPortal`.** Par défaut, `Modal` (`@cap-collectif/ui`) ne rend pas son dialogue dans un portail : à
+  l'ouverture, le `div.cap-modal-dialog` (et le backdrop) s'insère juste à côté du bouton déclencheur, donc dans le
+  groupe de boutons. `spacing` y pose une marge (`margin-left: 16px` pour `ButtonGroup`) sur chaque enfant après le
+  premier : le dialogue, bien que de largeur nulle, reçoit cette marge et décale les boutons tant que la modale est
+  ouverte (vers la gauche dans une `ListCard.Item`, où le groupe est aligné à droite). `alwaysOpenInPortal` monte le
+  dialogue à la fin du `<body>` et la ligne ne bouge plus. Il se combine avec `forceModalDialogToFalse` (modale
+  contenant un `TextEditor`) : les popups Jodit restent utilisables. Exemples : `ContactSettings/ContactFormModal.tsx`,
+  `ContactSettings/DeleteContactFormModal.tsx`.
 - **Warning React "Maximum update depth exceeded" sur une liste `Table` (`@cap-collectif/ui`) — la cause
   réelle est le prop `rowId` sur `Table.Tr`, pas `TextEditor`/Jodit.** Une précédente version de cette entrée
   attribuait ce warning à la prop `selectedLanguage` de `TextEditor` variant avec la langue affichée dans une

@@ -374,6 +374,7 @@ Pour les styles non couverts par les props, utiliser `sx` :
   ariaLabel="Modal title"
   fullSizeOnMobile            // Plein ecran sur mobile
   hideOnClickOutside={false}  // Empeche fermeture au clic exterieur
+  alwaysOpenInPortal          // Obligatoire si le disclosure est dans un ButtonGroup / Flex avec spacing
 >
   <Modal.Header>
     <Heading as="h4" color="blue.900">Titre</Heading>

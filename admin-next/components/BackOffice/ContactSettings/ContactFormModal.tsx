@@ -12,8 +12,8 @@ import {
   Heading,
   Modal,
 } from '@cap-collectif/ui'
-import { yupResolver } from '@hookform/resolvers/yup'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
+import { yupResolver } from '@hookform/resolvers/yup'
 import AddContactFormMutation from '@mutations/AddContactFormMutation'
 import UpdateContactFormMutation from '@mutations/UpdateContactFormMutation'
 import type {
@@ -302,6 +302,7 @@ const ContactFormModal: React.FC<Props> = ({
       ariaLabel={heading}
       // Jodit renders its popups outside of the dialog
       forceModalDialogToFalse
+      alwaysOpenInPortal
       hideOnClickOutside={false}
       disclosure={
         contactForm ? (

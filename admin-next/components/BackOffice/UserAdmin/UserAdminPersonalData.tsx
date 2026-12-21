@@ -112,9 +112,10 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
   const { control, formState, handleSubmit, reset, setError } = methods
 
   // Same rule as the legacy form: the user themself or a super admin
-  const isDisabled = !user.isViewer && !viewerSession.isSuperAdmin
+  // Readonly rather than disabled, so that an admin can still focus, read and copy the values
+  const isReadonly = !user.isViewer && !viewerSession.isSuperAdmin
   // Fields are locked while saving, so that the reset after the response does not erase a newer input
-  const areFieldsDisabled = isDisabled || formState.isSubmitting
+  const areFieldsDisabled = formState.isSubmitting
 
   const genderOptions = [
     { value: 'MALE', label: intl.formatMessage({ id: 'gender.male' }) },
@@ -183,12 +184,19 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
     id: string,
     label: string,
     {
-      isFieldDisabled = areFieldsDisabled,
+      isFieldReadonly = isReadonly,
       placeholder,
       labelAddon,
-    }: { isFieldDisabled?: boolean; placeholder?: string; labelAddon?: React.ReactNode } = {},
+    }: { isFieldReadonly?: boolean; placeholder?: string; labelAddon?: React.ReactNode } = {},
   ) => (
-    <FormControl name={name} control={control} isDisabled={isFieldDisabled} width="100%" maxWidth="400px">
+    <FormControl
+      name={name}
+      control={control}
+      isDisabled={areFieldsDisabled}
+      isReadonly={isFieldReadonly}
+      width="100%"
+      maxWidth="400px"
+    >
       <FormLabel htmlFor={id} label={label}>
         {labelAddon}
       </FormLabel>
@@ -212,6 +220,7 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
             name="dateOfBirth"
             control={control}
             isDisabled={areFieldsDisabled}
+            isReadonly={isReadonly}
             width="100%"
             maxWidth="400px"
           >
@@ -225,7 +234,14 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
               placeholder={intl.formatMessage({ id: 'date.placeholder' })}
             />
           </FormControl>
-          <FormControl name="gender" control={control} isDisabled={areFieldsDisabled} width="100%" maxWidth="400px">
+          <FormControl
+            name="gender"
+            control={control}
+            isDisabled={areFieldsDisabled}
+            isReadonly={isReadonly}
+            width="100%"
+            maxWidth="400px"
+          >
             <FormLabel htmlFor="personal-data-form-gender" label={intl.formatMessage({ id: 'form.label_gender' })} />
             <FieldInput
               type="select"
@@ -277,11 +293,13 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
           'userIdentificationCode',
           'userIdentificationCode',
           intl.formatMessage({ id: 'identification_code' }),
-          { isFieldDisabled: !viewerSession.isSuperAdmin || formState.isSubmitting },
+          { isFieldReadonly: !viewerSession.isSuperAdmin },
         )}
 
         <FormLabel label={intl.formatMessage({ id: 'subscription' })} mt={4} mb={2} />
         {/* Only the user can change their own subscriptions */}
+        {/* TODO: switch both checkboxes from isDisabled to isReadonly once the CapUI Checkbox supports it
+            (https://github.com/cap-collectif/platform/issues/21071) */}
         <FormControl name="newsletter" control={control} isDisabled mb={0}>
           <FieldInput type="checkbox" name="newsletter" id="newsletter" control={control}>
             {user.subscribedToNewsLetterAt
@@ -315,7 +333,7 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
             variantColor="primary"
             variantSize="small"
             isLoading={formState.isSubmitting}
-            disabled={isDisabled || !formState.isDirty}
+            disabled={isReadonly || !formState.isDirty}
           >
             {intl.formatMessage({ id: 'global.save' })}
           </Button>
