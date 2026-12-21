@@ -84,3 +84,12 @@ function addToCollection(\Doctrine\Common\Collections\Collection $items, object 
 {
     $items->add($item);
 }
+
+function reportViolation(\Symfony\Component\Validator\Context\ExecutionContextInterface $context): void
+{
+    // Allow positional arguments because the interface calls the second parameter $params and ExecutionContext calls it $parameters.
+    $context->addViolation('Invalid value', ['value' => 'example']);
+
+    // Require message: when passed alone because both signatures use $message.
+    $context->addViolation('Invalid value');
+}

@@ -31,7 +31,6 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\RoutableMessageBus;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Security;
-use Symfony\Component\Validator\Context\ExecutionContext;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /** @implements Rule<CallLike> */
@@ -43,7 +42,6 @@ final class RequireNamedArgumentsRule implements Rule
         Collection::class => PersistentCollection::class,
         ContainerInterface::class => ContainerBag::class,
         EntityManagerInterface::class => EntityManager::class,
-        ExecutionContextInterface::class => ExecutionContext::class,
         MessageBusInterface::class => RoutableMessageBus::class,
         MessageInterface::class => Response::class,
         ObjectManager::class => EntityManager::class,
@@ -123,7 +121,7 @@ final class RequireNamedArgumentsRule implements Rule
 
                 $function = $this->reflectionProvider->getFunction(nameNode: $call->name, namespaceAnswerer: $scope);
 
-                return $function->acceptsNamedArguments() ? ($function->getNamedArgumentsVariants() ?? $function->getVariants()) : [];
+                return $function->acceptsNamedArguments()->yes() ? ($function->getNamedArgumentsVariants() ?? $function->getVariants()) : [];
             }
 
             $type = $scope->getType(node: $call->name);
@@ -135,7 +133,7 @@ final class RequireNamedArgumentsRule implements Rule
             $variants = $type->getCallableParametersAcceptors(scope: $scope);
 
             foreach ($variants as $variant) {
-                if (!$variant->acceptsNamedArguments()) {
+                if (!$variant->acceptsNamedArguments()->yes()) {
                     return [];
                 }
             }
@@ -163,17 +161,27 @@ final class RequireNamedArgumentsRule implements Rule
             return [];
         }
 
-        if (null === $method || !$method->acceptsNamedArguments() || !$method->getDeclaringClass()->hasNativeMethod(methodName: $method->getName())) {
+        if (null === $method || !$method->acceptsNamedArguments()->yes() || !$method->getDeclaringClass()->hasNativeMethod(methodName: $method->getName())) {
             return [];
         }
 
         $variants = $method->getNamedArgumentsVariants() ?? $method->getVariants();
         $declaringClass = $method->getDeclaringClass()->getName();
 
-        // PHPStan 1.x can report the Intl dateType parameter as datetype, which PHP rejects at runtime.
+        // PHPStan resolves IntlDateFormatter through the symfony/intl stub, where
+        // the constructor parameters are named $datetype and $timetype.
+        // Native PHP ext-intl uses $dateType and $timeType instead.
+        // Since named arguments are case-sensitive, following PHPStan's suggestion
+        // would cause an "Unknown named parameter" error at runtime.
+        // Allow positional arguments until both signatures agree.
         if ($call instanceof New_
             && \in_array(needle: \IntlDateFormatter::class, haystack: $scope->getType(node: $call)->getObjectClassNames(), strict: true)
             && 'datetype' === $this->getParameterName(variants: $variants, position: 1)) {
+            return [];
+        }
+
+        // Symfony names the second argument $params on the interface and $parameters on the implementation.
+        if (ExecutionContextInterface::class === $declaringClass && 'addViolation' === $method->getName() && \count(value: $call->getArgs()) > 1) {
             return [];
         }
 

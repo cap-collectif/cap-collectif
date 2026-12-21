@@ -20,7 +20,7 @@ parameters:
         minimumNumberOfJobsPerProcess: 2
         processTimeout: 300.0
     symfony:
-        constant_hassers: true
+        constantHassers: true
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - identifier: missingType.generics
