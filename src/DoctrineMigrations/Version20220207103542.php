@@ -16,12 +16,12 @@ final class Version20220207103542 extends AbstractFeatureFlagMigration
         return 'transform disconnect_openid into oauth2_switch_user';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'disconnect_openid';
     }
 
-    protected function getNewFlag(): ?string
+    protected function getNewFlag(): string
     {
         return 'oauth2_switch_user';
     }

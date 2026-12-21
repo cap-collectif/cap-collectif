@@ -56,7 +56,7 @@ class MigrateThemesToCategoriesCommand extends Command
         return $this->migrate(input: $input, output: $output);
     }
 
-    private function migrate(InputInterface $input, OutputInterface $output)
+    private function migrate(InputInterface $input, OutputInterface $output): int
     {
         $collectStepSlug = $input->getArgument(name: 'step');
 

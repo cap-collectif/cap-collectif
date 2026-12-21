@@ -130,7 +130,7 @@ class UpdateProposalVotesMutation implements MutationInterface
     /**
      * @param array<int, AbstractVote> $objects
      */
-    private function reindexObjects(array $objects)
+    private function reindexObjects(array $objects): void
     {
         /** @var AbstractVote $object */
         foreach ($objects as $object) {

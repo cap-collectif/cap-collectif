@@ -156,6 +156,9 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
         return $data;
     }
 
+    /**
+     * @return array{step: array{id: string}, numericVotes: int, paperVotes: int, votes: int, numericPoints: int, paperPoints: int, points: int}
+     */
     private static function emptyStepCounter(string $stepId): array
     {
         return [

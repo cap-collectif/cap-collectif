@@ -113,6 +113,9 @@ class DebateAlternateArgumentsResolver implements QueryInterface
         return new ElasticsearchPaginatedResult(entities: $alternateArguments, cursors: $cursors);
     }
 
+    /**
+     * @return array{for: null|DebateArgumentInterface, against: null|DebateArgumentInterface}
+     */
     private static function generateAlternateArgument(
         ?DebateArgumentInterface $forArgument,
         ?DebateArgumentInterface $againstArgument
@@ -123,6 +126,9 @@ class DebateAlternateArgumentsResolver implements QueryInterface
         ];
     }
 
+    /**
+     * @return array{for: null|string, against: null|string}
+     */
     private static function generateHalfCursors(
         ?DebateArgumentInterface $forArgument,
         ?DebateArgumentInterface $againstArgument

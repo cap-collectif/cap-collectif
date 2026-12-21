@@ -11,6 +11,9 @@ final class UserInviteNewInvitation extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/UserInvite/newInvitation.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(UserInvite $invite, array $params): array
     {
         return [];
@@ -28,6 +31,9 @@ final class UserInviteNewInvitation extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return array{siteName: string, baseUrl: string, organizationName: string, siteUrl: string, invitationUrl: string, invitationMessage: string, user_locale: string}
+     */
     public static function mockData(): array
     {
         return [

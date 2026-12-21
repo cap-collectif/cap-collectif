@@ -15,7 +15,7 @@ final class Version20230920133435 extends AbstractMigration implements Container
     private const PARAMETER = 'cookies-list';
     private TranslatorInterface $translator;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->translator = $container->get(id: 'translator');
     }

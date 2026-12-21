@@ -28,6 +28,9 @@ final class QuestionnaireReplyDeleteAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(array $arrayReply, array $params): array
     {
         return [

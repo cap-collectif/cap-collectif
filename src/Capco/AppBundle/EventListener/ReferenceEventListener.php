@@ -56,7 +56,7 @@ class ReferenceEventListener
         ;
     }
 
-    private function updateReferenceIsNecessary(EntityManagerInterface $om, $entity)
+    private function updateReferenceIsNecessary(EntityManagerInterface $om, $entity): void
     {
         if ($entity instanceof Proposal) {
             $proposalForm = $entity->getProposalForm();

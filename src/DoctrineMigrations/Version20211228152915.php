@@ -13,12 +13,12 @@ final class Version20211228152915 extends AbstractFeatureFlagMigration
         return 'unstable__project_admin';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'unstable_project_admin';
     }
 
-    protected function getNewFlag(): ?string
+    protected function getNewFlag(): string
     {
         return 'unstable__project_admin';
     }

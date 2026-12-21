@@ -38,7 +38,7 @@ class CheckDebateAnonymousParticipationHashValidator extends ConstraintValidator
         }
     }
 
-    private function buildViolation(Constraint $constraint)
+    private function buildViolation(Constraint $constraint): void
     {
         $this->context->buildViolation(message: $constraint->message)->addViolation();
     }

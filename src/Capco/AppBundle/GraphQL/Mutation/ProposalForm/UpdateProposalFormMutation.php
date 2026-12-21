@@ -159,7 +159,7 @@ class UpdateProposalFormMutation extends AbstractProposalFormMutation
         return $proposalForm;
     }
 
-    private function reIndexChoices(?array $oldChoices, ProposalForm $proposalForm)
+    private function reIndexChoices(?array $oldChoices, ProposalForm $proposalForm): void
     {
         if (isset($oldChoices)) {
             // We index all the question choices synchronously to avoid a

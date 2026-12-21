@@ -60,6 +60,9 @@ final class Version20200206102839 extends AbstractTranslationMigration
         return 'contact_form_translation';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public function getFieldsToTranslate(): array
     {
         return ['title', 'slug', 'confidentiality', 'body'];

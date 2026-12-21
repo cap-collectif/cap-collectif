@@ -215,6 +215,9 @@ class SiteParameterAdmin extends AbstractAdmin
         $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getTimezonesList(): array
     {
         return TimezoneChoices::getChoices();

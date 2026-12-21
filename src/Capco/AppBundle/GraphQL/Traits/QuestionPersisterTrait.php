@@ -322,7 +322,7 @@ trait QuestionPersisterTrait
         EntityManagerInterface $em,
         array $argumentsQuestions,
         int $index
-    ) {
+    ): void {
         $choicesData = $argumentsQuestions[$index]['question']['choices'];
         $choices = $question->getChoices();
         if (!isset($argumentsQuestions[$index]['question']['validationRule'])) {

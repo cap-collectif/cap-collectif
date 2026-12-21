@@ -171,7 +171,7 @@ class QuestionJumpsHandler
         return ['formType' => $formType, 'type' => $type];
     }
 
-    private function parseTemporaryId(array &$questions)
+    private function parseTemporaryId(array &$questions): void
     {
         foreach ($questions as &$questionData) {
             $questionTempId = $questionData['question']['temporaryId'] ?? null;

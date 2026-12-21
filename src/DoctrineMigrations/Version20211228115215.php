@@ -13,7 +13,7 @@ final class Version20211228115215 extends AbstractFeatureFlagBetaMigration
         return 'beta__emailing';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'unstable__emailing';
     }

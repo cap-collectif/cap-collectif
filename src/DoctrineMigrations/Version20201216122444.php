@@ -15,7 +15,7 @@ final class Version20201216122444 extends AbstractMigration implements Container
     private ?ContainerInterface $container = null;
     private Manager $manager;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->container = $container;
         $this->manager = $this->container->get(id: Manager::class);

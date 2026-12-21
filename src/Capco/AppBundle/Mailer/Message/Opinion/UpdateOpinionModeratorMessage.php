@@ -27,6 +27,9 @@ final class UpdateOpinionModeratorMessage extends AbstractModeratorMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(ModerableInterface $moderable, array $params): array
     {
         return [

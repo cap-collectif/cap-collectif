@@ -47,11 +47,11 @@ class ImportConsultationModalsCommand extends Command
     protected function import(InputInterface $input, OutputInterface $output)
     {
         $em = $this->getContainer()
-            ->get('doctrine')
+            ->get(id: 'doctrine')
             ->getManager()
         ;
         $step = $this->getContainer()
-            ->get(ConsultationStepRepository::class)
+            ->get(id: ConsultationStepRepository::class)
             ->findOneBySlug($input->getArgument(name: 'step'))
         ;
         if (!\is_object(value: $step)) {
@@ -61,7 +61,7 @@ class ImportConsultationModalsCommand extends Command
         $modals = $this->getModals(filePath: $input->getArgument(name: 'filePath'));
         foreach ($modals as $row) {
             $opinion = $this->getContainer()
-                ->get(OpinionRepository::class)
+                ->get(id: OpinionRepository::class)
                 ->findOneBy([
                     'title' => $row['opinion'],
                     'step' => $step,
@@ -87,12 +87,12 @@ class ImportConsultationModalsCommand extends Command
     protected function getModals(string $filePath)
     {
         return $this->getContainer()
-            ->get(ConvertCsvToArray::class)
+            ->get(id: ConvertCsvToArray::class)
             ->convert($filePath)
         ;
     }
 
-    private function getContainer()
+    private function getContainer(): ContainerInterface
     {
         return $this->container;
     }

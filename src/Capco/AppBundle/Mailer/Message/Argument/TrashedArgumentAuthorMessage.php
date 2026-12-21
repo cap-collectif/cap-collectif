@@ -21,6 +21,9 @@ final class TrashedArgumentAuthorMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(Argument $argument, array $params): array
     {
         return [

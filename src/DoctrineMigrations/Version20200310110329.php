@@ -58,6 +58,9 @@ final class Version20200310110329 extends AbstractTranslationMigration
         return 'registration_form_translation';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public function getFieldsToTranslate(): array
     {
         return ['top_text', 'bottom_text'];

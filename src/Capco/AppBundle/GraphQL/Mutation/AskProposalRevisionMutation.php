@@ -92,6 +92,9 @@ class AskProposalRevisionMutation implements MutationInterface
         return ['proposal' => $proposal, 'errorCode' => null];
     }
 
+    /**
+     * @return array{proposal: null, errorCode: string}
+     */
     private function generateErrorPayload(string $errorCode): array
     {
         return ['proposal' => null, 'errorCode' => $errorCode];

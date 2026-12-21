@@ -679,6 +679,9 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
             . self::getFilename(projectSlug: $projectSlug, isOnlyDecision: $isOnlyDecision, projectAdmin: $projectAdmin);
     }
 
+    /**
+     * @return array{proposalHeaders: non-empty-array<string, string>, analystHeaders: array{proposal_analyst_id: string, proposal_analyst_username: string, proposal_analyst_email?: string, proposal_analyst_opinion: string, proposal_analyst_estimated_cost: string}, decisionHeaders: non-empty-array<string, string>}
+     */
     private function computeHeaders(bool $isProjectAdmin): array
     {
         $proposalHeaders = self::PROPOSAL_DEFAULT_HEADER;

@@ -100,12 +100,18 @@ class ProposalStatusDataLoader extends BatchDataLoader
         ];
     }
 
+    /**
+     * @return array{}
+     */
     private function resolveBatch(): array
     {
         // TODO
         return [];
     }
 
+    /**
+     * @return list<null|Status>
+     */
     private function resolveWithoutBatch(array $keys): array
     {
         $statuses = [];

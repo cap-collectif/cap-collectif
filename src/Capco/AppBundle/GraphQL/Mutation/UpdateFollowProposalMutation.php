@@ -21,6 +21,9 @@ final class UpdateFollowProposalMutation implements MutationInterface
         private readonly GlobalIdResolver $globalIdResolver
     ) {}
 
+    /**
+     * @return array{proposal: Proposal, follower: Follower, followerEdge: Edge}
+     */
     public function __invoke(string $proposalId, string $notifiedOf, User $user): array
     {
         /** @var Proposal $proposal */

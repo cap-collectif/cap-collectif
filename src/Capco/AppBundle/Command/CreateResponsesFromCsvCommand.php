@@ -53,18 +53,18 @@ class CreateResponsesFromCsvCommand extends Command
         }
 
         $em = $this->getContainer()
-            ->get('doctrine')
+            ->get(id: 'doctrine')
             ->getManager()
         ;
 
         $responses = $this->getContainer()
-            ->get(ConvertCsvToArray::class)
+            ->get(id: ConvertCsvToArray::class)
             ->convert('pjl/responses.csv', ';')
         ;
         foreach ($responses as $row) {
             /** @var User $author */
             $author = $this->getContainer()
-                ->get(UserRepository::class)
+                ->get(id: UserRepository::class)
                 ->findOneBy(['email' => $row['email']])
             ;
             if (!$author) {
@@ -79,7 +79,7 @@ class CreateResponsesFromCsvCommand extends Command
 
             /** @var Questionnaire $questionnaire */
             $questionnaire = $this->getContainer()
-                ->get(QuestionnaireRepository::class)
+                ->get(id: QuestionnaireRepository::class)
                 ->find($row['questionnaire_id'])
             ;
             if (!$questionnaire) {
@@ -92,7 +92,7 @@ class CreateResponsesFromCsvCommand extends Command
                 return 1;
             }
             $reply = $this->getContainer()
-                ->get(ReplyRepository::class)
+                ->get(id: ReplyRepository::class)
                 ->findOneBy([
                     'author' => $author,
                     'questionnaire' => $questionnaire,
@@ -111,7 +111,7 @@ class CreateResponsesFromCsvCommand extends Command
 
             /** @var AbstractQuestion $question */
             $question = $this->getContainer()
-                ->get(AbstractQuestionRepository::class)
+                ->get(id: AbstractQuestionRepository::class)
                 ->find($row['question_id'])
             ;
             $response = new ValueResponse();
@@ -127,7 +127,7 @@ class CreateResponsesFromCsvCommand extends Command
         return 0;
     }
 
-    private function getContainer()
+    private function getContainer(): ContainerInterface
     {
         return $this->container;
     }

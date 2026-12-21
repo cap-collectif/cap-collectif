@@ -183,8 +183,9 @@ class EmailingCampaignSender
         ]);
     }
 
-    // We ignore missingType.iterableValue because the messages structure depends on the MailJet API
-    // @phpstan-ignore missingType.iterableValue
+    /**
+     * @return array{Globals: array{From: array{Email: null|string, Name: null|string}, Subject: string, HTMLPart: string, TextPart: string, CustomCampaign: non-falsy-string, DeduplicateCampaign: bool}}
+     */
     private function getBasePayload(EmailingCampaign $emailingCampaign, string $htmlPart): array
     {
         return [

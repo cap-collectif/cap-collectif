@@ -22,6 +22,9 @@ final class TrashedOpinionAuthorMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(Opinion $opinion, array $params): array
     {
         return [

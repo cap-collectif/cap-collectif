@@ -14,7 +14,7 @@ final class ContactNotifier extends BaseNotifier
         string $message,
         string $object,
         string $title
-    ) {
+    ): void {
         $message = [
             'object' => $object,
             'title' => $title,

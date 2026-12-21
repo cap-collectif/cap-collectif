@@ -13,12 +13,12 @@ final class Version20211228160504 extends AbstractFeatureFlagMigration
         return 'unstable__anonymous_questionnaire';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'unstable_anonymous_questionnaire';
     }
 
-    protected function getNewFlag(): ?string
+    protected function getNewFlag(): string
     {
         return 'unstable__anonymous_questionnaire';
     }

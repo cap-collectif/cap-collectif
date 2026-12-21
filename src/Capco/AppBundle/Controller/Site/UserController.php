@@ -120,6 +120,9 @@ class UserController extends AbstractController
         return null !== $this->userRepository->findOneByEmail(email: $invitation->getEmail());
     }
 
+    /**
+     * @return array<int<0, max>, array{type: string, name: string}>
+     */
     private function getSSOList(): array
     {
         $ssoList = $this->ssoConfigurationRepository->findBy(criteria: ['enabled' => true]);

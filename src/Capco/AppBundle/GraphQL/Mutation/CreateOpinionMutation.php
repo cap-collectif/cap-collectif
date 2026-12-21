@@ -70,6 +70,9 @@ class CreateOpinionMutation implements MutationInterface
         return $this->createOpinion(project: $project, type: $opinionType, viewer: $viewer, data: $data);
     }
 
+    /**
+     * @return array{opinion: null, errorCode: string}|array{opinion: Opinion}
+     */
     private function createOpinion(
         Project $project,
         OpinionType $type,

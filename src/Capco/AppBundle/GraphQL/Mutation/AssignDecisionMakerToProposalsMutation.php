@@ -85,6 +85,9 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
         return true;
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function revokeDecisionMakerToProposals(array $proposals, Arg $input): array
     {
         $this->proposalDecisionMakerRepository->deleteByProposals(proposals: $proposals);
@@ -100,6 +103,9 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
         return $this->buildPayload(proposalConnexion: $connection);
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function assignDecisionMakerToProposals(
         array $proposals,
         User $decisionMaker,
@@ -125,6 +131,9 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
         return $this->buildPayload(proposalConnexion: $connection);
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function buildPayload(
         ?ConnectionInterface $proposalConnexion = null,
         ?string $errorMessage = null

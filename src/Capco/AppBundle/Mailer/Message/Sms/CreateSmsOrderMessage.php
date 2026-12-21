@@ -28,7 +28,10 @@ final class CreateSmsOrderMessage extends AbstractAdminMessage
         ];
     }
 
-    public static function mockData()
+    /**
+     * @return array{amount: int, baseUrl: string, platformName: string, platformLink: string, user_locale: string}
+     */
+    public static function mockData(): array
     {
         return [
             'amount' => 1000,

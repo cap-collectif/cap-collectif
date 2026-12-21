@@ -101,6 +101,9 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
         return $this->buildPayload(proposalConnexion: $connection);
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function buildPayload(
         ?ConnectionInterface $proposalConnexion = null,
         ?string $errorMessage = null
@@ -128,6 +131,9 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
         return $newAssignations;
     }
 
+    /**
+     * @return list<Proposal>
+     */
     private static function getNewAssignationsForAnalyst(array $proposals, User $analyst): array
     {
         $newAssignations = [];

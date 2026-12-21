@@ -29,7 +29,10 @@ final class AlertSmsConsumedCreditMessage extends AbstractAdminMessage
         ];
     }
 
-    public static function mockData()
+    /**
+     * @return array{amount: int, remainingCreditsPercent: string, baseUrl: string, platformName: string, adminUrl: string, platformLink: string, user_locale: string}
+     */
+    public static function mockData(): array
     {
         return [
             'amount' => 1000,

@@ -31,7 +31,7 @@ class DiffSubscriber implements EventSubscriber
         $this->generateDiff(args: $args);
     }
 
-    private function generateDiff(LifecycleEventArgs $args)
+    private function generateDiff(LifecycleEventArgs $args): void
     {
         $entity = $args->getEntity();
 

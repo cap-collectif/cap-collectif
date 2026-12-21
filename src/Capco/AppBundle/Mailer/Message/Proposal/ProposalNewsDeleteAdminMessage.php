@@ -24,6 +24,11 @@ final class ProposalNewsDeleteAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param mixed $element
+     *
+     * @return array{projectName: string}
+     */
     public static function getMySubjectVars($element, array $params): array
     {
         return [

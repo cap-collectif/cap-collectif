@@ -16,6 +16,9 @@ final class ProposalsState implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::ALL, self::PUBLISHED, self::TRASHED, self::DRAFT, self::ARCHIVED, self::TO_MODERATE];

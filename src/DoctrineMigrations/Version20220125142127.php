@@ -16,7 +16,7 @@ final class Version20220125142127 extends AbstractMigration implements Container
     private Manager $manager;
     private EntityManagerInterface $em;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->manager = $container->get(id: Manager::class);
         $this->em = $container->get(id: 'doctrine')->getManager();

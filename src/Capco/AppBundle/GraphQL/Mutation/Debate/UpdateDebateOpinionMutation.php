@@ -72,11 +72,17 @@ class UpdateDebateOpinionMutation implements MutationInterface
         return $this->authorizationChecker->isGranted(DebateOpinionVoter::EDIT, $debateOpinion);
     }
 
+    /**
+     * @return array{debateOpinion: DebateOpinion, errorCode: null}
+     */
     private function generateSuccessFulPayload(DebateOpinion $debateOpinion): array
     {
         return ['debateOpinion' => $debateOpinion, 'errorCode' => null];
     }
 
+    /**
+     * @return array{debateOpinion: null, errorCode: string}
+     */
     private function generateErrorPayload(string $errorCode): array
     {
         return ['debateOpinion' => null, 'errorCode' => $errorCode];

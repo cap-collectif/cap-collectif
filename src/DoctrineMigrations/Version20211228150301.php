@@ -13,12 +13,12 @@ final class Version20211228150301 extends AbstractFeatureFlagMigration
         return 'beta_questionnaire_result';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'new_feature_questionnaire_result';
     }
 
-    protected function getNewFlag(): ?string
+    protected function getNewFlag(): string
     {
         return 'beta_questionnaire_result';
     }

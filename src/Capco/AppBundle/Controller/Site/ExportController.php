@@ -847,7 +847,7 @@ class ExportController extends Controller
             EOF;
     }
 
-    private function runCommands(array $commands, $output)
+    private function runCommands(array $commands, $output): void
     {
         $application = new Application(kernel: $this->kernel);
 

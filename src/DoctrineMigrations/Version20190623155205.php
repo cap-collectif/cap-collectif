@@ -19,7 +19,7 @@ final class Version20190623155205 extends AbstractMigration implements Container
     private $em;
     private $projectAuthors;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();

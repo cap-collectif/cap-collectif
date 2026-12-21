@@ -89,6 +89,9 @@ class DeleteEmailingCampaignsMutation extends AbstractEmailingCampaignMutation
         }
     }
 
+    /**
+     * @return non-empty-array<EmailingCampaign>
+     */
     private function getEmailingCampaigns(Argument $input, User $viewer): array
     {
         $emailingCampaigns = [];

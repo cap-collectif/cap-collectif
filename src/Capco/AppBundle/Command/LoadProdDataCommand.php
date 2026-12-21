@@ -213,7 +213,7 @@ class LoadProdDataCommand extends Command
         );
     }
 
-    private function runCommands(array $commands, $output)
+    private function runCommands(array $commands, $output): void
     {
         foreach ($commands as $key => $value) {
             $input = new ArrayInput(parameters: $value);

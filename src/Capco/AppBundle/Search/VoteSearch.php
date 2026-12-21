@@ -416,7 +416,10 @@ class VoteSearch extends Search
         return $this->getData(cursors: $cursors, response: $response);
     }
 
-    private function proposalVotesQuery(array $keys)
+    /**
+     * @return array<ResultSet>
+     */
+    private function proposalVotesQuery(array $keys): array
     {
         $client = $this->index->getClient();
         $globalQuery = new \Elastica\Multi\Search(client: $client);

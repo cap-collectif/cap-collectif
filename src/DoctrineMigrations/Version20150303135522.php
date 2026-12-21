@@ -47,7 +47,7 @@ class Version20150303135522 extends AbstractMigration implements ContainerAwareI
         $this->resetFeatures();
     }
 
-    private function resetFeatures()
+    private function resetFeatures(): void
     {
         $toggleManager = $this->container->get(Manager::class);
 

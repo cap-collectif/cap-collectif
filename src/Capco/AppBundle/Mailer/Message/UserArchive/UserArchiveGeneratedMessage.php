@@ -10,6 +10,9 @@ final class UserArchiveGeneratedMessage extends AbstractExternalMessage
     public const SUBJECT = 'email-name-download-copy';
     public const TEMPLATE = '@CapcoMail/archiveReady.html.twig';
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(UserArchive $archive, array $params): array
     {
         return [];

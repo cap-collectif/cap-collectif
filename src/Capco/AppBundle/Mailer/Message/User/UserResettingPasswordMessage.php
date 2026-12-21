@@ -18,6 +18,9 @@ final class UserResettingPasswordMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(User $user, array $params): array
     {
         return [];

@@ -12,6 +12,9 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/Proposal/notifyProposalAuthorStatusChange.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [
@@ -46,6 +49,9 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public function getFooterVars(): array
     {
         return [

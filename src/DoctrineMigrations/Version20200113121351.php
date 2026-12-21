@@ -19,6 +19,9 @@ final class Version20200113121351 extends AbstractTranslationMigration
         return 'district_translation';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public function getFieldsToTranslate(): array
     {
         return ['name'];

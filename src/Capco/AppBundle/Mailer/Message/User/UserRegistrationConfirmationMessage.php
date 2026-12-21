@@ -23,6 +23,9 @@ final class UserRegistrationConfirmationMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, null|string>
+     */
     public static function getMySubjectVars(User $user, array $params): array
     {
         return [

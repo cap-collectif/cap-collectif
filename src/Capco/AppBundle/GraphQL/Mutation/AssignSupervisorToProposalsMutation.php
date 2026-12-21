@@ -79,6 +79,9 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
         return $payload;
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function revokeSupervisorToProposals(array $proposals, Arg $input): array
     {
         $this->proposalSupervisorRepository->deleteByProposalIds(proposalIds: $proposals);
@@ -94,6 +97,9 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
         return $this->buildPayload(proposalConnexion: $connection);
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function assignSupervisorToProposals(
         array $proposals,
         User $supervisor,
@@ -124,6 +130,9 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
         return $this->buildPayload(proposalConnexion: $connection);
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function buildPayload(
         ?ConnectionInterface $proposalConnexion = null,
         ?string $errorMessage = null
@@ -190,6 +199,9 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array{proposals: null|ConnectionInterface, errorCode: null|string}
+     */
     private function unassignedSupervisor(array $proposals, Arg $input): array
     {
         /** @var Proposal $proposal */

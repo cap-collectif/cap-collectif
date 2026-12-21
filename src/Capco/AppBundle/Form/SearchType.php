@@ -54,7 +54,10 @@ class SearchType extends AbstractType
         ]);
     }
 
-    private function generateChoices()
+    /**
+     * @return non-empty-array<string, string>
+     */
+    private function generateChoices(): array
     {
         $choices = [
             'global.all' => 'all',

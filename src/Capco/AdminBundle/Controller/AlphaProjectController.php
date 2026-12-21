@@ -147,7 +147,7 @@ class AlphaProjectController extends CRUDController
         ]);
     }
 
-    private function throwIfNoAccess()
+    private function throwIfNoAccess(): void
     {
         if (!$this->isGranted(attribute: ProjectVoter::VIEW, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();

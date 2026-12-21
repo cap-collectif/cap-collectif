@@ -51,7 +51,7 @@ class MenuItemRepository extends EntityRepository
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getResult()
         ;
     }
@@ -101,8 +101,8 @@ class MenuItemRepository extends EntityRepository
 
         $qb = $this->whereIsEnabled(qb: $qb);
 
-        $qb->orderBy('i.parent');
-        $qb->addOrderBy('i.position');
+        $qb->orderBy(sort: 'i.parent');
+        $qb->addOrderBy(sort: 'i.position');
 
         return $qb->getQuery()->getResult();
     }
@@ -207,7 +207,7 @@ class MenuItemRepository extends EntityRepository
         return $qb;
     }
 
-    private function whereIsEnabled(QueryBuilder $qb)
+    private function whereIsEnabled(QueryBuilder $qb): QueryBuilder
     {
         $qb->leftJoin(join: 'i.Page', alias: 'page')
             ->andWhere(

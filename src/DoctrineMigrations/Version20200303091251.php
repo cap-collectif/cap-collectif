@@ -57,6 +57,9 @@ final class Version20200303091251 extends AbstractTranslationMigration
         return 'event_translation';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public function getFieldsToTranslate(): array
     {
         return ['title', 'slug', 'link', 'body', 'meta_description'];

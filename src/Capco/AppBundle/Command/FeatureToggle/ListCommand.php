@@ -27,7 +27,7 @@ class ListCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $style = new SymfonyStyle(input: $input, output: $output);
-        $toggleManager = $this->getContainer()->get(Manager::class);
+        $toggleManager = $this->getContainer()->get(id: Manager::class);
         $list = $toggleManager->all();
         array_walk(array: $list, callback: function (&$value, $name) {
             $value = [$name, $value ? 'Yes' : 'No'];
@@ -38,7 +38,7 @@ class ListCommand extends Command
         return 0;
     }
 
-    private function getContainer()
+    private function getContainer(): ContainerInterface
     {
         return $this->container;
     }

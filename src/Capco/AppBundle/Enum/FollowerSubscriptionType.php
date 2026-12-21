@@ -13,6 +13,9 @@ final class FollowerSubscriptionType implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::ALL, self::ESSENTIAL, self::MINIMAL];

@@ -38,6 +38,9 @@ final class ProposalNewsUpdateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return array{projectName: string}
+     */
     public static function getMySubjectVars(Post $post, array $params): array
     {
         $proposal = $post->getProposals()->first();
@@ -53,6 +56,9 @@ final class ProposalNewsUpdateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return array{}
+     */
     public static function getMyFooterVars(
         string $recipientEmail = '',
         string $siteName = '',

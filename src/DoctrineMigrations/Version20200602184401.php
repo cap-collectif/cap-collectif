@@ -52,7 +52,7 @@ final class Version20200602184401 extends AbstractMigration implements Container
 
     public function down(Schema $schema): void {}
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();

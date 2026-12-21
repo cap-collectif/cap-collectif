@@ -13,7 +13,7 @@ class InfoResolver
         return $headers;
     }
 
-    private function appendString(string $string, $array, &$result)
+    private function appendString(string $string, $array, &$result): void
     {
         if (\is_array(value: $array)) {
             foreach ($array as $key => $value) {

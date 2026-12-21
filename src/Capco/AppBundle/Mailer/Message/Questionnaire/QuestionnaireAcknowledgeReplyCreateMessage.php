@@ -36,6 +36,9 @@ final class QuestionnaireAcknowledgeReplyCreateMessage extends AbstractExternalM
         ];
     }
 
+    /**
+     * @return non-empty-array<string, null|string>
+     */
     public static function getMySubjectVars(Reply $reply, array $params): array
     {
         return [

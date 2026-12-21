@@ -32,6 +32,9 @@ final class ProjectVisibilityMode
         self::VISIBILITY_CUSTOM => 'global.customized',
     ];
 
+    /**
+     * @return non-empty-list<int>
+     */
     public static function getProjectVisibilityByRoles(User $user): array
     {
         $visibility = [];

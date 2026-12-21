@@ -10,6 +10,9 @@ final class UserAccountConfirmationReminderMessage extends AbstractExternalMessa
     public const SUBJECT = 'email.alert_expire_user.subject';
     public const TEMPLATE = '@CapcoMail/remindUserAccountConfirmation.html.twig';
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(User $user, array $params): array
     {
         return [];
@@ -28,7 +31,10 @@ final class UserAccountConfirmationReminderMessage extends AbstractExternalMessa
         ];
     }
 
-    public static function mockData()
+    /**
+     * @return array{username: string, siteName: string, emailAddress: string, confirmationUrl: string, user_locale: string, baseUrl: string, organizationName: string, siteUrl: string}
+     */
+    public static function mockData(): array
     {
         return [
             'username' => 'capcoUser',

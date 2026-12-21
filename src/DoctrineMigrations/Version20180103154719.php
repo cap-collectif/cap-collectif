@@ -117,7 +117,7 @@ class Version20180103154719 extends AbstractMigration
         $this->addSql(sql: 'ALTER TABLE theme DROP custom_code');
     }
 
-    private function setPosition($keyname, $position)
+    private function setPosition($keyname, $position): void
     {
         echo "-> Updating {$keyname} with position {$position} " . \PHP_EOL;
         echo $this->connection->update(

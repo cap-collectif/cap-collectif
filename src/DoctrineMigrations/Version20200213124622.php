@@ -22,6 +22,9 @@ final class Version20200213124622 extends AbstractTranslationMigration
         return 'section_translation';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public function getFieldsToTranslate(): array
     {
         return ['title', 'teaser', 'body'];

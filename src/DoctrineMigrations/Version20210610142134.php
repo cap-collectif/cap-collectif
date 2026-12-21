@@ -16,7 +16,7 @@ final class Version20210610142134 extends AbstractMigration implements Container
     private EntityManagerInterface $entityManager;
     private UuidGenerator $uuidGenerator;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->uuidGenerator = new UuidGenerator();

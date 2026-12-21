@@ -32,7 +32,7 @@ class DisableCommand extends Command
     {
         $style = new SymfonyStyle(input: $input, output: $output);
         $inputToggle = $input->getArgument(name: 'toggle');
-        $toggleManager = $this->getContainer()->get(Manager::class);
+        $toggleManager = $this->getContainer()->get(id: Manager::class);
 
         if (!$toggleManager->exists($inputToggle)) {
             $style->error(message: $inputToggle . ' feature toggle doesn\'t exist...');
@@ -52,7 +52,7 @@ class DisableCommand extends Command
         return 0;
     }
 
-    private function getContainer()
+    private function getContainer(): ContainerInterface
     {
         return $this->container;
     }

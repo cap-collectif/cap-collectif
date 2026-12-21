@@ -82,7 +82,7 @@ class PreConfigureProjectProjectPersister
         return $stepsWithProposalForm;
     }
 
-    private function addDefaultStatus(Project $project, array $stepsWithDefaultStatus)
+    private function addDefaultStatus(Project $project, array $stepsWithDefaultStatus): void
     {
         if (empty($stepsWithDefaultStatus)) {
             return;

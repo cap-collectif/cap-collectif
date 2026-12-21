@@ -19,6 +19,9 @@ final class TranslationLocale implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return array<string>
+     */
     public static function getAvailablePrefixes(): array
     {
         $mappedValues = [];
@@ -30,6 +33,9 @@ final class TranslationLocale implements EnumType
         return $mappedValues;
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [

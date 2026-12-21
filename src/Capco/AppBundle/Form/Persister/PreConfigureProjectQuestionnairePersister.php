@@ -94,7 +94,7 @@ class PreConfigureProjectQuestionnairePersister
     private function addJumpsToQuestionnaire(
         Questionnaire $questionnaire,
         array $questionsWithJumps
-    ) {
+    ): void {
         if (empty($questionsWithJumps)) {
             return;
         }

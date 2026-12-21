@@ -56,11 +56,17 @@ class DeleteDebateOpinionMutation implements MutationInterface
         return $this->authorizationChecker->isGranted(DebateOpinionVoter::DELETE, $debateOpinion);
     }
 
+    /**
+     * @return array{debate: Debate, deletedDebateOpinionId: string, errorCode: null}
+     */
     private function generateSuccessFulPayload(string $deletedId, Debate $debate): array
     {
         return ['debate' => $debate, 'deletedDebateOpinionId' => $deletedId, 'errorCode' => null];
     }
 
+    /**
+     * @return array{debate: null, deletedDebateOpinionId: null, errorCode: string}
+     */
     private function generateErrorPayload(string $errorCode): array
     {
         return ['debate' => null, 'deletedDebateOpinionId' => null, 'errorCode' => $errorCode];

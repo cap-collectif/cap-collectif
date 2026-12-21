@@ -96,6 +96,9 @@ class RemoveDebateVoteMutation implements MutationInterface
         return $this->generateSuccessFulPayload(debate: $debate, voteId: $previousVoteId, argumentId: $previousArgumentId);
     }
 
+    /**
+     * @return array{deletedArgumentId: null|string, deletedVoteId: string, debate: Debate, errorCode: null}
+     */
     private function generateSuccessFulPayload(
         Debate $debate,
         string $voteId,
@@ -111,6 +114,9 @@ class RemoveDebateVoteMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array{deletedArgumentId: null, deletedVoteId: null, debate: null, errorCode: string}
+     */
     private function generateErrorPayload(string $message): array
     {
         return [

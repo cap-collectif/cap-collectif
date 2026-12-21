@@ -13,7 +13,7 @@ final class Version20211228111043 extends AbstractFeatureFlagBetaMigration
         return 'beta__analytics_page';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'unstable__analytics_page';
     }

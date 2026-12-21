@@ -154,7 +154,7 @@ class CommentListener
         $this->em->flush();
     }
 
-    private function handlePublishedComment(Comment $comment)
+    private function handlePublishedComment(Comment $comment): void
     {
         $uow = $this->em->getUnitOfWork();
         $changeSet = $uow->getEntityChangeSet(entity: $comment);
@@ -174,7 +174,7 @@ class CommentListener
         }
     }
 
-    private function handleConfirmedToken(Comment $comment)
+    private function handleConfirmedToken(Comment $comment): void
     {
         $uow = $this->em->getUnitOfWork();
         $changeSet = $uow->getEntityChangeSet(entity: $comment);

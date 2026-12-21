@@ -34,6 +34,9 @@ final class QuestionnaireReplyUpdateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(Reply $reply, array $params): array
     {
         return [

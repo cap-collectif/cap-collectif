@@ -18,7 +18,7 @@ final class Version20200302163542 extends AbstractMigration implements Container
 {
     use ContainerAwareTrait;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->container = $container;
     }

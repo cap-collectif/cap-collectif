@@ -563,6 +563,9 @@ class ProposalSearch extends Search
         );
     }
 
+    /**
+     * @return array<string, array{order: string, missing?: string}|array{order: string, nested_path: string, nested_filter?: array{term: non-empty-array<string, null|string>}}|array{order: string, unmapped_type?: string}>
+     */
     private function getProposalSort(string $order, ?string $stepId): array
     {
         switch ($order) {

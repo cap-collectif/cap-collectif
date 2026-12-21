@@ -63,7 +63,7 @@ class SendEmailingCampaignCommand extends Command
         return 0;
     }
 
-    private function sendSingleCampaign(string $emailingCampaignId, OutputInterface $output)
+    private function sendSingleCampaign(string $emailingCampaignId, OutputInterface $output): void
     {
         $emailingCampaign = $this->emailingCampaignRepository->find(id: $emailingCampaignId);
 
@@ -74,6 +74,9 @@ class SendEmailingCampaignCommand extends Command
         $this->send(emailingCampaign: $emailingCampaign, output: $output);
     }
 
+    /**
+     * @return array<int, EmailingCampaign>
+     */
     private function getEmailingCampaignsToBeSend(InputInterface $input): array
     {
         $dateTime = new \DateTime(datetime: $input->getOption(name: 'time'));

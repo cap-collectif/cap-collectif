@@ -101,7 +101,7 @@ class AddQuestionFieldSubscriber implements EventSubscriberInterface
         return MediaQuestionType::class;
     }
 
-    private function addQuestionToForm(AbstractQuestion $data, FormInterface $form)
+    private function addQuestionToForm(AbstractQuestion $data, FormInterface $form): void
     {
         $formElement = $this->factory->createNamed(name: 'question', type: $this->getFormType(question: $data), data: $data, options: [
             'auto_initialize' => false,

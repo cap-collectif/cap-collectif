@@ -9,6 +9,7 @@ use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\GraphQL\DataLoader\BatchDataLoader;
 use Capco\AppBundle\GraphQL\ExtraFieldsConnection;
 use Capco\AppBundle\Search\VoteSearch;
+use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
 use Overblog\PromiseAdapter\PromiseAdapterInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Stopwatch\Stopwatch;
@@ -82,6 +83,9 @@ class ProposalVotesDataLoader extends BatchDataLoader
         ];
     }
 
+    /**
+     * @return array<ConnectionInterface>
+     */
     private function resolveBatch(array $keys): array
     {
         $paginatedResults = $this->voteSearch->searchProposalVotes(keys: $keys);
@@ -89,6 +93,9 @@ class ProposalVotesDataLoader extends BatchDataLoader
         return $this->transformPaginatedResultstoConnections(paginatedResults: $paginatedResults, keys: $keys);
     }
 
+    /**
+     * @return array<ConnectionInterface>
+     */
     private function transformPaginatedResultstoConnections(
         array $paginatedResults,
         array $keys

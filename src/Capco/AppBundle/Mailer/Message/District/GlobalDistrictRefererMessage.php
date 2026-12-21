@@ -31,6 +31,9 @@ final class GlobalDistrictRefererMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return array{logoUrl: string, siteName: string, siteUrl: string, baseUrl: string, projectsURL: string, user_locale: string, projectTitle: string, projectThumb: null, zoneGeoTitle: string}
+     */
     public static function mockData(): array
     {
         return [

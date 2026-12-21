@@ -72,6 +72,9 @@ class AddDebateOpinionMutation implements MutationInterface
         );
     }
 
+    /**
+     * @return array{debateOpinion: null, errorCode: string}
+     */
     private function generateErrorPayload(string $message): array
     {
         return ['debateOpinion' => null, 'errorCode' => $message];

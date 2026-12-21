@@ -57,6 +57,9 @@ class JWT
         return json_decode(json: base64_decode(string: $encoded), associative: true);
     }
 
+    /**
+     * @return array{header: string, payload: string, signature: string}
+     */
     private static function split(string $jwt): array
     {
         $data = explode(separator: '.', string: $jwt);

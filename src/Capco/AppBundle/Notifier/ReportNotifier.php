@@ -24,7 +24,7 @@ final class ReportNotifier extends BaseNotifier
         parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
-    public function onCreate(Reporting $report)
+    public function onCreate(Reporting $report): void
     {
         $type = $this->translator->trans(
             id: Reporting::$statusesLabels[$report->getStatus()],

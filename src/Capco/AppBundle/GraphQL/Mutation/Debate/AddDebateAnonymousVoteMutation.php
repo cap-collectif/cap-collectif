@@ -88,6 +88,9 @@ class AddDebateAnonymousVoteMutation implements MutationInterface
         return $this->generateSuccessFulPayload(vote: $debateAnonymousVote);
     }
 
+    /**
+     * @return array{token: null|string, debateAnonymousVote: DebateAnonymousVote, errorCode: null}
+     */
     private function generateSuccessFulPayload(DebateAnonymousVote $vote): array
     {
         return [
@@ -97,6 +100,9 @@ class AddDebateAnonymousVoteMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array{debateAnonymousVote: null, errorCode: string}
+     */
     private function generateErrorPayload(string $message): array
     {
         return ['debateAnonymousVote' => null, 'errorCode' => $message];

@@ -16,6 +16,9 @@ final class MajorityVoteTypeEnum implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return non-empty-list<int>
+     */
     public static function getAvailableTypes(): array
     {
         return [
@@ -52,6 +55,9 @@ final class MajorityVoteTypeEnum implements EnumType
         return '';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public static function getI18nKeys(): array
     {
         return [

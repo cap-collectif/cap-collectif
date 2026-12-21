@@ -54,6 +54,9 @@ class UnfollowGlobalDistrictMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array{globalDistrict: null, unfollowerId: null, errorCode: string}
+     */
     private function generateErrorPayload(string $message): array
     {
         return ['globalDistrict' => null, 'unfollowerId' => null, 'errorCode' => $message];

@@ -105,7 +105,7 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
         ProposalForm $proposalForm,
         $next = false,
         $isCliModel = false
-    ) {
+    ): void {
         $email = !$next ? 'jean.dupont@email.com' : 'julie.martin@email.com';
         // title, email, cost
         $example = ['texte brut', $email, 'nombre'];

@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\Processor\Proposal;
 
 use Capco\AppBundle\Entity\Proposal;
+use Capco\AppBundle\Entity\ProposalRevision;
 use Capco\AppBundle\Notifier\ProposalRevisionNotifier;
 use Capco\AppBundle\Repository\ProposalRepository;
 use Capco\AppBundle\Repository\ProposalRevisionRepository;
@@ -40,6 +41,9 @@ class ProposalRevisionReviseProcessor implements ProcessorInterface
         return true;
     }
 
+    /**
+     * @return array<ProposalRevision>
+     */
     private function getProposalRevisionsFromMessage(array $json): ?array
     {
         $revisedAt

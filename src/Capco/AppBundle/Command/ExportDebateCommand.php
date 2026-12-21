@@ -445,6 +445,9 @@ class ExportDebateCommand extends BaseExportCommand
         return $url;
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     private static function getHeader(
         string $type,
         bool $projectAdmin = false,

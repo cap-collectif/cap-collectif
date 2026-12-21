@@ -13,12 +13,12 @@ final class Version20200820094734 extends AbstractFeatureFlagMigration
         return 'transform feature unstable__multilangue into multilangue';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'unstable__multilangue';
     }
 
-    protected function getNewFlag(): ?string
+    protected function getNewFlag(): string
     {
         return 'multilangue';
     }

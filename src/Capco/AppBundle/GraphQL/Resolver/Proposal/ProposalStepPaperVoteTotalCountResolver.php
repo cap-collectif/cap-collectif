@@ -52,6 +52,9 @@ class ProposalStepPaperVoteTotalCountResolver implements QueryInterface
         return $counter;
     }
 
+    /**
+     * @return array{proposal: Proposal, step?: AbstractStep}
+     */
     private static function getRepositoryCriteria(Proposal $proposal, ?AbstractStep $step): array
     {
         $criteria = ['proposal' => $proposal];

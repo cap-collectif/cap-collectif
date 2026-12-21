@@ -32,6 +32,9 @@ final class ProposalCreateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return array{username: string, objectType: string, project: string}
+     */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [

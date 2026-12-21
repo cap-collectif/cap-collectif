@@ -98,6 +98,7 @@ class ProjectContributionResolver implements QueryInterface
         return $connection;
     }
 
+    /** @param list<string> $objectTypes */
     public function getTotalContributionsCountsByTypes(string $projectId, array $objectTypes): array
     {
         $cacheKey = 'totalContributionsCounts-' . $projectId;

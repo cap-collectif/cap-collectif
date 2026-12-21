@@ -32,6 +32,9 @@ final class ContributionModerationMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return array{objectType: string}|array{}
+     */
     public static function getMySubjectVars(Contribution $contribution, array $params): array
     {
         if (!$contribution instanceof Proposal) {

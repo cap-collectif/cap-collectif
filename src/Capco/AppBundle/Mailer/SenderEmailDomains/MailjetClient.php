@@ -124,6 +124,9 @@ class MailjetClient
         ;
     }
 
+    /**
+     * @return array{string, string}
+     */
     private function getAuth(): array
     {
         return [$this->publicKey, $this->privateKey];

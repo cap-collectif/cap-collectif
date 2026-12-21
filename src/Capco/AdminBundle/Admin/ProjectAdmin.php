@@ -54,7 +54,7 @@ final class ProjectAdmin extends CapcoAdmin
         parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
-    public function validate(ErrorElement $errorElement, $object)
+    public function validate(ErrorElement $errorElement, $object): void
     {
         if (empty($object->getAuthors())) {
             $errorElement

@@ -15,6 +15,9 @@ final class ReportingType implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return non-empty-list<int>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::SEX, self::OFF, self::SPAM, self::ERROR, self::OFF_TOPIC];

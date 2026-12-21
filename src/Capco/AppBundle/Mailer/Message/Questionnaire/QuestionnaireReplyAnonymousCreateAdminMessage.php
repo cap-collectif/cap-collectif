@@ -32,6 +32,9 @@ final class QuestionnaireReplyAnonymousCreateAdminMessage extends AbstractAdminM
         ];
     }
 
+    /**
+     * @return non-empty-array<string, string>
+     */
     public static function getMySubjectVars(Reply $reply, array $params): array
     {
         return [

@@ -12,7 +12,7 @@ final class OrderDirection
         self::DESC => 'desc',
     ];
 
-    public static function reverse(string $direction)
+    public static function reverse(string $direction): string
     {
         if (self::ASC === $direction) {
             return self::DESC;

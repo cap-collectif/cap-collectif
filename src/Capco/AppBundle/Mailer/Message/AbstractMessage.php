@@ -131,7 +131,7 @@ abstract class AbstractMessage
         ?string $locale = null,
         ?string $recipientName = null,
         array $vars = []
-    ) {
+    ): void {
         // : void
         $key = mb_strtolower(string: $recipientEmail);
 

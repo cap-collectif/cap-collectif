@@ -101,6 +101,9 @@ class TranslateBasicParameters extends Command
         return $this->siteParameterRepository->getValue(keyname: $parameterKey, locale: $defaultLocaleCode);
     }
 
+    /**
+     * @return list<object>
+     */
     private function getLocales(string $defaultLocaleCode, OutputInterface $output): array
     {
         $locales = [];

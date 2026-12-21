@@ -264,7 +264,7 @@ class SluggableListener extends Base
      *
      * @param object $object
      */
-    private function generateSlug(SluggableAdapter $ea, $object)
+    private function generateSlug(SluggableAdapter $ea, $object): void
     {
         $om = $ea->getObjectManager();
         $meta = $om->getClassMetadata(className: $object::class);
@@ -530,7 +530,7 @@ class SluggableListener extends Base
         return $preferredSlug;
     }
 
-    private function manageFiltersBeforeGeneration(ObjectManager $om)
+    private function manageFiltersBeforeGeneration(ObjectManager $om): void
     {
         $collection = $this->getFilterCollectionFromObjectManager(om: $om);
         $enabledFilters = array_keys(array: $collection->getEnabledFilters());
@@ -548,7 +548,7 @@ class SluggableListener extends Base
         }
     }
 
-    private function manageFiltersAfterGeneration(ObjectManager $om)
+    private function manageFiltersAfterGeneration(ObjectManager $om): void
     {
         $collection = $this->getFilterCollectionFromObjectManager(om: $om);
         // Restore managed filters to their original status

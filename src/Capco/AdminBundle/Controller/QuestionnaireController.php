@@ -19,7 +19,7 @@ class QuestionnaireController extends CRUDController
         ]);
     }
 
-    private function throwIfNoAccess()
+    private function throwIfNoAccess(): void
     {
         if (!$this->isGranted(attribute: QuestionnaireVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();

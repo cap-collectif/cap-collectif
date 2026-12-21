@@ -429,7 +429,7 @@ class MigrateOrganizationToPlatformCommand extends Command
         return 0;
     }
 
-    private function migrateAuthor(string $organizationId, string $userId)
+    private function migrateAuthor(string $organizationId, string $userId): void
     {
         $tablesWithOrganizationOwner = ['blog_post_authors', 'project_author'];
 
@@ -466,7 +466,7 @@ class MigrateOrganizationToPlatformCommand extends Command
         return $mappedRow;
     }
 
-    private function deleteUsers()
+    private function deleteUsers(): void
     {
         $users = $this->userRepository->findAll();
 

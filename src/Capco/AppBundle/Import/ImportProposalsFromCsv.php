@@ -365,6 +365,9 @@ class ImportProposalsFromCsv
         $proposal->setModerationToken(token: $token);
     }
 
+    /**
+     * @return list<int>
+     */
     private function getDuplicates(array $rows): array
     {
         $duplicateLinesToBeSkipped = [];
@@ -401,7 +404,7 @@ class ImportProposalsFromCsv
         bool $dryRun = true,
         bool $isCli = false,
         ?ProgressBar $progressBar = null
-    ) {
+    ): void {
         foreach ($rows as $key => $row) {
             if ($progressBar) {
                 $progressBar->advance();

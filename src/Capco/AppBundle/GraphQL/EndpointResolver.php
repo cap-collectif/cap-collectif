@@ -4,6 +4,9 @@ namespace Capco\AppBundle\GraphQL;
 
 final class EndpointResolver
 {
+    /**
+     * @return list{0: string, 1?: array{schemaName: string}}
+     */
     public static function getByName(string $name): array
     {
         if ('default' === $name) {

@@ -21,7 +21,7 @@ final class Version20220905103557 extends AbstractMigration implements Container
     private UuidGenerator $generator;
     private TokenGenerator $tokenGenerator;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->em = $container->get(id: 'doctrine')->getManager();
         $this->tokenGenerator = new TokenGenerator();

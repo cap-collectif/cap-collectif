@@ -87,6 +87,9 @@ class CreateMailingListMutation implements MutationInterface
         return $mailingList;
     }
 
+    /**
+     * @return non-empty-list<ContributorInterface>
+     */
     private function getUsers(Argument $input): array
     {
         $users = [];

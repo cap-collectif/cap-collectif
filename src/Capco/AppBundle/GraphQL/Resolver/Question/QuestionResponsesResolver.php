@@ -81,6 +81,9 @@ class QuestionResponsesResolver implements QueryInterface
         return $paginator->auto(args: $args);
     }
 
+    /**
+     * @return array{createdAt?: array{order: string}, iaReadability?: array{order: string}, iaCategory?: array{order: string}}
+     */
     private static function getOrderBy(array $arguments): array
     {
         $orderByField

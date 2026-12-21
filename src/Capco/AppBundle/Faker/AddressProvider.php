@@ -26,7 +26,7 @@ final class AddressProvider extends BaseProvider
         array $latitudeConfig = [self::IDF_MIN_LATITUDE, self::IDF_MAX_LATITUDE],
         array $longitudeConfig = [self::IDF_MIN_LONGITUDE, self::IDF_MAX_LONGITUDE],
         int $nbDecimals = self::DEFAULT_DECIMALS
-    ) {
+    ): false|string {
         [$latitudeMin, $latitudeMax] = $latitudeConfig;
         [$longitudeMin, $longitudeMax] = $longitudeConfig;
 

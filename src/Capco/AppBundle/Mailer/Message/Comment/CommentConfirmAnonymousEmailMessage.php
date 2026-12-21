@@ -21,6 +21,9 @@ final class CommentConfirmAnonymousEmailMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(Comment $comment, array $params): array
     {
         return [];

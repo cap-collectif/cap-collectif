@@ -50,6 +50,9 @@ class DeleteMailingListMutation implements MutationInterface
         return compact('error', 'deletedIds');
     }
 
+    /**
+     * @return non-empty-array<MailingList>
+     */
     private function getMailingLists(Argument $input): array
     {
         $mailingLists = [];

@@ -193,6 +193,9 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
         $this->em->flush();
     }
 
+    /**
+     * @return array{proposals: ConnectionInterface, errorCode: null|string, viewer: User}
+     */
     private function buildPayload(
         ConnectionInterface $proposalConnexion,
         User $viewer,

@@ -36,6 +36,9 @@ final class Version20221202104928 extends AbstractMigration
         );
     }
 
+    /**
+     * @return array<string>
+     */
     private function generateSlugs(array $data): array
     {
         $slugify = new Slugify();

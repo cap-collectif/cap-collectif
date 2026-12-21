@@ -10,6 +10,9 @@ final class ProposalOfficialAnswerMessage extends AbstractExternalMessage
     public const SUBJECT = 'contribution_answer.notification.subject';
     public const TEMPLATE = '@CapcoMail/notifyProposalAnswer.html.twig';
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [];

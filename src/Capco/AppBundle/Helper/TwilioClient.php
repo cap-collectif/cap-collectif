@@ -106,6 +106,9 @@ class TwilioClient
         return $config->getValue();
     }
 
+    /**
+     * @return array{null|string, null|string}
+     */
     private function getSubAccountCredentials(): array
     {
         $sid = $this->externalServiceConfigurationRepository->findOneBy(criteria: [

@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Enum\VoteType;
+use Doctrine\ORM\QueryBuilder;
 
 class SelectionStepRepository extends AbstractStepRepository
 {
@@ -13,11 +14,11 @@ class SelectionStepRepository extends AbstractStepRepository
     {
         $qb = $this->getEnabledQueryBuilder();
         $expr = $qb->expr();
-        $qb->leftJoin('ss.projectAbstractStep', 'pas')
-            ->andWhere($expr->neq('ss.voteType', VoteType::DISABLED))
+        $qb->leftJoin(join: 'ss.projectAbstractStep', alias: 'pas')
+            ->andWhere($expr->neq(x: 'ss.voteType', y: VoteType::DISABLED))
             ->andWhere('pas.project = :project')
-            ->setParameter('project', $project)
-            ->orderBy('pas.position')
+            ->setParameter(key: 'project', value: $project)
+            ->orderBy(sort: 'pas.position')
         ;
 
         $query = $qb->getQuery();
@@ -81,7 +82,7 @@ class SelectionStepRepository extends AbstractStepRepository
         return $qb->getQuery()->getResult();
     }
 
-    private function getEnabledQueryBuilder()
+    private function getEnabledQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder(alias: 'ss')->where(predicates: 'ss.isEnabled = 1');
     }

@@ -40,7 +40,6 @@ class SessionWithJsonHandler extends RedisSessionHandler
         string $prefix,
         private readonly LoggerInterface $logger,
         int $sessionLifetime,
-        // @phpstan-ignore-next-line
         private readonly int $sessionTimeout,
         array $options = []
     ) {

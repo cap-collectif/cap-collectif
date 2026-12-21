@@ -110,6 +110,9 @@ class AllRequirementsResolver implements QueryInterface
         return $sso->isCompletelyConfigured();
     }
 
+    /**
+     * @return list<Requirement>
+     */
     private function getAllRequirements(AbstractStep $step): array
     {
         $types = array_filter(array: Requirement::$types, callback: function ($type) {

@@ -147,6 +147,9 @@ class CreateCsvFromProjectMediatorsProposalsVotesCommand extends BaseExportComma
         return null === $value || '' === $value ? $value : '"' . $value . '"';
     }
 
+    /**
+     * @return array{keys: non-empty-list<string>, translations: non-empty-list<string>}
+     */
     private function getHeaders(): array
     {
         $headers = [

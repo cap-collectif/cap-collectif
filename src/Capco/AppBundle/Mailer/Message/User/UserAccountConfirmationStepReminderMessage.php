@@ -29,7 +29,10 @@ final class UserAccountConfirmationStepReminderMessage extends AbstractExternalM
         ];
     }
 
-    public static function mockData()
+    /**
+     * @return array{user: User, siteName: string, confirmationUrl: string, user_locale: string, baseUrl: string, organizationName: string, siteUrl: string}
+     */
+    public static function mockData(): array
     {
         return [
             'user' => (new User())->setEmail(email: 'dev@cap-collectif.com')->setUsername(username: 'hackerman'),

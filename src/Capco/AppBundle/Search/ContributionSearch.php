@@ -267,6 +267,7 @@ class ContributionSearch extends Search
         return $this->getQueryOrderedResults(response: $response);
     }
 
+    /** @param list<string> $objectTypes */
     public function getContributionsCountsByProject(
         string $projectId,
         array $objectTypes
@@ -420,6 +421,7 @@ class ContributionSearch extends Search
         return new ElasticsearchPaginatedResult(entities: $results, cursors: $cursors, totalCount: $count);
     }
 
+    /** @param null|list<string> $contributionTypes */
     private function applyContributionsFilters(
         BoolQuery $query,
         ?array $contributionTypes = null,
@@ -454,6 +456,9 @@ class ContributionSearch extends Search
         }
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     private function getContributionElasticsearchTypes(bool $inConsultation = false): array
     {
         $types = [
@@ -492,6 +497,9 @@ class ContributionSearch extends Search
         return $query;
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     private function getTypesFilterByResultType(string $resultType): array
     {
         if ('participations' === $resultType) {

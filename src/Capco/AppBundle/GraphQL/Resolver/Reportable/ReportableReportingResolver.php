@@ -80,6 +80,9 @@ class ReportableReportingResolver implements QueryInterface
         }
     }
 
+    /**
+     * @return array{getBy: string, countFor: string, contributionType?: string}
+     */
     private function getTypeOfContribution(Contribution $contribution): array
     {
         if ($contribution instanceof Comment) {

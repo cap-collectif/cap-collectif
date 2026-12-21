@@ -30,14 +30,14 @@ final class FollowerNotifier extends BaseNotifier
         $this->siteParams = $siteParams;
     }
 
-    public function setSendAt(string $relativeTime)
+    public function setSendAt(string $relativeTime): void
     {
         $this->sendAt = (new \DateTime(datetime: $relativeTime))->setTimezone(
             timezone: new \DateTimeZone(timezone: 'Europe/Paris')
         );
     }
 
-    public function onReportActivities(UserActivity $userActivity)
+    public function onReportActivities(UserActivity $userActivity): void
     {
         $recipient = new User();
         $recipient->setUsername(username: $userActivity->getUsername());

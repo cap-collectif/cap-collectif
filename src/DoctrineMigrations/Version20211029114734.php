@@ -13,12 +13,12 @@ final class Version20211029114734 extends AbstractFeatureFlagMigration
         return 'transform feature unstable__new_project_card into new_project_card';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'unstable__new_project_card';
     }
 
-    protected function getNewFlag(): ?string
+    protected function getNewFlag(): string
     {
         return 'new_project_card';
     }

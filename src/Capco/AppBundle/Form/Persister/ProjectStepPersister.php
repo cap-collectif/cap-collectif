@@ -121,7 +121,7 @@ class ProjectStepPersister
         Collection $dbSteps,
         Collection $userSteps,
         Project $project
-    ) {
+    ): void {
         $stepsToDelete = Diff::fromCollectionsWithId(a: $dbSteps, b: $userSteps);
         foreach ($stepsToDelete as $stepToDelete) {
             $projectAbstractStep = $this->pasRepository->findOneBy(criteria: ['step' => $stepToDelete]);
@@ -199,7 +199,7 @@ class ProjectStepPersister
      *
      * @param array $step The user input
      *
-     * @return array A tuple containing [the form class name, the corresponding entity] based on the step type
+     * @return array{string, object} A tuple containing [the form class name, the corresponding entity] based on the step type
      */
     private function getFormEntity(array $step): array
     {

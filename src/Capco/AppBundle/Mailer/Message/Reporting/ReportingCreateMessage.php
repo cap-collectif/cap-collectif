@@ -10,6 +10,11 @@ final class ReportingCreateMessage extends AbstractModeratorMessage
     public const SUBJECT = 'reporting.notification.subject';
     public const TEMPLATE = '@CapcoMail/notifyReporting.html.twig';
 
+    /**
+     * @param mixed $moderable
+     *
+     * @return array{}
+     */
     public static function getMySubjectVars($moderable, array $params): array
     {
         return [];

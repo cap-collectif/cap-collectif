@@ -11,6 +11,9 @@ final class DebateArgumentConfirmationMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/Debate/debateArgumentConfirmation.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(DebateAnonymousArgument $argument, array $params): array
     {
         return [];

@@ -16,7 +16,7 @@ final class Version20211228120954 extends AbstractFeatureFlagMigration
         return 'Remove feature flag majority_vote_question';
     }
 
-    protected function getOldFlag(): ?string
+    protected function getOldFlag(): string
     {
         return 'majority_vote_question';
     }

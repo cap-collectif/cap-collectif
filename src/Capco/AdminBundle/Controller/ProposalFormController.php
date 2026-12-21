@@ -79,7 +79,7 @@ class ProposalFormController extends CRUDController
         return parent::editAction(request: $request);
     }
 
-    private function throwIfNoAccess()
+    private function throwIfNoAccess(): void
     {
         if (!$this->isGranted(attribute: ProposalFormVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();

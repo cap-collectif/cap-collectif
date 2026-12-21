@@ -17,7 +17,7 @@ final class Version20190911125714 extends AbstractMigration implements Container
 {
     private $translator;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->translator = $container->get(id: 'translator');
     }

@@ -503,7 +503,7 @@ class GlobalIdResolver
     /**
      * @param array{type: string, id: string}|string $decodeGlobalId
      */
-    private function getGraphQLId(array|string $decodeGlobalId)
+    private function getGraphQLId(array|string $decodeGlobalId): ?object
     {
         foreach ($this->getRepositoriesForType(type: $decodeGlobalId['type']) as $repository) {
             $node = $repository->find(id: $decodeGlobalId['id']);

@@ -73,7 +73,7 @@ class MigrateProjectAdminToOrganization extends Command
         return 0;
     }
 
-    private function migrateUserInfos(User $user, Organization $organization)
+    private function migrateUserInfos(User $user, Organization $organization): void
     {
         $biography = $user->getBiography();
         $twitterUrl = $user->getTwitterUrl();
@@ -102,7 +102,7 @@ class MigrateProjectAdminToOrganization extends Command
         return $organization;
     }
 
-    private function addOrganizationMember(Organization $organization, User $user)
+    private function addOrganizationMember(Organization $organization, User $user): void
     {
         $organizationMember = (new OrganizationMember())->setOrganization(organization: $organization)->setUser(user: $user)->setRole(role: 'admin');
         $organization->addMember(member: $organizationMember);
@@ -165,7 +165,7 @@ class MigrateProjectAdminToOrganization extends Command
         ]);
     }
 
-    private function updateAuthorToOrga(string $table, string $userId, string $organizationId)
+    private function updateAuthorToOrga(string $table, string $userId, string $organizationId): void
     {
         $authorizedTables = ['blog_post_authors', 'project_author'];
 

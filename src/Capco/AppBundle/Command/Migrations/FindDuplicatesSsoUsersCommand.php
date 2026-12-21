@@ -90,7 +90,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         HelperInterface $helper,
         SymfonyStyle $io,
         string $sso
-    ) {
+    ): void {
         $userToDelete = null;
         $row = 0;
         foreach ($usersWithContributions as $key => $user) {
@@ -137,7 +137,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         OutputInterface $output,
         SymfonyStyle $io,
         HelperInterface $helper
-    ) {
+    ): void {
         $userId = $userToDelete['userId'];
         $io->warning(
             message: sprintf(
@@ -177,7 +177,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         HelperInterface $helper,
         SymfonyStyle $io,
         string $sso
-    ) {
+    ): void {
         $userToDelete = $usersWithContributions[0];
         $userToKeep = $userToDelete;
         $keyToKeep = 0;
@@ -229,7 +229,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         SymfonyStyle $io,
         string $sso,
         int $keyToKeep
-    ) {
+    ): void {
         unset($usersWithContributions[$keyToKeep]);
         $io->warning(message: 'This users will be blocked');
 
@@ -283,7 +283,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         HelperInterface $helper,
         SymfonyStyle $io,
         string $sso
-    ) {
+    ): void {
         $question = new Question(
             question: sprintf(
                 'Please enter the userId to keep, default : %s (column %d)' . \PHP_EOL,
@@ -312,6 +312,9 @@ class FindDuplicatesSsoUsersCommand extends Command
         };
     }
 
+    /**
+     * @return list<array{userId: null|string, userEmail: null|string, totalContributions: int, userCreateAt: non-falsy-string, userUpdatedAt: non-falsy-string}>
+     */
     private function countUserContributions(array $users, SymfonyStyle $io): array
     {
         $rows = [];
@@ -362,7 +365,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         return compact('ssoId', 'duplicatesUsers');
     }
 
-    private function generateTable(SymfonyStyle $io, array $rows, array $header)
+    private function generateTable(SymfonyStyle $io, array $rows, array $header): void
     {
         $style = clone Table::getStyleDefinition(name: 'symfony-style-guide');
         $style->setCellHeaderFormat(cellHeaderFormat: '<info>%s</info>');

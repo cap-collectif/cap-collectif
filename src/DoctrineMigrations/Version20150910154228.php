@@ -229,7 +229,7 @@ class Version20150910154228 extends AbstractMigration
         }
     }
 
-    private function isSame($array1, $array2)
+    private function isSame($array1, $array2): bool
     {
         $passed = true;
         if (\count(value: $array1) !== \count(value: $array2)) {

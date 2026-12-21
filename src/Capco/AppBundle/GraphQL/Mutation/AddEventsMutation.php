@@ -230,7 +230,7 @@ class AddEventsMutation extends AbstractEventMutation
         return $this->checkIsAValidDate(dateString: $startAt);
     }
 
-    private function checkIsAValidDate($dateString)
+    private function checkIsAValidDate($dateString): bool
     {
         return (bool) strtotime(datetime: (string) $dateString);
     }

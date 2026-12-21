@@ -143,7 +143,7 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
         return $ids;
     }
 
-    private function handleSections(array &$sections, Consultation $consultation, ?OpinionType $parent = null)
+    private function handleSections(array &$sections, Consultation $consultation, ?OpinionType $parent = null): void
     {
         foreach ($sections as $section) {
             $id = $section['id'] ?? null;

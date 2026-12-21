@@ -104,7 +104,7 @@ class MenuItemResolver
         return $this->urlGenerator->generate(item: $item, locale: $request->getLocale());
     }
 
-    private function urlMatchCurrent($link = null, $current = null)
+    private function urlMatchCurrent($link = null, $current = null): bool
     {
         if (!$link || !$current) {
             return false;

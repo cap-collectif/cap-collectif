@@ -243,7 +243,7 @@ class ConsultationController extends CRUDController
         return parent::redirectTo(request: $request, object: $object);
     }
 
-    private function throwIfNoAccess()
+    private function throwIfNoAccess(): void
     {
         $consultation = $this->admin->getSubject();
         if (!$this->isGranted(attribute: ConsultationVoter::EDIT, subject: $consultation)) {

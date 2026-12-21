@@ -15,7 +15,7 @@ final class Text
         return htmlspecialchars(string: (string) $str, flags: \ENT_QUOTES | \ENT_SUBSTITUTE);
     }
 
-    public static function sanitizeFileName($dangerousFilename)
+    public static function sanitizeFileName($dangerousFilename): string
     {
         $dangerousCharacters = [' ', '"', "'", '&', '/', '\\', '?', '#'];
 
@@ -23,7 +23,7 @@ final class Text
         return str_replace(search: $dangerousCharacters, replace: '_', subject: (string) $dangerousFilename);
     }
 
-    public static function random(int $length = 10)
+    public static function random(int $length = 10): string
     {
         return substr(
             string: str_shuffle(

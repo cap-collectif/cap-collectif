@@ -121,6 +121,9 @@ class ElasticsearchConnectionBuilder
         return $this->createConnection(edges: $edges, pageInfo: $pageInfo);
     }
 
+    /**
+     * @return list<EdgeInterface>
+     */
     private function createEdges(iterable $slice, array $cursors): array
     {
         $edges = [];

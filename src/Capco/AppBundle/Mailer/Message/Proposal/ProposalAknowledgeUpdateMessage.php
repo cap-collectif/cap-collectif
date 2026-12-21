@@ -11,6 +11,9 @@ final class ProposalAknowledgeUpdateMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/aknowledgeProposal.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [];

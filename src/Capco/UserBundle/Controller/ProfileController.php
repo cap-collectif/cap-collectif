@@ -514,7 +514,7 @@ class ProfileController extends Controller
     private function loginWithToken(
         Request $request,
         UserNotificationsConfiguration $userNotificationsConfiguration
-    ) {
+    ): void {
         $user = $userNotificationsConfiguration->getUser();
         $userToken = new UsernamePasswordToken($user, null, $this->firewallName, $user->getRoles());
         $this->get(id: 'security.token_storage')->setToken($userToken);

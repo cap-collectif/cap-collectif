@@ -107,10 +107,10 @@ abstract class AbstractMaker extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->parser = $this->getContainer()->get('capco.maker_parser');
+        $this->parser = $this->getContainer()->get(id: 'capco.maker_parser');
         $this->sourcePath
             = $this->getContainer()
-                ->get('kernel')
+                ->get(id: 'kernel')
                 ->getProjectDir() . '/src'
         ;
         $this->finder = new Finder();
@@ -128,7 +128,7 @@ abstract class AbstractMaker extends Command
             $this->fqcns[] = NamespaceResolver::getFullQualifiedClassName(filename: $file->getRealPath());
         }
         $this->helper = $this->getHelper(name: 'question');
-        $this->fs = $this->getContainer()->get('filesystem');
+        $this->fs = $this->getContainer()->get(id: 'filesystem');
     }
 
     protected function askEntity(
@@ -235,7 +235,7 @@ abstract class AbstractMaker extends Command
         return $mappedResponses;
     }
 
-    private function getContainer()
+    private function getContainer(): ContainerInterface
     {
         return $this->container;
     }

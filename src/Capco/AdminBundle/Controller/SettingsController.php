@@ -172,6 +172,9 @@ class SettingsController extends Controller
         );
     }
 
+    /**
+     * @return array<SiteParameter>
+     */
     private function getFeaturedParameters(string $category): array
     {
         $parameters = $this->siteParameterRepository->findBy(

@@ -15,7 +15,7 @@ final class ErrorHandler
         private readonly bool $throwException = false
     ) {}
 
-    public function onPostExecutor(ExecutorResultEvent $executorResultEvent)
+    public function onPostExecutor(ExecutorResultEvent $executorResultEvent): void
     {
         $result = $executorResultEvent->getResult();
         $this->errorHandler->handleErrors(executionResult: $result, throwRawException: $this->throwException);

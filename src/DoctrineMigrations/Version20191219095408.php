@@ -20,7 +20,7 @@ final class Version20191219095408 extends AbstractMigration implements Container
     private $generator;
     private $em;
 
-    public function setContainer(?ContainerInterface $container = null)
+    public function setContainer(?ContainerInterface $container = null): void
     {
         $this->container = $container;
         $this->em = $container->get(id: 'doctrine')->getManager();

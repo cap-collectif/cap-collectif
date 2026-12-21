@@ -13,6 +13,9 @@ final class VoteType implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return non-empty-list<int>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::DISABLED, self::SIMPLE, self::BUDGET];

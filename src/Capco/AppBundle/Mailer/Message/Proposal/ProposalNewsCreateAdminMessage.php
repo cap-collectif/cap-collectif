@@ -41,6 +41,9 @@ final class ProposalNewsCreateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return array{}
+     */
     public static function getMySubjectVars(Post $post, array $params): array
     {
         return [];
@@ -78,6 +81,9 @@ final class ProposalNewsCreateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @return array{}
+     */
     public static function getMyFooterVars(
         string $recipientEmail = '',
         string $siteName = '',

@@ -29,7 +29,10 @@ final class RefillSmsCreditMessage extends AbstractAdminMessage
         ];
     }
 
-    public static function mockData()
+    /**
+     * @return array{amount: int, baseUrl: string, platformName: string, platformLink: string, user_locale: string, adminUrl: string}
+     */
+    public static function mockData(): array
     {
         return [
             'amount' => 1000,

@@ -19,6 +19,9 @@ final class Version20200120101844 extends AbstractTranslationMigration
         return 'menu_item_translation';
     }
 
+    /**
+     * @return non-empty-list<string>
+     */
     public function getFieldsToTranslate(): array
     {
         return ['title', 'link'];

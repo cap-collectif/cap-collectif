@@ -13,6 +13,9 @@ final class ProposalAnalysisCommentCreateMessage extends AbstractAdminMessage
     public const TEMPLATE = '@CapcoMail/Comment/analysisCommentCreate.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @return array{proposalName: string}
+     */
     public static function getMySubjectVars(ProposalAnalysisComment $comment, array $params): array
     {
         return [

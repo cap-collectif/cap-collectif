@@ -31,6 +31,9 @@ final class UserInviteNewInvitationByOrganization extends AbstractExternalMessag
         ];
     }
 
+    /**
+     * @return array{siteName: string, baseUrl: string, organizationName: string, siteUrl: string, invitationUrl: string, invitationMessage: string, user_locale: string}
+     */
     public static function mockData(): array
     {
         return [
