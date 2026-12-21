@@ -188,6 +188,11 @@ export const prepareProposalBackNavigation = (rawReturnUrl?: string | null): Pro
   }
 
   const parsedReturnUrl = new URL(rawReturnUrl, window.location.origin)
+  // The project trash is not a step. Fall back to the form's collect step.
+  if (/\/projects\/[^/]+\/trashed\/?$/.test(parsedReturnUrl.pathname)) {
+    return { returnUrl: '', comesFromParticipationWorkflow: false }
+  }
+
   const isRequirementsWorkflowUrl = parsedReturnUrl.pathname.startsWith('/requirements/step/')
   const comesFromParticipationWorkflow =
     isRequirementsWorkflowUrl ||
@@ -243,7 +248,8 @@ const BackUrl = ({
 
   const handleGoBack = () => {
     const isMobile = /Mobi|Android|iPhone/i.test(navigator.userAgent) || window.innerWidth < 768
-    const useBrowserHistoryBack = isMobile && window.history.length > 1 && !comesFromParticipationWorkflow
+    const useBrowserHistoryBack =
+      isMobile && !!returnUrl && window.history.length > 1 && !comesFromParticipationWorkflow
 
     if (useBrowserHistoryBack) {
       window.history.back()

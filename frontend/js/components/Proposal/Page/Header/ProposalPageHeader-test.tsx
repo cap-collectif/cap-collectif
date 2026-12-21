@@ -10,6 +10,13 @@ import { prepareProposalBackNavigation, ProposalPageHeader } from './ProposalPag
  * @jest-reason Checks a public function result or error using explicit local inputs and expected values.
  */
 describe('prepareProposalBackNavigation', () => {
+  it.each(['/projects/test/trashed', '/fr/projects/test/trashed?_locale=fr-FR'])(
+    'falls back to the collect step when coming from %s',
+    origin => {
+      expect(prepareProposalBackNavigation(origin)).toEqual({ returnUrl: '', comesFromParticipationWorkflow: false })
+    },
+  )
+
   it('removes participation workflow parameters from the step URL', () => {
     expect(
       prepareProposalBackNavigation(
