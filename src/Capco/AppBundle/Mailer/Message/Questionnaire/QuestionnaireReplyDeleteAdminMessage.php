@@ -11,6 +11,12 @@ final class QuestionnaireReplyDeleteAdminMessage extends AbstractAdminMessage
     public const TEMPLATE = '@CapcoMail/notifyQuestionnaireReply.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $arrayReply
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(array $arrayReply, array $params): array
     {
         return [
@@ -29,6 +35,9 @@ final class QuestionnaireReplyDeleteAdminMessage extends AbstractAdminMessage
     }
 
     /**
+     * @param array<string, mixed> $arrayReply
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, string>
      */
     public static function getMySubjectVars(array $arrayReply, array $params): array

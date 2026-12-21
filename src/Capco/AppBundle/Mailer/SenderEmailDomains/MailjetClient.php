@@ -31,6 +31,9 @@ class MailjetClient
         $this->client = new Client();
     }
 
+    /**
+     * @return array<string, SenderEmailDomain>
+     */
     public function getSenderEmailDomains(): array
     {
         $data = json_decode(json: $this->get(endPoint: 'dns')->getBody())->Data;

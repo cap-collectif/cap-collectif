@@ -172,6 +172,9 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private static function getAssignationChanges(array $proposals, User $newSupervisor): array
     {
         $newAssignations = [];

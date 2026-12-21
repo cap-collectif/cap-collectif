@@ -47,6 +47,9 @@ class HighlightedProject extends HighlightedContent
         return [];
     }
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return 'project';

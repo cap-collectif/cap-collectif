@@ -42,6 +42,10 @@ class EventSearch extends Search
         $this->type = 'event';
     }
 
+    /**
+     * @param array<string, mixed> $providedFilters
+     * @param array<string, mixed> $orderBy
+     */
     public function searchEvents(
         ?string $cursor,
         int $limit,
@@ -171,6 +175,11 @@ class EventSearch extends Search
         return array_unique(array: $authorIds);
     }
 
+    /**
+     * @param array<string, mixed> $orderBy
+     *
+     * @return array<string, array<string, mixed>>
+     */
     private function getEventSort(array $orderBy): array
     {
         return match ($orderBy['field']) {
@@ -188,6 +197,11 @@ class EventSearch extends Search
         };
     }
 
+    /**
+     * @param array<string, mixed> $providedFilters
+     *
+     * @return array<string, mixed>
+     */
     private function getFilters(array $providedFilters): array
     {
         $filters = [];

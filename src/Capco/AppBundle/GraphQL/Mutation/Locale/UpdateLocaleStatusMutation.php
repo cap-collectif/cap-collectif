@@ -21,6 +21,9 @@ class UpdateLocaleStatusMutation implements MutationInterface
         private LocaleRepository $localeRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

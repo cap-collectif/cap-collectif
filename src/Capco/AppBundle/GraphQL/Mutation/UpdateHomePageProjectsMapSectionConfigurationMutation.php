@@ -23,6 +23,9 @@ class UpdateHomePageProjectsMapSectionConfigurationMutation implements MutationI
         private readonly FormFactoryInterface $formFactory
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

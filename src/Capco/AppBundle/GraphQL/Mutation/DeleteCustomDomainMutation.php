@@ -22,6 +22,9 @@ class DeleteCustomDomainMutation implements MutationInterface
         private readonly DeployerClient $deployerClient
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

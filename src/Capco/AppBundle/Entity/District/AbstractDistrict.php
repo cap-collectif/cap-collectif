@@ -171,6 +171,9 @@ abstract class AbstractDistrict implements EntityInterface, IndexableInterface, 
         return 'district';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['Elasticsearch'];

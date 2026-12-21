@@ -10,6 +10,11 @@ class MediatorPubParticipateMessage extends AbstractExternalMessage
     final public const SUBJECT = 'notification.pub.participation.subject';
     final public const TEMPLATE = '@CapcoMail/Mediator/participationEmail.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Mediator $mediator, array $params): array
     {
         return [
@@ -20,6 +25,11 @@ class MediatorPubParticipateMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Mediator $mediator, array $params): array
     {
         return [

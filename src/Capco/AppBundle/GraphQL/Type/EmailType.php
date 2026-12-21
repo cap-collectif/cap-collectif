@@ -28,6 +28,9 @@ class EmailType extends ScalarType implements AliasedInterface
         return self::coerceEmail(value: $valueNode->value);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAliases(): array
     {
         return ['Email'];

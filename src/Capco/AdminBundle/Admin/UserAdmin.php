@@ -8,6 +8,7 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 
 class UserAdmin extends CapcoAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'DESC', '_sort_by' => 'updatedAt'];
 
     public function __construct(string $code, string $class, string $baseControllerName)

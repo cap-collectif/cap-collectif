@@ -179,6 +179,9 @@ class ProposalFormRepository extends EntityRepository
         return $qb->getQuery()->getSingleScalarResult();
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function getByOwner(Owner $owner, int $offset, int $limit, array $options): array
     {
         $qb = $this->getByOwnerQueryBuilder(owner: $owner);

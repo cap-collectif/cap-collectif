@@ -17,6 +17,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class SourceAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'source';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'title'];
 
     public function __construct(

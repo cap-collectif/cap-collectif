@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasThemeIfActivated extends Constraint
 {
+    /** @var string */
     public $message = 'global.no_theme_when_activated';
 
     public function validatedBy()

@@ -11,6 +11,11 @@ class ParticipantConfirmEmailMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/Participant/participantConfirmationMessage.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Participant $participant, array $params): array
     {
         return [
@@ -20,6 +25,9 @@ class ParticipantConfirmEmailMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public static function getMySubjectVars(Participant $participant, array $params): array
     {
         return [];

@@ -43,6 +43,9 @@ class SubscribeNewsletterMutation implements MutationInterface
         private readonly SendInBluePublisher $sendInBluePublisher
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

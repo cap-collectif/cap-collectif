@@ -17,6 +17,9 @@ class ConnectionTraversor
         $this->logger = $logger;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function traverse(
         array $data,
         string $path,

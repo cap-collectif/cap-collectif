@@ -18,6 +18,8 @@ use Symfony\Component\Form\Extension\Core\Type\UrlType;
 class SiteParameterAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'site_parameter';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'isEnabled'];
 
     public function __construct(

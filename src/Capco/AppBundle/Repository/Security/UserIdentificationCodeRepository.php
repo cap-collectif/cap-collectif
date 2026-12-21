@@ -10,9 +10,12 @@ use Doctrine\ORM\Query\Expr\Join;
 
 /**
  * @method null|UserIdentificationCode find($id, $lockMode = null, $lockVersion = null)
- * @method null|UserIdentificationCode findOneBy(array $criteria, array $orderBy = null)
- * @method UserIdentificationCode[]    findAll()
- * @method UserIdentificationCode[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|UserIdentificationCode findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method UserIdentificationCode[] findAll()
+ *
+ * @phpstan-method UserIdentificationCode[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class UserIdentificationCodeRepository extends EntityRepository
 {

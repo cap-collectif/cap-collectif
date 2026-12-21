@@ -26,6 +26,9 @@ class CreateConsultationMutation implements MutationInterface
         private readonly ActionLogger $actionLogger
     ) {}
 
+    /**
+     * @return array<string, Consultation>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

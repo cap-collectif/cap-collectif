@@ -211,6 +211,9 @@ class ContributionSearch extends Search
         return $this->getQueryOrderedResults(response: $response);
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     public function getContributionsByProject(
         string $projectId,
         string $order,

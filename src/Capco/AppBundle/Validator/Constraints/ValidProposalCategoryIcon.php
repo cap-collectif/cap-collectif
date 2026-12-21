@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class ValidProposalCategoryIcon extends Constraint
 {
+    /** @var string */
     public $message = 'icon-not-valid';
 
     public function validatedBy()

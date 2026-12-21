@@ -481,6 +481,9 @@ class OpinionType implements EntityInterface, \Stringable
         return $this;
     }
 
+    /**
+     * @return bool
+     */
     public function isVersionable()
     {
         return $this->versionable;
@@ -615,6 +618,9 @@ class OpinionType implements EntityInterface, \Stringable
         return $types;
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['ElasticsearchOpinionType'];

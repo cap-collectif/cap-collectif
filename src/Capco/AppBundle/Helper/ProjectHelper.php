@@ -41,6 +41,9 @@ class ProjectHelper
         return $previousSteps;
     }
 
+    /**
+     * @return bool
+     */
     public function hasStepWithVotes(Project $project)
     {
         $steps = $this->getAbstractSteps(project: $project);

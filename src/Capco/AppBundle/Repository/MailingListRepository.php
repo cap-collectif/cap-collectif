@@ -11,9 +11,12 @@ use Doctrine\ORM\QueryBuilder;
 
 /**
  * @method null|MailingList find($id, $lockMode = null, $lockVersion = null)
- * @method null|MailingList findOneBy(array $criteria, array $orderBy = null)
- * @method MailingList[]    findAll()
- * @method MailingList[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|MailingList findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method MailingList[] findAll()
+ *
+ * @phpstan-method MailingList[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class MailingListRepository extends EntityRepository
 {

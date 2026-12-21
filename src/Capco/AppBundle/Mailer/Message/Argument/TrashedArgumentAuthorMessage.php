@@ -10,6 +10,11 @@ final class TrashedArgumentAuthorMessage extends AbstractExternalMessage
     public const SUBJECT = 'notification-subject-argument-trashed';
     public const TEMPLATE = 'notification-content-argument-trashed';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Argument $argument, array $params): array
     {
         return [
@@ -22,6 +27,8 @@ final class TrashedArgumentAuthorMessage extends AbstractExternalMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, string>
      */
     public static function getMySubjectVars(Argument $argument, array $params): array

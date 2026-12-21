@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\Cache\RedisCache;
+use Capco\AppBundle\Entity\SSO\AbstractSSOConfiguration;
 use Capco\AppBundle\Entity\SSO\Oauth2SSOConfiguration;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Repository\AbstractSSOConfigurationRepository;
@@ -24,6 +25,9 @@ class ToggleSSOConfigurationStatusMutation implements MutationInterface
         private string $env,
     ) {}
 
+    /**
+     * @return array<string, AbstractSSOConfiguration>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

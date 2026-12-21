@@ -22,6 +22,9 @@ class DeleteVersionMutation implements MutationInterface
         private RedisStorageHelper $redisStorage
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, User $user): array
     {
         $this->formatInput(input: $input);

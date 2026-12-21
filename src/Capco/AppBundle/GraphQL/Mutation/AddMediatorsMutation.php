@@ -35,6 +35,9 @@ class AddMediatorsMutation implements MutationInterface
         private readonly Indexer $indexer
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

@@ -13,6 +13,11 @@ final class EventDeleteMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/Event/notifyParticipantOfDeletedEvent.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Event $event, array $params): array
     {
         return [
@@ -21,6 +26,11 @@ final class EventDeleteMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Event $event, array $params): array
     {
         return [

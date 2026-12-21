@@ -10,6 +10,11 @@ final class CommentConfirmAnonymousEmailMessage extends AbstractAdminMessage
     public const SUBJECT = 'notification.comment.confirm_anonymous_email.subject';
     public const TEMPLATE = '@CapcoMail/Comment/confirmAnonymousEmail.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Comment $comment, array $params): array
     {
         return [
@@ -22,6 +27,8 @@ final class CommentConfirmAnonymousEmailMessage extends AbstractAdminMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(Comment $comment, array $params): array

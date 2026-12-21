@@ -27,6 +27,9 @@ class UpdateHomePageProjectsSectionConfigurationMutation implements MutationInte
         private readonly LoggerInterface $logger
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

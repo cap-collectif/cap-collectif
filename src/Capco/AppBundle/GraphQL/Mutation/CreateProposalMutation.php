@@ -68,6 +68,8 @@ class CreateProposalMutation implements MutationInterface
     ) {}
 
     /**
+     * @return array<string, mixed>
+     *
      * @throws \JsonException
      */
     public function __invoke(Argument $input, ?User $user = null): array
@@ -203,6 +205,9 @@ class CreateProposalMutation implements MutationInterface
         return ['proposal' => $proposal, 'participantToken' => $participantToken, 'shouldTriggerWorkflow' => $shouldTriggerWorkflow];
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function getProposalForm(array $values, ?ContributorInterface $contributor = null): ProposalForm
     {
         /** @var null|ProposalForm $proposalForm */
@@ -222,6 +227,9 @@ class CreateProposalMutation implements MutationInterface
         return $proposalForm;
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function createAndIndexProposal(
         array $values,
         ProposalForm $proposalForm,
@@ -313,6 +321,9 @@ class CreateProposalMutation implements MutationInterface
         $this->proposalFormProposalsDataLoader->invalidate(form: $proposalForm);
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function fixValues(array $values, ProposalForm $proposalForm): array
     {
         if (

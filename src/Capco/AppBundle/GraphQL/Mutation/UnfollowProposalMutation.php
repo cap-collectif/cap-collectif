@@ -28,6 +28,9 @@ class UnfollowProposalMutation implements MutationInterface
         private readonly GlobalIdResolver $globalIdResolver
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args, User $user): array
     {
         $this->formatInput(input: $args);

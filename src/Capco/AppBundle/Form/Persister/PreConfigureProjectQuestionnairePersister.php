@@ -75,6 +75,9 @@ class PreConfigureProjectQuestionnairePersister
         return $questionnaireTitleToIdMap;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function getQuestionsWithJumps(array &$questionnaireInput): array
     {
         $questionsWithJumps = [];

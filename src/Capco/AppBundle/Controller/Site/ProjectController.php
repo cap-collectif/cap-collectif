@@ -55,6 +55,8 @@ class ProjectController extends Controller
 
     /**
      * @Template("@CapcoApp/Project/lastProjects.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function lastProjectsAction(int $max = 4, int $offset = 0)
     {
@@ -79,6 +81,8 @@ class ProjectController extends Controller
      * @Entity("project", options={"mapping": {"projectSlug": "slug"}})
      *
      * @Template("@CapcoApp/Project/show_user_votes.html.twig")
+     *
+     * @return array<string, Project>
      */
     public function showUserVotesAction(Project $project, Manager $toggleManager)
     {
@@ -97,6 +101,8 @@ class ProjectController extends Controller
      * @Entity("project", class="CapcoAppBundle:Project", options={"mapping": {"projectSlug": "slug"}})
      *
      * @Template("@CapcoApp/Project/show_trashed.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showTrashedAction(Project $project)
     {
@@ -145,6 +151,8 @@ class ProjectController extends Controller
      * @Entity("project", class="CapcoAppBundle:Project", options={"mapping": {"projectSlug": "slug"}})
      *
      * @Template("@CapcoApp/Project/show_posts.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showPostsAction(Project $project, mixed $page)
     {
@@ -182,6 +190,8 @@ class ProjectController extends Controller
      * @Entity("project", class="CapcoAppBundle:Project", options={"mapping": {"projectSlug": "slug"}})
      *
      * @Template("@CapcoApp/Project/show_contributors.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showContributorsAction(Project $project, mixed $page)
     {
@@ -229,6 +239,8 @@ class ProjectController extends Controller
      * @Route("/projects/archived", name="app_project_archived", options={"i18n" = true})
      *
      * @Template("@CapcoApp/Project/index.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function indexArchivedAction(Request $request)
     {

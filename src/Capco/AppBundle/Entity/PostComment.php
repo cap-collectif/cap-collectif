@@ -58,6 +58,9 @@ class PostComment extends Comment implements ExportableContributionInterface
         return $this->setPost(post: $object);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['ElasticsearchComment', 'ElasticsearchNestedAuthor'];

@@ -13,6 +13,11 @@ final class ContributionModerationMessage extends AbstractExternalMessage
     public const SUBJECT = 'moderation.notification.subject';
     public const TEMPLATE = '@CapcoMail/notifyModeration.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Contribution $contribution, array $params): array
     {
         $objectType = $contribution instanceof Proposal
@@ -33,6 +38,8 @@ final class ContributionModerationMessage extends AbstractExternalMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{objectType: string}|array{}
      */
     public static function getMySubjectVars(Contribution $contribution, array $params): array

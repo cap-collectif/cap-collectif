@@ -549,6 +549,9 @@ class Opinion implements EntityInterface, OpinionContributionInterface, Displaya
         return 'opinion';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

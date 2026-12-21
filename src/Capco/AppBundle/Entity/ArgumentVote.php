@@ -70,6 +70,9 @@ class ArgumentVote extends AbstractVote
         }
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return array_merge(parent::getElasticsearchSerializationGroups(), [

@@ -6,7 +6,8 @@ use Capco\AppBundle\Entity\SiteImage;
 use Doctrine\ORM\EntityRepository;
 
 /**
- * @method null|SiteImage findOneBy(array $criteria, array $orderBy = null)
+ * @phpstan-method null|SiteImage findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
  * @method null|SiteImage find($id, $lockMode = null, $lockVersion = null)
  */
 class SiteImageRepository extends EntityRepository
@@ -35,6 +36,9 @@ class SiteImageRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @return string
+     */
     public static function getValuesIfEnabledCacheKey()
     {
         return 'SiteImageRepository_getValuesIfEnabled_resultcache_';

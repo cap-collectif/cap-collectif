@@ -29,6 +29,9 @@ class CreateProposalFusionMutation implements MutationInterface
         private readonly Indexer $indexer
     ) {}
 
+    /**
+     * @return array<string, Proposal>
+     */
     public function __invoke(Argument $input, User $author): array
     {
         $this->formatInput(input: $input);

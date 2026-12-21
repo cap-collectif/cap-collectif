@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasValidAddress extends Constraint
 {
+    /** @var string */
     public $message = 'sorry-that-address-could-not-be-found';
 
     public function validatedBy()

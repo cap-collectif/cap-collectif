@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\RegistrationForm;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Repository\RegistrationFormRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +19,9 @@ class UpdateRegistrationFormCommunicationMutation implements MutationInterface
         private readonly RegistrationFormRepository $registrationFormRepository
     ) {}
 
+    /**
+     * @return array<string, RegistrationForm>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

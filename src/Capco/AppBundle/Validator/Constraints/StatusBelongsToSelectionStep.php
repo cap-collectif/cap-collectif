@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class StatusBelongsToSelectionStep extends Constraint
 {
+    /** @var string */
     public $message = 'selection.status_does_not_belong_to_selection_step';
 
     public function validatedBy()

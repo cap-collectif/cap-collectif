@@ -35,6 +35,9 @@ class UpdateShieldAdminFormMutation implements MutationInterface
         private readonly UpdateSiteParameterMutation $updateSiteParameterMutation
     ) {}
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

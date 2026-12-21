@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class ConsultationStepExists extends Constraint
 {
+    /** @var string */
     public $message = 'synthesis.consultation_step.is_not_set';
 
     public function validatedBy()

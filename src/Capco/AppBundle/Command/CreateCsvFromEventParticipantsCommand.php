@@ -123,6 +123,9 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
         );
     }
 
+    /**
+     * @param array<string, mixed> $event
+     */
     private function generateEventParticipantsFile(
         array $event,
         InputInterface $input,

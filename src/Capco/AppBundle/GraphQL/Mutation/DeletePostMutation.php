@@ -21,6 +21,9 @@ class DeletePostMutation implements MutationInterface
         private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

@@ -29,6 +29,9 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
         'profilepicture' => 'picture.data.url',
     ];
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function __construct(
         HttpMethodsClientInterface $hwiHttpClient,
         HttpUtils $httpUtils,

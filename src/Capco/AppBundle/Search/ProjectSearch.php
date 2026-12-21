@@ -41,7 +41,8 @@ class ProjectSearch extends Search
     }
 
     /**
-     * @param string[] $searchFields
+     * @param string[]             $searchFields
+     * @param array<string, mixed> $providedFilters
      */
     public function searchProjects(
         int $offset,
@@ -180,6 +181,11 @@ class ProjectSearch extends Search
         );
     }
 
+    /**
+     * @param array<string, mixed> $orderBy
+     *
+     * @return array<string, array<string, mixed>>
+     */
     private function getProjectSort(array $orderBy): array
     {
         switch ($orderBy['field']) {

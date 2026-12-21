@@ -29,6 +29,9 @@ class MagicLinkPayload
         );
     }
 
+    /**
+     * @return array<string, null|string>
+     */
     public function toArray(): array
     {
         return [

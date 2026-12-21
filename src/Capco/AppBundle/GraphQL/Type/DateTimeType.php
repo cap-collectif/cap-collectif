@@ -12,6 +12,9 @@ class DateTimeType
         return $value->format(format: 'Y-m-d H:i:s');
     }
 
+    /**
+     * @return null|string
+     */
     public static function parseValue(?string $value = null)
     {
         if (!$value) {

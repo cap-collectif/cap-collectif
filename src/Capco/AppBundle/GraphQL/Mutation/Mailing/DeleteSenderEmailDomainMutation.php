@@ -24,6 +24,9 @@ class DeleteSenderEmailDomainMutation implements MutationInterface
         private readonly SenderEmailRepository $senderEmailRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input)
     {
         $this->formatInput(input: $input);

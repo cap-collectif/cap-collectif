@@ -12,6 +12,8 @@ final class UserInviteNewInvitation extends AbstractExternalMessage
     public const FOOTER = '';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(UserInvite $invite, array $params): array
@@ -19,6 +21,11 @@ final class UserInviteNewInvitation extends AbstractExternalMessage
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(UserInvite $invite, array $params): array
     {
         return [

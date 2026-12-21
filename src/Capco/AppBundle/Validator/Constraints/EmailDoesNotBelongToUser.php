@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class EmailDoesNotBelongToUser extends Constraint
 {
+    /** @var string */
     public $message = 'email.email_belongs_to_user';
 
     public function validatedBy()

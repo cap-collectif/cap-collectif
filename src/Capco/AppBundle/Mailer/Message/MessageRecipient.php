@@ -4,6 +4,9 @@ namespace Capco\AppBundle\Mailer\Message;
 
 class MessageRecipient
 {
+    /**
+     * @param array<string, mixed> $vars
+     */
     public function __construct(
         private readonly string $emailAddress,
         private ?string $locale = null,

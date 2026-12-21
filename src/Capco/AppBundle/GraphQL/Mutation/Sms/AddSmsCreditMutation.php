@@ -43,6 +43,9 @@ class AddSmsCreditMutation implements MutationInterface
         private readonly Publisher $publisher
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

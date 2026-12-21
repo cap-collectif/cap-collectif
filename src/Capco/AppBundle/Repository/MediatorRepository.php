@@ -8,9 +8,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|Mediator find($id, $lockMode = null, $lockVersion = null)
- * @method null|Mediator findOneBy(array $criteria, array $orderBy = null)
- * @method Mediator[]    findAll()
- * @method Mediator[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|Mediator findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method Mediator[] findAll()
+ *
+ * @phpstan-method Mediator[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class MediatorRepository extends EntityRepository
 {

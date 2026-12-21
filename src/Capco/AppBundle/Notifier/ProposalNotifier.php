@@ -514,6 +514,9 @@ class ProposalNotifier extends BaseNotifier
         }
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     private function notifyOneAnalyst(Proposal $proposal, array $params, User $analyst): void
     {
         $messageType = $params['isDeleted']

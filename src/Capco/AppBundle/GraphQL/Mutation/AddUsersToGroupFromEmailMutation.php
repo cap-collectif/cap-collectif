@@ -26,6 +26,9 @@ class AddUsersToGroupFromEmailMutation implements MutationInterface
         private readonly GroupService $groupService
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(array $emails, bool $dryRun, string $groupId, User $viewer): array
     {
         $group = $this->globalIdResolver->resolve(uuidOrGlobalId: $groupId, userOrAnon: $viewer);

@@ -478,6 +478,9 @@ class PostRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     private function getByOwnerQueryBuilder(Owner $owner, array $options): QueryBuilder
     {
         $ownerField = $owner instanceof User ? 'p.owner' : 'p.organizationOwner';

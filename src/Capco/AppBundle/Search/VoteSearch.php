@@ -261,6 +261,9 @@ class VoteSearch extends Search
         );
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     public function countStepVotes(
         AbstractStep $step,
         array $filters,

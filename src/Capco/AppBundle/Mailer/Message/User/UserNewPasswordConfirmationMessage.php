@@ -11,6 +11,11 @@ final class UserNewPasswordConfirmationMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/confirmPasswordChange.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(User $user, array $params): array
     {
         return [
@@ -23,6 +28,8 @@ final class UserNewPasswordConfirmationMessage extends AbstractExternalMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(User $user, array $params): array

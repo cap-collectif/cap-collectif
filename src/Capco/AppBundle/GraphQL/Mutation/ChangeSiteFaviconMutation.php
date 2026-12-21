@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\SiteImage;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Repository\MediaRepository;
 use Capco\AppBundle\Repository\SiteImageRepository;
@@ -22,6 +23,9 @@ class ChangeSiteFaviconMutation implements MutationInterface
         private MediaRepository $mediaRepository
     ) {}
 
+    /**
+     * @return array<string, SiteImage>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

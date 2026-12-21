@@ -31,6 +31,8 @@ class EventReviewRefusedReasonType extends AbstractEnumType
     ];
 
     protected string $name = 'enum_event_review_refused_reason';
+
+    /** @var list<string> */
     protected array $values = [
         self::SEX,
         self::OFFENDING,

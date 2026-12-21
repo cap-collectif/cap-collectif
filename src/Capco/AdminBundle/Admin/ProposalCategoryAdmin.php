@@ -6,6 +6,7 @@ use Sonata\AdminBundle\Form\FormMapper;
 
 class ProposalCategoryAdmin extends CapcoAdmin
 {
+    /** @var array<string, mixed> */
     protected array $formOptions = [
         'cascade_validation' => true,
     ];

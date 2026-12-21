@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation\ProposalForm;
 
+use Capco\AppBundle\Entity\ProposalForm;
 use Capco\AppBundle\Form\ProposalFormNotificationsConfigurationType;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
@@ -27,6 +28,9 @@ class UpdateProposalFormNotificationsConfiguration extends AbstractProposalFormM
         parent::__construct(em: $entityManager, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
+    /**
+     * @return array<string, ProposalForm>
+     */
     public function __invoke(Argument $input, User $viewer)
     {
         $this->formatInput(input: $input);

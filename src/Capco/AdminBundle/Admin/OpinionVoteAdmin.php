@@ -15,6 +15,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class OpinionVoteAdmin extends AbstractAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'opinion.title'];
 
     protected function configureDatagridFilters(DatagridMapper $filter): void

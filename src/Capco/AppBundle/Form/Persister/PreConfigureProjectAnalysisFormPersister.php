@@ -18,6 +18,9 @@ class PreConfigureProjectAnalysisFormPersister
         private readonly StatusRepository $statusRepository
     ) {}
 
+    /**
+     * @param array<string, mixed> $input
+     */
     public function configureAnalysisForm(array $input, User $viewer, Project $project, array $proposalFormTitleToIdMap, array $questionnaireTitleToIdMap)
     {
         if (empty($input)) {

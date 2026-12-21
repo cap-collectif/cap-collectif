@@ -9,6 +9,9 @@ class AnalyticsContributorContribution
         private readonly int $totalCount
     ) {}
 
+    /**
+     * @param array<string, mixed> $document
+     */
     public static function fromEs(array $document): self
     {
         return new self(type: $document['key'], totalCount: $document['doc_count']);

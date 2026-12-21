@@ -16,9 +16,12 @@ use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 
 /**
  * @method null|UserType find($id, $lockMode = null, $lockVersion = null)
- * @method null|UserType findOneBy(array $criteria, array $orderBy = null)
- * @method UserType[]    findAll()
- * @method UserType[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|UserType findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method UserType[] findAll()
+ *
+ * @phpstan-method UserType[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class UserTypeRepository extends EntityRepository
 {

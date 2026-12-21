@@ -13,6 +13,11 @@ final class EventCreateAdminMessage extends AbstractAdminMessage
     public const TEMPLATE = '@CapcoMail/Admin/notifyAdminOfNewEvent.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Event $event, array $params): array
     {
         return [
@@ -20,6 +25,11 @@ final class EventCreateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Event $event, array $params): array
     {
         return [

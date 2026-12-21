@@ -5,6 +5,7 @@ namespace Capco\AppBundle\GraphQL\Mutation;
 use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
 use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
 use Capco\AppBundle\Form\ProposalAdminType;
 use Capco\AppBundle\GraphQL\DataLoader\ProposalForm\ProposalFormProposalsDataLoader;
@@ -78,6 +79,9 @@ class CreateProposalFromBackofficeMutation extends CreateProposalMutation
         );
     }
 
+    /**
+     * @return array<string, Proposal>
+     */
     public function __invoke(Argument $input, ?User $user = null): array
     {
         $this->formatInput(input: $input);
@@ -128,6 +132,9 @@ class CreateProposalFromBackofficeMutation extends CreateProposalMutation
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function getProposalForm(array $values, ?ContributorInterface $contributor = null): ProposalForm
     {
         if ($contributor instanceof Participant) {

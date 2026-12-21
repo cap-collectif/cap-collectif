@@ -4,6 +4,9 @@ namespace Capco\AppBundle\Generator;
 
 class IdentificationCodeGenerator
 {
+    /**
+     * @return list<string>
+     */
     public static function generateArrayOfCodes(
         int $count,
         ?int $maxLength = null,

@@ -23,6 +23,9 @@ class CreateSenderEmailMutation implements MutationInterface
         private readonly SenderEmailDomainRepository $domainRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

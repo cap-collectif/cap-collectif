@@ -10,6 +10,11 @@ final class UpdateOpinionModeratorMessage extends AbstractModeratorMessage
     public const SUBJECT = 'notification-subject-modified-proposal';
     public const TEMPLATE = 'notification-content-modified-proposal';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(ModerableInterface $moderable, array $params): array
     {
         return [
@@ -28,6 +33,8 @@ final class UpdateOpinionModeratorMessage extends AbstractModeratorMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, string>
      */
     public static function getMySubjectVars(ModerableInterface $moderable, array $params): array

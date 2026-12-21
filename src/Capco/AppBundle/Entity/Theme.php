@@ -461,16 +461,25 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
         ;
     }
 
+    /**
+     * @return bool
+     */
     public function isOpened()
     {
         return $this->status === self::$statuses['opened'];
     }
 
+    /**
+     * @return bool
+     */
     public function isClosed()
     {
         return $this->status === self::$statuses['closed'];
     }
 
+    /**
+     * @return bool
+     */
     public function isFuture()
     {
         return $this->status === self::$statuses['future'];
@@ -491,6 +500,9 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
         return 'theme';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['ElasticsearchTheme', 'ElasticsearchThemeNestedAuthor'];

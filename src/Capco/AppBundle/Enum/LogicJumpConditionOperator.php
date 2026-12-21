@@ -26,6 +26,9 @@ class LogicJumpConditionOperator
         return isset(static::$operatorName[$operatorShortName]);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableOperatorValues(): array
     {
         return [self::IS, self::IS_NOT];

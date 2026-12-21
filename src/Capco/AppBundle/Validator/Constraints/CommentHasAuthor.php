@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class CommentHasAuthor extends Constraint
 {
+    /** @var string */
     public $message = 'comment.create.no_author_error';
 
     public function validatedBy()

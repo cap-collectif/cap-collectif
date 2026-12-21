@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class CheckMapCenter extends Constraint
 {
+    /** @var string */
     public $message = 'check_mapcenter';
 
     public function validatedBy()

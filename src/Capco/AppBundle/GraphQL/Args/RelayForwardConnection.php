@@ -6,6 +6,9 @@ use Overblog\GraphQLBundle\Definition\Builder\MappingInterface;
 
 class RelayForwardConnection implements MappingInterface
 {
+    /**
+     * @param array<string, mixed> $config
+     */
     public function toMappingDefinition(array $config): array
     {
         $defaultLimit = isset($config['defaultLimit']) ? (int) $config['defaultLimit'] : 100;

@@ -20,6 +20,9 @@ class DeleteFontMutation implements MutationInterface
         private LoggerInterface $logger
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input): array
     {
         $this->formatInput(input: $input);

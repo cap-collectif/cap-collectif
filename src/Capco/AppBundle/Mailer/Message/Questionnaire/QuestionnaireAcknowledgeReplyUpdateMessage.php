@@ -12,6 +12,11 @@ final class QuestionnaireAcknowledgeReplyUpdateMessage extends AbstractExternalM
     public const TEMPLATE = '@CapcoMail/acknowledgeReply.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Reply $reply, array $params): array
     {
         return [
@@ -37,6 +42,8 @@ final class QuestionnaireAcknowledgeReplyUpdateMessage extends AbstractExternalM
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, null|string>
      */
     public static function getMySubjectVars(Reply $reply, array $params): array

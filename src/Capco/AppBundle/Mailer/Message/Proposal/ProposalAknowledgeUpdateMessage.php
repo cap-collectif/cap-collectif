@@ -12,6 +12,8 @@ final class ProposalAknowledgeUpdateMessage extends AbstractExternalMessage
     public const FOOTER = '';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
@@ -19,6 +21,11 @@ final class ProposalAknowledgeUpdateMessage extends AbstractExternalMessage
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Proposal $proposal, array $params): array
     {
         return [

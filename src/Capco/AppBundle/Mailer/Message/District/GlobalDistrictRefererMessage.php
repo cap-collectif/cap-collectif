@@ -10,6 +10,11 @@ final class GlobalDistrictRefererMessage extends AbstractExternalMessage
     public const SUBJECT = 'new-project-in-district';
     public const TEMPLATE = '@CapcoMail/District/new-project-in-district.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Project $project, array $params): array
     {
         return [
@@ -24,6 +29,11 @@ final class GlobalDistrictRefererMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Project $project, array $params): array
     {
         return [

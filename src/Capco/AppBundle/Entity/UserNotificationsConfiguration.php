@@ -39,6 +39,9 @@ class UserNotificationsConfiguration implements EntityInterface
      */
     private $user;
 
+    /**
+     * @return array<string, bool>
+     */
     public function getNotificationsValues(): array
     {
         return [

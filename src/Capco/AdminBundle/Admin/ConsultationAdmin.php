@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 class ConsultationAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'consultation';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'title',

@@ -42,6 +42,9 @@ class HighlightedTheme extends HighlightedContent
         return $this;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getAssociatedFeatures()
     {
         return ['themes'];
@@ -52,6 +55,9 @@ class HighlightedTheme extends HighlightedContent
         return $this->theme;
     }
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return 'theme';

@@ -19,6 +19,9 @@ class CancelUserInvitationsMutation implements MutationInterface
         private readonly UserInviteRepository $repository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

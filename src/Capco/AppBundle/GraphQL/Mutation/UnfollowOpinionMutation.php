@@ -30,6 +30,9 @@ class UnfollowOpinionMutation implements MutationInterface
         private FollowerRepository $followerRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args, User $user): array
     {
         $this->formatInput(input: $args);

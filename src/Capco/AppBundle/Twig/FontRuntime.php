@@ -12,6 +12,9 @@ class FontRuntime implements RuntimeExtensionInterface
         private readonly FontRepository $repository
     ) {}
 
+    /**
+     * @return array<string, null|Font>
+     */
     public function getCurrentFont(): array
     {
         return [

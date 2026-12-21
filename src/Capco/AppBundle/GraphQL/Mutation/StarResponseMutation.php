@@ -27,6 +27,9 @@ class StarResponseMutation implements MutationInterface
         protected Publisher $publisher
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $argument, User $viewer): array
     {
         $this->formatInput(input: $argument);

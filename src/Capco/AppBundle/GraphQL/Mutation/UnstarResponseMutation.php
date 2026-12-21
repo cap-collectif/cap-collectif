@@ -14,6 +14,9 @@ class UnstarResponseMutation extends StarResponseMutation
 
     final public const NOT_STARRED = 'NOT_STARRED';
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $argument, User $viewer): array
     {
         try {

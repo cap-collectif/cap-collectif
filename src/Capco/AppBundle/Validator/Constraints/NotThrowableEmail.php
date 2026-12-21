@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class NotThrowableEmail extends Constraint
 {
+    /** @var string */
     public $message = 'email.throwable';
 
     public function validatedBy(): string

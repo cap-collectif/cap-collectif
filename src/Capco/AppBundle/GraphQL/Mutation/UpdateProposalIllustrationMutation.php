@@ -81,6 +81,9 @@ class UpdateProposalIllustrationMutation extends CreateProposalMutation
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, ?User $user = null): array
     {
         $this->formatInput(input: $input);

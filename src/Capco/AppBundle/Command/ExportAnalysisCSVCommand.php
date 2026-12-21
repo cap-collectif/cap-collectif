@@ -317,6 +317,9 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         return $dynamicQuestionHeaderPart;
     }
 
+    /**
+     * @param array<string, mixed> $proposal
+     */
     public function addProposalRow(
         WriterInterface $writer,
         OutputInterface $output,
@@ -389,6 +392,9 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         return $value ?? '';
     }
 
+    /**
+     * @param array<string, mixed> $proposal
+     */
     public function getProposalQuestionAnswer(array $proposal, string $questionId): string
     {
         if (!isset($proposal['responses'])) {

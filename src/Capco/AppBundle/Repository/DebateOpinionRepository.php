@@ -9,9 +9,12 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 
 /**
  * @method null|DebateOpinion find($id, $lockMode = null, $lockVersion = null)
- * @method null|DebateOpinion findOneBy(array $criteria, array $orderBy = null)
- * @method DebateOpinion[]    findAll()
- * @method DebateOpinion[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|DebateOpinion findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method DebateOpinion[] findAll()
+ *
+ * @phpstan-method DebateOpinion[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class DebateOpinionRepository extends EntityRepository
 {

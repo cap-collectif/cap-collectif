@@ -20,6 +20,9 @@ class ProposalFormMutation
         private readonly QuestionnaireRepository $questionnaireRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function setEvaluationForm(Argument $input): array
     {
         $this->formatInput(input: $input);

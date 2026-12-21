@@ -7,8 +7,11 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|SectionTranslation find($id, $lockMode = null, $lockVersion = null)
- * @method null|SectionTranslation findOneBy(array $criteria, array $orderBy = null)
- * @method SectionTranslation[]    findAll()
- * @method SectionTranslation[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|SectionTranslation findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method SectionTranslation[] findAll()
+ *
+ * @phpstan-method SectionTranslation[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class SectionTranslationRepository extends EntityRepository {}

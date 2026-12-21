@@ -64,6 +64,9 @@ class DebateAnonymousArgumentVote extends AbstractVote implements EntityInterfac
         return true;
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return array_merge(parent::getElasticsearchSerializationGroups(), [

@@ -124,6 +124,9 @@ class OpinionVote extends AbstractVote implements ExportableContributionInterfac
         }
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return array_merge(parent::getElasticsearchSerializationGroups(), [

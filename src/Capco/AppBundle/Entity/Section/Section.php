@@ -470,6 +470,9 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     // ************************* Custom methods ***********************************
 
+    /**
+     * @return bool
+     */
     public function isCustom()
     {
         return 'custom' === $this->type;

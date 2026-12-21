@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class AppendicesCorrespondToOpinionType extends Constraint
 {
+    /** @var string */
     public $message = 'opinion.wrong_appendices';
 
     public function validatedBy()

@@ -26,6 +26,8 @@ class FollowProposalMutation implements MutationInterface
     ) {}
 
     /**
+     * @return array<string, mixed>
+     *
      * @throws UserError
      */
     public function __invoke(string $proposalId, string $notifiedOf, User $user): array

@@ -26,6 +26,9 @@ class DuplicateProposalFormMutation extends AbstractProposalFormMutation
         parent::__construct(em: $entityManager, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

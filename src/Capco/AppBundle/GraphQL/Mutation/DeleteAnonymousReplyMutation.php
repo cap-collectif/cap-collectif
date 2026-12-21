@@ -28,6 +28,9 @@ class DeleteAnonymousReplyMutation implements MutationInterface
         private ParticipantAuthentication $participantAuthentication,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

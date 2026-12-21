@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasOnlyOneSelectionStepAllowingProgressSteps extends Constraint
 {
+    /** @var string */
     public $message = 'global.only_one_realisation_step';
 
     public function validatedBy()

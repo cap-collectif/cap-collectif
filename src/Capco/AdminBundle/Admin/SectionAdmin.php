@@ -25,6 +25,8 @@ class SectionAdmin extends AbstractAdmin
     protected $baseRouteName = 'capco_admin_section';
     protected $baseRoutePattern = 'capco/app/section';
     protected ?string $classnameLabel = 'section';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'position',

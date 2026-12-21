@@ -262,6 +262,9 @@ class Organization implements EntityInterface, TranslatableInterface, Author, Pr
         return 'organization';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['Elasticsearch'];

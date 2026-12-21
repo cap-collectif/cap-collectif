@@ -11,9 +11,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|ActionToken find($id, $lockMode = null, $lockVersion = null)
- * @method null|ActionToken findOneBy(array $criteria, array $orderBy = null)
- * @method ActionToken[]    findAll()
- * @method ActionToken[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|ActionToken findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method ActionToken[] findAll()
+ *
+ * @phpstan-method ActionToken[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class ActionTokenRepository extends EntityRepository
 {

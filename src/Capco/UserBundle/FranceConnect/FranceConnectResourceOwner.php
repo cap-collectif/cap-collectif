@@ -57,6 +57,9 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         'birthplace' => 'birthplace',
     ];
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function __construct(
         HttpMethodsClientInterface $hwiHttpClient,
         HttpUtils $httpUtils,

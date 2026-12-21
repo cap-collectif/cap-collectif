@@ -18,6 +18,9 @@ class ChangeEventMutation extends AbstractEventMutation
 {
     use MutationTrait;
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         $this->formatInput(input: $input);
@@ -81,6 +84,9 @@ class ChangeEventMutation extends AbstractEventMutation
         return $this->authorizationChecker->isGranted(EventVoter::EDIT, $event);
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     private function setAuthor(Event $event, array $values, User $viewer): void
     {
         $author = $event->getAuthor();

@@ -66,6 +66,9 @@ class ProposalStepVotesResolver extends AbstractExtension
         return $spent;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getCreditsLeftByStepIdForProjectAndUser(Project $project, User $user)
     {
         $steps = $project->getSteps()->map(func: fn ($step) => $step->getStep());

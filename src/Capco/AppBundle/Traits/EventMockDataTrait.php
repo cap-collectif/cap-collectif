@@ -4,6 +4,9 @@ namespace Capco\AppBundle\Traits;
 
 trait EventMockDataTrait
 {
+    /**
+     * @return array<string, string>
+     */
     public static function mockData()
     {
         return [

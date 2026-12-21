@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 class OpinionAppendixAdmin extends AbstractAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'type',

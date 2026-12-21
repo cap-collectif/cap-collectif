@@ -27,6 +27,9 @@ class DeleteQuestionnaireMutation implements MutationInterface
         private readonly ActionLogger $actionLogger
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

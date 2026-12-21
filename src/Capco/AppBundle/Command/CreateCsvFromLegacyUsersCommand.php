@@ -346,6 +346,9 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
         return array_merge(array_values(array: $this->userHeaderMap), $this->customQuestions);
     }
 
+    /**
+     * @param array<string, mixed> $response
+     */
     private function addCustomResponse(array $response): ?string
     {
         return match ($response['__typename']) {

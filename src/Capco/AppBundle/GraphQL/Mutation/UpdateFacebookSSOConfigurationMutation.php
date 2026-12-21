@@ -18,6 +18,9 @@ class UpdateFacebookSSOConfigurationMutation implements MutationInterface
         private readonly FacebookSSOConfigurationRepository $repository
     ) {}
 
+    /**
+     * @return array<string, FacebookSSOConfiguration>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

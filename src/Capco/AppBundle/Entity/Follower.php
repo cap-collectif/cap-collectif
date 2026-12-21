@@ -232,6 +232,9 @@ class Follower implements EntityInterface, IndexableInterface
         return 'follower';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

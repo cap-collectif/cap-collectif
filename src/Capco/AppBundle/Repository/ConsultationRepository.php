@@ -15,9 +15,12 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
  * ConsultationRepository. *.
  *
  * @method null|Consultation find($id, $lockMode = null, $lockVersion = null)
- * @method null|Consultation findOneBy(array $criteria, array $orderBy = null)
- * @method Consultation[]    findAll()
- * @method Consultation[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|Consultation findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method Consultation[] findAll()
+ *
+ * @phpstan-method Consultation[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class ConsultationRepository extends EntityRepository
 {
@@ -137,6 +140,9 @@ class ConsultationRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     private function getByOwnerQueryBuilder(Owner $owner, array $options): QueryBuilder
     {
         $ownerField = $owner instanceof User ? 'p.owner' : 'p.organizationOwner';

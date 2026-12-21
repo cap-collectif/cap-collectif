@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class LessThanIfMetaDescription extends Constraint
 {
+    /** @var string */
     public $message = 'argument.metadescription.max_length';
     public $max = 160;
 

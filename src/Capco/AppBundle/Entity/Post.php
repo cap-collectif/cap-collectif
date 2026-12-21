@@ -194,6 +194,9 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
         return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBodyText();
     }
 
+    /**
+     * @return string
+     */
     public function getAbstractOrBeginningOfTheText(
         ?string $locale = null,
         ?bool $fallbackToDefault = false
@@ -428,6 +431,9 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     // **************************** Commentable Methods **************************
 
+    /**
+     * @return string
+     */
     public function getClassName()
     {
         return 'Post';
@@ -495,6 +501,9 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
         return 'post';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['Elasticsearch', 'ElasticsearchNestedAuthor'];

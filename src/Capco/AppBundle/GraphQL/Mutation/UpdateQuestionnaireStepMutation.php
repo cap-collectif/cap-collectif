@@ -32,6 +32,9 @@ class UpdateQuestionnaireStepMutation implements MutationInterface
         private readonly ActionLogger $actionLogger
     ) {}
 
+    /**
+     * @return array<string, QuestionnaireStep>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

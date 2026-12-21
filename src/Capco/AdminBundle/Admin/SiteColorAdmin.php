@@ -10,6 +10,8 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 class SiteColorAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'site_color';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'isEnabled',

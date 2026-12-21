@@ -268,6 +268,9 @@ abstract class AbstractResponse implements EntityInterface, IndexableInterface
         return 'response';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

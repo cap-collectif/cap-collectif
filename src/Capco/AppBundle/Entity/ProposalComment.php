@@ -94,6 +94,9 @@ class ProposalComment extends Comment implements ExportableContributionInterface
         return $this->setProposal(proposal: $object);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return array_merge(parent::getElasticsearchSerializationGroups(), [

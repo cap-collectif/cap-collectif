@@ -49,6 +49,8 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
     }
 
     /**
+     * @return array<string, mixed>
+     *
      * @throws ContributorAlreadyUsedPhoneException
      */
     public function __invoke(Argument $argument, User $viewer): array

@@ -22,6 +22,9 @@ class DeleteUserReplyMutation implements MutationInterface
         private readonly GlobalIdResolver $globalIdResolver
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(string $id, User $viewer): array
     {
         $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);

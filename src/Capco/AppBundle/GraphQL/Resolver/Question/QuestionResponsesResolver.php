@@ -82,6 +82,8 @@ class QuestionResponsesResolver implements QueryInterface
     }
 
     /**
+     * @param array<string, mixed> $arguments
+     *
      * @return array{createdAt?: array{order: string}, iaReadability?: array{order: string}, iaCategory?: array{order: string}}
      */
     private static function getOrderBy(array $arguments): array

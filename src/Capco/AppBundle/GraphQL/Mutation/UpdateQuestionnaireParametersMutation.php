@@ -32,6 +32,9 @@ class UpdateQuestionnaireParametersMutation implements MutationInterface
         private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {}
 
+    /**
+     * @return array<string, Questionnaire>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

@@ -86,6 +86,9 @@ class DeleteAccountMutation extends BaseAccountAnonymizationMutation
         );
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         $this->formatInput(input: $input);

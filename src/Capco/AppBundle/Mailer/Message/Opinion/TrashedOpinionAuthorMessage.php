@@ -10,6 +10,11 @@ final class TrashedOpinionAuthorMessage extends AbstractExternalMessage
     public const SUBJECT = 'notification-subject-proposal-in-the-trash';
     public const TEMPLATE = 'notification-content-proposal-in-the-trash';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Opinion $opinion, array $params): array
     {
         return [
@@ -23,6 +28,8 @@ final class TrashedOpinionAuthorMessage extends AbstractExternalMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, string>
      */
     public static function getMySubjectVars(Opinion $opinion, array $params): array

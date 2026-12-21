@@ -41,6 +41,11 @@ class UpdateOpinionMutation implements MutationInterface
         return $this->updateOpinion(id: $opinionId, viewer: $viewer, data: $data);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
     private function updateOpinion(string $id, User $viewer, array $data): array
     {
         unset($data['opinionId']);

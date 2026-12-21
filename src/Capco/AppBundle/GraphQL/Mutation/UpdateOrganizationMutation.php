@@ -32,6 +32,9 @@ class UpdateOrganizationMutation implements MutationInterface
         private readonly SluggerInterface $slugger
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

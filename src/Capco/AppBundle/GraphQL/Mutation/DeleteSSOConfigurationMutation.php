@@ -25,6 +25,9 @@ class DeleteSSOConfigurationMutation implements MutationInterface
         private string $env,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input): array
     {
         $this->formatInput(input: $input);

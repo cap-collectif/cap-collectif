@@ -10,6 +10,11 @@ final class ProposalCreateAdminMessage extends AbstractAdminMessage
     public const SUBJECT = 'notification.proposal.create.subject';
     public const TEMPLATE = 'notification.contribution.create.body';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Proposal $proposal, array $params): array
     {
         return [
@@ -33,6 +38,8 @@ final class ProposalCreateAdminMessage extends AbstractAdminMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{username: string, objectType: string, project: string}
      */
     public static function getMySubjectVars(Proposal $proposal, array $params): array

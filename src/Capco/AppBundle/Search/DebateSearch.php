@@ -68,6 +68,9 @@ class DebateSearch extends Search
         return $this->getData(cursors: $cursors, response: $response);
     }
 
+    /**
+     * @param null|array<string, mixed> $orderBy
+     */
     private function sortQuery(Query $query, ?array $orderBy): Query
     {
         if ($orderBy) {
@@ -114,6 +117,9 @@ class DebateSearch extends Search
         );
     }
 
+    /**
+     * @param null|array<string, mixed> $filters
+     */
     private static function createDebateArgumentsFilteredQuery(
         Debate $debate,
         ?array $filters

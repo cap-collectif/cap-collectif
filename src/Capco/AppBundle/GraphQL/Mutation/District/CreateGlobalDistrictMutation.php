@@ -25,6 +25,9 @@ class CreateGlobalDistrictMutation implements MutationInterface
         protected FormFactoryInterface $formFactory
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

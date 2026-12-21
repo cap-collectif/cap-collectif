@@ -28,6 +28,9 @@ abstract class AbstractMessage
     protected $sitename;
     protected $siteUrl;
 
+    /**
+     * @param array<string, mixed> $subjectVars
+     */
     public function __construct(
         string $recipientEmail,
         ?string $locale,
@@ -88,6 +91,8 @@ abstract class AbstractMessage
     }
 
     /**
+     * @param array<string, mixed> $footerTemplateVars
+     *
      * @deprecated use twig template now
      */
     public function setFooterTemplateVars(array $footerTemplateVars): self
@@ -126,6 +131,9 @@ abstract class AbstractMessage
         return $this->replyTo;
     }
 
+    /**
+     * @param array<string, mixed> $vars
+     */
     final public function addRecipient(
         string $recipientEmail,
         ?string $locale = null,

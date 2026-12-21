@@ -244,6 +244,8 @@ class ProfileController extends Controller
      * @Route("/{slug}", name="capco_user_profile_show_all", defaults={"_feature_flags" = "profiles"})
      *
      * @Template("@CapcoUser/Profile/show.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showAction(?string $slug = null)
     {
@@ -337,6 +339,8 @@ class ProfileController extends Controller
      * @Route("/{slug}/versions", name="capco_user_profile_show_opinions_versions", defaults={"_feature_flags" = "profiles"})
      *
      * @Template("@CapcoUser/Profile/showUserOpinionVersions.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showOpinionVersionsAction(User $user)
     {
@@ -381,6 +385,8 @@ class ProfileController extends Controller
      * @Route("/{slug}/arguments", name="capco_user_profile_show_arguments", defaults={"_feature_flags" = "profiles"})
      *
      * @Template("@CapcoUser/Profile/showUserArguments.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showArgumentsAction(User $user)
     {
@@ -400,6 +406,8 @@ class ProfileController extends Controller
      * @Route("/{slug}/sources", name="capco_user_profile_show_sources", defaults={"_feature_flags" = "profiles"})
      *
      * @Template("@CapcoUser/Profile/showUserSources.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showSourcesAction(User $user)
     {
@@ -418,6 +426,8 @@ class ProfileController extends Controller
      * @Route("/{slug}/comments", name="capco_user_profile_show_comments", defaults={"_feature_flags" = "profiles"})
      *
      * @Template("@CapcoUser/Profile/showUserComments.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showCommentsAction(User $user)
     {

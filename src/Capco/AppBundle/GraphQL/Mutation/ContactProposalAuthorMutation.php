@@ -30,6 +30,9 @@ class ContactProposalAuthorMutation implements MutationInterface
         private readonly RequestGuesserInterface $requestGuesser
     ) {}
 
+    /**
+     * @return array<string, null|string>
+     */
     public function __invoke(Argument $argument): array
     {
         $this->formatInput(input: $argument);

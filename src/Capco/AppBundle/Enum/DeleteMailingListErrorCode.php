@@ -13,6 +13,9 @@ class DeleteMailingListErrorCode implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::ID_NOT_FOUND, self::NOT_DELETABLE, self::EMPTY_MAILING_LISTS];

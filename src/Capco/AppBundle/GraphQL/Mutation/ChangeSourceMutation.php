@@ -28,6 +28,9 @@ class ChangeSourceMutation implements MutationInterface
         private readonly Indexer $indexer
     ) {}
 
+    /**
+     * @return array<string, Source>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         $this->formatInput(input: $input);

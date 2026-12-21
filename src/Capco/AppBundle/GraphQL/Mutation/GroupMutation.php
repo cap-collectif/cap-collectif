@@ -121,6 +121,9 @@ class GroupMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array<string, null|string>
+     */
     public function delete(string $groupId, User $user): array
     {
         /** @var ?Group $group */

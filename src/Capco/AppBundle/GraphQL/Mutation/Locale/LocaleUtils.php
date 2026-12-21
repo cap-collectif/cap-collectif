@@ -6,6 +6,8 @@ class LocaleUtils
 {
     /**
      * To be updated instead of removed and reinserted, locales must be indexed.
+     *
+     * @param array<string, mixed> $values
      */
     public static function indexTranslations(array &$values): void
     {

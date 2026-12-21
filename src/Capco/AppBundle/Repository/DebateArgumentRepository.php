@@ -15,9 +15,12 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @method null|DebateArgument find($id, $lockMode = null, $lockVersion = null)
- * @method null|DebateArgument findOneBy(array $criteria, array $orderBy = null)
- * @method DebateArgument[]    findAll()
- * @method DebateArgument[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|DebateArgument findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method DebateArgument[] findAll()
+ *
+ * @phpstan-method DebateArgument[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class DebateArgumentRepository extends EntityRepository
 {
@@ -28,6 +31,9 @@ class DebateArgumentRepository extends EntityRepository
         $this->logger = $logger;
     }
 
+    /**
+     * @param null|array<string, mixed> $orderBy
+     */
     public function getByDebate(
         Debate $debate,
         int $limit,
@@ -156,6 +162,9 @@ class DebateArgumentRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     private function getByDebateQueryBuilder(Debate $debate, array $filters = []): QueryBuilder
     {
         $qb = $this->createQueryBuilder(alias: 'argument')

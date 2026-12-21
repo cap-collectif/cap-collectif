@@ -55,6 +55,9 @@ class CreateProjectMutation implements MutationInterface
         private readonly SluggerInterface $slugger
     ) {}
 
+    /**
+     * @return array<string, Project>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

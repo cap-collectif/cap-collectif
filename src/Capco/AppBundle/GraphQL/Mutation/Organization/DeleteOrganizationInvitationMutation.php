@@ -26,6 +26,9 @@ class DeleteOrganizationInvitationMutation implements MutationInterface
         private readonly UserInviteRepository $userInviteRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

@@ -38,6 +38,9 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
         parent::__construct(validatePhoneReusabilityMutation: $validatePhoneReusabilityMutation);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, ?\ArrayObject $context = null): array
     {
         $this->formatInput(input: $input);

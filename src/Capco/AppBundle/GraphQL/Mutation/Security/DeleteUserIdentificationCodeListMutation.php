@@ -22,6 +22,9 @@ class DeleteUserIdentificationCodeListMutation implements MutationInterface
         private readonly UserIdentificationCodeListRepository $repository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

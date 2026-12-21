@@ -16,6 +16,9 @@ class CreateCASSSOConfigurationMutation implements MutationInterface
         private readonly EntityManagerInterface $em
     ) {}
 
+    /**
+     * @return array<string, CASSSOConfiguration>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

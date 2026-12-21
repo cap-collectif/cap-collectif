@@ -56,6 +56,9 @@ class ProposalAnalysisComment extends Comment
         return 'proposalAnalysisComment';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return array_merge(parent::getElasticsearchSerializationGroups(), ['ElasticsearchComment']);

@@ -16,6 +16,9 @@ class UpdateUserAccountMutation extends BaseUpdateProfile
     use MutationTrait;
     use ShieldRoleChangeTrait;
 
+    /**
+     * @return array<string, User>
+     */
     public function __invoke(Argument $input, User $viewer, bool $shieldAuthorizationControls = false): array
     {
         $this->formatInput(input: $input);

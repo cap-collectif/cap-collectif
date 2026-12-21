@@ -15,6 +15,9 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
 {
     use MutationTrait;
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args, User $user): array
     {
         $this->formatInput(input: $args);
@@ -33,6 +36,9 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
         ];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     public function isGrantedStatus(array $input, ?User $viewer, string $accessType): bool
     {
         $statusId = $input['statusId'];

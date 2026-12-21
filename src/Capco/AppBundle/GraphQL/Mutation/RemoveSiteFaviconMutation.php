@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\SiteImage;
 use Capco\AppBundle\Repository\SiteImageRepository;
 use Capco\AppBundle\SiteImage\SiteFaviconProcessor;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,6 +16,9 @@ class RemoveSiteFaviconMutation implements MutationInterface
         private readonly EntityManagerInterface $em
     ) {}
 
+    /**
+     * @return array<string, SiteImage>
+     */
     public function __invoke(): array
     {
         $siteFavicon = $this->siteImageRepository->getSiteFavicon();

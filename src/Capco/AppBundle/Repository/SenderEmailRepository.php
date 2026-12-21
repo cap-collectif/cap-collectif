@@ -7,9 +7,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|SenderEmail find($id, $lockMode = null, $lockVersion = null)
- * @method null|SenderEmail findOneBy(array $criteria, array $orderBy = null)
- * @method SenderEmail[]    findAll()
- * @method SenderEmail[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|SenderEmail findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method SenderEmail[] findAll()
+ *
+ * @phpstan-method SenderEmail[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class SenderEmailRepository extends EntityRepository
 {

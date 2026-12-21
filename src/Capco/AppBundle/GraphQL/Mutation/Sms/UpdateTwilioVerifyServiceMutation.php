@@ -22,6 +22,9 @@ class UpdateTwilioVerifyServiceMutation implements MutationInterface
         private readonly ExternalServiceConfigurationRepository $externalServiceConfigurationRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

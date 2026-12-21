@@ -273,6 +273,9 @@ class CreateUserAccountsFromCSVCommand extends Command
         return $deduplicatedRows;
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
     private function generateEmail(array $row, string $domain): string
     {
         return sprintf(

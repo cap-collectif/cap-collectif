@@ -11,6 +11,11 @@ final class FollowerActivitiesMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/notifyFollowerActivities.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(UserActivity $activity, array $params): array
     {
         return [
@@ -27,6 +32,11 @@ final class FollowerActivitiesMessage extends AbstractExternalMessage
         );
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(UserActivity $activity, array $params): array
     {
         return [

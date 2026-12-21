@@ -479,6 +479,11 @@ class ImportProposalsFromCsv
         }
     }
 
+    /**
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>
+     */
     private function verifyData(
         array $row,
         bool $dryRun,

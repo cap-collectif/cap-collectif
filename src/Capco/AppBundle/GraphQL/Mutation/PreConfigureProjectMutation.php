@@ -45,6 +45,9 @@ class PreConfigureProjectMutation implements MutationInterface
         private readonly ActionLogger $actionLogger
     ) {}
 
+    /**
+     * @return array<string, Project>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

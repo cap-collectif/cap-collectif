@@ -24,6 +24,9 @@ class UserNotificationsConfigurationMutation implements MutationInterface
         private readonly SendInBluePublisher $sendInBluePublisher
     ) {}
 
+    /**
+     * @return array<string, User>
+     */
     public function __invoke(Argument $args, User $user): array
     {
         $this->formatInput(input: $args);

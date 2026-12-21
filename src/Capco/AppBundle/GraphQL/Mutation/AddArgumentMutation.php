@@ -44,6 +44,9 @@ class AddArgumentMutation implements MutationInterface
         private readonly StepRequirementsResolver $stepRequirementsResolver
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, User $author): array
     {
         $this->formatInput(input: $input);

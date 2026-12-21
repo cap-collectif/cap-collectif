@@ -22,6 +22,9 @@ class UnsubscribeToEventAsRegisteredMutation implements MutationInterface
         private readonly EventRegistrationRepository $eventRegistrationRepository
     ) {}
 
+    /**
+     * @return array<string, Event>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         $this->formatInput(input: $input);

@@ -7,9 +7,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|ExternalServiceConfiguration find($id, $lockMode = null, $lockVersion = null)
- * @method null|ExternalServiceConfiguration findOneBy(array $criteria, array $orderBy = null)
- * @method ExternalServiceConfiguration[]    findAll()
- * @method ExternalServiceConfiguration[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|ExternalServiceConfiguration findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method ExternalServiceConfiguration[] findAll()
+ *
+ * @phpstan-method ExternalServiceConfiguration[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class ExternalServiceConfigurationRepository extends EntityRepository
 {

@@ -242,6 +242,9 @@ class ProjectStepPersister
             : ViewConfiguration::GRID;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function getConsultationsFromInput(array &$input, User $viewer): array
     {
         $consultations = [];

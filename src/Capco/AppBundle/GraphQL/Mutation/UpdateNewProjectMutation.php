@@ -54,6 +54,9 @@ class UpdateNewProjectMutation implements MutationInterface
         private readonly ActionLogger $actionLogger
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);
@@ -119,6 +122,9 @@ class UpdateNewProjectMutation implements MutationInterface
         return $project;
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     public function setAuthors(array &$arguments, User $viewer, Project $project): void
     {
         if ($viewer->isOnlyProjectAdmin()) {
@@ -151,6 +157,9 @@ class UpdateNewProjectMutation implements MutationInterface
         unset($arguments['authors']);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     public function setDistricts(array &$arguments, Project $project): void
     {
         if (empty($arguments['districts'])) {
@@ -237,6 +246,9 @@ class UpdateNewProjectMutation implements MutationInterface
         return $this->authorizationChecker->isGranted(ProjectVoter::EDIT, $project);
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function setRestrictedViewerGroups(array &$arguments): void
     {
         if (ProjectVisibilityMode::VISIBILITY_CUSTOM !== $arguments['visibility']) {
@@ -275,6 +287,8 @@ class UpdateNewProjectMutation implements MutationInterface
     }
 
     /**
+     * @param array<string, mixed> $arguments
+     *
      * @return bool Whether the project has a description
      */
     private function handleDescription(array &$arguments, Project $project): bool

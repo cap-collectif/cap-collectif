@@ -6,6 +6,9 @@ use Doctrine\ORM\EntityRepository;
 
 class ProjectTypeRepository extends EntityRepository
 {
+    /**
+     * @return string
+     */
     public static function findAllCacheKey()
     {
         return 'ProjectTypeRepository_findAll_resultcache_';

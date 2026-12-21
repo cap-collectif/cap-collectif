@@ -38,6 +38,9 @@ class DebateArgumentsResolver implements QueryInterface
         return $paginator->auto(args: $args);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function getFilters(Argument $args, ?User $viewer, ?string $value = null): array
     {
         $filters = [];

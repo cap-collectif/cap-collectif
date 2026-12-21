@@ -15,8 +15,11 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class QuestionnaireAdmin extends CapcoAdmin
 {
     protected ?string $classnameLabel = 'questionnaire';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'title'];
 
+    /** @var array<string, mixed> */
     protected array $formOptions = ['cascade_validation' => true];
 
     public function __construct(

@@ -122,6 +122,9 @@ class QueryProjectsResolver implements QueryInterface
         return ConnectionBuilder::empty();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getFilters(Argument $args): array
     {
         $filters = [];

@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class EndAfterStart extends Constraint
 {
+    /** @var string */
     public $message = 'date.end_before_start';
 
     public function validatedBy()

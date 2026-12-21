@@ -29,6 +29,9 @@ class ResetPasswordMutation implements MutationInterface
         private readonly string $firewallName,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

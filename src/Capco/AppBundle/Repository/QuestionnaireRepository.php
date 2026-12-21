@@ -296,6 +296,9 @@ class QuestionnaireRepository extends EntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     private function getByOwnerQueryBuilder(Owner $owner, array $options): QueryBuilder
     {
         $ownerField = $owner instanceof User ? 'p.owner' : 'p.organizationOwner';

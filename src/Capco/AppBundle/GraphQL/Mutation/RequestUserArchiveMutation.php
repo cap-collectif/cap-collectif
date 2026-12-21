@@ -24,6 +24,9 @@ class RequestUserArchiveMutation implements MutationInterface
         $this->publisher = $publisher;
     }
 
+    /**
+     * @return array<string, User>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

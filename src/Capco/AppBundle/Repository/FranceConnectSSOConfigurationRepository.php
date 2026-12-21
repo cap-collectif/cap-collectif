@@ -7,7 +7,10 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|FranceConnectSSOConfiguration find($id, $lockMode = null, $lockVersion = null)
- * @method null|FranceConnectSSOConfiguration findOneBy(array $criteria, array $orderBy = null)
- * @method FranceConnectSSOConfiguration[]    findAll()
- * @method FranceConnectSSOConfiguration[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null) */
+ *
+ * @phpstan-method null|FranceConnectSSOConfiguration findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method FranceConnectSSOConfiguration[] findAll()
+ *
+ * @phpstan-method FranceConnectSSOConfiguration[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null) */
 class FranceConnectSSOConfigurationRepository extends EntityRepository {}

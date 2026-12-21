@@ -42,6 +42,9 @@ class PreConfigureProjectProjectPersister
         return $updatedProject;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function getStepsWithDefaultStatus(array &$steps): array
     {
         if (empty($steps)) {
@@ -62,6 +65,9 @@ class PreConfigureProjectProjectPersister
         return $stepsWithDefaultStatus;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function getStepsWithProposalForm(array &$steps): array
     {
         if (empty($steps)) {
@@ -119,6 +125,9 @@ class PreConfigureProjectProjectPersister
         $this->em->flush();
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function getStepsWithQuestionnaire(array &$steps): array
     {
         if (empty($steps)) {

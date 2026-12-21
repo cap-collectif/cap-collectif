@@ -47,6 +47,9 @@ class RecentContributionsBlockService extends AbstractBlockService
         return $this->renderPrivateResponse(view: $blockContext->getTemplate(), parameters: $parameters, response: $response);
     }
 
+    /**
+     * @return string
+     */
     public function getName()
     {
         return 'recent_contributions';

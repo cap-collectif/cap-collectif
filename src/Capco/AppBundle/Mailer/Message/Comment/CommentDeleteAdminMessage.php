@@ -11,6 +11,11 @@ final class CommentDeleteAdminMessage extends AbstractAdminMessage
     public const SUBJECT = 'notification.comment.delete.subject';
     public const TEMPLATE = 'notification.comment.delete.body';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(?Comment $comment, array $params): array
     {
         return [
@@ -23,6 +28,11 @@ final class CommentDeleteAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(?Comment $comment, array $params): array
     {
         return [

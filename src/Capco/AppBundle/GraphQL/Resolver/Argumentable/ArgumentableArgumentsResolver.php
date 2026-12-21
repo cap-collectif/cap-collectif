@@ -45,6 +45,9 @@ class ArgumentableArgumentsResolver implements QueryInterface
         return $connection;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function getFilters(Argument $args): array
     {
         $filters = [];

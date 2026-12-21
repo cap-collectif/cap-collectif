@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\Cache\RedisCache;
+use Capco\AppBundle\Entity\SSO\Oauth2SSOConfiguration;
 use Capco\AppBundle\Form\Oauth2SSOConfigurationFormType;
 use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
@@ -27,6 +28,9 @@ class UpdateOauth2SSOConfigurationMutation implements MutationInterface
         private readonly string $env,
     ) {}
 
+    /**
+     * @return array<string, Oauth2SSOConfiguration>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

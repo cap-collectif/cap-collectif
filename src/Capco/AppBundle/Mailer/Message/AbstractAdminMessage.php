@@ -6,6 +6,9 @@ abstract class AbstractAdminMessage extends AbstractMessage
 {
     public const FOOTER = 'notification.footer.admin';
 
+    /**
+     * @param array<string, mixed> $subjectVars
+     */
     public function __construct(
         string $recipientEmail,
         string $subject,
@@ -24,6 +27,9 @@ abstract class AbstractAdminMessage extends AbstractMessage
         );
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getMyFooterVars(
         string $recipientEmail = '',
         string $siteName = '',

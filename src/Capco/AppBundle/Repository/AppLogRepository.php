@@ -11,9 +11,12 @@ use Doctrine\ORM\NoResultException;
 
 /**
  * @method null|AppLog find($id, $lockMode = null, $lockVersion = null)
- * @method null|AppLog findOneBy(array $criteria, array $orderBy = null)
- * @method AppLog[]    findAll()
- * @method AppLog[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|AppLog findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method AppLog[] findAll()
+ *
+ * @phpstan-method AppLog[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class AppLogRepository extends EntityRepository
 {

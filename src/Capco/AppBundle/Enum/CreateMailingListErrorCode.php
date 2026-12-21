@@ -13,6 +13,9 @@ class CreateMailingListErrorCode implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::ID_NOT_FOUND_USER, self::ID_NOT_FOUND_PROJECT, self::EMPTY_USERS];

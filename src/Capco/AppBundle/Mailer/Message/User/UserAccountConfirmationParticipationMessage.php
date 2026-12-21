@@ -10,6 +10,11 @@ final class UserAccountConfirmationParticipationMessage extends AbstractAdminMes
     public const SUBJECT = 'please-confirm-your-account';
     public const TEMPLATE = '@CapcoMail/User/userAccountConfirmationParticipationMessage.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(User $user, array $params): array
     {
         return [
@@ -21,6 +26,11 @@ final class UserAccountConfirmationParticipationMessage extends AbstractAdminMes
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(User $user, array $params): array
     {
         return [

@@ -31,6 +31,9 @@ class UpdateCustomDomainMutation implements MutationInterface
         private readonly ValidatorInterface $validator
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $user): array
     {
         $this->formatInput(input: $input);

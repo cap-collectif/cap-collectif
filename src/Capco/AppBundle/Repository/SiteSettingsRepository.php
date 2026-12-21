@@ -7,9 +7,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|SiteSettings find($id, $lockMode = null, $lockVersion = null)
- * @method null|SiteSettings findOneBy(array $criteria, array $orderBy = null)
- * @method SiteSettings[]    findAll()
- * @method SiteSettings[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|SiteSettings findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method SiteSettings[] findAll()
+ *
+ * @phpstan-method SiteSettings[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class SiteSettingsRepository extends EntityRepository
 {

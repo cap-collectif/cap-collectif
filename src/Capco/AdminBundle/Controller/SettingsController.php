@@ -62,6 +62,8 @@ class SettingsController extends Controller
      * @Route("/admin/settings/{category}/list", name="capco_admin_settings")
      *
      * @Template("@CapcoAdmin/Settings/list.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function listAction(Request $request, mixed $category)
     {

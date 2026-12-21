@@ -408,6 +408,9 @@ class Source implements EntityInterface, Contribution, Trashable, VotableInterfa
         return 'source';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

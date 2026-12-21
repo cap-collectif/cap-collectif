@@ -153,6 +153,9 @@ class DebateArgument implements EntityInterface, DebateArgumentInterface, Publis
         return 'debateArgument';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

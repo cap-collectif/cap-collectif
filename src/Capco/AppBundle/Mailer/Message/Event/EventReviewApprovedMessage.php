@@ -15,6 +15,11 @@ class EventReviewApprovedMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/Event/notifyUserReviewedEvent.html.twig';
     final public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Event $event, array $params): array
     {
         $var = [
@@ -45,6 +50,11 @@ class EventReviewApprovedMessage extends AbstractExternalMessage
         return $var;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Event $event, array $params): array
     {
         return [

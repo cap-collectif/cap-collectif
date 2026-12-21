@@ -56,6 +56,9 @@ class RegisterMutation implements MutationInterface
         private readonly RequestGuesserInterface $requestGuesser
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);
@@ -182,6 +185,9 @@ class RegisterMutation implements MutationInterface
         return $gotInvitation || $this->toggleManager->isActive(name: Manager::registration);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function setUserLocal(array $data, User $user): array
     {
         if ($this->toggleManager->isActive(name: Manager::multilangue)) {

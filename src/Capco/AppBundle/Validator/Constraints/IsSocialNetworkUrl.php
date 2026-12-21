@@ -35,6 +35,9 @@ class IsSocialNetworkUrl extends Constraint
         return ['social_network'];
     }
 
+    /**
+     * @return string
+     */
     public function getMessage()
     {
         return match ($this->social_network) {

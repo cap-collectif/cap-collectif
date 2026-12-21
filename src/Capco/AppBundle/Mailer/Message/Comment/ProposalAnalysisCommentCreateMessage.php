@@ -14,6 +14,8 @@ final class ProposalAnalysisCommentCreateMessage extends AbstractAdminMessage
     public const FOOTER = '';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{proposalName: string}
      */
     public static function getMySubjectVars(ProposalAnalysisComment $comment, array $params): array
@@ -28,6 +30,11 @@ final class ProposalAnalysisCommentCreateMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(ProposalAnalysisComment $comment, array $params): array
     {
         return [

@@ -19,6 +19,9 @@ class MakeNotifier extends AbstractMaker
         return $this->getSourcePath() . '/Capco/AppBundle/Notifier';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTemplateVars(): array
     {
         return [

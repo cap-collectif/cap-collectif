@@ -27,6 +27,9 @@ class FollowOpinionMutation implements MutationInterface
         private GlobalIdResolver $globalIdResolver
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(string $opinionId, string $notifiedOf, User $user): array
     {
         /** @var Opinion $opinion */

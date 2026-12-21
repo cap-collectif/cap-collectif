@@ -27,6 +27,9 @@ class ChangeVersionMutation implements MutationInterface
         private RedisStorageHelper $redisStorage
     ) {}
 
+    /**
+     * @return array<string, OpinionVersion>
+     */
     public function __invoke(Arg $input, User $user): array
     {
         $this->formatInput(input: $input);

@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasCategoryIfMandatory extends Constraint
 {
+    /** @var string */
     public $message = 'global.no_category_when_mandatory';
 
     public function validatedBy()

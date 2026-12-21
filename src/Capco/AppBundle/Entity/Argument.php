@@ -354,6 +354,9 @@ class Argument implements EntityInterface, Contribution, VotableInterface, Publi
         return 'argument';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

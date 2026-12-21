@@ -220,6 +220,9 @@ class UserIdentificationCode implements EntityInterface
         return $this;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function hydrate(array $data): self
     {
         if (isset($data['title'])) {
@@ -253,6 +256,9 @@ class UserIdentificationCode implements EntityInterface
         return $this;
     }
 
+    /**
+     * @return list<string>
+     */
     public function toArray(): array
     {
         return [

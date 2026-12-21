@@ -39,6 +39,9 @@ class CreatePostMutation implements MutationInterface
         private readonly LoggerInterface $logger
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

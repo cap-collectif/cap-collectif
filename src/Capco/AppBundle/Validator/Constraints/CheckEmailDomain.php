@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class CheckEmailDomain extends Constraint
 {
+    /** @var string */
     public $message = 'check_email.domain';
 
     public function validatedBy()

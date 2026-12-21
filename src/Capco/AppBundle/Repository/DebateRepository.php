@@ -10,9 +10,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|Debate find($id, $lockMode = null, $lockVersion = null)
- * @method null|Debate findOneBy(array $criteria, array $orderBy = null)
- * @method Debate[]    findAll()
- * @method Debate[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|Debate findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method Debate[] findAll()
+ *
+ * @phpstan-method Debate[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class DebateRepository extends EntityRepository
 {

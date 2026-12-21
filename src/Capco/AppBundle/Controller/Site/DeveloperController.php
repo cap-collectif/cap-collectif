@@ -68,6 +68,8 @@ class DeveloperController extends Controller
      *
      * @param null|mixed $category
      * @param null|mixed $type
+     *
+     * @return array<string, mixed>
      */
     public function indexAction(
         Request $request,

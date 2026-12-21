@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\SSO\AbstractSSOConfiguration;
 use Capco\AppBundle\Enum\SSOType;
 use Capco\AppBundle\Form\FranceConnectSSOConfigurationFormType;
 use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
@@ -23,6 +24,9 @@ class UpdateFranceConnectSSOConfigurationMutation implements MutationInterface
         private readonly AbstractSSOConfigurationRepository $repository
     ) {}
 
+    /**
+     * @return array<string, AbstractSSOConfiguration>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

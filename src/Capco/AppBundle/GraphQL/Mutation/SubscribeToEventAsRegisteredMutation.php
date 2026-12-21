@@ -26,6 +26,9 @@ class SubscribeToEventAsRegisteredMutation implements MutationInterface
         private readonly RequestGuesserInterface $requestGuesser
     ) {}
 
+    /**
+     * @return array<string, Event>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         $this->formatInput(input: $input);

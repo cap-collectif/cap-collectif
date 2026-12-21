@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class CheckGeoJson extends Constraint
 {
+    /** @var string */
     public $message = 'check_geojson';
 
     public function validatedBy()

@@ -47,6 +47,9 @@ class HighlightedPost extends HighlightedContent implements \Stringable
         return $this;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getAssociatedFeatures()
     {
         return ['blog'];
@@ -57,6 +60,9 @@ class HighlightedPost extends HighlightedContent implements \Stringable
         return $this->post;
     }
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return 'blog';

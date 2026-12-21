@@ -13,6 +13,9 @@ class PresentationStep extends AbstractStep
 {
     final public const TYPE = 'presentation';
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return self::TYPE;

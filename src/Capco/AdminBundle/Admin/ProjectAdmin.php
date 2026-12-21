@@ -34,8 +34,11 @@ use Symfony\Component\Validator\Constraints\Required;
 final class ProjectAdmin extends CapcoAdmin
 {
     protected ?string $classnameLabel = 'project';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'DESC', '_sort_by' => 'publishedAt'];
 
+    /** @var array<string, mixed> */
     protected array $formOptions = ['cascade_validation' => true];
 
     public function __construct(

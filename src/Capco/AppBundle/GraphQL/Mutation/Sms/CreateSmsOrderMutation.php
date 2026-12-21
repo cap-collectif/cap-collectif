@@ -21,6 +21,9 @@ class CreateSmsOrderMutation implements MutationInterface
         private readonly Publisher $publisher
     ) {}
 
+    /**
+     * @return array<string, SmsOrder>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

@@ -8,9 +8,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|LogicJump find($id, $lockMode = null, $lockVersion = null)
- * @method null|LogicJump findOneBy(array $criteria, array $orderBy = null)
- * @method LogicJump[]    findAll()
- * @method LogicJump[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|LogicJump findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method LogicJump[] findAll()
+ *
+ * @phpstan-method LogicJump[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class LogicJumpRepository extends EntityRepository
 {

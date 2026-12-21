@@ -37,6 +37,9 @@ class UrlArrayResolver
         return 'n/a';
     }
 
+    /**
+     * @param array<string, mixed> $proposal
+     */
     protected function getProposalRoute(array $proposal): string
     {
         return $this->router->generate(

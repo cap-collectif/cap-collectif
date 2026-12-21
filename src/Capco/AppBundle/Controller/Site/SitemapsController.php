@@ -30,6 +30,8 @@ class SitemapsController extends Controller
      * @Route("/sitemap.{_format}", name="app_sitemap", requirements={"_format" = "xml"}, options={"i18n" = false})
      *
      * @Template("@CapcoApp/Sitemaps/sitemap.xml.twig")
+     *
+     * @return array<string, mixed>
      */
     public function sitemapAction(): array
     {

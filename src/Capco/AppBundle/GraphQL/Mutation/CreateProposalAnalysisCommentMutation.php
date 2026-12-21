@@ -26,6 +26,9 @@ class CreateProposalAnalysisCommentMutation implements MutationInterface
         private readonly Publisher $publisher
     ) {}
 
+    /**
+     * @return array<string, ProposalAnalysisComment>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

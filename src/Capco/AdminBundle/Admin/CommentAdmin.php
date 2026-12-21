@@ -22,6 +22,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class CommentAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'comment';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'DESC', '_sort_by' => 'updatedAt'];
 
     public function __construct(
@@ -52,6 +54,9 @@ class CommentAdmin extends AbstractAdmin
         return $this->tokenStorage->getToken()->getUser();
     }
 
+    /**
+     * @return bool
+     */
     public function isViewerSuperAdmin()
     {
         return \is_object(value: $this->getViewer()) && $this->getViewer()->hasRole('ROLE_SUPER_ADMIN');

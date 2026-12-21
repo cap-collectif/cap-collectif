@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasUnlistedEmail extends Constraint
 {
+    /** @var string */
     public $message = 'event_registration.create.listed_email';
 
     public function validatedBy()

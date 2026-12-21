@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasEnoughCreditsToVote extends Constraint
 {
+    /** @var string */
     public $message = 'proposal.vote.not_enough_credits';
 
     public function validatedBy()

@@ -10,6 +10,11 @@ final class CommentCreateAdminMessage extends AbstractAdminMessage
     public const SUBJECT = 'notification.comment.create.subject';
     public const TEMPLATE = 'notification.comment.create.body';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Comment $comment, array $params): array
     {
         return [
@@ -25,6 +30,11 @@ final class CommentCreateAdminMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Comment $comment, array $params): array
     {
         return [

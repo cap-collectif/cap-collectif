@@ -12,6 +12,9 @@ class AnonymizeAccountByEmailErrorCode implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::NON_EXISTING_EMAIL, self::ANONYMIZATION_DENIED];

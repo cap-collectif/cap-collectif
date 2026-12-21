@@ -41,6 +41,9 @@ class UpdateProposalVotesMutation implements MutationInterface
         private readonly ConnectionBuilderInterface $connectionBuilder
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

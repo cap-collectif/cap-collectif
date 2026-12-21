@@ -51,6 +51,9 @@ class AddMediatorVotesMutation extends MediatorVotesMutation implements Mutation
         $this->globalIdResolver = $globalIdResolver;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $argument, User $viewer): array
     {
         $this->formatInput(input: $argument);

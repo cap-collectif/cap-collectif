@@ -11,6 +11,11 @@ final class UserInviteNewInvitationByOrganization extends AbstractExternalMessag
     public const TEMPLATE = '@CapcoMail/UserInvite/newInvitationByOrganization.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(UserInvite $invite, array $params): array
     {
         return [
@@ -19,6 +24,11 @@ final class UserInviteNewInvitationByOrganization extends AbstractExternalMessag
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(UserInvite $invite, array $params): array
     {
         return [

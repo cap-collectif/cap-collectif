@@ -23,6 +23,9 @@ class MandrillClient
         $this->client = new Client();
     }
 
+    /**
+     * @return array<string, SenderEmailDomain>
+     */
     public function getSenderEmailDomains(): array
     {
         $data = json_decode(json: $this->post(endPoint: 'senders/domains')->getBody());
@@ -72,6 +75,9 @@ class MandrillClient
         return $domain;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function post(string $endPoint, array $data = []): ResponseInterface
     {
         $data['key'] = $this->getAuth();

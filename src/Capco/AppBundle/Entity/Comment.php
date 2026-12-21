@@ -528,6 +528,9 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
         return 'comment';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['ElasticsearchComment', 'ElasticsearchNestedAuthor', 'ElasticsearchNestedComment'];

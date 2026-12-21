@@ -184,6 +184,9 @@ class DebateAnonymousArgument implements EntityInterface, DebateArgumentInterfac
         return 'debateAnonymousArgument';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['ElasticsearchDebateArgument', 'ElasticsearchDebateArgumentNestedProject'];

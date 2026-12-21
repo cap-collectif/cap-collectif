@@ -91,6 +91,9 @@ class ConsultationStep extends AbstractStep implements ParticipativeStepInterfac
         return $this->projectAbstractStep->getProject()->getId();
     }
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return self::TYPE;

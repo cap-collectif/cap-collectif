@@ -7,6 +7,9 @@ class OrganizationAffiliation
     final public const ADMIN = 'admin';
     final public const USER = 'user';
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::ADMIN, self::USER];

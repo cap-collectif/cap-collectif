@@ -13,6 +13,11 @@ class DebateLaunch extends AbstractExternalMessage
     final public const TEMPLATE = '@CapcoMail/Debate/debateLaunch.html.twig';
     final public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, null|string>
+     */
     public static function getMySubjectVars(DebateVoteToken $voteToken, array $params): array
     {
         return [
@@ -25,6 +30,9 @@ class DebateLaunch extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function mockData(ContainerInterface $container)
     {
         $debate = $container->get(DebateRepository::class)->find('debateCannabis');
@@ -50,6 +58,9 @@ class DebateLaunch extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public static function getMyTemplateVars(DebateVoteToken $voteToken, array $params): array
     {
         return self::filterParams(params: $params) + [
@@ -59,6 +70,11 @@ class DebateLaunch extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     protected static function filterParams(array $params): array
     {
         return [

@@ -11,6 +11,7 @@ use Sonata\DoctrineORMAdminBundle\Filter\ModelAutocompleteFilter;
 
 class ArgumentVoteAdmin extends AbstractAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'argument.title'];
 
     protected function configureDatagridFilters(DatagridMapper $filter): void

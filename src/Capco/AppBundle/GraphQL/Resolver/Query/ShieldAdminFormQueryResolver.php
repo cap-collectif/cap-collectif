@@ -26,6 +26,9 @@ class ShieldAdminFormQueryResolver implements QueryInterface
         $this->siteImageRepository = $entityManager->getRepository(SiteImage::class);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(): array
     {
         $introductionText = $this->loadIntroduction();

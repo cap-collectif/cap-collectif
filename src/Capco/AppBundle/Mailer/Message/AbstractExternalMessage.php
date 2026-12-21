@@ -8,6 +8,10 @@ abstract class AbstractExternalMessage extends AbstractMessage
 {
     public const FOOTER = 'notification.email.external_footer';
 
+    /**
+     * @param array<string, mixed> $subjectVars
+     * @param array<string, mixed> $templateVars
+     */
     public function __construct(
         string $recipientEmail,
         string $subject,
@@ -31,6 +35,9 @@ abstract class AbstractExternalMessage extends AbstractMessage
         );
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getMyFooterVars(
         string $recipientEmail = '',
         string $siteName = '',

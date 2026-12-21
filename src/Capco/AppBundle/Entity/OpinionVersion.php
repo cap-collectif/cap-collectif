@@ -347,6 +347,9 @@ class OpinionVersion implements EntityInterface, OpinionContributionInterface, H
         return 'opinionVersion';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

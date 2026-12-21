@@ -23,6 +23,9 @@ class DuplicateProjectMutation implements MutationInterface
         private readonly CloneStepService $cloneStepService
     ) {}
 
+    /**
+     * @return array<string, Project>
+     */
     public function __invoke(Argument $input, User $viewer)
     {
         $this->formatInput(input: $input);

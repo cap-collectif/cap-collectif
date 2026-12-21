@@ -26,6 +26,9 @@ class CreateOauth2SSOConfigurationMutation implements MutationInterface
         private readonly string $env,
     ) {}
 
+    /**
+     * @return array<string, Oauth2SSOConfiguration>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

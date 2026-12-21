@@ -13,6 +13,8 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
     public const FOOTER = '';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, string>
      */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
@@ -23,6 +25,11 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Proposal $proposal, array $params): array
     {
         $fmt = new \IntlDateFormatter(

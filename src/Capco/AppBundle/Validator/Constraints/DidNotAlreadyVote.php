@@ -9,8 +9,13 @@ use Symfony\Component\Validator\Constraint;
  */
 class DidNotAlreadyVote extends Constraint
 {
+    /** @var string */
     public $message = 'global.already_voted';
+
+    /** @var string */
     public $repositoryPath = '';
+
+    /** @var string */
     public $objectPath = '';
 
     public function validatedBy()

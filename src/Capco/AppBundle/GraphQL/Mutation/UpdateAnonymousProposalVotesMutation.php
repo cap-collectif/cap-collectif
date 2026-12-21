@@ -36,6 +36,9 @@ class UpdateAnonymousProposalVotesMutation implements MutationInterface
         private readonly ParticipantHelper $participantHelper
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

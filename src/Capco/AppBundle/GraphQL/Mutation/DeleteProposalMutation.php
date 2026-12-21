@@ -31,6 +31,9 @@ class DeleteProposalMutation implements MutationInterface
         private readonly GlobalIdResolver $globalIdResolver,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $arguments, ?User $user = null): array
     {
         $this->formatInput(input: $arguments);

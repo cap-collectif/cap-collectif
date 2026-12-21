@@ -26,6 +26,9 @@ class CreateUserMutation implements MutationInterface
         private LoggerInterface $logger
     ) {}
 
+    /**
+     * @return array<string, User>
+     */
     public function __invoke(Argument $input, bool $shieldAuthorizationControls): array
     {
         $this->formatInput(input: $input);

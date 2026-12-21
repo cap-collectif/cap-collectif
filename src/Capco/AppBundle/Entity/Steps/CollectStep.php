@@ -170,6 +170,9 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
         return $this->proposalForm;
     }
 
+    /**
+     * @return null|string
+     */
     public function getProposalFormId()
     {
         return $this->proposalForm ? $this->proposalForm->getId() : null;

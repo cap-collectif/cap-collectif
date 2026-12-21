@@ -20,6 +20,8 @@ class RecentContributionsController extends Controller
      * @Route("/admin/contributions", name="capco_admin_contributions_index")
      *
      * @Template("@CapcoAdmin/RecentContributions/index.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function indexAction()
     {
@@ -40,6 +42,8 @@ class RecentContributionsController extends Controller
      * @Route("/admin/contributions/{type}/{id}", name="capco_admin_contributions_show")
      *
      * @Template("@CapcoAdmin/RecentContributions/show.html.twig")
+     *
+     * @return array<string, mixed>
      */
     public function showAction(mixed $type, mixed $id)
     {

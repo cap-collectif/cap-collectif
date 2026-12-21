@@ -13,6 +13,9 @@ class ProposalStepErrorCode implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [self::NO_VALID_STATUS, self::NO_VALID_PROPOSAL, self::NO_VALID_STEP];

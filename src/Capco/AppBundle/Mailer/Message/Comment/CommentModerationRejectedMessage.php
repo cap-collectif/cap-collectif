@@ -10,6 +10,11 @@ final class CommentModerationRejectedMessage extends AbstractAdminMessage
     public const SUBJECT = 'notification.comment.moderation.rejected.subject';
     public const TEMPLATE = '@CapcoMail/Comment/commentModerationRejected.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Comment $comment, array $params): array
     {
         return [
@@ -21,6 +26,11 @@ final class CommentModerationRejectedMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Comment $comment, array $params): array
     {
         return ['platformName' => $params['siteName']];

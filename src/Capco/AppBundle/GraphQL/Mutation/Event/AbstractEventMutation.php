@@ -59,6 +59,9 @@ abstract class AbstractEventMutation implements MutationInterface
         return $event;
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected static function checkCustomCode(array $values, User $viewer): void
     {
         if (
@@ -71,6 +74,9 @@ abstract class AbstractEventMutation implements MutationInterface
         }
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function checkDates(array $values): void
     {
         if (
@@ -84,6 +90,9 @@ abstract class AbstractEventMutation implements MutationInterface
         }
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function checkRegistrationTypes(array $values): void
     {
         if (isset($values['guestListEnabled']) && !empty($values['guestListEnabled'])) {
@@ -95,6 +104,9 @@ abstract class AbstractEventMutation implements MutationInterface
         }
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function getAuthor(array $values, User $viewer): Author
     {
         $authorId = $values['author'] ?? null;
@@ -122,6 +134,9 @@ abstract class AbstractEventMutation implements MutationInterface
         return $viewer;
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function setProjects(Event $event, User $viewer, array $values): void
     {
         if (isset($values['projects'])) {
@@ -137,6 +152,9 @@ abstract class AbstractEventMutation implements MutationInterface
         }
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function setSteps(Event $event, User $viewer, array $values): void
     {
         if (isset($values['steps'])) {
@@ -152,6 +170,9 @@ abstract class AbstractEventMutation implements MutationInterface
         }
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     protected function submitEventFormData(
         Event $event,
         array &$values,

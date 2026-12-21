@@ -10,6 +10,12 @@ final class ContactMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/contact.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $message
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(array $message, array $params): array
     {
         return [
@@ -24,6 +30,12 @@ final class ContactMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $message
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(array $message, array $params): array
     {
         return [

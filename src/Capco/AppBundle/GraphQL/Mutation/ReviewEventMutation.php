@@ -34,6 +34,9 @@ class ReviewEventMutation implements MutationInterface
         private AuthorizationCheckerInterface $authorizationChecker
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, User $reviewer): array
     {
         $this->formatInput(input: $input);

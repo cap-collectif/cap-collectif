@@ -13,6 +13,7 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 
 class SiteImageAdmin extends AbstractAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'isEnabled',

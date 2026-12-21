@@ -11,6 +11,11 @@ final class InvitationMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/Organization/notifyInvitation.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(
         PendingOrganizationInvitation $invitation,
         array $params
@@ -25,6 +30,11 @@ final class InvitationMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(
         PendingOrganizationInvitation $invitation,
         array $params

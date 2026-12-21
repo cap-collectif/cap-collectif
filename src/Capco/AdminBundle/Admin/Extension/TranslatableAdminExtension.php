@@ -27,6 +27,9 @@ class TranslatableAdminExtension extends AbstractAdminExtension
         protected LocaleRepository $localeRepository
     ) {}
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getEnabledTranslationLocales(): array
     {
         $locales = $this->toggleManager->isActive(name: 'multilangue')
@@ -72,6 +75,9 @@ class TranslatableAdminExtension extends AbstractAdminExtension
         return $this->translatableLocale;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getPersistentParameters(AdminInterface $admin): array
     {
         return [self::TRANSLATABLE_LOCALE_PARAMETER => $this->getTranslatableLocale(admin: $admin)];

@@ -33,6 +33,9 @@ class SessionWithJsonHandler extends RedisSessionHandler
     /** @var array<string, string> */
     private array $lockTokens = [];
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function __construct(
         \Redis $redis,
         private readonly Security $security,

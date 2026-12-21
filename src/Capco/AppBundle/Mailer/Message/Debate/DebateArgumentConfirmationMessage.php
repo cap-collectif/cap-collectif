@@ -12,6 +12,8 @@ final class DebateArgumentConfirmationMessage extends AbstractExternalMessage
     public const FOOTER = '';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(DebateAnonymousArgument $argument, array $params): array
@@ -19,6 +21,11 @@ final class DebateArgumentConfirmationMessage extends AbstractExternalMessage
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(
         DebateAnonymousArgument $argument,
         array $params

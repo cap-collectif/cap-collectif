@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class PendingOrganizationInvitation extends Constraint
 {
+    /** @var string */
     public $message = 'must-contain-user-or-email-not-both';
 
     public function validatedBy()

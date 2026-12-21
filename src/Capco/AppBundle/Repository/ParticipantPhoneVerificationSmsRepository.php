@@ -13,9 +13,12 @@ use Doctrine\ORM\ORMException;
  * @extends EntityRepository<ParticipantPhoneVerificationSmsRepository>
  *
  * @method null|ParticipantPhoneVerificationSms find($id, $lockMode = null, $lockVersion = null)
- * @method null|ParticipantPhoneVerificationSms findOneBy(array $criteria, array $orderBy = null)
- * @method ParticipantPhoneVerificationSms[]    findAll()
- * @method ParticipantPhoneVerificationSms[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|ParticipantPhoneVerificationSms findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method ParticipantPhoneVerificationSms[] findAll()
+ *
+ * @phpstan-method ParticipantPhoneVerificationSms[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class ParticipantPhoneVerificationSmsRepository extends EntityRepository
 {

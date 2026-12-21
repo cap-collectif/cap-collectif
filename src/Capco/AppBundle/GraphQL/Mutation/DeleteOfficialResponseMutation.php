@@ -21,6 +21,9 @@ class DeleteOfficialResponseMutation implements MutationInterface
         private readonly EntityManagerInterface $em
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $user): array
     {
         $this->formatInput(input: $input);

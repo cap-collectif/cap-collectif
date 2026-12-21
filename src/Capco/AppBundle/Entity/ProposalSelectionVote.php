@@ -110,6 +110,9 @@ class ProposalSelectionVote extends AbstractProposalVote implements ExportableCo
         return $this->getStep()?->getProject();
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return array_merge(parent::getElasticsearchSerializationGroups(), [

@@ -18,9 +18,12 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @method null|DebateVote find($id, $lockMode = null, $lockVersion = null)
- * @method null|DebateVote findOneBy(array $criteria, array $orderBy = null)
- * @method DebateVote[]    findAll()
- * @method DebateVote[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|DebateVote findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method DebateVote[] findAll()
+ *
+ * @phpstan-method DebateVote[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class DebateVoteRepository extends EntityRepository
 {
@@ -73,6 +76,9 @@ class DebateVoteRepository extends EntityRepository
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
+    /**
+     * @param array<string, mixed> $orderBy
+     */
     public function getByDebate(
         Debate $debate,
         int $limit,
@@ -209,6 +215,9 @@ class DebateVoteRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @param null|array<string, mixed> $filters
+     */
     private function getByDebateAndFilters(Debate $debate, ?array $filters = []): QueryBuilder
     {
         $qb = $this->getByDebateQB(debate: $debate);

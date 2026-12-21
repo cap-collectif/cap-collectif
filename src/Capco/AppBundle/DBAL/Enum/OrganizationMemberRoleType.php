@@ -9,5 +9,6 @@ class OrganizationMemberRoleType extends AbstractEnumType
 
     protected string $name = 'enum_organization_member_role_type';
 
+    /** @var list<string> */
     protected array $values = [self::ADMIN, self::USER];
 }

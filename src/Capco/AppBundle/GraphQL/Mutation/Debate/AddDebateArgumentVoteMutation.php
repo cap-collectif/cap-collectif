@@ -17,6 +17,9 @@ class AddDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutation i
 {
     final public const ALREADY_VOTED = 'ALREADY_VOTED';
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         try {

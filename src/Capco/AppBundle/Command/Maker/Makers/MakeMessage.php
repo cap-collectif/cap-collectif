@@ -25,6 +25,9 @@ class MakeMessage extends AbstractMaker
         return $this->getSourcePath() . '/Capco/AppBundle/Mailer/Message';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTemplateVars(): array
     {
         return [

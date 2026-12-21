@@ -14,6 +14,8 @@ final class ProposalAknowledgeCreateMessage extends AbstractExternalMessage
     public const FOOTER = '';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
@@ -21,6 +23,11 @@ final class ProposalAknowledgeCreateMessage extends AbstractExternalMessage
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Proposal $proposal, array $params): array
     {
         return [
@@ -55,6 +62,9 @@ final class ProposalAknowledgeCreateMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function mockData(ContainerInterface $container)
     {
         $proposal = $container->get(id: ProposalRepository::class)->find('proposal1');

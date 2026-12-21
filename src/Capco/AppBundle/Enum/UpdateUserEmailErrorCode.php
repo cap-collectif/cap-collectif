@@ -17,6 +17,9 @@ class UpdateUserEmailErrorCode implements EnumType
         return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getAvailableTypes(): array
     {
         return [

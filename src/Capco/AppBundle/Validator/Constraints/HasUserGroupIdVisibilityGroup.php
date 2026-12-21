@@ -9,7 +9,10 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasUserGroupIdVisibilityGroup extends Constraint
 {
+    /** @var string */
     public $noGroupMessage = 'global.no_group_when_mandatory';
+
+    /** @var string */
     public $groupButNotCustom = 'global.no_group_when_not_custom';
 
     public function validatedBy(): string

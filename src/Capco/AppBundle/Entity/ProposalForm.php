@@ -1053,6 +1053,9 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
         return $fields;
     }
 
+    /**
+     * @return array<string, bool>
+     */
     public function getMandatoryFieldsUsed(): array
     {
         $fields = ['title' => true, 'author' => true];
@@ -1113,6 +1116,9 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
         return $fields;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFieldsType(
         Collection $questions,
         bool $nextChoice = false,

@@ -22,9 +22,12 @@ use Doctrine\ORM\QueryBuilder;
 
 /**
  * @method null|Participant find($id, $lockMode = null, $lockVersion = null)
- * @method null|Participant findOneBy(array $criteria, array $orderBy = null)
- * @method Participant[]    findAll()
- * @method Participant[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|Participant findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method Participant[] findAll()
+ *
+ * @phpstan-method Participant[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class ParticipantRepository extends EntityRepository
 {

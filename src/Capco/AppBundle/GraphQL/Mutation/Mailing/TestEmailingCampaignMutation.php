@@ -34,6 +34,9 @@ class TestEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         parent::__construct(resolver: $resolver, entityManager: $entityManager, authorizationChecker: $authorizationChecker);
     }
 
+    /**
+     * @return array<string, null|string>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $error = null;

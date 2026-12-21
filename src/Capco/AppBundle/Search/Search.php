@@ -319,6 +319,9 @@ abstract class Search
         return $query->setParam(key: 'sort', value: array_merge($sortArgs, ['id' => new \stdClass()]));
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     protected function filterTrashed(array &$filters, BoolQuery $boolQuery): void
     {
         if (isset($filters['trashed']) && !$filters['trashed']) {

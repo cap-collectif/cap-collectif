@@ -11,6 +11,8 @@ final class ProposalOfficialAnswerMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/notifyProposalAnswer.html.twig';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
@@ -18,6 +20,11 @@ final class ProposalOfficialAnswerMessage extends AbstractExternalMessage
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Proposal $proposal, array $params): array
     {
         return [

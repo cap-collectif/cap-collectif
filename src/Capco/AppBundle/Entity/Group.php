@@ -79,6 +79,9 @@ class Group implements EntityInterface, \Stringable, ViewerPermissionInterface
         return (string) $this->title;
     }
 
+    /**
+     * @return bool
+     */
     public function isEvaluating()
     {
         return $this->evaluating->count() > 0;
@@ -122,6 +125,8 @@ class Group implements EntityInterface, \Stringable, ViewerPermissionInterface
 
     /**
      * Useful for sonata admin.
+     *
+     * @return array<string, null|string>
      */
     public function titleInfo(): array
     {

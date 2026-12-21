@@ -22,5 +22,7 @@ class EventReviewStatusType extends AbstractEnumType
     ];
 
     protected string $name = 'enum_event_review_status';
+
+    /** @var list<string> */
     protected array $values = [self::AWAITING, self::REFUSED, self::APPROVED, self::NONE];
 }

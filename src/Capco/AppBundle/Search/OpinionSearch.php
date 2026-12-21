@@ -238,6 +238,11 @@ class OpinionSearch extends Search
         return $order;
     }
 
+    /**
+     * @param array<string, mixed> $providedFilters
+     *
+     * @return array<string, mixed>
+     */
     private function getFilters(array $providedFilters): array
     {
         $filters = [];

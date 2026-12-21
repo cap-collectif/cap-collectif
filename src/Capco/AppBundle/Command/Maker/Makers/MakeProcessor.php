@@ -19,6 +19,9 @@ class MakeProcessor extends AbstractMaker
         return $this->getSourcePath() . '/Capco/AppBundle/Processor';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTemplateVars(): array
     {
         return [

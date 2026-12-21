@@ -225,6 +225,10 @@ class UserSearch extends Search
         ];
     }
 
+    /**
+     * @param array<string, mixed> $orderBy
+     * @param array<string, mixed> $providedFilters
+     */
     public function getContributorByProject(
         Project $project,
         array $orderBy,
@@ -506,6 +510,9 @@ class UserSearch extends Search
         );
     }
 
+    /**
+     * @param array<string, mixed> $orderBy
+     */
     private function getUserSort(array $orderBy): array
     {
         $sortField = match ($orderBy['field']) {

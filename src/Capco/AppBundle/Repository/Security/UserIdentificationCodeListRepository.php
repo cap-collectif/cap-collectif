@@ -7,8 +7,11 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|UserIdentificationCodeList find($id, $lockMode = null, $lockVersion = null)
- * @method null|UserIdentificationCodeList findOneBy(array $criteria, array $orderBy = null)
- * @method UserIdentificationCodeList[]    findAll()
- * @method UserIdentificationCodeList[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|UserIdentificationCodeList findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method UserIdentificationCodeList[] findAll()
+ *
+ * @phpstan-method UserIdentificationCodeList[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class UserIdentificationCodeListRepository extends EntityRepository {}

@@ -61,6 +61,11 @@ class EventNotifier extends BaseNotifier
         ]);
     }
 
+    /**
+     * @param array<string, mixed> $event
+     *
+     * @return array<string, bool>
+     */
     public function onDelete(array $event): array
     {
         $eventParticipants = $event['eventParticipants'] ?? null;

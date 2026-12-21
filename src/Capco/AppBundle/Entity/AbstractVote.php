@@ -252,6 +252,9 @@ abstract class AbstractVote implements EntityInterface, Publishable, VoteContrib
         return 'vote';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

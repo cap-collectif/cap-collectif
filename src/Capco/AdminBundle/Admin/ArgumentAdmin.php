@@ -19,6 +19,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class ArgumentAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'argument';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'DESC', '_sort_by' => 'updatedAt'];
 
     public function __construct(

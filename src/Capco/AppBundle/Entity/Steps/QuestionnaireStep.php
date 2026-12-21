@@ -111,6 +111,9 @@ class QuestionnaireStep extends AbstractStep implements ParticipativeStepInterfa
         return $this->questionnaire;
     }
 
+    /**
+     * @return bool
+     */
     public function isPhoneConfirmationRequired()
     {
         return self::VERIFICATION_SMS === $this->verification;

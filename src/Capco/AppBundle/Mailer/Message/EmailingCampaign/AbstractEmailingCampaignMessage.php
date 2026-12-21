@@ -9,6 +9,9 @@ class AbstractEmailingCampaignMessage extends AbstractMessage
 {
     final public const TEMPLATE = '@CapcoMail/campaign.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function __construct(
         string $recipientEmail,
         EmailingCampaign $emailingCampaign,

@@ -18,6 +18,8 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 class HighlightedContentAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'highlighted_content';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'position',

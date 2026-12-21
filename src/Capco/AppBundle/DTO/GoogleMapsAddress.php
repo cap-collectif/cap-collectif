@@ -103,6 +103,9 @@ class GoogleMapsAddress
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function decompose(): array
     {
         $decomposed = [];

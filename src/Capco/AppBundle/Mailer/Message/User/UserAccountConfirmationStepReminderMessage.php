@@ -11,11 +11,21 @@ final class UserAccountConfirmationStepReminderMessage extends AbstractExternalM
     public const TEMPLATE = '@CapcoMail/remindUserAccountStepConfirmation.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(User $user, array $params): array
     {
         return ['siteName' => $params['siteName']];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(User $user, array $params): array
     {
         return [

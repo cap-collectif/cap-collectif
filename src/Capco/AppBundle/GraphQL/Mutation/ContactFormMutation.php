@@ -34,6 +34,9 @@ class ContactFormMutation implements MutationInterface
         private readonly LocaleRepository $localeRepository
     ) {}
 
+    /**
+     * @return array<string, ContactForm>
+     */
     public function send(Argument $input, ?User $viewer): array
     {
         $this->formatInput(input: $input);
@@ -71,6 +74,9 @@ class ContactFormMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array<string, ContactForm>
+     */
     public function add(Argument $input): array
     {
         $this->formatInput(input: $input);
@@ -114,6 +120,9 @@ class ContactFormMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array<string, ContactForm>
+     */
     public function update(Argument $input, ?User $viewer): array
     {
         $this->formatInput(input: $input);
@@ -151,6 +160,9 @@ class ContactFormMutation implements MutationInterface
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function remove(Argument $input, ?User $viewer): array
     {
         $this->formatInput(input: $input);

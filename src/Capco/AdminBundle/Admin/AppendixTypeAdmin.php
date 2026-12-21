@@ -11,10 +11,13 @@ use Sonata\AdminBundle\Show\ShowMapper;
 class AppendixTypeAdmin extends CapcoAdmin
 {
     protected ?string $classnameLabel = 'appendix_type';
+
+    /** @var array<string, mixed> */
     protected array $formOptions = [
         'cascade_validation' => true,
     ];
 
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'title',

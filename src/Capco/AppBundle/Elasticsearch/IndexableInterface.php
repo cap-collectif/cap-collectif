@@ -24,6 +24,8 @@ interface IndexableInterface
 
     /**
      * The JMS Serializer serialization groups.
+     *
+     * @return list<string>
      */
     public static function getElasticsearchSerializationGroups(): array;
 

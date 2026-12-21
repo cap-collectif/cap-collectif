@@ -372,6 +372,9 @@ class CreateCsvFromUserCommand extends BaseExportCommand
         }
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     protected function createCsv(
         string $userId,
         array $data,

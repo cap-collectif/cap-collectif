@@ -20,6 +20,9 @@ class UpdateRegistrationPageMutation implements MutationInterface
         private RedisCache $cache
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args)
     {
         $this->formatInput(input: $args);

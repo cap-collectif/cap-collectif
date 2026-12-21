@@ -34,6 +34,9 @@ class RemoveSsoConnectionMutation implements MutationInterface
         private readonly AccountConfirmationSender $accountConfirmationSender
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer, RequestStack $requests): array
     {
         $this->formatInput(input: $input);

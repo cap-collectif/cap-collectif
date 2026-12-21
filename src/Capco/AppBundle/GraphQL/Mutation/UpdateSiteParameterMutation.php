@@ -32,6 +32,9 @@ class UpdateSiteParameterMutation implements MutationInterface
         protected RequestStack $requestStack
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input): array
     {
         $this->formatInput(input: $input);

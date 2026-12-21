@@ -11,6 +11,11 @@ final class InitialSmsCreditMessage extends AbstractAdminMessage
     public const TEMPLATE = '@CapcoMail/Sms/initialSmsCredit.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(SmsCredit $smsCredit, array $params): array
     {
         return [
@@ -22,6 +27,11 @@ final class InitialSmsCreditMessage extends AbstractAdminMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(SmsCredit $smsCredit, array $params): array
     {
         return [

@@ -4,6 +4,9 @@ namespace Capco\UserBundle\OpenID\Mapping;
 
 class OccitanieMapping implements MappingInterface
 {
+    /**
+     * @return array<string, string>
+     */
     public function getPaths(): array
     {
         return [

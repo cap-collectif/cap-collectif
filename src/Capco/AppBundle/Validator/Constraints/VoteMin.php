@@ -9,8 +9,13 @@ use Symfony\Component\Validator\Constraint;
  */
 class VoteMin extends Constraint
 {
+    /** @var string */
     public $message = 'maximum-vote-must-be-higher-than-minimum';
+
+    /** @var string */
     public $messageMax1 = 'maximum-vote-must-be-greater-than-or-equal';
+
+    /** @var string */
     public $messageMin1 = 'minimum-vote-must-be-greater-than-or-equal';
 
     public function validatedBy()

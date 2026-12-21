@@ -116,6 +116,9 @@ class ProposalRepository extends EntityRepository
         return $queryBuilder->andWhere($conditions)->getQuery()->getResult();
     }
 
+    /**
+     * @return string
+     */
     public static function getOneBySlugCacheKey(string $id)
     {
         return 'SiteImageRepository_getValuesIfEnabled_resultcache_' . $id;

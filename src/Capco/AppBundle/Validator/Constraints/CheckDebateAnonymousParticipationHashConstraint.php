@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class CheckDebateAnonymousParticipationHashConstraint extends Constraint
 {
+    /** @var string */
     public $message = 'invalid-debate-anonymous-hash';
 
     public function validatedBy()

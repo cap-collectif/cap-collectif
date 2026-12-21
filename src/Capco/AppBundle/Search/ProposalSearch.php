@@ -59,6 +59,9 @@ class ProposalSearch extends Search
         $this->type = 'proposal';
     }
 
+    /**
+     * @param array<string, mixed> $providedFilters
+     */
     public function searchProposalsByProject(
         Project $project,
         string $order,
@@ -139,6 +142,9 @@ class ProposalSearch extends Search
     }
 
     // This method is called in ProposalFormProposalsDataLoader and is based only on the first collectstep of the project.
+    /**
+     * @param array<string, mixed> $providedFilters
+     */
     public function searchProposals(
         int $limit,
         array $providedFilters,
@@ -347,6 +353,9 @@ class ProposalSearch extends Search
         return $order;
     }
 
+    /**
+     * @param array<string, mixed> $providedFilters
+     */
     public function searchProposalAssignedToViewer(
         string $projectId,
         string $viewerId,
@@ -710,6 +719,11 @@ class ProposalSearch extends Search
         return [$sortField => ['order' => $sortOrder]];
     }
 
+    /**
+     * @param array<string, mixed> $providedFilters
+     *
+     * @return array<string, mixed>
+     */
     private function getFilters(array $providedFilters): array
     {
         $filters = [];

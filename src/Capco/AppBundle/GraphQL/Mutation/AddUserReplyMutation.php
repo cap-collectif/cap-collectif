@@ -49,6 +49,9 @@ class AddUserReplyMutation extends ReplyMutation implements MutationInterface
         parent::__construct(validatePhoneReusabilityMutation: $validatePhoneReusabilityMutation);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $user): array
     {
         $this->formatInput(input: $input);

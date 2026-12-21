@@ -23,6 +23,9 @@ class ChooseLanguageMessageRuntime implements RuntimeExtensionInterface
         $this->localeDataloader = $localesDataloader;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getLocaleChoiceTranslations(): array
     {
         $translations = [];

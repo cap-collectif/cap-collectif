@@ -6,9 +6,12 @@ use Capco\AppBundle\Entity\Steps\QuestionnaireStep;
 
 /**
  * @method null|QuestionnaireStep find($id, $lockMode = null, $lockVersion = null)
- * @method null|QuestionnaireStep findOneBy(array $criteria, array $orderBy = null)
- * @method QuestionnaireStep[]    findAll()
- * @method QuestionnaireStep[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null) */
+ *
+ * @phpstan-method null|QuestionnaireStep findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method QuestionnaireStep[] findAll()
+ *
+ * @phpstan-method QuestionnaireStep[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null) */
 class QuestionnaireStepRepository extends AbstractStepRepository
 {
     /**

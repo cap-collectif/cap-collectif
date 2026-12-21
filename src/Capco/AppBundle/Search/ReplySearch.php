@@ -186,6 +186,9 @@ class ReplySearch extends Search
         return $results;
     }
 
+    /**
+     * @param null|array<string, mixed> $orderBy
+     */
     private function handleSort(Query &$query, ?array $orderBy = null): void
     {
         if (!$orderBy) {

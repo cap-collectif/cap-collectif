@@ -9,7 +9,10 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasResponsesToRequiredQuestions extends Constraint
 {
+    /** @var string */
     public $message = 'global.missing_required_responses';
+
+    /** @var string */
     public $formField = '';
 
     public function validatedBy(): string

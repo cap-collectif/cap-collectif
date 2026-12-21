@@ -11,6 +11,9 @@ class UpdateLocaleMutation implements MutationInterface
 {
     use MutationTrait;
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, RequestStack $requestStack): array
     {
         $this->formatInput(input: $input);

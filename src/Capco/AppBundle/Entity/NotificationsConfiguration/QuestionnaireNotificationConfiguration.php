@@ -84,6 +84,9 @@ class QuestionnaireNotificationConfiguration extends AbstractNotificationConfigu
         return $this;
     }
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return 'questionnaire';

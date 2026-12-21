@@ -29,6 +29,9 @@ class UpdateConsultationStepMutation implements MutationInterface
         private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {}
 
+    /**
+     * @return array<string, ConsultationStep>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

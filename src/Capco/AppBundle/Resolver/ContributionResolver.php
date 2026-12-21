@@ -151,6 +151,9 @@ class ContributionResolver
     }
 
     // Code may looks ugly but in fact it's highly optimized !
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getStepContributorsOrdered(AbstractStep $step): array
     {
         $contributors = [];

@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasDistrictIfMandatory extends Constraint
 {
+    /** @var string */
     public $message = 'global.no_district_when_mandatory';
 
     public function validatedBy()

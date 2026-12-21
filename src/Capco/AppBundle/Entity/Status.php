@@ -107,6 +107,9 @@ class Status implements EntityInterface, \Stringable
         return (string) ($this->getId() ? $this->getName() : 'New status');
     }
 
+    /**
+     * @return string
+     */
     public function getName()
     {
         return $this->name;

@@ -27,6 +27,9 @@ class KickFromOrganizationMutation implements MutationInterface
         private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {}
 
+    /**
+     * @return array<string, string>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

@@ -150,6 +150,9 @@ class QuestionChoice implements EntityInterface, IndexableInterface, \Stringable
         return 'questionChoice';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['ElasticsearchQuestionChoice', 'ElasticsearchQuestionChoiceNestedQuestion'];

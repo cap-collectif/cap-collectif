@@ -38,6 +38,8 @@ class EventController extends Controller
      * @Route("/events", name="app_event", defaults={"_feature_flags" = "calendar"} )
      *
      * @Template("@CapcoApp/Event/index.html.twig")
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function indexAction(Request $request)
     {

@@ -10,9 +10,12 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 
 /**
  * @method null|AbstractSSOConfiguration find($id, $lockMode = null, $lockVersion = null)
- * @method null|AbstractSSOConfiguration findOneBy(array $criteria, array $orderBy = null)
- * @method AbstractSSOConfiguration[]    findAll()
- * @method AbstractSSOConfiguration[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null) */
+ *
+ * @phpstan-method null|AbstractSSOConfiguration findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method AbstractSSOConfiguration[] findAll()
+ *
+ * @phpstan-method AbstractSSOConfiguration[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null) */
 class AbstractSSOConfigurationRepository extends EntityRepository
 {
     public function getPaginated(int $limit, int $offset): Paginator

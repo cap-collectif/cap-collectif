@@ -26,6 +26,9 @@ class AddCollectStepMutation implements MutationInterface
         private readonly Manager $toggleManager
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

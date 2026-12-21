@@ -61,6 +61,9 @@ trait VoteTypeTrait
         return $this;
     }
 
+    /**
+     * @return array<string, int>
+     */
     public static function getVoteTypeLabels()
     {
         return [

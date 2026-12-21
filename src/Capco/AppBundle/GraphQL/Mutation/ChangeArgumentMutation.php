@@ -34,6 +34,9 @@ class ChangeArgumentMutation implements MutationInterface
         private readonly Indexer $indexer
     ) {}
 
+    /**
+     * @return array<string, Argument>
+     */
     public function __invoke(Arg $input, User $user): array
     {
         $this->formatInput(input: $input);

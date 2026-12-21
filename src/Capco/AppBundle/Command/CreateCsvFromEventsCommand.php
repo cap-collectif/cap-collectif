@@ -229,6 +229,9 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
             EOF;
     }
 
+    /**
+     * @param array<string, mixed> $event
+     */
     private function handleAddressFormat(array &$event): void
     {
         $googleMapsAddress = null;
@@ -243,6 +246,9 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
         $this->mapGoogleMapAddressOnEvent(event: $event, address: $googleMapsAddress);
     }
 
+    /**
+     * @param array<string, mixed> $event
+     */
     private function mapGoogleMapAddressOnEvent(array &$event, GoogleMapsAddress $address): void
     {
         $decomposed = $address->decompose();

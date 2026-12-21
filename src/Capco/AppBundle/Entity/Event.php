@@ -486,11 +486,17 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
             || EventReviewStatusType::PUBLISHED === $this->getStatus();
     }
 
+    /**
+     * @return null|string
+     */
     public function getStartYear()
     {
         return $this->getYear(datetime: $this->startAt);
     }
 
+    /**
+     * @return null|string
+     */
     public function getStartMonth()
     {
         return $this->getMonth(datetime: $this->startAt);
@@ -701,6 +707,9 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
         return 'event';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

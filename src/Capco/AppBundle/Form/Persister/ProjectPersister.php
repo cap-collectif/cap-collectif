@@ -130,6 +130,9 @@ class ProjectPersister
         return $arguments;
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function getProject(array &$arguments, string $projectId, User $viewer): Project
     {
         $projectId = GlobalId::fromGlobalId(globalId: $projectId)['id'];
@@ -147,6 +150,9 @@ class ProjectPersister
         return $project;
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function notifyOnNewProjectInDistrict(array &$arguments, Project $project): void
     {
         $previousDistricts = $project->getProjectDistrictPositionersIds();

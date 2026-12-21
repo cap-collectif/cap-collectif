@@ -9,9 +9,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|UserPhoneVerificationSms find($id, $lockMode = null, $lockVersion = null)
- * @method null|UserPhoneVerificationSms findOneBy(array $criteria, array $orderBy = null)
- * @method UserPhoneVerificationSms[]    findAll()
- * @method UserPhoneVerificationSms[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|UserPhoneVerificationSms findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method UserPhoneVerificationSms[] findAll()
+ *
+ * @phpstan-method UserPhoneVerificationSms[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class UserPhoneVerificationSmsRepository extends EntityRepository
 {

@@ -409,6 +409,9 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
         return 'consultation';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

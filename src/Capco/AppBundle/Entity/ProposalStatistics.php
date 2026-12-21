@@ -57,6 +57,9 @@ class ProposalStatistics extends AbstractStatistics implements EntityInterface, 
         return 'statistics';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

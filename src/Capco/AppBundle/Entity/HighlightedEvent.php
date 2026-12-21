@@ -42,6 +42,9 @@ class HighlightedEvent extends HighlightedContent
         return $this;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getAssociatedFeatures()
     {
         return ['calendar'];
@@ -52,6 +55,9 @@ class HighlightedEvent extends HighlightedContent
         return $this->event;
     }
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return 'event';

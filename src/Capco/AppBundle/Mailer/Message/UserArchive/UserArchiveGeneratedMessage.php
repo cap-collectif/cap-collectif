@@ -11,6 +11,8 @@ final class UserArchiveGeneratedMessage extends AbstractExternalMessage
     public const TEMPLATE = '@CapcoMail/archiveReady.html.twig';
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(UserArchive $archive, array $params): array
@@ -18,6 +20,11 @@ final class UserArchiveGeneratedMessage extends AbstractExternalMessage
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(UserArchive $archive, array $params): array
     {
         return [

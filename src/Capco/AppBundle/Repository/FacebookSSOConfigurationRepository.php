@@ -7,9 +7,12 @@ use Doctrine\ORM\EntityRepository;
 
 /**
  * @method null|FacebookSSOConfiguration find($id, $lockMode = null, $lockVersion = null)
- * @method null|FacebookSSOConfiguration findOneBy(array $criteria, array $orderBy = null)
- * @method FacebookSSOConfiguration[]    findAll()
- * @method FacebookSSOConfiguration[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null) */
+ *
+ * @phpstan-method null|FacebookSSOConfiguration findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method FacebookSSOConfiguration[] findAll()
+ *
+ * @phpstan-method FacebookSSOConfiguration[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null) */
 class FacebookSSOConfigurationRepository extends EntityRepository
 {
     // one and only one configuration is expected

@@ -13,6 +13,9 @@ class DiffGenerator
         protected HtmlDiffService $diffService
     ) {}
 
+    /**
+     * @return bool
+     */
     public function generate(HasDiffInterface $entity)
     {
         if ($entity instanceof OpinionVersion) {

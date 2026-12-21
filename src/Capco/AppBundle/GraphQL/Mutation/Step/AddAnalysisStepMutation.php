@@ -17,6 +17,9 @@ class AddAnalysisStepMutation implements MutationInterface
         private readonly AddStepService $addStepService
     ) {}
 
+    /**
+     * @return array<string, SelectionStep>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

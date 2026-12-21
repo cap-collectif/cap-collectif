@@ -174,6 +174,9 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private static function getAssignationChanges(array $proposals, User $newDecisionMaker): array
     {
         $newAssignations = [];

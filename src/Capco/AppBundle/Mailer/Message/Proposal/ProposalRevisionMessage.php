@@ -14,11 +14,21 @@ class ProposalRevisionMessage extends AbstractExternalMessage
     final public const SUBJECT = 'proposal_revision.notification.subject';
     final public const TEMPLATE = '@CapcoMail/notifyProposalRevision.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, null|string>
+     */
     public static function getMySubjectVars(ProposalRevision $revision, array $params): array
     {
         return ['proposalName' => $revision->getProposal()->getTitle()];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(ProposalRevision $revision, array $params): array
     {
         return [
@@ -40,6 +50,9 @@ class ProposalRevisionMessage extends AbstractExternalMessage
         return '';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function mockData(ContainerInterface $container)
     {
         $revision = $container

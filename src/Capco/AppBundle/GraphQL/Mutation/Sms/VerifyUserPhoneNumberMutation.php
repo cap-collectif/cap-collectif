@@ -42,6 +42,9 @@ class VerifyUserPhoneNumberMutation implements MutationInterface
         $this->smsProvider = $smsProviderFactory->fetch();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $env = $this->kernel->getEnvironment();

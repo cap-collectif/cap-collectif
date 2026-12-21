@@ -27,6 +27,9 @@ class DeleteParticipantMutation implements MutationInterface
         private ParticipantHelper $participantHelper
     ) {}
 
+    /**
+     * @return array<string, string>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

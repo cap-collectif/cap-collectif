@@ -66,6 +66,9 @@ class UpdateProposalFormMutation extends AbstractProposalFormMutation
         parent::__construct(em: $em, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
+    /**
+     * @return array<string, ProposalForm>
+     */
     public function __invoke(Argument $input, User $viewer, bool $toLogUserAction = false): array
     {
         $this->formatInput(input: $input);
@@ -139,6 +142,9 @@ class UpdateProposalFormMutation extends AbstractProposalFormMutation
         return ['proposalForm' => $proposalForm];
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function getViewConfigurationChanged(array $arguments, ProposalForm $proposalForm): bool
     {
         return (\array_key_exists(key: 'isGridViewEnabled', array: $arguments)
@@ -172,6 +178,9 @@ class UpdateProposalFormMutation extends AbstractProposalFormMutation
         }
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function associateNewCategoryImageToProposalCategory(
         ProposalForm $proposalForm,
         array $arguments
@@ -206,6 +215,9 @@ class UpdateProposalFormMutation extends AbstractProposalFormMutation
         return $arguments;
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function districtsProcess(ProposalForm $proposalForm, array $arguments): array
     {
         if (isset($arguments['districts'])) {
@@ -260,6 +272,9 @@ class UpdateProposalFormMutation extends AbstractProposalFormMutation
         return $arguments;
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     */
     private function categoriesProcess(ProposalForm $proposalForm, array $arguments): array
     {
         if (isset($arguments['categories'])) {

@@ -8,9 +8,12 @@ use Doctrine\ORM\NonUniqueResultException;
 
 /**
  * @method null|Font find($id, $lockMode = null, $lockVersion = null)
- * @method null|Font findOneBy(array $criteria, array $orderBy = null)
- * @method Font[]    findAll()
- * @method Font[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|Font findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method Font[] findAll()
+ *
+ * @phpstan-method Font[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class FontRepository extends EntityRepository
 {

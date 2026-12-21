@@ -38,7 +38,10 @@ use Symfony\Component\Form\FormEvents;
 
 class StepAdmin extends CapcoAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'title'];
+
+    /** @var array<string, mixed> */
     protected array $formOptions = ['cascade_validation' => true];
     protected array $labels = [
         PresentationStep::class => 'proposal.tabs.content',

@@ -26,6 +26,9 @@ class TrashMutation implements MutationInterface
         private readonly Indexer $indexer
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Arg $input, User $viewer): array
     {
         $this->formatInput(input: $input);

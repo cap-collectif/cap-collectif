@@ -10,6 +10,9 @@ use Doctrine\ORM\EntityRepository;
  */
 class FooterSocialNetworkRepository extends EntityRepository
 {
+    /**
+     * @return string
+     */
     public static function getEnabledCacheKey()
     {
         return 'FooterSocialNetworkRepository_getEnabled_resultcache_';

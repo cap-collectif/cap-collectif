@@ -376,6 +376,9 @@ class ExportDebateCommand extends BaseExportCommand
         return $value ?? '';
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private static function getRowCellValueVoteOrigin(array $data): string
     {
         if ('WIDGET' === $data['origin'] && $data['widgetOriginUrl']) {
@@ -635,6 +638,9 @@ class ExportDebateCommand extends BaseExportCommand
         }
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private static function hasAccount(array $data): bool
     {
         return isset($data['author']) && \is_array(value: $data['author']);

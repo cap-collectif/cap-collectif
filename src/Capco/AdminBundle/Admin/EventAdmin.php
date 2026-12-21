@@ -4,6 +4,9 @@ namespace Capco\AdminBundle\Admin;
 
 class EventAdmin extends AbstractAdmin
 {
+    /**
+     * @return list<string>
+     */
     public function getFeatures()
     {
         return ['calendar'];

@@ -21,6 +21,9 @@ class CreateUserIdentificationCodeListMutation implements MutationInterface
         private readonly UserIdentificationCodeRepository $codeRepository
     ) {}
 
+    /**
+     * @return array<string, UserIdentificationCodeList>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

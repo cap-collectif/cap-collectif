@@ -18,6 +18,9 @@ class UpdateProfileAccountLocaleMutation implements MutationInterface
         private readonly SetUserDefaultLocaleMutation $defaultLocaleMutation
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input, User $viewer, RequestStack $requestStack): array
     {
         $this->formatInput(input: $input);

@@ -12,5 +12,6 @@ class ProposalRevisionStateType extends AbstractEnumType
 
     protected string $name = 'enum_proposal_revision_state';
 
+    /** @var list<string> */
     protected array $values = [self::REVISED, self::PENDING];
 }

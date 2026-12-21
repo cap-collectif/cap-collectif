@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraint;
  */
 class HasAuthor extends Constraint
 {
+    /** @var string */
     public $message = 'must_have_user_or_organization_as_author';
 
     public function validatedBy()

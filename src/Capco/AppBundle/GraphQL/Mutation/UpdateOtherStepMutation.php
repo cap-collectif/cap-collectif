@@ -40,6 +40,9 @@ class UpdateOtherStepMutation implements MutationInterface
         private readonly StepAccessResolver $stepAccessResolver
     ) {}
 
+    /**
+     * @return array<string, OtherStep>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

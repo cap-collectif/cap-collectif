@@ -22,6 +22,9 @@ class SetUserDefaultLocaleMutation implements MutationInterface
         private readonly LocaleRepository $localeRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args, User $viewer): array
     {
         $this->formatInput(input: $args);

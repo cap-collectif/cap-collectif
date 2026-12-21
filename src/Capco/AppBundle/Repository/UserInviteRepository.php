@@ -12,9 +12,12 @@ use Doctrine\ORM\QueryBuilder;
 
 /**
  * @method null|UserInvite find($id, $lockMode = null, $lockVersion = null)
- * @method null|UserInvite findOneBy(array $criteria, array $orderBy = null)
- * @method UserInvite[]    findAll()
- * @method UserInvite[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ *
+ * @phpstan-method null|UserInvite findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ *
+ * @method UserInvite[] findAll()
+ *
+ * @phpstan-method UserInvite[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class UserInviteRepository extends EntityRepository
 {

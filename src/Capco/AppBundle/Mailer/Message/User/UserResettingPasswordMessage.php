@@ -10,6 +10,11 @@ final class UserResettingPasswordMessage extends AbstractExternalMessage
     public const SUBJECT = 'resetting.email.subject';
     public const TEMPLATE = 'email-content-resetting-password';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(User $user, array $params): array
     {
         return [
@@ -19,6 +24,8 @@ final class UserResettingPasswordMessage extends AbstractExternalMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{}
      */
     public static function getMySubjectVars(User $user, array $params): array

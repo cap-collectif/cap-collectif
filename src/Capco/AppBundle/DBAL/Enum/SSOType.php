@@ -13,6 +13,7 @@ class SSOType extends AbstractEnumType
 
     protected string $name = 'enum_sso_type';
 
+    /** @var list<string> */
     protected array $values = [
         self::FRANCE_CONNECT,
         self::OAUTH2,

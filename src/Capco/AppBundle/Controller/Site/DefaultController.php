@@ -105,6 +105,8 @@ class DefaultController extends AbstractController
      * @Route("/privacy", name="app_privacy")
      *
      * @Template("@CapcoApp/Default/privacyPolicy.html.twig")
+     *
+     * @return array<string, string>
      */
     public function privacyPolicyAction(
         Request $request,
@@ -129,6 +131,8 @@ class DefaultController extends AbstractController
      * @Route("/legal", name="app_legal")
      *
      * @Template("@CapcoApp/Default/legalMentions.html.twig")
+     *
+     * @return array<string, string>
      */
     public function legalMentionsAction(
         Request $request,

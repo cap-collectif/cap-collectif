@@ -25,6 +25,9 @@ class UpdateFollowOpinionMutation implements MutationInterface
         private readonly FollowerRepository $followerRepository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(string $opinionId, string $notifiedOf, User $user): array
     {
         $opinionGlobalId = GlobalId::fromGlobalId(globalId: $opinionId)['id'];

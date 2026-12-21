@@ -10,6 +10,11 @@ class UnassignationMessage extends AbstractExternalMessage
     final public const TEMPLATE = '@CapcoMail/Proposal/notifyAnalyst.html.twig';
     final public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(array $proposals, array $params): array
     {
         return [
@@ -17,6 +22,11 @@ class UnassignationMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(array $proposals, array $params): array
     {
         return [

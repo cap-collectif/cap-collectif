@@ -11,6 +11,11 @@ final class ProposalNewsUpdateAdminMessage extends AbstractAdminMessage
     public const TEMPLATE = '@CapcoMail/Proposal/notifyProposalNewsAdmin.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Post $post, array $params): array
     {
         $proposal = $post->getProposals()->first();
@@ -39,6 +44,8 @@ final class ProposalNewsUpdateAdminMessage extends AbstractAdminMessage
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return array{projectName: string}
      */
     public static function getMySubjectVars(Post $post, array $params): array

@@ -125,6 +125,9 @@ class ArgumentSearch extends Search
         );
     }
 
+    /**
+     * @param null|array<string, mixed> $orderBy
+     */
     private function sortQuery(Query $query, ?array $orderBy): Query
     {
         if ($orderBy) {
@@ -153,6 +156,9 @@ class ArgumentSearch extends Search
         return $query->setSize(size: $limit + 1);
     }
 
+    /**
+     * @param null|array<string, mixed> $filters
+     */
     private static function createFilteredQuery(
         Argumentable $argumentable,
         ?array $filters

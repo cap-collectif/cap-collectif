@@ -16,6 +16,9 @@ class OtherStep extends AbstractStep
 
     final public const TYPE = 'other';
 
+    /**
+     * @return string
+     */
     public function getType()
     {
         return self::TYPE;

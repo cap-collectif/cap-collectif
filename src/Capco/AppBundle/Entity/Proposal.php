@@ -1619,6 +1619,9 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         return 'proposal';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return [

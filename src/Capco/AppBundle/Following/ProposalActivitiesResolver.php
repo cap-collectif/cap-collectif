@@ -39,6 +39,9 @@ class ProposalActivitiesResolver extends ActivitiesResolver
         private readonly MediaUrlResolver $mediaUrlResolver
     ) {}
 
+    /**
+     * @return array<string, UserActivity>
+     */
     public function getFollowedByUserId(): array
     {
         $followers = $this->followerRepository->findAllWhereProposalDeleteAtIsNull();
@@ -108,6 +111,9 @@ class ProposalActivitiesResolver extends ActivitiesResolver
         return true;
     }
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     public function getActivitiesByRelativeTime(string $relativeTime = 'yesterday'): array
     {
         $yesterdayMidnight = new \DateTime(datetime: $relativeTime . ' midnight');

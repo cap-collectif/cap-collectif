@@ -31,6 +31,9 @@ class CreateQuestionnaireMutation implements MutationInterface
         private readonly ActionLogger $actionLogger
     ) {}
 
+    /**
+     * @return array<string, Questionnaire>
+     */
     public function __invoke(Argument $input, User $viewer, bool $toLogUserAction = true): array
     {
         $this->formatInput(input: $input);

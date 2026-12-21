@@ -10,6 +10,11 @@ class ProposalCollectEmailPublishedMessage extends AbstractExternalMessage
     final public const SUBJECT = 'proposal_collect_email_published.subject';
     final public const TEMPLATE = '@CapcoMail/proposalCollectEmailPublished.html.twig';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Proposal $proposal, array $params): array
     {
         return [
@@ -23,6 +28,11 @@ class ProposalCollectEmailPublishedMessage extends AbstractExternalMessage
         ];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [

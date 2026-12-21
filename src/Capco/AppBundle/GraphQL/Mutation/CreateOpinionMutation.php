@@ -71,6 +71,8 @@ class CreateOpinionMutation implements MutationInterface
     }
 
     /**
+     * @param array<string, mixed> $data
+     *
      * @return array{opinion: null, errorCode: string}|array{opinion: Opinion}
      */
     private function createOpinion(

@@ -795,6 +795,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         return sprintf('%s %s', $this->getFirstname(), $this->getLastname());
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getGenderList(): array
     {
         return [
@@ -1123,6 +1126,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         return 'user';
     }
 
+    /**
+     * @return list<string>
+     */
     public static function getElasticsearchSerializationGroups(): array
     {
         return ['Elasticsearch'];

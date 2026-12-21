@@ -19,6 +19,9 @@ class ChangeFontMutation implements MutationInterface
         private FontRepository $repository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $args): iterable
     {
         $this->formatInput(input: $args);

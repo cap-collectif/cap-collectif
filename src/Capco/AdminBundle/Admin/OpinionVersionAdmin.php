@@ -21,6 +21,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class OpinionVersionAdmin extends AbstractAdmin
 {
     protected ?string $classnameLabel = 'opinion_version';
+
+    /** @var array<string, mixed> */
     protected array $datagridValues = ['_sort_order' => 'ASC', '_sort_by' => 'title'];
 
     public function __construct(

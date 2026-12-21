@@ -27,6 +27,9 @@ class VersionSearch extends Search
         $this->type = 'opinionVersion';
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     public function getByCriteriaOrdered(
         array $filters,
         string $order,

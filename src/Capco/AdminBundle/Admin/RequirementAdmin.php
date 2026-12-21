@@ -11,11 +11,13 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class RequirementAdmin extends CapcoAdmin
 {
+    /** @var array<string, mixed> */
     protected array $datagridValues = [
         '_sort_order' => 'ASC',
         '_sort_by' => 'position',
     ];
 
+    /** @var array<string, mixed> */
     protected array $formOptions = [
         'cascade_validation' => true,
     ];

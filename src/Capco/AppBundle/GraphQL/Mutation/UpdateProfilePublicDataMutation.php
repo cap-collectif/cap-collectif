@@ -27,6 +27,9 @@ class UpdateProfilePublicDataMutation extends BaseUpdateProfile
         parent::__construct(em: $em, formFactory: $formFactory, logger: $logger, userRepository: $userRepository);
     }
 
+    /**
+     * @return array<string, null|User>
+     */
     public function __invoke(Argument $input, User $viewer): array
     {
         $this->formatInput(input: $input);

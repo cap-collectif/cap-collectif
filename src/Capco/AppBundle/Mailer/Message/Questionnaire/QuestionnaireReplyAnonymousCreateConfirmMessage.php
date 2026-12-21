@@ -11,6 +11,11 @@ final class QuestionnaireReplyAnonymousCreateConfirmMessage extends AbstractExte
     public const TEMPLATE = '@CapcoMail/Questionnaire/questionnaireReplyAnonymousCreateConfirm.html.twig';
     public const FOOTER = '';
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public static function getMyTemplateVars(Reply $reply, array $params): array
     {
         return [
@@ -21,6 +26,8 @@ final class QuestionnaireReplyAnonymousCreateConfirmMessage extends AbstractExte
     }
 
     /**
+     * @param array<string, mixed> $params
+     *
      * @return non-empty-array<string, string>
      */
     public static function getMySubjectVars(Reply $reply, array $params): array

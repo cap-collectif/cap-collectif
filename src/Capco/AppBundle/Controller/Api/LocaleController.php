@@ -77,6 +77,9 @@ class LocaleController extends AbstractController
         $request->getSession()->set(name: '_locale', value: $localeCode);
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     private function getRedirectPath(string $routeName, array $params): string
     {
         try {
@@ -91,6 +94,9 @@ class LocaleController extends AbstractController
         return $redirectPath;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     private function handlePageSlug(?string $routeName, array &$params): void
     {
         if (
@@ -110,6 +116,8 @@ class LocaleController extends AbstractController
     /**
      * Charter is a particular case where we have to translate the slug.
      * Return true if slug matches a charter.
+     *
+     * @param array<string, mixed> $params
      */
     private function handleCharterSlug(array &$params): bool
     {

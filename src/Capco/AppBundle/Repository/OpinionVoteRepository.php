@@ -187,6 +187,9 @@ class OpinionVoteRepository extends EntityRepository
         return $asArray ? $qb->getQuery()->getArrayResult() : $qb->getQuery()->getResult();
     }
 
+    /**
+     * @return int
+     */
     public function getVotesCountByOpinion(Opinion $opinion)
     {
         $qb = $this->createQueryBuilder(alias: 'ov');

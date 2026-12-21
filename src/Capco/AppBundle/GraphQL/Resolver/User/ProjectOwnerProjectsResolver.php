@@ -67,6 +67,9 @@ class ProjectOwnerProjectsResolver implements QueryInterface
         return $connection;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getFilters(Argument $args): array
     {
         $filters = [];

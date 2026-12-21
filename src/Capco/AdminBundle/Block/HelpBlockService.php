@@ -9,6 +9,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class HelpBlockService extends AbstractBlockService
 {
+    /**
+     * @return string
+     */
     public function getName()
     {
         return 'Besoin d\'aide ?';

@@ -22,6 +22,9 @@ class SelectSenderEmailMutation implements MutationInterface
         private readonly SenderEmailRepository $repository
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(Argument $input)
     {
         $this->formatInput(input: $input);

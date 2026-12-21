@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\Media;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Provider\MediaProvider;
 use Capco\AppBundle\Repository\MediaRepository;
@@ -24,6 +25,9 @@ class CropMediaMutation implements MutationInterface
         private readonly DataManager $dataManager
     ) {}
 
+    /**
+     * @return array<string, Media>
+     */
     public function __invoke(Argument $args): array
     {
         $this->formatInput(input: $args);

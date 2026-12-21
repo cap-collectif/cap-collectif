@@ -22,6 +22,9 @@ class UpdateUsernameMutation implements MutationInterface
         private readonly LoggerInterface $logger
     ) {}
 
+    /**
+     * @return array<string, User>
+     */
     public function __invoke(Argument $input, User $user): array
     {
         $this->formatInput(input: $input);

@@ -7,6 +7,7 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 
 class ResponseAdmin extends CapcoAdmin
 {
+    /** @var array<string, mixed> */
     protected array $formOptions = [
         'cascade_validation' => true,
     ];

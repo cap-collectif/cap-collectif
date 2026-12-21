@@ -31,6 +31,9 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
     ) {}
 
     // Method to authorize having a locale different from prefix in url
+    /**
+     * @return string
+     */
     public static function getLocalePrefix(string $locale)
     {
         return substr(string: $locale, offset: 0, length: strpos(haystack: $locale, needle: '-'));

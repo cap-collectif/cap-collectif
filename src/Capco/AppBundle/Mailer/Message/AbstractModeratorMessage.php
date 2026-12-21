@@ -8,6 +8,10 @@ abstract class AbstractModeratorMessage extends AbstractAdminMessage
 
     protected $moderationLinks = [];
 
+    /**
+     * @param array<string, mixed> $subjectVars
+     * @param array<string, mixed> $templateVars
+     */
     public function __construct(
         string $recipientEmail,
         string $subject,
@@ -30,6 +34,9 @@ abstract class AbstractModeratorMessage extends AbstractAdminMessage
         return array_merge($this->templateVars, $this->moderationLinks);
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getMyFooterVars(
         string $recipientEmail = '',
         string $siteName = '',

@@ -6,6 +6,9 @@ use Doctrine\ORM\EntityRepository;
 
 class SiteColorRepository extends EntityRepository
 {
+    /**
+     * @return string
+     */
     public static function getValuesIfEnabledCacheKey()
     {
         return 'SiteColorRepository_getValuesIfEnabled_resultcache_';
