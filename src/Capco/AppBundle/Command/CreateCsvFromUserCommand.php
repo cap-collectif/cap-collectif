@@ -213,7 +213,6 @@ class CreateCsvFromUserCommand extends BaseExportCommand
     {
         $columnSize = \count(value: $header);
         $rows = [];
-        $rowSize = \count(value: $contents);
         $row = 0;
         foreach ($contents as $content) {
             $rows[$row] = array_fill(start_index: 0, count: $columnSize, value: null);
@@ -231,7 +230,6 @@ class CreateCsvFromUserCommand extends BaseExportCommand
                             size: $columnSize
                         );
                         $rows = $ret['rows'];
-                        $rowSize += $ret['counter'] - $row;
                         $row = $ret['counter'];
                     } else {
                         if (\is_array(value: $cellData['content'])) {
@@ -367,7 +365,7 @@ class CreateCsvFromUserCommand extends BaseExportCommand
 
         if ($removeFilesAfter) {
             foreach ($files as $file) {
-                foreach ($file as $localName => $path) {
+                foreach ($file as $path) {
                     unlink(filename: $path);
                 }
             }
@@ -475,7 +473,7 @@ class CreateCsvFromUserCommand extends BaseExportCommand
         foreach ($contents as $content) {
             $content = $content['node'];
             $row = [];
-            foreach (self::COMMENTS_EXPORT_PATHS as $columnName => $columnKey) {
+            foreach (self::COMMENTS_EXPORT_PATHS as $columnKey) {
                 $val = Arr::path(array: $content, path: $columnKey, default: null, delimiter: '.');
                 if (\is_bool(value: $val)) {
                     $val = BooleanCell::toString(value: $val);

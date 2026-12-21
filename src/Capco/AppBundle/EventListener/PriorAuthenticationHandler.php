@@ -6,6 +6,7 @@ use Capco\AppBundle\Repository\UserConnectionRepository;
 use Capco\AppBundle\Security\CaptchaChecker;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Utils\RequestGuesser;
+use Capco\AppBundle\Utils\RequestParameter;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -25,7 +26,7 @@ class PriorAuthenticationHandler
     {
         $request = $event->getRequest();
 
-        if ('login_check' === $request->get(key: '_route')) {
+        if ('login_check' === RequestParameter::get(request: $request, key: '_route')) {
             if ($this->toggleManager->isActive(name: 'restrict_connection')) {
                 $data = json_decode(json: $request->getContent(), associative: true);
 

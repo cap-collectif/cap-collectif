@@ -98,7 +98,7 @@ class QuestionChoiceSearch extends Search
 
         $responses = $multiSearchQuery->search();
         $results = [];
-        foreach ($responses->getResultSets() as $key => $resultSet) {
+        foreach ($responses->getResultSets() as $resultSet) {
             $results[] = new ElasticsearchPaginatedResult(
                 entities: $this->getHydratedResultsFromResultSet(repository: $this->choiceRepository, resultSet: $resultSet),
                 cursors: $this->getCursors(resultSet: $resultSet),

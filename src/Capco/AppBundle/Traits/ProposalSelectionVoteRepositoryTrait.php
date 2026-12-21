@@ -74,12 +74,8 @@ trait ProposalSelectionVoteRepositoryTrait
         }
 
         foreach ($items as $item) {
-            if (!isset($data['votesBySteps'][$item])) {
-                $data['votesBySteps'][$item] = 0;
-            }
-            if (!isset($data['pointsBySteps'][$item])) {
-                $data['pointsBySteps'][$item] = 0;
-            }
+            $data['votesBySteps'][$item] ??= 0;
+            $data['pointsBySteps'][$item] ??= 0;
         }
 
         return $data;

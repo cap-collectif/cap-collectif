@@ -15,6 +15,7 @@ use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mailer\Transport\Dsn;
+use Symfony\Component\Mailer\Transport\NullTransport;
 use Symfony\Component\Mailer\Transport\TransportFactoryInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Email;
@@ -146,7 +147,7 @@ class ConfiguredTransportTest extends TestCase
         $factory->method('create')->willReturnCallback(function (): TransportInterface {
             $transport = $this->createMock(TransportInterface::class);
             $transport->method('send')->willReturnCallback(static function (RawMessage $message, ?Envelope $envelope): SentMessage {
-                $sentMessage = new SentMessage(message: $message, envelope: $envelope ?? Envelope::create(message: $message));
+                $sentMessage = (new NullTransport())->send(message: $message, envelope: $envelope);
                 $sentMessage->setMessageId(id: 'provider-message-id');
 
                 return $sentMessage;

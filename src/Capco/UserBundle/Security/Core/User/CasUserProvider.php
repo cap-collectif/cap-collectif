@@ -38,7 +38,7 @@ class CasUserProvider implements UserProviderInterface
             $user->setUsername(username: $casId);
 
             // capcapeb custom code
-            if ('capcapeb' === getenv('SYMFONY_INSTANCE_NAME')) {
+            if ('capcapeb' === getenv(name: 'SYMFONY_INSTANCE_NAME')) {
                 $userType = $this->capebUserFilter->getUserType(username: $casId);
 
                 if (null === $userType) {

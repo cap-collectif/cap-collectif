@@ -76,31 +76,25 @@ class CapcoEmailingCampaignGenerateLargeDatasetCommand extends Command
         $emailBase = $input->getArgument(name: 'emailBase');
 
         $mailingList = $this->em->getRepository(MailingList::class)->findOneBy(criteria: ['name' => self::MAILING_LIST]);
-        if (null === $mailingList) {
-            $mailingList = (new MailingList())
-                ->setName(name: self::MAILING_LIST)
-            ;
-        }
+        $mailingList ??= (new MailingList())
+            ->setName(name: self::MAILING_LIST)
+        ;
 
         $group = $this->em->getRepository(Group::class)->findOneBy(criteria: ['title' => self::USER_GROUP]);
-        if (null === $group) {
-            $group = (new Group())
-                ->setTitle(title: self::USER_GROUP)
-                ->setDescription(description: 'Big group')
-            ;
-        }
+        $group ??= (new Group())
+            ->setTitle(title: self::USER_GROUP)
+            ->setDescription(description: 'Big group')
+        ;
 
         $emailingCampaign = $this->em->getRepository(EmailingCampaign::class)->findOneBy(criteria: ['name' => self::EMAILING_CAMPAIGN]);
-        if (null === $emailingCampaign) {
-            $emailingCampaign = (new EmailingCampaign())
-                ->setName(name: self::EMAILING_CAMPAIGN)
-                ->setContent(content: 'This is the content of the emailing campaign.')
-                ->setObject(object: 'Big big campaign')
-                ->setMailingList(mailingList: $mailingList)
-                ->setSenderEmail(senderEmail: 'no-reply@cap-collectif.com')
-                ->setSenderName(senderName: 'Cap-Collectif')
-            ;
-        }
+        $emailingCampaign ??= (new EmailingCampaign())
+            ->setName(name: self::EMAILING_CAMPAIGN)
+            ->setContent(content: 'This is the content of the emailing campaign.')
+            ->setObject(object: 'Big big campaign')
+            ->setMailingList(mailingList: $mailingList)
+            ->setSenderEmail(senderEmail: 'no-reply@cap-collectif.com')
+            ->setSenderName(senderName: 'Cap-Collectif')
+        ;
 
         $this->em->persist($mailingList);
         $this->em->persist($emailingCampaign);

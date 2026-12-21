@@ -94,9 +94,13 @@ class UpdateProjectMutation implements MutationInterface
 
         try {
             $this->entityManager->flush();
-        } catch (\RuntimeException $e) {
+        } catch (\Exception $e) {
+            if (!$e instanceof \RuntimeException) {
+                throw $e;
+            }
+
             $this->logger->error(
-                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage()
             );
 
             throw new BadRequestHttpException(message: 'Sorry, please retry.');

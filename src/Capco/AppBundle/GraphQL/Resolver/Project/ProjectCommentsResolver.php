@@ -19,7 +19,6 @@ class ProjectCommentsResolver implements QueryInterface
 
     public function __invoke(Project $project, Argument $args): Connection
     {
-        $totalCount = 0;
         $onlyTrashed = $args->offsetGet(offset: 'onlyTrashed');
         $orderBy = $args->offsetGet(offset: 'orderBy');
 

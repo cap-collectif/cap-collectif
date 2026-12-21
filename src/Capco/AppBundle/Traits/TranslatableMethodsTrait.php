@@ -17,9 +17,7 @@ trait TranslatableMethodsTrait
     public function getTranslations(): Collection
     {
         // initialize collection, usually in ctor
-        if (null === $this->translations) {
-            $this->translations = new ArrayCollection();
-        }
+        $this->translations ??= new ArrayCollection();
 
         return $this->translations;
     }
@@ -44,9 +42,7 @@ trait TranslatableMethodsTrait
     public function getNewTranslations(): Collection
     {
         // initialize collection, usually in ctor
-        if (null === $this->newTranslations) {
-            $this->newTranslations = new ArrayCollection();
-        }
+        $this->newTranslations ??= new ArrayCollection();
 
         return $this->newTranslations;
     }
@@ -148,9 +144,7 @@ trait TranslatableMethodsTrait
      */
     protected function doTranslate(?string $locale = null, bool $fallbackToDefault = true): TranslationInterface
     {
-        if (null === $locale) {
-            $locale = $this->getCurrentLocale();
-        }
+        $locale ??= $this->getCurrentLocale();
 
         $foundTranslation = $this->findTranslationByLocale(locale: $locale);
         if ($foundTranslation && !$foundTranslation->isEmpty()) {

@@ -283,7 +283,7 @@ class UpdateNewProjectMutation implements MutationInterface
             return false;
         }
 
-        $description = $arguments['description'] ?? null;
+        $description = $arguments['description'];
         unset($arguments['description']);
 
         $presentationStep = $project->getFirstStep() instanceof PresentationStep ? $project->getFirstStep() : null;

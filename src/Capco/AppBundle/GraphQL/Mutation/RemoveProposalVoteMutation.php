@@ -61,7 +61,6 @@ class RemoveProposalVoteMutation implements MutationInterface
             throw new UserError(message: 'Unknown step with id: ' . $input->offsetGet(offset: 'stepId'));
         }
 
-        $currentVote = null;
         if ($step instanceof CollectStep) {
             $currentVote = $this->proposalCollectVoteRepository->findOneBy(criteria: [
                 'user' => $user,

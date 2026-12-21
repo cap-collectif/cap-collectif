@@ -170,7 +170,7 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function setOpinion($Opinion)
     {
         $this->Opinion = $Opinion;
-        $this->Opinion->addReport($this);
+        $this->Opinion->addReport(report: $this);
 
         return $this;
     }
@@ -186,7 +186,7 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function setSource(mixed $Source)
     {
         $this->Source = $Source;
-        $this->Source->addReport($this);
+        $this->Source->addReport(report: $this);
 
         return $this;
     }
@@ -205,7 +205,7 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function setArgument(mixed $Argument)
     {
         $this->Argument = $Argument;
-        $this->Argument->addReport($this);
+        $this->Argument->addReport(report: $this);
 
         return $this;
     }

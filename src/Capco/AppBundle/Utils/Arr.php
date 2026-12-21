@@ -25,10 +25,8 @@ final class Arr
                 // No need to do extra processing
                 return $array[$path];
             }
-            if (null === $delimiter) {
-                // Use the default delimiter
-                $delimiter = '.';
-            }
+            // Use the default delimiter
+            $delimiter ??= '.';
             // Remove starting delimiters and spaces
             $path = ltrim(string: (string) $path, characters: "{$delimiter} ");
             // Remove ending delimiters, spaces, and wildcards

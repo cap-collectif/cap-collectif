@@ -137,9 +137,7 @@ class EvaluateProposalAssessmentMutation implements MutationInterface
         ProposalAssessment $proposalAssessment
     ): void {
         $updateDate = $proposalAssessment->getUpdatedAt();
-        if (null === $updateDate) {
-            $updateDate = new \DateTime();
-        }
+        $updateDate ??= new \DateTime();
 
         $message = [
             'type' => 'assessment',

@@ -66,7 +66,7 @@ class QuestionnaireContributionExporter extends ContributionExporter
             throw new \Exception(message: 'Array cannot be empty');
         }
 
-        return (new \DateTime())->setTimestamp(timestamp: min($filesDate));
+        return (new \DateTime())->setTimestamp(timestamp: min(value: $filesDate));
     }
 
     protected function setDelimiter(?string $delimiter): void
@@ -130,9 +130,7 @@ class QuestionnaireContributionExporter extends ContributionExporter
 
             $position = $response->getPosition();
 
-            if (!isset($sortedReplies[$position])) {
-                $sortedReplies[$position] = [];
-            }
+            $sortedReplies[$position] ??= [];
 
             $sortedReplies[$position][] = $reply;
         }

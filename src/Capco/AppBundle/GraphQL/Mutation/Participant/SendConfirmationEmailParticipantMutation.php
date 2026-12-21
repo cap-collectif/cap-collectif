@@ -16,7 +16,7 @@ class SendConfirmationEmailParticipantMutation implements MutationInterface
     ) {}
 
     /**
-     * @return array{'errorCode': null|string}
+     * @return array{errorCode: ?string, confirmationUrl: ?string}
      */
     public function __invoke(Argument $argument): array
     {

@@ -169,7 +169,7 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
             $example = array_merge($example, [$status->getName()]);
         }
         foreach (
-            $proposalForm->getFieldsType(questions: $proposalForm->getRealQuestions(), nextChoice: $next, isCliModel: $isCliModel) as $field => $type
+            $proposalForm->getFieldsType(questions: $proposalForm->getRealQuestions(), nextChoice: $next, isCliModel: $isCliModel) as $type
         ) {
             $example = array_merge($example, [$type]);
         }

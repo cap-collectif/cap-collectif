@@ -28,7 +28,7 @@ class UserPostsResolver implements QueryInterface
         }
 
         $affiliations = $args->offsetGet(offset: 'affiliations') ?? [];
-        $query = $args->offsetGet(offset: 'query') ?? null;
+        $query = $args->offsetGet(offset: 'query');
         $orderByField = $args->offsetGet(offset: 'orderBy')['field'] ?? PostOrderField::UPDATED_AT;
         $orderByDirection = $args->offsetGet(offset: 'orderBy')['direction'] ?? OrderDirection::DESC;
 

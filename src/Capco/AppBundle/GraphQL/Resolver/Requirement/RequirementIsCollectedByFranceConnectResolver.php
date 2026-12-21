@@ -57,8 +57,7 @@ class RequirementIsCollectedByFranceConnectResolver implements QueryInterface
                 Requirement::FIRSTNAME => (bool) $viewer->getFirstname(),
                 Requirement::LASTNAME => (bool) $viewer->getLastname(),
                 Requirement::DATE_OF_BIRTH => null !== $viewer->getDateOfBirth(),
-                Requirement::EMAIL_VERIFIED => (bool) $viewer->getEmail(),
-                default => false,
+                default => (bool) $viewer->getEmail(),
             };
     }
 }

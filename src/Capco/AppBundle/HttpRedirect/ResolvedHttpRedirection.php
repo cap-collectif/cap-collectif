@@ -48,7 +48,7 @@ class ResolvedHttpRedirection
     }
 
     /**
-     * @param array{destinationUrl?: mixed, duration?: mixed, redirectType?: mixed} $payload
+     * @param array{destinationUrl?: mixed, duration?: mixed, redirectType?: mixed, ...} $payload
      */
     public static function fromCachePayload(array $payload): ?self
     {

@@ -146,9 +146,7 @@ class ReplyNormalizer extends BaseNormalizer implements NormalizerInterface
                 continue;
             }
 
-            if (!isset($titleCounters[$questionTitle])) {
-                $titleCounters[$questionTitle] = 0;
-            }
+            $titleCounters[$questionTitle] ??= 0;
 
             $columnName = $titleCounters[$questionTitle] > 0
                 ? sprintf('%s (%d)', $questionTitle, $titleCounters[$questionTitle])

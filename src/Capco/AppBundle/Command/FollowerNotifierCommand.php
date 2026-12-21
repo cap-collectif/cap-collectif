@@ -76,7 +76,7 @@ class FollowerNotifierCommand extends Command
 
         $this->followerNotifier->setSendAt(relativeTime: $relativeTime);
 
-        foreach ($followedActivities as $userId => $activities) {
+        foreach ($followedActivities as $activities) {
             $this->followerNotifier->onReportActivities(userActivity: $activities);
         }
 

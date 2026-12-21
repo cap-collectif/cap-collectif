@@ -50,7 +50,6 @@ class UserControllerSpec extends ObjectBehavior
     }
 
     public function it_can_confirm_the_email_of_an_anonymous_user_to_become_a_member_of_an_organization_after_registration(
-        Request $request,
         UserInviteRepository $userInviteRepository,
         UserInvite $userInvite,
         UserRepository $userRepository,
@@ -60,10 +59,7 @@ class UserControllerSpec extends ObjectBehavior
         $fakeEmail = 'toto@gmail.com';
         $expectedResponse = new RedirectResponse(url: '/admin-next/projects');
 
-        $request
-            ->get(key: 'token')
-            ->willReturn('fakeToken')
-        ;
+        $request = new Request(query: ['token' => 'fakeToken']);
 
         $userInvite
             ->getEmail()

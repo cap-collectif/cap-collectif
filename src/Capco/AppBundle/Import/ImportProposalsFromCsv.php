@@ -316,7 +316,7 @@ class ImportProposalsFromCsv
             // Initialize SpoutHelper with the current Sheet and       the row number which contains the header
             $spoutHelper = new SpoutHelper(sheet: $sheet, headerRowNumber: 1);
 
-            foreach ($sheet->getRowIterator() as $key => $row) {
+            foreach ($sheet->getRowIterator() as $row) {
                 // Get the indexed array with col name as key and col val as value`
                 $rowWithHeaderKeys[] = $spoutHelper->rowWithFormattedHeaders(rowArray: $row->toArray());
             }

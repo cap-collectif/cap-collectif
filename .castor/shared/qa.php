@@ -22,7 +22,7 @@ function restoreDb(bool $confirm = false): void
         throw new \InvalidArgumentException(message: 'Database restoration is destructive; pass --confirm.');
     }
 
-    if ('1' === getenv('CI_SHARED_TEST_DATA')) {
+    if ('1' === getenv(name: 'CI_SHARED_TEST_DATA')) {
         application(command: 'bash .circleci/profile-mysql-restore.sh');
 
         return;
@@ -70,7 +70,7 @@ function phpunit(string $filter = 'false', string $tests = 'false', string $logJ
 
 function saveEsSnapshot(): void
 {
-    application(command: 'php scripts/qa/elasticsearch-snapshot.php save' . ('1' === getenv('CI_SHARED_TEST_DATA') ? ' --shared' : ''));
+    application(command: 'php scripts/qa/elasticsearch-snapshot.php save' . ('1' === getenv(name: 'CI_SHARED_TEST_DATA') ? ' --shared' : ''));
 }
 
 function restoreEsSnapshot(bool $confirm): void
@@ -78,5 +78,5 @@ function restoreEsSnapshot(bool $confirm): void
     if (!$confirm) {
         throw new \InvalidArgumentException(message: 'Elasticsearch restoration is destructive; pass --confirm.');
     }
-    application(command: 'php scripts/qa/elasticsearch-snapshot.php restore --confirm' . ('1' === getenv('CI_SHARED_TEST_DATA') ? ' --shared' : ''));
+    application(command: 'php scripts/qa/elasticsearch-snapshot.php restore --confirm' . ('1' === getenv(name: 'CI_SHARED_TEST_DATA') ? ' --shared' : ''));
 }

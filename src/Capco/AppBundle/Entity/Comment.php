@@ -143,7 +143,7 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
         $this->answers = new ArrayCollection();
         $this->Reports = new ArrayCollection();
         $this->updatedAt = new \DateTime();
-        $this->moderationToken = rtrim(string: strtr(base64_encode(string: random_bytes(length: 32)), '+/', '-_'), characters: '=');
+        $this->moderationToken = rtrim(string: strtr(string: base64_encode(string: random_bytes(length: 32)), from: '+/', to: '-_'), characters: '=');
     }
 
     public function __toString(): string

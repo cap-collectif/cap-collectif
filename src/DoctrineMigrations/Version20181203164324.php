@@ -67,7 +67,7 @@ final class Version20181203164324 extends AbstractMigration implements Container
                 $uuidBorderStyle = $this->generator->generate($this->em, null);
                 $uuidBackgroundStyle = $this->generator->generate($this->em, null);
 
-                $style = $this->connection->insert(table: 'style', data: [
+                $this->connection->insert(table: 'style', data: [
                     'style_type' => 'border',
                     'color' => $jsonStyle->color ?? null,
                     'opacity' => $jsonStyle->opacity ?? null,
@@ -75,7 +75,7 @@ final class Version20181203164324 extends AbstractMigration implements Container
                     'enabled' => 1,
                     'id' => $uuidBorderStyle,
                 ]);
-                $style = $this->connection->insert(table: 'style', data: [
+                $this->connection->insert(table: 'style', data: [
                     'style_type' => 'background',
                     'color' => $jsonStyle->color ?? null,
                     'opacity' => 0.2,

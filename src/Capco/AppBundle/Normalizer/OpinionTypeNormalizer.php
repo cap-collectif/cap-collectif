@@ -49,6 +49,8 @@ class OpinionTypeNormalizer implements NormalizerInterface, SerializerAwareInter
 
             return $data;
         }
+
+        return null;
     }
 
     public function supportsNormalization($data, $format = null)

@@ -103,7 +103,6 @@ class ContributionSearch extends Search
         ?User $viewer = null,
         ?\ArrayObject $context = null
     ): ElasticsearchPaginatedResult {
-        $contributions = ['results' => []];
         $inConsultation = true;
         $contributionTypes = null;
         $boolQuery = new BoolQuery();
@@ -124,7 +123,6 @@ class ContributionSearch extends Search
                         )
                         ->addFilter(filter: new Query\Exists(field: 'consultation'))
                     ;
-                    $inConsultation = true;
 
                     break;
 

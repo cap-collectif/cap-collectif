@@ -256,7 +256,7 @@ class ProfileController extends Controller
 
         $user = $slug ? $this->userRepository->findOneBySlug($slug) : $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createNotFoundException();
         }
 

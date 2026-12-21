@@ -323,7 +323,7 @@ class EventRepository extends EntityRepository
     }
 
     /**
-     * @param array{isFuture?: bool} $options
+     * @param array<string, bool> $options
      */
     private function applyEventStatus(QueryBuilder $qb, array $options): void
     {

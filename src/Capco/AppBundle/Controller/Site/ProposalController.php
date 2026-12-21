@@ -107,7 +107,6 @@ class ProposalController extends Controller
         }
 
         $votableStep = $this->get(id: ProposalCurrentVotableStepDataLoader::class)->resolve($proposal);
-        $currentVotableStep = $votableStep ?: null;
         $currentVotableStepId = $votableStep ? $votableStep->getId() : null;
 
         if ($votableStep && \in_array(needle: $votableStep->getType(), haystack: ['collect', 'selection'])) {

@@ -38,9 +38,7 @@ class LocaleRepository extends EntityRepository
         if (null === $validCode && $userLocaleCode) {
             $validCode = $this->getSimilarCode(userCode: $userLocaleCode);
         }
-        if (null === $validCode) {
-            $validCode = $this->getDefaultCode();
-        }
+        $validCode ??= $this->getDefaultCode();
 
         return $validCode;
     }

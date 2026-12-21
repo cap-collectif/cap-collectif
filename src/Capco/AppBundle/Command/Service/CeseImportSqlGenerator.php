@@ -373,7 +373,7 @@ final class CeseImportSqlGenerator
             throw $this->invalid(location: $location, field: 'CSV', problem: 'invalid quoting');
         }
 
-        return array_values(array: $columns);
+        return $columns;
     }
 
     /** @return ($required is true ? string : null|string) */

@@ -16,7 +16,7 @@ class RedisCache extends RedisAdapter
 
     public function __construct(
         ClientInterface $redisClient,
-        string $namespace = '',
+        private readonly string $namespace = '',
         int $defaultLifetime = 0
     ) {
         parent::__construct(redis: $redisClient, namespace: $namespace, defaultLifetime: $defaultLifetime);
@@ -25,6 +25,8 @@ class RedisCache extends RedisAdapter
 
     public function getItemTtl(string $key): int
     {
-        return (int) $this->client->ttl($this->getId(key: $key));
+        $prefix = '' === $this->namespace ? '' : $this->namespace . static::NS_SEPARATOR;
+
+        return (int) $this->client->ttl($prefix . $key);
     }
 }

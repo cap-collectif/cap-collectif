@@ -337,9 +337,7 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
      */
     public function isPublic(?\DateTime $now = null): bool
     {
-        if (null === $now) {
-            $now = new \DateTime();
-        }
+        $now ??= new \DateTime();
 
         return $this->isPublished && $now > $this->publishedAt;
     }

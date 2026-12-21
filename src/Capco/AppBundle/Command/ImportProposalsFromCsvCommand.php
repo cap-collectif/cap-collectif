@@ -205,10 +205,6 @@ class ImportProposalsFromCsvCommand extends Command
                     'step' => $this->proposalForm->getStep(),
                 ]);
 
-                if (null === $author) {
-                    return $this->generateContentException(output: $output);
-                }
-
                 $proposal->setAuthor(author: $author);
                 $proposal->setProposalForm(proposalForm: $this->proposalForm);
                 $proposal->setDistrict(district: $district);

@@ -74,7 +74,7 @@ abstract class IdentityWebTestCase extends WebTestCase implements FeatureFlagsAw
         $this->em = $container->get(id: 'doctrine')->getManager();
         $this->em->getConnection()->beginTransaction();
         $listener = $container->get(id: ElasticsearchDoctrineListener::class);
-        $this->em->getEventManager()->removeEventListener($listener->getSubscribedEvents(), $listener);
+        $this->em->getEventManager()->removeEventListener(events: $listener->getSubscribedEvents(), listener: $listener);
         $container->set(id: Indexer::class, service: $this->createStub(Indexer::class));
         $this->mailer = $this->createMock(MailerService::class);
         $container->set(id: MailerService::class, service: $this->mailer);

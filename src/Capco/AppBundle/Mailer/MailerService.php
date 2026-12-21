@@ -202,12 +202,10 @@ class MailerService extends MailerFactory
         string $cacheKey,
         string $recipientEmail
     ): void {
-        if (!isset($localizedParts[$cacheKey])) {
-            $localizedParts[$cacheKey] = [
-                'body' => $this->generateLocalizedBodyFromMessage(message: $message, locale: $locale, recipientEmail: $recipientEmail),
-                'subject' => $this->generateLocalizedSubjectFromMessage(message: $message, locale: $locale),
-            ];
-        }
+        $localizedParts[$cacheKey] ??= [
+            'body' => $this->generateLocalizedBodyFromMessage(message: $message, locale: $locale, recipientEmail: $recipientEmail),
+            'subject' => $this->generateLocalizedSubjectFromMessage(message: $message, locale: $locale),
+        ];
     }
 
     private function isTwigTemplate(string $template): bool

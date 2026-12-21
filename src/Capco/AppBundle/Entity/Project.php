@@ -788,7 +788,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             }
         }
 
-        return null !== $first ? $first->getStep() : null;
+        return $first?->getStep();
     }
 
     public function getStartAt(): ?\DateTime

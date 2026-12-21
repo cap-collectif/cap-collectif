@@ -19,7 +19,7 @@ class SmsOrdersResolver implements QueryInterface
 
     public function __invoke(Argument $args): ConnectionInterface
     {
-        $filter = $args->offsetGet(offset: 'filter') ?? null;
+        $filter = $args->offsetGet(offset: 'filter');
         $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->repository->findPaginated(
             offset: $offset,
             limit: $limit,

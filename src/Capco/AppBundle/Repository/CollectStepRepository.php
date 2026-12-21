@@ -30,7 +30,7 @@ class CollectStepRepository extends AbstractStepRepository
         $qb->setMaxResults($limit);
         $qb->setFirstResult($offset);
 
-        return new Paginator(query: $qb, fetchJoinCollection: $fetchJoin = true);
+        return new Paginator(query: $qb, fetchJoinCollection: true);
     }
 
     public function getCollectStepsForProject(Project $project): array

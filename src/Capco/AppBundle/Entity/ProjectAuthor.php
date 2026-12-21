@@ -106,12 +106,12 @@ class ProjectAuthor implements EntityInterface, Authorable, Author
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->getAuthor() ?? $this->getAuthor()->getSlug();
+        return $this->getAuthor()?->getSlug();
     }
 
     public function getUsername(): ?string
     {
-        return $this->getAuthor() ?? $this->getAuthor()->getUsername();
+        return $this->getAuthor()?->getUsername();
     }
 
     public function getMedia(): ?Media

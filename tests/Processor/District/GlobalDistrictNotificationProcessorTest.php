@@ -32,7 +32,7 @@ class GlobalDistrictNotificationProcessorTest extends MailerSnapshotCommandTestC
             subject: 'new-project-in-district'
         );
 
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             $this->updateEmailSnapshot(message: $message, snapshotFilename: 'projectDistrictNotification.html');
         }
 

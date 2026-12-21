@@ -25,7 +25,7 @@ class HttpRedirectUrlNormalizerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->previousInstanceName = getenv('SYMFONY_INSTANCE_NAME');
+        $this->previousInstanceName = getenv(name: 'SYMFONY_INSTANCE_NAME');
         putenv(assignment: 'SYMFONY_INSTANCE_NAME=test-instance');
     }
 

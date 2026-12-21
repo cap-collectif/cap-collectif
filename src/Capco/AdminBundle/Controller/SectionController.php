@@ -5,6 +5,7 @@ namespace Capco\AdminBundle\Controller;
 use Capco\AppBundle\Entity\Section\Section;
 use Capco\AppBundle\Repository\SectionRepository;
 use Capco\AppBundle\Resolver\SectionResolver;
+use Capco\AppBundle\Utils\RequestParameter;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Sonata\AdminBundle\Admin\BreadcrumbsBuilderInterface;
 use Sonata\AdminBundle\Admin\Pool;
@@ -48,7 +49,7 @@ class SectionController extends PositionableController
      */
     public function deleteAction(Request $request): Response
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
 
         if (!$object->isCustom()) {
@@ -82,7 +83,7 @@ class SectionController extends PositionableController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
 
         /**
          * @var Section $existingObject

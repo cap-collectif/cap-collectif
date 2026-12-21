@@ -37,7 +37,7 @@ class UserProcessorTest extends MailerSnapshotCommandTestCase
         $this->processor(class: $processorClass)->process($this->message(userId: $userId), []);
         $message = $emails->getMessageWithSubject(subject: $subject);
 
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
         }
 

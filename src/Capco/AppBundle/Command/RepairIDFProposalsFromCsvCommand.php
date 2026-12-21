@@ -847,7 +847,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
     }
 
     /**
-     * @param list<array{reference: string}> $rows
+     * @param list<array{reference: string, ...}> $rows
      *
      * @return list<Proposal>
      */

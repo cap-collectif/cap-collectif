@@ -541,7 +541,7 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
 
     private function assertSnapshot(Email $message, string $snapshot): void
     {
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
         }
 

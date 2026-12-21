@@ -67,12 +67,10 @@ class DebateArgumentsResolver implements QueryInterface
     public static function getOrderBy(Argument $args): ?array
     {
         $orderBy = $args->offsetGet(offset: 'orderBy');
-        if (null === $orderBy) {
-            $orderBy = [
-                'field' => 'PUBLISHED_AT',
-                'direction' => 'DESC',
-            ];
-        }
+        $orderBy ??= [
+            'field' => 'PUBLISHED_AT',
+            'direction' => 'DESC',
+        ];
 
         $orderByFields = [
             'PUBLISHED_AT' => 'publishedAt',

@@ -123,7 +123,6 @@ abstract class AbstractProposalStepMutation
     protected function getProposals(array $ids, User $user): array
     {
         $proposals = [];
-        $proposalForm = null;
         foreach ($ids as $id) {
             $this->addProposalIfValid(proposal: $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user), proposals: $proposals);
         }

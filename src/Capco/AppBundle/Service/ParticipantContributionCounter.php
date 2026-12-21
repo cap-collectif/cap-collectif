@@ -26,15 +26,11 @@ class ParticipantContributionCounter
             $stepId = $count['stepId'];
             $cnt = (int) $count['cnt'];
 
-            if (!isset($byProject[$projectId])) {
-                $byProject[$projectId] = ['count' => 0, 'project' => ['id' => $projectId]];
-            }
+            $byProject[$projectId] ??= ['count' => 0, 'project' => ['id' => $projectId]];
             $byProject[$projectId]['count'] += $cnt;
 
-            if ($stepId && !isset($byStep[$stepId])) {
-                $byStep[$stepId] = ['count' => 0, 'step' => ['id' => $stepId]];
-            }
             if ($stepId) {
+                $byStep[$stepId] ??= ['count' => 0, 'step' => ['id' => $stepId]];
                 $byStep[$stepId]['count'] += $cnt;
             }
 
@@ -47,15 +43,11 @@ class ParticipantContributionCounter
             $stepId = $count['stepId'];
             $cnt = (int) $count['cnt'];
 
-            if (!isset($byProject[$projectId])) {
-                $byProject[$projectId] = ['count' => 0, 'project' => ['id' => $projectId]];
-            }
+            $byProject[$projectId] ??= ['count' => 0, 'project' => ['id' => $projectId]];
             $byProject[$projectId]['count'] += $cnt;
 
-            if ($stepId && !isset($byStep[$stepId])) {
-                $byStep[$stepId] = ['count' => 0, 'step' => ['id' => $stepId]];
-            }
             if ($stepId) {
+                $byStep[$stepId] ??= ['count' => 0, 'step' => ['id' => $stepId]];
                 $byStep[$stepId]['count'] += $cnt;
             }
 
@@ -70,7 +62,7 @@ class ParticipantContributionCounter
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<array{projectId: string, stepId: ?string, cnt: int|string}>
      */
     private function getVoteCountsByParticipant(Participant $participant): array
     {
@@ -96,7 +88,7 @@ class ParticipantContributionCounter
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<array{projectId: string, stepId: ?string, cnt: int|string}>
      */
     private function getReplyCountsByParticipant(Participant $participant): array
     {

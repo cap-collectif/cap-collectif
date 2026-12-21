@@ -118,7 +118,7 @@ class ProposalSearch extends Search
         if ($order) {
             $query->setSort(sortArgs: [
                 !$providedFilters['term']
-                    ? $this->getProposalSort(order: $order, stepId: $stepid ?? null)
+                    ? $this->getProposalSort(order: $order, stepId: $stepid)
                     : ['_score' => ['order' => 'desc']],
                 ['id' => new \stdClass()],
             ]);

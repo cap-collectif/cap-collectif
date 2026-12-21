@@ -301,7 +301,7 @@ class Indexer
 
     private function getTypeFromEntityFQN($entityFQN): string
     {
-        $parentClass = (new \ReflectionClass(objectOrClass: $entityFQN))->getParentClass() ?? false;
+        $parentClass = (new \ReflectionClass(objectOrClass: $entityFQN))->getParentClass();
         if ($parentClass) {
             if (Comment::class === $parentClass->getName()) {
                 return 'comment';

@@ -73,7 +73,7 @@ class CreateMailingListMutation implements MutationInterface
     private function createMailingList(Argument $input, User $viewer): MailingList
     {
         $users = $this->getUsers(input: $input);
-        $project = $this->getProject(input: $input, viewer: $viewer);
+        $project = $this->getProject(input: $input);
 
         $mailingList = new MailingList();
         $mailingList->setName(name: $input->offsetGet(offset: 'name'));
@@ -110,7 +110,7 @@ class CreateMailingListMutation implements MutationInterface
         return $users;
     }
 
-    private function getProject(Argument $input, User $viewer): ?Project
+    private function getProject(Argument $input): ?Project
     {
         if (null === $input->offsetGet(offset: 'project')) {
             return null;

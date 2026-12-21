@@ -32,7 +32,10 @@ class SiteImageRuntime implements RuntimeExtensionInterface
             return null;
         }
 
+        /** @var string $routerRequestContextHost */
         $routerRequestContextHost = $this->container->getParameter(name: 'router.request_context.host');
+
+        /** @var null|string $assetsHost */
         $assetsHost = $this->container->getParameter(name: 'assets_host');
 
         return $assetsHost

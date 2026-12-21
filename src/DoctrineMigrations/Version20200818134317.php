@@ -34,7 +34,6 @@ final class Version20200818134317 extends AbstractMigration implements Container
 
     public function up(Schema $schema): void
     {
-        $defaultLocale = $this->getDefaultLocale();
         $allLocales = $this->getLocales();
 
         foreach (self::PARAMETERS as $parameterKey) {
@@ -42,12 +41,10 @@ final class Version20200818134317 extends AbstractMigration implements Container
             if ($parameterId) {
                 $existingTranslations = $this->getExistingTranslations(parameterId: $parameterId);
 
-                $defaultValue = $this->getDefaultValue(defaultLocale: $defaultLocale, translations: $existingTranslations);
-
                 foreach ($allLocales as $locale) {
                     if (!isset($existingTranslations[$locale])) {
                         $this->addSql(
-                            sql: self::addTranslationSQL(translatableId: $parameterId, value: $defaultValue, locale: $locale)
+                            sql: self::addTranslationSQL(translatableId: $parameterId, value: '', locale: $locale)
                         );
                     }
                 }
@@ -56,11 +53,6 @@ final class Version20200818134317 extends AbstractMigration implements Container
     }
 
     public function down(Schema $schema): void {}
-
-    private function getDefaultLocale(): string
-    {
-        return $this->connection->fetchOne(query: 'SELECT code FROM locale WHERE is_default = 1');
-    }
 
     private function getParameterId(string $parameterKey): ?string
     {
@@ -72,11 +64,6 @@ final class Version20200818134317 extends AbstractMigration implements Container
         }
 
         return $id;
-    }
-
-    private function getDefaultValue(string $defaultLocale, array $translations): string
-    {
-        return $existingTranslations[$defaultLocale] ?? '';
     }
 
     private function getExistingTranslations(string $parameterId): array

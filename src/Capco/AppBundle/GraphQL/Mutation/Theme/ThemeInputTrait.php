@@ -118,7 +118,7 @@ trait ThemeInputTrait
     }
 
     /**
-     * @param array{title?: string, teaser?: ?string, body?: ?string, metaDescription?: ?string} $translation
+     * @param array{locale?: string, title?: string, teaser?: ?string, body?: ?string, metaDescription?: ?string} $translation
      */
     private static function isBlankTranslation(array $translation): bool
     {

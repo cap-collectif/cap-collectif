@@ -81,7 +81,7 @@ class DebateStep extends AbstractStep implements ParticipativeStepInterface
 
     public function getDebate(): ?Debate
     {
-        return $this->debate ?? null;
+        return $this->debate;
     }
 
     public function getType(): string

@@ -68,7 +68,7 @@ class ResetPasswordMutation implements MutationInterface
                 'user' => $user,
             ];
         }
-        foreach ($form->getErrors(deep: true) as $error) {
+        if (\count(value: $form->getErrors(deep: true)) > 0) {
             $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
         }
 

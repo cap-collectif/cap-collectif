@@ -543,7 +543,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     {
         // TODO, wtf with this getter ? It just to get user list of analysts
         $analysts = new ArrayCollection();
-        if (!empty($this->proposalAnalysts)) {
+        if (!$this->proposalAnalysts->isEmpty()) {
             /** @var ProposalAnalyst $proposalAnalyst */
             foreach ($this->proposalAnalysts as $proposalAnalyst) {
                 $analysts->add(element: $proposalAnalyst->getAnalyst());
@@ -560,7 +560,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeAnalyst(User $analyst): self
     {
-        if (!empty($this->proposalAnalysts)) {
+        if (!$this->proposalAnalysts->isEmpty()) {
             /** @var ProposalAnalyst $proposalAnalyst */
             foreach ($this->proposalAnalysts as $proposalAnalyst) {
                 if ($analyst === $proposalAnalyst->getAnalyst()) {
@@ -1589,7 +1589,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             return $decision->getState();
         }
 
-        if ($assessment = $this->getAssessment()) {
+        if ($this->getAssessment()) {
             return ProposalStatementState::IN_PROGRESS;
         }
 

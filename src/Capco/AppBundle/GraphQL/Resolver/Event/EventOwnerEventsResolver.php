@@ -36,9 +36,9 @@ class EventOwnerEventsResolver implements QueryInterface
                     ? $args->offsetGet(offset: 'orderBy')
                     : ['field' => EventOrderField::START_AT, 'direction' => OrderDirection::ASC];
 
-                $search = $args->offsetGet(offset: 'search') ?? null;
-                $affiliations = $args->offsetGet(offset: 'affiliations') ?? null;
-                $filters['status'] = $args->offsetGet(offset: 'status') ?? null;
+                $search = $args->offsetGet(offset: 'search');
+                $affiliations = $args->offsetGet(offset: 'affiliations');
+                $filters['status'] = $args->offsetGet(offset: 'status');
                 $onlyWhenAuthor = $args->offsetGet(offset: 'onlyWhenAuthor') ?? false;
 
                 return $this->eventSearch->searchEvents(

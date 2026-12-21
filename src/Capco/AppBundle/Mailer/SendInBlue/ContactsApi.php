@@ -28,9 +28,7 @@ class ContactsApi
 
     public function getSendInBlueApi(): SendInBlueApi
     {
-        if (null === self::$apiInstance) {
-            self::$apiInstance = new SendInBlueApi(client: new Client(), config: $this->credentials);
-        }
+        self::$apiInstance ??= new SendInBlueApi(client: new Client(), config: $this->credentials);
 
         return self::$apiInstance;
     }

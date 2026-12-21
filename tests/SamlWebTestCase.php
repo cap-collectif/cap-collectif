@@ -20,7 +20,7 @@ abstract class SamlWebTestCase extends IdentityWebTestCase
     protected function setUp(): void
     {
         foreach (['SYMFONY_LOGIN_SAML_ALLOWED' => 'true', 'SYMFONY_SAML_SP' => 'dev'] as $key => $value) {
-            $this->samlEnvironment[$key] = ['process' => getenv($key), 'env' => $_ENV[$key] ?? null, 'server' => $_SERVER[$key] ?? null];
+            $this->samlEnvironment[$key] = ['process' => getenv(name: $key), 'env' => $_ENV[$key] ?? null, 'server' => $_SERVER[$key] ?? null];
             putenv(assignment: $key . '=' . $value);
             $_ENV[$key] = $value;
             $_SERVER[$key] = $value;

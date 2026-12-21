@@ -73,10 +73,10 @@ class AddProposalsFromCsvMutation implements MutationInterface
         );
         $this->importProposalsFromCsv->setDelimiter(delimiter: $input->offsetGet(offset: 'delimiter'));
 
-        /** @var ProposalForm $proposalForm */
+        /** @var null|ProposalForm $proposalForm */
         $proposalForm = $this->proposalFormRepository->find(id: $input->offsetGet(offset: 'proposalFormId'));
         $viewerIsNotProjectOwner
-            = $viewer->isOnlyProjectAdmin() && $proposalForm->getProject()->getOwner() !== $viewer;
+            = $proposalForm && $viewer->isOnlyProjectAdmin() && $proposalForm->getProject()->getOwner() !== $viewer;
         if (!$proposalForm || $viewerIsNotProjectOwner) {
             return [
                 'importableProposals' => 0,

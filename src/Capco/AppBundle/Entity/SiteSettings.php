@@ -34,7 +34,7 @@ class SiteSettings implements EntityInterface
 
     public function getCapcoDomain(): string
     {
-        return getenv('SYMFONY_INSTANCE_NAME') . '.cap-collectif.com';
+        return getenv(name: 'SYMFONY_INSTANCE_NAME') . '.cap-collectif.com';
     }
 
     public function getCustomDomain(): ?string

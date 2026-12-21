@@ -30,8 +30,7 @@ class ProposalModerationCacheKeyTest extends TestCase
     {
         $viewer = (new User())->setId(id: 'viewer')->setRoles(roles: ['ROLE_ADMIN']);
         $loader = (new \ReflectionClass(objectOrClass: $loaderClass))->newInstanceWithoutConstructor();
-        $method = new \ReflectionMethod($loaderClass, 'serializeKey');
-        $method->setAccessible(accessible: true);
+        $method = new \ReflectionMethod(objectOrMethod: $loaderClass, method: 'serializeKey');
         $key = [$entityKey => $entity, 'args' => new Argument(rawArguments: []), 'viewer' => $viewer];
 
         $adminKey = $method->invoke($loader, $key);

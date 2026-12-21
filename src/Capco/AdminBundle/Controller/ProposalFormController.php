@@ -5,6 +5,7 @@ namespace Capco\AdminBundle\Controller;
 use Capco\AppBundle\Entity\NotificationsConfiguration\QuestionnaireNotificationConfiguration;
 use Capco\AppBundle\Entity\ProposalForm;
 use Capco\AppBundle\Security\ProposalFormVoter;
+use Capco\AppBundle\Utils\RequestParameter;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,7 @@ class ProposalFormController extends CRUDController
 {
     public function duplicateAction(Request $request)
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $filters = ['_sort_order' => 'DESC', '_sort_by' => 'createdAt'];
 
         /** @var ProposalForm $object */

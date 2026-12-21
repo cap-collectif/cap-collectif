@@ -184,13 +184,6 @@ class GroupMutation implements MutationInterface
             $this->entityManager->flush();
         }
 
-        if (!$group) {
-            $error = sprintf('Cannot find the group "%g"', $group->getId());
-            $this->logger->error(message: __METHOD__ . ' addUsersInGroup: ' . $error);
-
-            throw new UserError(message: $error);
-        }
-
         $this->groupService->addUsersInGroupFromIds(
             users: [GlobalId::toGlobalId(type: 'User', id: $user->getId())],
             group: $group

@@ -32,7 +32,6 @@ class QuestionnaireReplyEmailTest extends MailerSnapshotCommandTestCase
         $configuration->setOnQuestionnaireReplyDelete(onQuestionnaireReplyDelete: true);
         if ('delete' === $state) {
             $payload = [
-                'state' => 'delete',
                 'reply' => [
                     'author_slug' => '',
                     'deleted_at' => '2019-04-24 11:40:34',

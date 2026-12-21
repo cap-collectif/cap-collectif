@@ -55,7 +55,6 @@ class MailjetClient
             $domain->setTxtValue(txtValue: $mailjetDomain->getTxtValue());
             $domain->setTxtValidation(
                 txtValidation: self::isTxtValid(
-                    domain: $mailjetDomain->getValue(),
                     key: $mailjetDomain->getTxtKey(),
                     value: $mailjetDomain->getTxtValue()
                 )
@@ -118,7 +117,6 @@ class MailjetClient
             ->setTxtValue(txtValue: $data->OwnerShipToken)
             ->setTxtValidation(
                 txtValidation: self::isTxtValid(
-                    domain: $data->Domain,
                     key: $data->OwnerShipTokenRecordName,
                     value: $data->OwnerShipToken
                 )
@@ -131,7 +129,7 @@ class MailjetClient
         return [$this->publicKey, $this->privateKey];
     }
 
-    private static function isTxtValid(string $domain, string $key, string $value): bool
+    private static function isTxtValid(string $key, string $value): bool
     {
         $process = new Process(command: ['dig', '-t', 'txt', $key, '+short']);
         $process->run();

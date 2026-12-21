@@ -5,6 +5,7 @@ namespace Capco\AdminBundle\Controller;
 use Capco\AppBundle\Entity\Opinion;
 use Capco\AppBundle\Entity\OpinionAppendix;
 use Capco\AppBundle\Repository\OpinionTypeRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Security\Exception\ProjectAccessDeniedException;
 use Doctrine\Common\Collections\ArrayCollection;
 use Sonata\AdminBundle\Exception\LockException;
@@ -30,7 +31,7 @@ class OpinionController extends AbstractSonataCrudController
             return $preResponse;
         }
 
-        if ($listMode = $request->get(key: '_list_mode')) {
+        if ($listMode = RequestParameter::get(request: $request, key: '_list_mode')) {
             $this->admin->setListMode(mode: $listMode);
         }
 
@@ -71,7 +72,7 @@ class OpinionController extends AbstractSonataCrudController
 
         $opinionType = null;
 
-        $opinionTypeId = $request->get(key: 'opinion_type');
+        $opinionTypeId = RequestParameter::get(request: $request, key: 'opinion_type');
         if ($opinionTypeId) {
             $opinionType = $this->get(id: OpinionTypeRepository::class)->find($opinionTypeId);
             if ($opinionType) {
@@ -187,7 +188,7 @@ class OpinionController extends AbstractSonataCrudController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
 
         if (\is_object(value: $object) && !$object->canDisplay($this->getUser())) {
@@ -313,7 +314,7 @@ class OpinionController extends AbstractSonataCrudController
 
     public function deleteAction(?Request $request = null): Response
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
 
         if (!$object) {

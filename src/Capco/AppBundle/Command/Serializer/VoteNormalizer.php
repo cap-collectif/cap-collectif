@@ -37,7 +37,7 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
         if ($object instanceof DebateVote) {
             $author = $object->getUser();
         }
-        $userType = null !== $author ? $author->getUserType() : null;
+        $userType = $author?->getUserType();
         $debate = $object->getDebate();
 
         $geoIpData = $this->geoIPReader->getGeoIPData(
@@ -57,11 +57,11 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
 
             $fullExportData = [
                 self::EXPORT_VOTE_SOURCE => $this->getVoteSource(data: $data),
-                self::EXPORT_VOTE_AUTHOR_ZIP_CODE => null !== $author ? $author->getZipCode() : null,
+                self::EXPORT_VOTE_AUTHOR_ZIP_CODE => $author?->getZipCode(),
                 self::EXPORT_VOTE_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $author),
                 self::EXPORT_VOTE_AUTHOR_IS_EMAIL_CONFIRMED => null !== $author ? $this->getReadableBoolean(value: $author->isEmailConfirmed()) : null,
-                self::EXPORT_VOTE_AUTHOR_EMAIL => null !== $author ? $author->getEmail() : null,
-                self::EXPORT_VOTE_AUTHOR_USER_TYPE_NAME => null !== $userType ? $userType->getName() : null,
+                self::EXPORT_VOTE_AUTHOR_EMAIL => $author?->getEmail(),
+                self::EXPORT_VOTE_AUTHOR_USER_TYPE_NAME => $userType?->getName(),
                 self::EXPORT_VOTE_DEBATE_URL => null !== $debate ? $this->debateUrlResolver->__invoke(debate: $debate) : null,
                 self::EXPORT_VOTE_GEOIP_COUNTRY_CODE => $geoIpData['country_name'] ?? null,
                 self::EXPORT_VOTE_GEOIP_REGION_NAME => $geoIpData['region_name'] ?? null,

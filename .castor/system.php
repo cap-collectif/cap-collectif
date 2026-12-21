@@ -96,7 +96,7 @@ function doctorCheck(string $label, array $command, ?string $expectedVersion = n
         return false;
     }
 
-    io()->writeln(sprintf('<info>[OK] %s: %s</info>', $label, strtok($output, "\n") ?: 'available'));
+    io()->writeln(sprintf('<info>[OK] %s: %s</info>', $label, strtok(string: $output, token: "\n") ?: 'available'));
 
     return true;
 }

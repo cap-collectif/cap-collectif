@@ -12,6 +12,7 @@ use Capco\AppBundle\Service\ParticipationWorkflow\ParticipationCookieManager;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Twig\BrowserLanguageRuntime;
 use Capco\AppBundle\Twig\SiteParameterRuntime;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Security\Http\Logout\Handler\FranceConnectLogoutHandler;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as Controller;
@@ -68,7 +69,10 @@ class HomepageController extends Controller
             return $response;
         }
 
-        if ($request->get(key: 'participationCookies') || DeleteAccountType::isValid(value: $request->get(key: 'deleteType'))) {
+        if (
+            RequestParameter::get(request: $request, key: 'participationCookies')
+            || DeleteAccountType::isValid(value: RequestParameter::get(request: $request, key: 'deleteType'))
+        ) {
             $this->addAccountNotice(request: $request);
             $parameters = $request->query->all();
             unset($parameters['participationCookies'], $parameters['deleteType']);
@@ -118,7 +122,7 @@ class HomepageController extends Controller
 
     private function addAccountNotice(Request $request): void
     {
-        $message = match ($request->get(key: 'deleteType')) {
+        $message = match (RequestParameter::get(request: $request, key: 'deleteType')) {
             DeleteAccountType::SOFT => 'account-and-contents-anonymized',
             DeleteAccountType::HARD => 'account-and-contents-deleted',
             default => null,
@@ -131,7 +135,7 @@ class HomepageController extends Controller
 
     private function addParticipationCookies(Request $request, Response $response): void
     {
-        $participationCookies = $request->get(key: 'participationCookies');
+        $participationCookies = RequestParameter::get(request: $request, key: 'participationCookies');
 
         if (!$participationCookies) {
             return;

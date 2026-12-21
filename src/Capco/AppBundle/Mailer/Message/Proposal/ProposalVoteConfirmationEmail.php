@@ -66,7 +66,7 @@ class ProposalVoteConfirmationEmail extends AbstractExternalMessage
             str_starts_with(haystack: $locale, needle: 'fr') && '1' === $endAt->format(format: 'j') ? "d'er' MMMM y" : null,
         );
 
-        $date = $formatter->format(datetime: $endAt);
+        $date = datefmt_format(formatter: $formatter, datetime: $endAt->getTimestamp());
 
         return \is_string(value: $date) ? $date : null;
     }

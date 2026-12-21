@@ -16,7 +16,7 @@ class EnvHelper
      */
     public static function get(string $key)
     {
-        $value = getenv($key);
+        $value = getenv(name: $key);
 
         if (false === $value) {
             return $value instanceof \Closure ? $value() : $value;

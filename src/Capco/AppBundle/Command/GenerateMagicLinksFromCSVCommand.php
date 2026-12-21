@@ -66,7 +66,7 @@ class GenerateMagicLinksFromCSVCommand extends Command
             exit;
         }
 
-        $file = $this->readFile(filePath: $filePath);
+        $file = $this->readFile();
         $this->style->definitionList(
             ['File path' => $input->getArgument(name: 'filePath')],
             ['Number of users to create' => $this->getNewUsersCount(file: $file)]
@@ -127,7 +127,7 @@ class GenerateMagicLinksFromCSVCommand extends Command
         ;
     }
 
-    private function readFile(string $filePath): \SplFileObject
+    private function readFile(): \SplFileObject
     {
         $file = new \SplFileObject(filename: $this->absoluteFilePath);
         $file->setFlags(flags: \SplFileObject::READ_CSV);
@@ -250,7 +250,7 @@ class GenerateMagicLinksFromCSVCommand extends Command
         }
 
         if ($maxRetries > 0) {
-            return $this->generateUniqueUsername(maxRetries: $maxRetries--);
+            return $this->generateUniqueUsername(maxRetries: $maxRetries - 1);
         }
 
         throw new \Exception(message: 'Could not generate a unique username');
@@ -317,7 +317,6 @@ class GenerateMagicLinksFromCSVCommand extends Command
         $this->style->section(message: 'Inserting data into file');
         $this->style->progressStart(max: \count(value: $newData));
 
-        $count = 0;
         $input = fopen(filename: $this->absoluteFilePath, mode: 'r+');
         $output = fopen(filename: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '.tmp', mode: 'w+');
         $errorLogs = fopen(filename: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv', mode: 'w+');
@@ -347,7 +346,6 @@ class GenerateMagicLinksFromCSVCommand extends Command
                         $newData[$email]['magic_link_creation'],
                         $newData[$email]['magic_link'],
                     ]);
-                    ++$count;
                     $this->style->progressAdvance();
                     unset($newData[$email]);
                 } else {
@@ -369,7 +367,6 @@ class GenerateMagicLinksFromCSVCommand extends Command
                 $user['magic_link_creation'],
                 $user['magic_link'],
             ]);
-            ++$count;
             $this->style->progressAdvance();
         }
 

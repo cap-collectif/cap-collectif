@@ -39,9 +39,10 @@ class ConsultationStep extends AbstractStep implements ParticipativeStepInterfac
             $originalConsultations = $this->consultations;
             $this->consultations = new ArrayCollection();
             foreach ($originalConsultations as $consultation) {
+                /** @var Consultation $cloneConsultation */
                 $cloneConsultation = clone $consultation;
                 $this->addConsultation(consultation: $cloneConsultation);
-                $cloneConsultation->setStep($this);
+                $cloneConsultation->setStep(step: $this);
             }
         }
     }

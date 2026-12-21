@@ -41,9 +41,9 @@ class OpinionSourceNormalizer extends BaseNormalizer implements NormalizerInterf
         if ($isFullExport) {
             $opinionSourceArray = [
                 self::EXPORT_CONTRIBUTION_SOURCES_ID => $object->getId(),
-                self::EXPORT_CONTRIBUTION_SOURCES_RELATED_ID => null !== $opinion ? $opinion->getId() : null,
-                self::EXPORT_CONTRIBUTION_SOURCES_RELATED_KIND => null !== $opinion ? $opinion->getKind() : null,
-                self::EXPORT_CONTRIBUTION_SOURCES_AUTHOR_ID => null !== $author ? $author->getId() : null,
+                self::EXPORT_CONTRIBUTION_SOURCES_RELATED_ID => $opinion?->getId(),
+                self::EXPORT_CONTRIBUTION_SOURCES_RELATED_KIND => $opinion?->getKind(),
+                self::EXPORT_CONTRIBUTION_SOURCES_AUTHOR_ID => $author?->getId(),
                 self::EXPORT_CONTRIBUTION_SOURCES_TRASHED => $this->getNullableDatetime(dateTime: $object->getTrashedAt()),
                 self::EXPORT_CONTRIBUTION_SOURCES_TRASHED_STATUS => $object->getTrashedStatus(),
                 self::EXPORT_CONTRIBUTION_SOURCES_TRASHED_AT => $this->getNullableDatetime(dateTime: $object->getTrashedAt()),
@@ -52,7 +52,7 @@ class OpinionSourceNormalizer extends BaseNormalizer implements NormalizerInterf
                 self::EXPORT_CONTRIBUTION_SOURCES_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
                 self::EXPORT_CONTRIBUTION_SOURCES_UPDATED_AT => $this->getNullableDatetime(dateTime: $object->getUpdatedAt()),
                 self::EXPORT_CONTRIBUTION_SOURCES_PUBLISHED => $this->getReadableBoolean(value: $object->isPublished()),
-                self::EXPORT_CONTRIBUTION_SOURCES_VOTES_COUNT => null !== $votes ? $votes->count() : null,
+                self::EXPORT_CONTRIBUTION_SOURCES_VOTES_COUNT => $votes?->count(),
             ];
         }
 

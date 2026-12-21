@@ -158,9 +158,7 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
     private function notifyIfDecision(string $oldState, ProposalAnalysis $proposalAnalysis): void
     {
         $updateDate = $proposalAnalysis->getUpdatedAt();
-        if (null === $updateDate) {
-            $updateDate = new \DateTime();
-        }
+        $updateDate ??= new \DateTime();
 
         $message = [
             'type' => 'analysis',

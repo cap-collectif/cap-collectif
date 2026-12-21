@@ -102,7 +102,7 @@ class ExportSelectionParticipantsCommand extends BaseExportCommand
             $totalParticipants += $usersExported + $participantsExported;
             $tableSummary->addRows(rows: [[$selectionStep->getTitle(), $totalParticipants], new TableSeparator()]);
 
-            $this->finalizeExportFiles(filesystem: $filesystem, step: $selectionStep, filePaths: $filePaths, style: $style, input: $input, output: $output);
+            $this->finalizeExportFiles(filesystem: $filesystem, step: $selectionStep, filePaths: $filePaths, input: $input, output: $output);
         }
 
         $tableSummary->setFooterTitle(title: 'Total Participants: ' . $totalParticipants);
@@ -182,7 +182,6 @@ class ExportSelectionParticipantsCommand extends BaseExportCommand
         Filesystem $filesystem,
         SelectionStep $step,
         array $filePaths,
-        SymfonyStyle $style,
         InputInterface $input,
         OutputInterface $output
     ): void {

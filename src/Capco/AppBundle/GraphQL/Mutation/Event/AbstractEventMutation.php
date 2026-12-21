@@ -32,7 +32,7 @@ abstract class AbstractEventMutation implements MutationInterface
     ) {}
 
     /**
-     * @param array{'districts'?: array<int>} $arguments
+     * @param array{'districts'?: array<int>, ...} $arguments
      */
     public function setDistricts(array &$arguments): void
     {

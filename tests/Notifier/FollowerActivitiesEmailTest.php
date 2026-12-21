@@ -47,7 +47,7 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
             self::assertStringContainsString($fragment, (string) $message->getHtmlBody());
         }
 
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             $this->updateEmailSnapshot(message: $message, snapshotFilename: self::SNAPSHOT_DIRECTORY . $snapshot);
         }
 

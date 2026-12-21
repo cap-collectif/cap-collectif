@@ -681,6 +681,6 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
         }
         $privateKey = self::getContainer()->get(id: ConfigFileSystem::class)->get('jwt/private.pem')->getContent();
 
-        return strtok($url, '?') . '?token=' . JWT::encode(payload: $claims, key: $privateKey, alg: 'RS256');
+        return strtok(string: $url, token: '?') . '?token=' . JWT::encode(payload: $claims, key: $privateKey, alg: 'RS256');
     }
 }

@@ -141,7 +141,7 @@ final class SSOControllerTest extends WebTestCase implements FeatureFlagsAwareTe
         self::assertSame(302, $response->getStatusCode());
         $location = $response->headers->get(key: 'Location');
         self::assertNotNull($location);
-        self::assertSame('https://keycloak.capco.test/realms/capco-test/account', strtok($location, '?'));
+        self::assertSame('https://keycloak.capco.test/realms/capco-test/account', strtok(string: $location, token: '?'));
 
         $query = [];
         parse_str(string: (string) parse_url(url: $location, component: \PHP_URL_QUERY), result: $query);

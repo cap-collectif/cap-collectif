@@ -27,7 +27,6 @@ class MailerServiceTranslationTest extends KernelTestCase
 
         $mailer = static::getContainer()->get(id: MailerService::class);
         $property = new \ReflectionProperty(class: MailerFactory::class, property: 'translator');
-        $property->setAccessible(accessible: true);
 
         /** @var TranslatorInterface $translator */
         $translator = $property->getValue(object: $mailer);

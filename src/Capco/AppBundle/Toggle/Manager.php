@@ -315,9 +315,7 @@ class Manager
 
     public function isActive(string $name): bool
     {
-        if (!isset($this->knownValues[$name])) {
-            $this->knownValues[$name] = $this->toggleManager->active(name: $name, context: $this->context);
-        }
+        $this->knownValues[$name] ??= $this->toggleManager->active(name: $name, context: $this->context);
 
         return $this->knownValues[$name];
     }

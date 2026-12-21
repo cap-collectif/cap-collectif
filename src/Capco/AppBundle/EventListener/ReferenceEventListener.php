@@ -4,12 +4,13 @@ namespace Capco\AppBundle\EventListener;
 
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\Traits\ReferenceTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PreFlushEventArgs;
 
 class ReferenceEventListener
 {
-    final public const REFERENCE_TRAIT = 'Capco\AppBundle\Traits\ReferenceTrait';
+    final public const REFERENCE_TRAIT = ReferenceTrait::class;
 
     private $lastProposalFormsReferences = [];
 

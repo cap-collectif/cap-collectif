@@ -24,7 +24,7 @@ class ReplyMutation
             ],
         ]), viewer: $viewer);
 
-        $errorCode = $response['errorCode'] ?? null;
+        $errorCode = $response['errorCode'];
 
         if (self::PHONE_ALREADY_USED === $errorCode) {
             return false;

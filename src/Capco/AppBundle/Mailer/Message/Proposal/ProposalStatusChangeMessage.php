@@ -40,7 +40,7 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
             'siteUrl' => $params['siteURL'],
             'titleLayout' => '@CapcoMail/Proposal/titleLayout.html.twig',
             'time' => $params['date']->format('H:i:s'),
-            'proposalDate' => $fmt->format(datetime: $params['date']->getTimestamp()),
+            'proposalDate' => datefmt_format(formatter: $fmt, datetime: $params['date']->getTimestamp()),
             'tableStyle' => 'background-color:rgba(0,0,0, 0.6); border-radius: 4px 4px 0 0;',
             'additionalFooter' => true,
         ];

@@ -5,6 +5,7 @@ namespace Capco\AdminBundle\Controller;
 use Capco\AdminBundle\Resolver\RecentContributionsResolver;
 use Capco\AppBundle\Entity\Interfaces\Trashable;
 use Capco\AppBundle\Notifier\ContributionNotifier;
+use Capco\AppBundle\Utils\RequestParameter;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Template;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as Controller;
@@ -99,7 +100,7 @@ class RecentContributionsController extends Controller
         }
 
         if ('POST' === $request->getMethod()) {
-            $motives = $request->get(key: 'motives');
+            $motives = RequestParameter::get(request: $request, key: 'motives');
             $contribution->setTrashedStatus(Trashable::STATUS_INVISIBLE);
             $contribution->setTrashedReason($motives);
             $em->flush();
@@ -142,7 +143,7 @@ class RecentContributionsController extends Controller
         }
 
         if ('POST' === $request->getMethod()) {
-            $motives = $request->get(key: 'motives');
+            $motives = RequestParameter::get(request: $request, key: 'motives');
             $contribution->setTrashedStatus(Trashable::STATUS_VISIBLE);
             $contribution->setTrashedReason($motives);
             $em->flush();

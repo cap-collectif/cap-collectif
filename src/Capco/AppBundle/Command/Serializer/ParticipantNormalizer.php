@@ -116,12 +116,12 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
             self::EXPORT_PARTICIPANT_LASTNAME => $contributor->getLastName(),
             ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME => $contributor->getUsageFirstname(),
             ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME => $contributor->getUsageLastname(),
-            self::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $contributor->getDateOfBirth()?->format(format: 'Y-m-d H:i:s') ?? null,
-            self::EXPORT_PARTICIPANT_POSTAL_ADDRESS => $contributor->getPostalAddress()?->getFormatted() ?? null,
+            self::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $contributor->getDateOfBirth()?->format(format: 'Y-m-d H:i:s'),
+            self::EXPORT_PARTICIPANT_POSTAL_ADDRESS => $contributor->getPostalAddress()?->getFormatted(),
             self::EXPORT_PARTICIPANT_ZIP_CODE => $contributor->getZipCode(),
             self::EXPORT_PARTICIPANT_CITY => $contributor->getCity(),
             self::EXPORT_PARTICIPANT_PROFILE_URL => $isUser ? $this->userUrlResolver->__invoke(user: $contributor) : null,
-            self::EXPORT_PARTICIPANT_IDENTIFICATION_CODE => $contributor->getUserIdentificationCode()?->getIdentificationCode() ?? null,
+            self::EXPORT_PARTICIPANT_IDENTIFICATION_CODE => $contributor->getUserIdentificationCode()?->getIdentificationCode(),
         ];
     }
 

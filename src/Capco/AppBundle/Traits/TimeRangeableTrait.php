@@ -34,9 +34,7 @@ trait TimeRangeableTrait
             return true;
         }
 
-        if (null === $now) {
-            $now = new \DateTime(datetime: 'now');
-        }
+        $now ??= new \DateTime(datetime: 'now');
 
         if (null !== $this->startAt) {
             return $now >= $this->startAt;
@@ -51,18 +49,14 @@ trait TimeRangeableTrait
             return false;
         }
 
-        if (null === $now) {
-            $now = new \DateTime(datetime: 'now');
-        }
+        $now ??= new \DateTime(datetime: 'now');
 
         return $this->endAt ? $now >= $this->endAt : false;
     }
 
     public function getRemainingTime(?\DateTime $now = null): ?array
     {
-        if (null === $now) {
-            $now = new \DateTime();
-        }
+        $now ??= new \DateTime();
         if ($this->isOpen(now: $now)) {
             if ($this->endAt) {
                 $time = $this->endAt->diff(targetObject: $now);
@@ -92,9 +86,7 @@ trait TimeRangeableTrait
 
     public function isOpen(?\DateTime $now = null): bool
     {
-        if (null === $now) {
-            $now = new \DateTime();
-        }
+        $now ??= new \DateTime();
 
         if ($this->startAt) {
             if ($this->startAt > $now) {
@@ -116,9 +108,7 @@ trait TimeRangeableTrait
 
     public function isClosed(?\DateTime $now = null): bool
     {
-        if (null === $now) {
-            $now = new \DateTime();
-        }
+        $now ??= new \DateTime();
 
         if ($this->isTimeless()) {
             return false;
@@ -141,9 +131,7 @@ trait TimeRangeableTrait
 
     public function isFuture(?\DateTime $now = null): bool
     {
-        if (null === $now) {
-            $now = new \DateTime();
-        }
+        $now ??= new \DateTime();
 
         if (null === $this->startAt) {
             return null !== $this->endAt && $this->endAt > $now;

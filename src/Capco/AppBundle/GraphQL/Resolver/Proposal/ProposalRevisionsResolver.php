@@ -27,10 +27,8 @@ class ProposalRevisionsResolver implements QueryInterface
                 $args,
                 &$totalCount
             ) {
-                $state = null;
                 $expiresAt = null;
                 $state = $args->offsetExists(offset: 'state') ? $args->offsetGet(offset: 'state') : null;
-                $proposalRevisions = null;
                 if (!$state) {
                     $totalCount = $this->proposalRevisionRepository->countByProposal(proposal: $proposal);
                     if (0 === $offset && 0 === $limit) {

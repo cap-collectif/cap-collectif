@@ -65,12 +65,12 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
 
         // Scenario setup must not publish indexing messages or populate the shared fixture index.
         $listener = $container->get(id: ElasticsearchDoctrineListener::class);
-        $this->entityManager->getEventManager()->removeEventListener($listener->getSubscribedEvents(), $listener);
+        $this->entityManager->getEventManager()->removeEventListener(events: $listener->getSubscribedEvents(), listener: $listener);
 
         $this->index = $container->get(id: Client::class)->getIndex('test_population_' . bin2hex(string: random_bytes(length: 8)));
         $mapping = Yaml::parseFile(filename: __DIR__ . '/../../src/Capco/AppBundle/Elasticsearch/mapping.yaml');
         $mapping['settings']['refresh_interval'] = '-1';
-        $this->index->create($mapping);
+        $this->index->create(args: $mapping);
         // Bind before constructing either the indexer or any search-dependent normalizer.
         $container->set(id: Index::class, service: $this->index);
         $this->commandTester = new CommandTester(command: (new Application(kernel: self::$kernel))->find(name: 'capco:es:populate'));

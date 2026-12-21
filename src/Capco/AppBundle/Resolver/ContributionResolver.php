@@ -38,9 +38,6 @@ class ContributionResolver
         $argumentsContributors = $this->repository->findProjectArgumentContributorsWithCount(
             $project
         );
-        $opinionsContributors = $this->repository->findProjectOpinionContributorsWithCount(
-            $project
-        );
         $versionsContributors = $this->repository->findProjectVersionContributorsWithCount(
             $project
         );
@@ -118,7 +115,6 @@ class ContributionResolver
         foreach ($contributors as &$contributor) {
             $contributor['contributions'] = $contributor['sources'] ?? 0;
             $contributor['contributions'] += $contributor['arguments'] ?? 0;
-            $contributor['contributions'] += $contributor['opinions'] ?? 0;
             $contributor['contributions'] += $contributor['proposals'] ?? 0;
             $contributor['contributions'] += $contributor['replies'] ?? 0;
             $contributor['contributions'] += $contributor['versions'] ?? 0;
@@ -165,9 +161,6 @@ class ContributionResolver
                 $step
             );
             $argumentsContributors = $this->repository->findConsultationStepArgumentContributorsWithCount(
-                $step
-            );
-            $opinionsContributors = $this->repository->findConsultationStepOpinionContributorsWithCount(
                 $step
             );
             $versionsContributors = $this->repository->findConsultationStepVersionContributorsWithCount(
@@ -236,7 +229,6 @@ class ContributionResolver
         foreach ($contributors as &$contributor) {
             $contributor['contributions'] = $contributor['sources'] ?? 0;
             $contributor['contributions'] += $contributor['arguments'] ?? 0;
-            $contributor['contributions'] += $contributor['opinions'] ?? 0;
             $contributor['contributions'] += $contributor['proposals'] ?? 0;
             $contributor['contributions'] += $contributor['versions'] ?? 0;
             $contributor['votes'] = $contributor['opinions_votes'] ?? 0;

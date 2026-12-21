@@ -32,8 +32,8 @@ class QuestionnaireAdminRepliesResolver implements QueryInterface
         }
 
         $filtersStatus = $args->offsetGet(offset: 'filterStatus') ?? [];
-        $term = $args->offsetGet(offset: 'term') ?? null;
-        $orderBy = $args->offsetGet(offset: 'orderBy') ?? null;
+        $term = $args->offsetGet(offset: 'term');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
 
         $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $questionnaire,

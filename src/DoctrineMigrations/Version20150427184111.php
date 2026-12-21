@@ -48,6 +48,7 @@ class Version20150427184111 extends AbstractMigration
         }
 
         foreach ($this->types as &$type) {
+            unset($step);
             foreach ($this->steps as &$step) {
                 if (
                     $step['consultation_id'] === $type['consultation_id']
@@ -59,6 +60,7 @@ class Version20150427184111 extends AbstractMigration
         }
 
         foreach ($this->opinions as &$opinion) {
+            unset($step);
             foreach ($this->steps as &$step) {
                 if (
                     $step['consultation_id'] === $opinion['Consultation_id']
@@ -213,6 +215,7 @@ class Version20150427184111 extends AbstractMigration
         }
 
         foreach ($this->consultationAbstractSteps as &$cas) {
+            unset($step);
             foreach ($this->steps as &$step) {
                 if ($step['id'] === $cas['step_id']) {
                     $step['consultation_id'] = $cas['consultation_id'];
@@ -222,6 +225,7 @@ class Version20150427184111 extends AbstractMigration
         }
 
         foreach ($this->types as &$type) {
+            unset($step);
             foreach ($this->steps as &$step) {
                 if ($step['id'] === $type['consultationstep_id']) {
                     $type['consultation_id'] = $step['consultation_id'];
@@ -230,6 +234,7 @@ class Version20150427184111 extends AbstractMigration
         }
 
         foreach ($this->opinions as &$opinion) {
+            unset($step);
             foreach ($this->steps as &$step) {
                 if ($step['id'] === $opinion['step_id']) {
                     $opinion['Consultation_id'] = $step['consultation_id'];

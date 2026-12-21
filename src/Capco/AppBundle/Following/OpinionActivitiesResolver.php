@@ -273,10 +273,8 @@ class OpinionActivitiesResolver extends ActivitiesResolver
                     continue;
                 }
 
-                foreach ($project['opinions'] as $opinionId => $opinion) {
-                    if (!isset($project['countActivities'])) {
-                        $project['countActivities'] = 0;
-                    }
+                foreach ($project['opinions'] as $opinion) {
+                    $project['countActivities'] ??= 0;
                     $project['countActivities'] += $opinion['countActivities'];
                     $userActivity->addUserProject($project, $projectId);
                 }

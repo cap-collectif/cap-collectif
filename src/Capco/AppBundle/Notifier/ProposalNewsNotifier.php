@@ -77,7 +77,7 @@ class ProposalNewsNotifier extends BaseNotifier
         foreach ($adminsSubscribedToProposalNews as $admin) {
             $this->mailer->createAndSendMessage(
                 type: ProposalNewsDeleteAdminMessage::class,
-                element: $element = null,
+                element: null,
                 params: [
                     'proposalName' => $proposalNews['proposalName'],
                     'projectName' => $proposalNews['projectName'],

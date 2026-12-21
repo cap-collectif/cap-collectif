@@ -42,9 +42,7 @@ class QuestionChoiceRankingResolver implements QueryInterface
                     ++$position;
                     if ($label === $questionChoice->getTitle()) {
                         $rankingArray[$position]['position'] = $position;
-                        if (!isset($rankingArray[$position]['responses'])) {
-                            $rankingArray[$position]['responses'] = [];
-                        }
+                        $rankingArray[$position]['responses'] ??= [];
                         $rankingArray[$position]['responses'][] = $response;
                     }
                 }

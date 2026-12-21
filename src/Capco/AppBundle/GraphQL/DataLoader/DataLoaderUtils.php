@@ -41,9 +41,7 @@ class DataLoaderUtils
                 }
                 ++$i;
             }
-            if (null === $limit) {
-                $limit = 100;
-            }
+            $limit ??= 100;
             $results
                 = $i - $limit > 0
                     ? \array_slice(array: $results, offset: $i - $limit, length: $i)

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Capco\AdminBundle\Action;
 
 use Capco\AppBundle\Search\UserSearch;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Entity\User;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Admin\FieldDescriptionInterface;
@@ -42,10 +43,10 @@ final class RetrieveAutocompleteItemsAction
     public function __invoke(Request $request)
     {
         $admin = $this->pool->getInstance(
-            code: $request->get(key: 'admin_code') ?? $request->get(key: '_sonata_admin')
+            code: RequestParameter::get(request: $request, key: 'admin_code') ?? RequestParameter::get(request: $request, key: '_sonata_admin')
         );
         $admin->setRequest(request: $request);
-        $context = $request->get(key: '_context', default: '');
+        $context = RequestParameter::get(request: $request, key: '_context', default: '');
 
         if ('filter' === $context) {
             $admin->checkAccess(action: 'list');
@@ -60,7 +61,7 @@ final class RetrieveAutocompleteItemsAction
             // filter
             $fieldDescription = $this->retrieveFilterFieldDescription(
                 admin: $admin,
-                field: $request->get(key: 'field')
+                field: RequestParameter::get(request: $request, key: 'field')
             );
             $filterAutocomplete = $admin->getDatagrid()->getFilter(name: $fieldDescription->getName());
             $entity = $filterAutocomplete->getOption(name: 'field_options')['class'];
@@ -80,7 +81,7 @@ final class RetrieveAutocompleteItemsAction
             );
         } else {
             // create/edit form
-            $fieldDescription = $this->retrieveFormFieldDescription(admin: $admin, field: $request->get(key: 'field'));
+            $fieldDescription = $this->retrieveFormFieldDescription(admin: $admin, field: RequestParameter::get(request: $request, key: 'field'));
             $formAutocomplete = $admin->getForm()->get(name: $fieldDescription->getName());
             $formAutocompleteConfig = $formAutocomplete->getConfig();
             $entity = $formAutocompleteConfig->getOption(name: 'class');
@@ -102,7 +103,7 @@ final class RetrieveAutocompleteItemsAction
             );
         }
 
-        $searchText = $request->get(key: 'q');
+        $searchText = RequestParameter::get(request: $request, key: 'q');
 
         // START CUSTOM CAPCO CODE
         if (User::class === $entity) {

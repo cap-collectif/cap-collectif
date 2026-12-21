@@ -41,8 +41,6 @@ class Version20170228175653 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
-
         $this->connection->insert(table: 'registration_form', data: [
             'id' => '1',
         ]);

@@ -36,7 +36,7 @@ class ProposalCommentNormalizer extends BaseNormalizer implements NormalizerInte
         $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         $commentAuthor = $object->getAuthor();
-        $commentUserType = null !== $commentAuthor ? $commentAuthor->getUserType() : null;
+        $commentUserType = $commentAuthor?->getUserType();
 
         if ($isFullExport) {
             $fullExportData = [

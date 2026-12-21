@@ -407,6 +407,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     public function sanitizeResponses(array &$proposal): void
     {
         if (isset($proposal['responses'])) {
+            /** @var array<int, array<string, mixed>> $responses */
             $responses = $proposal['responses'];
             foreach ($responses as $index => $response) {
                 if ('section' === $response['question']['kind']) {

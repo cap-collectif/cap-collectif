@@ -206,9 +206,9 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         } elseif ('invalid-signature' === $failure) {
             self::assertIsString($this->providerResponses[$infoPath]);
             $parts = explode(separator: '.', string: $this->providerResponses[$infoPath]);
-            $signature = base64_decode(string: strtr($parts[2], '-_', '+/'));
+            $signature = base64_decode(string: strtr(string: $parts[2], from: '-_', to: '+/'));
             $signature[0] = \chr(codepoint: \ord(character: $signature[0]) ^ 1);
-            $parts[2] = rtrim(string: strtr(base64_encode(string: $signature), '+/', '-_'), characters: '=');
+            $parts[2] = rtrim(string: strtr(string: base64_encode(string: $signature), from: '+/', to: '-_'), characters: '=');
             $this->providerResponses[$infoPath] = implode(separator: '.', array: $parts);
         } elseif ('malformed-userinfo' === $failure) {
             $this->providerResponses[$infoPath] = 'invalid.jwt.fixture';

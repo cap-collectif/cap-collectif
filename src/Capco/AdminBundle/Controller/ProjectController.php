@@ -7,6 +7,7 @@ use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\GraphQL\Mutation\DuplicateProjectMutation;
+use Capco\AppBundle\Utils\RequestParameter;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +19,7 @@ class ProjectController extends CRUDController
 {
     public function duplicateAction(Request $request): RedirectResponse
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $filters = ['_sort_order' => 'DESC', '_sort_by' => 'createdAt'];
 
         /** @var Project $object */

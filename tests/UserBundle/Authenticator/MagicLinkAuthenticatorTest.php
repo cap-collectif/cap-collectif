@@ -56,7 +56,7 @@ final class MagicLinkAuthenticatorTest extends IdentityWebTestCase
         if ('tampered' === $kind) {
             [$header, , $signature] = explode(separator: '.', string: $token);
             $claims['email'] = $user->getEmail();
-            $payload = rtrim(string: strtr(base64_encode(string: json_encode(value: $claims, flags: \JSON_THROW_ON_ERROR)), '+/', '-_'), characters: '=');
+            $payload = rtrim(string: strtr(string: base64_encode(string: json_encode(value: $claims, flags: \JSON_THROW_ON_ERROR)), from: '+/', to: '-_'), characters: '=');
             $token = $header . '.' . $payload . '.' . $signature;
         } elseif ('malformed' === $kind) {
             $token = 'malformed-token';

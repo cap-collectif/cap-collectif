@@ -38,11 +38,9 @@ class MailerFactory
             $params['translator'] = $this->translator;
         }
 
-        if (null === $recipientEmail) {
-            $recipientEmail = $recipient
-                ? $recipient->getEmail()
-                : $this->siteParams->getValue(key: 'admin.mail.notifications.receive_address');
-        }
+        $recipientEmail ??= $recipient
+            ? $recipient->getEmail()
+            : $this->siteParams->getValue(key: 'admin.mail.notifications.receive_address');
 
         $subjectVars = \call_user_func("{$type}::getMySubjectVars", $element, $params);
         $templateVars = \call_user_func("{$type}::getMyTemplateVars", $element, $params);

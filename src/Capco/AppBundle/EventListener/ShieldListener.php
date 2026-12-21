@@ -4,6 +4,7 @@ namespace Capco\AppBundle\EventListener;
 
 use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\Toggle\Manager;
+use Capco\AppBundle\Utils\RequestParameter;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -100,7 +101,7 @@ class ShieldListener
         }
 
         $request = $event->getRequest();
-        $route = $request->get(key: '_route');
+        $route = RequestParameter::get(request: $request, key: '_route');
 
         if (\in_array(needle: $route, haystack: self::AVAILABLE_ROUTES, strict: true)) {
             return;

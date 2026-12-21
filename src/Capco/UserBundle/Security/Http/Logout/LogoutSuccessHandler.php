@@ -58,9 +58,8 @@ class LogoutSuccessHandler implements LogoutSuccessHandlerInterface
             && null === $currentToken->getResourceOwnerName()
             && $theToken
         ) {
-            try {
-                $data = unserialize(data: $theToken, options: ['allowed_classes' => false]);
-            } catch (\Exception) {
+            $data = @unserialize(data: $theToken, options: ['allowed_classes' => false]);
+            if (!\is_array(value: $data) || !\array_key_exists(key: 1, array: $data) || !\array_key_exists(key: 5, array: $data)) {
                 throw new UnserializableException();
             }
             $currentToken->setResourceOwnerName(resourceOwnerName: $data[5]);

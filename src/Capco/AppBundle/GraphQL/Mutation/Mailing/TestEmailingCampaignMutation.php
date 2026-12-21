@@ -37,7 +37,6 @@ class TestEmailingCampaignMutation extends AbstractEmailingCampaignMutation
     public function __invoke(Argument $input, User $viewer): array
     {
         $error = null;
-        $html = null;
 
         try {
             $emailingCampaign = $this->getSendableCampaign(input: $input, viewer: $viewer);

@@ -28,7 +28,7 @@ class CheckEmailDomainValidator extends ConstraintValidator
         $form = $this->registrationFormRepo->findCurrent();
         $availableDomains = $form->getDomains()->map(func: fn (EmailDomain $element) => $element->getValue());
 
-        [$local, $domain] = explode(separator: '@', string: (string) $email);
+        [, $domain] = explode(separator: '@', string: (string) $email);
         if ($availableDomains->contains(element: $domain)) {
             return;
         }

@@ -195,13 +195,14 @@ abstract class Search
         return $query;
     }
 
+    /** @param array<bool|float|int|string>|string $terms */
     protected function searchNotInTermsForField(
         BoolQuery $query,
         $fieldName,
         $terms
     ): BoolQuery {
         if (\is_array(value: $terms)) {
-            $matchQuery = new Query\Terms(field: $fieldName, terms: $terms);
+            $matchQuery = new Query\Terms(field: $fieldName, terms: array_values(array: $terms));
         } else {
             $matchQuery = new Query\MatchQuery(field: $fieldName, values: $terms);
         }

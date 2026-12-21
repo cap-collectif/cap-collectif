@@ -145,9 +145,7 @@ class SendInBlueManager
 
         $contact = $this->getContact(email: $email);
         if ($contact && \in_array(needle: $this->listId, haystack: $contact->getListIds())) {
-            if (null === static::$updater) {
-                static::$updater = new UpdateContact();
-            }
+            static::$updater ??= new UpdateContact();
         }
 
         return static::$updater;
@@ -163,9 +161,7 @@ class SendInBlueManager
 
             return null;
         }
-        if (null === static::$contactMaker) {
-            static::$contactMaker = new CreateContact();
-        }
+        static::$contactMaker ??= new CreateContact();
 
         return static::$contactMaker;
     }

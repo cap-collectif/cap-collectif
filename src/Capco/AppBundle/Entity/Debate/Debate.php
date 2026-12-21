@@ -68,17 +68,19 @@ class Debate implements EntityInterface
             $originalArticles = $this->articles;
             $this->articles = new ArrayCollection();
             foreach ($originalArticles as $article) {
+                /** @var DebateArticle $clonedArticle */
                 $clonedArticle = clone $article;
                 $this->addArticle(article: $clonedArticle);
-                $clonedArticle->setDebate($this);
+                $clonedArticle->setDebate(debate: $this);
             }
 
             $originalOpinions = $this->opinions;
             $this->opinions = new ArrayCollection();
             foreach ($originalOpinions as $opinion) {
+                /** @var DebateOpinion $clonedOpinion */
                 $clonedOpinion = clone $opinion;
                 $this->addOpinion(opinion: $clonedOpinion);
-                $clonedOpinion->setDebate($this);
+                $clonedOpinion->setDebate(debate: $this);
             }
 
             $this->arguments = new ArrayCollection();

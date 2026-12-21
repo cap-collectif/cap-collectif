@@ -16,7 +16,6 @@ class TypeResolver
     {
         $reflection = new \ReflectionClass(objectOrClass: $this->typeResolver);
         $property = $reflection->getProperty(name: 'currentSchemaName');
-        $property->setAccessible(accessible: true);
 
         return $property->getValue(object: $this->typeResolver);
     }

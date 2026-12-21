@@ -8,6 +8,7 @@ use Capco\AppBundle\Enum\LogActionType;
 use Capco\AppBundle\Logger\ActionLogger;
 use Capco\AppBundle\Repository\ConsultationStepRepository;
 use Capco\AppBundle\Security\ConsultationVoter;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Entity\User;
 use Sonata\AdminBundle\Admin\BreadcrumbsBuilderInterface;
 use Sonata\AdminBundle\Admin\Pool;
@@ -38,7 +39,7 @@ class ConsultationController extends CRUDController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $existingObject = $this->admin->getObject(id: $id);
 
         if (!$existingObject) {
@@ -235,7 +236,7 @@ class ConsultationController extends CRUDController
 
     protected function redirectTo(Request $request, object $object): RedirectResponse
     {
-        if (null !== $request->get(key: 'btn_update_and_list')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_update_and_list')) {
             return new RedirectResponse(url: '/admin-next/forms?formType=CONSULTATION');
         }
 

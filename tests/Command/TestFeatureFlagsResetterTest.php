@@ -30,8 +30,8 @@ class TestFeatureFlagsResetterTest extends TestCase
 
     protected function setUp(): void
     {
-        $host = getenv('SYMFONY_REDIS_HOST') ?: '127.0.0.1';
-        $port = getenv('SYMFONY_REDIS_PORT') ?: '6379';
+        $host = getenv(name: 'SYMFONY_REDIS_HOST') ?: '127.0.0.1';
+        $port = getenv(name: 'SYMFONY_REDIS_PORT') ?: '6379';
         $this->redis = new Client(parameters: sprintf('tcp://%s:%s', $host, $port));
         foreach (Manager::$toggles as $name) {
             $key = 'testfeature_toggle__TOGGLE__' . $name;

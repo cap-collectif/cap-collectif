@@ -33,7 +33,6 @@ class GraphQLController extends BaseController
     private readonly ParserInterface $batchParser;
     private readonly Executor $requestExecutor;
     private readonly Parser $requestParser;
-    private readonly bool $useApolloBatchingMethod;
 
     public function __construct(
         BatchParser $batchParser,
@@ -44,11 +43,10 @@ class GraphQLController extends BaseController
         private readonly string $env,
         private readonly ParticipantAuthentication $participantAuthentication
     ) {
-        parent::__construct(batchParser: $batchParser, requestExecutor: $requestExecutor, requestParser: $requestParser, shouldHandleCORS: false, graphQLBatchingMethod: $graphqlBatchingMethod = 'apollo');
+        parent::__construct(batchParser: $batchParser, requestExecutor: $requestExecutor, requestParser: $requestParser, shouldHandleCORS: false, graphQLBatchingMethod: 'apollo');
         $this->batchParser = $batchParser;
         $this->requestExecutor = $requestExecutor;
         $this->requestParser = $requestParser;
-        $this->useApolloBatchingMethod = 'apollo' === $graphqlBatchingMethod;
     }
 
     /**
@@ -192,9 +190,6 @@ class GraphQLController extends BaseController
                 ])
                 ->toArray()
             ;
-            if (!$this->useApolloBatchingMethod) {
-                $payload = ['id' => $query['id'], 'payload' => $payload];
-            }
             $payloads[] = $payload;
         }
 

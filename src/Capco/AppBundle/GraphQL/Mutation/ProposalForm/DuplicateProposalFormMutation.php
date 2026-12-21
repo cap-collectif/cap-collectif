@@ -38,7 +38,7 @@ class DuplicateProposalFormMutation extends AbstractProposalFormMutation
             $this->resetTitle(old: $proposalForm, clone: $clone);
             $this->setOwner(clone: $clone, viewer: $viewer);
 
-            $proposalFormEvaluationForm = $clone->getEvaluationForm() ?? null;
+            $proposalFormEvaluationForm = $clone->getEvaluationForm();
             $analysisConfigurationEvaluationForm = $clone->getAnalysisConfiguration() ? $clone->getAnalysisConfiguration()->getEvaluationForm() : null;
 
             if ($proposalFormEvaluationForm) {

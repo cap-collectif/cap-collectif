@@ -47,7 +47,7 @@ class InviteUsersMutation implements MutationInterface
             $args->offsetGet(offset: 'redirectionUrl'),
         ];
 
-        $hostname = getenv('SYMFONY_ROUTER__REQUEST_CONTEXT__HOST');
+        $hostname = getenv(name: 'SYMFONY_ROUTER__REQUEST_CONTEXT__HOST');
         if ($redirectionUrl && !preg_match(pattern: '/' . $hostname . '/i', subject: (string) $redirectionUrl)) {
             throw new UserError(message: 'The hostname provided does not match a platform name from Cap Collectif');
         }

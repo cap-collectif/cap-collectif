@@ -226,7 +226,7 @@ class ReinitCommand extends Command
                         $this->io->writeln(messages: sprintf('Disabled %s.', $listener['class']));
                     }
                 }
-                $metadata->entityListeners[$event] = $listeners;
+                $metadata->entityListeners[$event] = array_values(array: $listeners);
             }
             $this->em->getMetadataFactory()->setMetadataFor(className: $entity, class: $metadata);
         }

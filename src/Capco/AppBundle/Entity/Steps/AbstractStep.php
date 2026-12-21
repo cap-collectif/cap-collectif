@@ -13,6 +13,7 @@ use Capco\AppBundle\Entity\Mediator;
 use Capco\AppBundle\Entity\Organization\Organization;
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\ProposalStepPaperVoteCounter;
+use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Entity\Status;
 use Capco\AppBundle\Enum\ViewConfiguration;
 use Capco\AppBundle\Traits\BodyUsingJoditWysiwygTrait;
@@ -226,6 +227,7 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
             $originalRequirements = $this->requirements;
             $this->requirements = new ArrayCollection();
             foreach ($originalRequirements as $requirement) {
+                /** @var Requirement $clonedRequirement */
                 $clonedRequirement = clone $requirement;
                 $this->addRequirement(requirement: $clonedRequirement);
             }

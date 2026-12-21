@@ -356,7 +356,7 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
             $qb->setFirstResult(firstResult: $offset);
         }
 
-        $results = new Paginator(query: $qb, fetchJoinCollection: $fetchJoin = true);
+        $results = new Paginator(query: $qb, fetchJoinCollection: true);
         $projects = [];
         foreach ($results as $project) {
             $projects[] = $project;

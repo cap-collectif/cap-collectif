@@ -42,14 +42,14 @@ class OpinionVersionNormalizer extends BaseNormalizer implements NormalizerInter
 
         $opinionVersionArrayFisrtPart = [
             self::EXPORT_CONTRIBUTION_VERSIONS_ID => $object->getId(),
-            self::EXPORT_CONTRIBUTION_VERSIONS_AUTHOR_ID => null !== $author ? $author->getId() : null,
+            self::EXPORT_CONTRIBUTION_VERSIONS_AUTHOR_ID => $author?->getId(),
             self::EXPORT_CONTRIBUTION_VERSIONS_TITLE => $object->getTitle(),
             self::EXPORT_CONTRIBUTION_VERSIONS_EXPLANATION => $object->getComment(),
             self::EXPORT_CONTRIBUTION_VERSIONS_BODY_TEXT => $object->getBodyText(),
         ];
 
         $opinionVersionArrayLastPart = [
-            self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT => null !== $votes ? $votes->count() : null,
+            self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT => $votes?->count(),
             self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT_OK => $this->getVoteCountPerOpinionVersion(
                 opinionVersion: $object,
                 consultationStep: $object->getStep(),

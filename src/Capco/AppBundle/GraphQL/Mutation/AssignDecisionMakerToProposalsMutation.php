@@ -179,12 +179,10 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
             if (!$decisionMaker instanceof User) {
                 continue;
             }
-            if (!isset($revokations[$decisionMaker->getUsername()])) {
-                $revokations[$decisionMaker->getUsername()] = [
-                    'decisionMaker' => $decisionMaker,
-                    'unassignations' => [],
-                ];
-            }
+            $revokations[$decisionMaker->getUsername()] ??= [
+                'decisionMaker' => $decisionMaker,
+                'unassignations' => [],
+            ];
             $revokations[$decisionMaker->getUsername()]['unassignations'][] = $proposal;
         }
 

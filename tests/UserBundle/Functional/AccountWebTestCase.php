@@ -59,7 +59,7 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
         $this->em = $container->get(id: 'doctrine')->getManager();
         $this->em->getConnection()->beginTransaction();
         $listener = $container->get(id: ElasticsearchDoctrineListener::class);
-        $this->em->getEventManager()->removeEventListener($listener->getSubscribedEvents(), $listener);
+        $this->em->getEventManager()->removeEventListener(events: $listener->getSubscribedEvents(), listener: $listener);
         $container->set(id: Indexer::class, service: $this->createIndexer());
         $this->configureMailer();
         $publisher = $this->createStub(Publisher::class);

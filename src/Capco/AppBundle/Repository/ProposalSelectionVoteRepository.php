@@ -186,9 +186,7 @@ class ProposalSelectionVoteRepository extends EntityRepository
         }
 
         foreach ($selectionStepsIds as $id) {
-            if (!isset($userVotes[$id])) {
-                $userVotes[$id] = [];
-            }
+            $userVotes[$id] ??= [];
         }
 
         return $userVotes;
@@ -621,12 +619,8 @@ class ProposalSelectionVoteRepository extends EntityRepository
         }
 
         foreach ($items as $item) {
-            if (!isset($data['votesBySteps'][$item])) {
-                $data['votesBySteps'][$item] = 0;
-            }
-            if (!isset($data['pointsBySteps'][$item])) {
-                $data['pointsBySteps'][$item] = 0;
-            }
+            $data['votesBySteps'][$item] ??= 0;
+            $data['pointsBySteps'][$item] ??= 0;
         }
 
         return $data;

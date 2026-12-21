@@ -103,7 +103,6 @@ class StepController extends Controller
      */
     public function showStepAction(Project $project, OtherStep $step)
     {
-        $viewer = $this->getUser();
         if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $step)) {
             return $this->redirect403();
         }
@@ -123,7 +122,6 @@ class StepController extends Controller
      */
     public function showPresentationAction(Project $project, string $stepSlug, PresentationStepRepository $presentationStepRepository, OtherStepRepository $otherStepRepository)
     {
-        $viewer = $this->getUser();
         $projectSlug = $project->getSlug();
         $posts = $this->get(id: PostRepository::class)->getLastPublishedByProject($projectSlug, 2);
         $nbPosts = $this->get(id: PostRepository::class)->countSearchResults(null, $projectSlug);
@@ -190,7 +188,6 @@ class StepController extends Controller
      */
     public function showDebateAction(Project $project, DebateStep $step)
     {
-        $viewer = $this->getUser();
         if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $step)) {
             return $this->redirect403();
         }
@@ -222,7 +219,6 @@ class StepController extends Controller
      */
     public function showRankingAction(Project $project, RankingStep $step)
     {
-        $viewer = $this->getUser();
         if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $step)) {
             return $this->redirect403();
         }
@@ -277,7 +273,6 @@ class StepController extends Controller
      */
     public function showOpinionsRankingAction(Project $project, RankingStep $step, mixed $page = 1)
     {
-        $viewer = $this->getUser();
         if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $step)) {
             return $this->redirect403();
         }
@@ -318,7 +313,6 @@ class StepController extends Controller
      */
     public function showVersionsRankingAction(Project $project, RankingStep $step, mixed $page = 1)
     {
-        $viewer = $this->getUser();
         if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $step)) {
             return $this->redirect403();
         }
@@ -359,8 +353,6 @@ class StepController extends Controller
      */
     public function showCollectStepAction(Project $project, CollectStep $step)
     {
-        $viewer = $this->getUser();
-
         if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $step)) {
             return $this->redirect403();
         }

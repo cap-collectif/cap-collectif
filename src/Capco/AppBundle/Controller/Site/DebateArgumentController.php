@@ -6,6 +6,7 @@ use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\Debate\DebateAnonymousArgument;
 use Capco\AppBundle\GraphQL\Resolver\Debate\DebateUrlResolver;
 use Capco\AppBundle\Repository\Debate\DebateAnonymousArgumentRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,7 @@ class DebateArgumentController extends AbstractController
         SessionInterface $session,
         TranslatorInterface $translator
     ): RedirectResponse {
-        $token = $request->get(key: 'token') ?? '';
+        $token = RequestParameter::get(request: $request, key: 'token') ?? '';
 
         /** @var DebateAnonymousArgument $argument */
         $argument = $repository->findOneByToken($token);

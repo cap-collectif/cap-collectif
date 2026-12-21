@@ -29,7 +29,7 @@ class SendParticipantConsentInternalCommunicationEmailMutation implements Mutati
     ) {}
 
     /**
-     * @return array{'participant': Participant}
+     * @return array{participant: ?Participant, errorCode?: string}
      *
      * @throws ParticipantNotFoundException
      */

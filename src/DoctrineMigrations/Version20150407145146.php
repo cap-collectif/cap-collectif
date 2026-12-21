@@ -30,7 +30,6 @@ class Version20150407145146 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $types = [
             'Citoyen',
             'Organisation à but lucratif',

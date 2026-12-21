@@ -2,7 +2,9 @@
 
 namespace Capco\Tests\UnitTests;
 
+use Capco\AppBundle\Entity\OfficialResponseAuthor;
 use Capco\AppBundle\Entity\Organization\Organization;
+use Capco\AppBundle\Entity\ProjectAuthor;
 use Capco\AppBundle\GraphQL\Resolver\User\ContributorNameResolver;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Twig\AuthorExtension;
@@ -33,6 +35,22 @@ use Twig\TwigFunction;
  */
 final class AuthorProfileTest extends TestCase
 {
+    public function testAuthorLinksExposeNullableProfileFields(): void
+    {
+        $projectAuthor = new ProjectAuthor();
+        $responseAuthor = new OfficialResponseAuthor();
+        self::assertNull($projectAuthor->getSlug());
+        self::assertNull($projectAuthor->getUsername());
+        self::assertNull($responseAuthor->getUsername());
+
+        $user = (new User())->setUsername(username: 'Alex')->setSlug(slug: 'alex');
+        $projectAuthor->setAuthor(author: $user);
+        $responseAuthor->setAuthor(author: $user);
+        self::assertSame('alex', $projectAuthor->getSlug());
+        self::assertSame('Alex', $projectAuthor->getUsername());
+        self::assertSame('Alex', $responseAuthor->getUsername());
+    }
+
     /** @dataProvider userProfiles */
     public function testUserProfilePresentation(
         string $name,

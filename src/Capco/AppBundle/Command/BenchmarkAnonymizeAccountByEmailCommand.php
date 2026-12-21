@@ -86,7 +86,7 @@ class BenchmarkAnonymizeAccountByEmailCommand extends Command
         }
 
         $io->section(message: sprintf('Starting anonymizeAccountByEmail for %d users...', \count(value: $emails)));
-        $overallEvent = $stopwatch->start(name: 'anonymize_accounts');
+        $stopwatch->start(name: 'anonymize_accounts');
         $rows = [];
         $peakMemory = 0;
 

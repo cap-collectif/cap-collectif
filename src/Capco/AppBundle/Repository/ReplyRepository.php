@@ -229,11 +229,6 @@ class ReplyRepository extends EntityRepository
         ;
 
         $result = $nativeQuery->execute();
-        $ids = [];
-
-        foreach ($result as $key => $data) {
-            $ids[$key] = $data['id'];
-        }
 
         return $this->hydrateFromIds(ids: $result);
     }

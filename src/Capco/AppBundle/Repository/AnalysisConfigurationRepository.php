@@ -15,9 +15,7 @@ class AnalysisConfigurationRepository extends EntityRepository
 {
     public function findNotProcessedAnalysisConfiguration(?\DateTime $to): iterable
     {
-        if (!isset($to)) {
-            $to = new \DateTime();
-        }
+        $to ??= new \DateTime();
         $from = clone $to;
         $from->modify(modifier: '-2 hours');
         $qb = $this->createQueryBuilder(alias: 'c');

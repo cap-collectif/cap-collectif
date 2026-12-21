@@ -183,13 +183,11 @@ class CommentableCommentsDataLoader extends BatchDataLoader
         $entityIdMaps = [];
         foreach ($keys as $key) {
             $className = $this->getRealClass(object: $key['commentable']);
-            if (!isset($entityIdMaps[$className])) {
-                $entityIdMaps[$className] = new EntityRepositoryLinker(
-                    type: $className,
-                    repository: $this->getCommentableRepositoryWithType(type: $className),
-                    entities: []
-                );
-            }
+            $entityIdMaps[$className] ??= new EntityRepositoryLinker(
+                type: $className,
+                repository: $this->getCommentableRepositoryWithType(type: $className),
+                entities: []
+            );
             $entityIdMaps[$className]->addEntity(entity: $key);
         }
 

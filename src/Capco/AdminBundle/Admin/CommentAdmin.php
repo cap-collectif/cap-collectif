@@ -39,7 +39,7 @@ class CommentAdmin extends AbstractAdmin
         $subClass = $this->getRequest()->query->get(key: 'subclass');
         // Workaround for author autocompletion
         $subClass = $subClass ?: 'post_comment';
-        $object = $this->createNewInstance(class: $subClass);
+        $object = $this->createNewInstance(class: $this->getSubClass(name: $subClass));
         foreach ($this->getExtensions() as $extension) {
             $extension->alterNewInstance(admin: $this, object: $object);
         }

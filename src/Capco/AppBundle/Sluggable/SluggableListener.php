@@ -236,9 +236,7 @@ class SluggableListener extends Base
     {
         $class = $args::class;
         if (preg_match(pattern: '@Doctrine\\\([^\\\]+)@', subject: $class, matches: $m) && \in_array(needle: $m[1], haystack: ['ODM', 'ORM'])) {
-            if (!isset($this->adapters[$m[1]])) {
-                $this->adapters[$m[1]] = new CapcoORMSluggableAdapter();
-            }
+            $this->adapters[$m[1]] ??= new CapcoORMSluggableAdapter();
             $this->adapters[$m[1]]->setEventArgs($args);
 
             return $this->adapters[$m[1]];
@@ -250,15 +248,13 @@ class SluggableListener extends Base
     /**
      * Get the slug handler instance by $class name.
      *
-     * @param string $class
+     * @param class-string<SlugHandlerInterface> $class
      *
      * @return SlugHandlerInterface
      */
     private function getHandler($class)
     {
-        if (!isset($this->handlers[$class])) {
-            $this->handlers[$class] = new $class($this);
-        }
+        $this->handlers[$class] ??= new $class(sluggable: $this);
 
         return $this->handlers[$class];
     }

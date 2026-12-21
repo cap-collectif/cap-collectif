@@ -59,8 +59,6 @@ class Version20150915094304 extends AbstractMigration
         );
         foreach ($consultationSteps as $step) {
             if (null !== $step['body']) {
-                $newBody = str_replace(search: '<br>', replace: '\n', subject: (string) $step['body']);
-                $newBody = str_replace(search: '<br />', replace: '\n', subject: (string) $step['body']);
                 $newBody = str_replace(search: '<br/>', replace: '\n', subject: (string) $step['body']);
                 $newBody = str_replace(search: '<p>', replace: '', subject: $newBody);
                 $newBody = str_replace(search: '</p>', replace: '', subject: $newBody);

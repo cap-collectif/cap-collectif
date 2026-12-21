@@ -38,9 +38,7 @@ class SiteParameterResolver
                 $locale = $this->getDefaultLocale();
             }
         }
-        if (null === $locale) {
-            $locale = $this->getDefaultLocale();
-        }
+        $locale ??= $this->getDefaultLocale();
 
         $cacheKey = 'site_parameters_' . $locale;
         $this->parameters = $this->cache->get(key: $cacheKey, callback: fn () => $this->entityManager
@@ -64,7 +62,7 @@ class SiteParameterResolver
             return $value;
         }
 
-        $translatedValue = $parameter->getValue($locale);
+        $translatedValue = $parameter->getValue(locale: $locale);
 
         return \is_string(value: $translatedValue)
             ? html_entity_decode(string: $translatedValue)

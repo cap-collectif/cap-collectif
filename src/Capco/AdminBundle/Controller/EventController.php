@@ -4,6 +4,7 @@ namespace Capco\AdminBundle\Controller;
 
 use Capco\AppBundle\Entity\Event;
 use Capco\AppBundle\Security\EventVoter;
+use Capco\AppBundle\Utils\RequestParameter;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Sonata\AdminBundle\Controller\CRUDController as Controller;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +32,7 @@ class EventController extends Controller
     // While route en template are not totally managed by admin next, we need to keep it
     public function editAction(Request $request): Response
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         if (!$this->isGranted(attribute: EventVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }

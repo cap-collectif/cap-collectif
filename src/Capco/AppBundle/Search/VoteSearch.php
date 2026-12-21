@@ -157,9 +157,7 @@ class VoteSearch extends Search
         $results = [];
         $points = [];
         foreach ($resultSets as $resultKey => $resultSet) {
-            if (!isset($points[$resultKey])) {
-                $points[$resultKey] = 0;
-            }
+            $points[$resultKey] ??= 0;
 
             if (!empty($resultSet->getResults())) {
                 $transform = static function (Result $result) use ($keys) {

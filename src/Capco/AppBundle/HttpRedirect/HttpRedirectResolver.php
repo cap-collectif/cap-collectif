@@ -31,7 +31,7 @@ class HttpRedirectResolver
     {
         $fullPath = $this->normalizeRequestUri(requestUri: $requestUri, baseUrl: $baseUrl);
 
-        $pathWithoutQuery = strtok($fullPath, '?') ?: $fullPath;
+        $pathWithoutQuery = strtok(string: $fullPath, token: '?') ?: $fullPath;
         $baseKey = $this->buildBaseCacheKey(pathWithoutQuery: $pathWithoutQuery);
         $exactKey = $fullPath !== $pathWithoutQuery ? $this->buildExactCacheKey(fullPath: $fullPath) : null;
 
@@ -60,7 +60,7 @@ class HttpRedirectResolver
     }
 
     /**
-     * @return array{hit: bool, redirect: ?ResolvedHttpRedirection}
+     * @return array{hit: bool, redirect: ?ResolvedHttpRedirection, value?: mixed}
      */
     private function resolveFromCache(string $baseKey, ?string $exactKey): array
     {
@@ -119,7 +119,7 @@ class HttpRedirectResolver
     }
 
     /**
-     * @return array{hit: bool, redirect: ?ResolvedHttpRedirection}
+     * @return array{hit: bool, redirect: ?ResolvedHttpRedirection, value?: mixed}
      */
     private function lookup(string $key): array
     {

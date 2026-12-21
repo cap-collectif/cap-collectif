@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Form\SearchType as SearchForm;
 use Capco\AppBundle\Search\GlobalSearch;
+use Capco\AppBundle\Utils\RequestParameter;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Template;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as Controller;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +25,7 @@ class SearchController extends Controller
         $sortField = '_score';
         $sortOrder = 'desc';
 
-        $page = (int) $request->get(key: 'page', default: 1);
+        $page = (int) RequestParameter::get(request: $request, key: 'page', default: 1);
 
         $form = $this->createForm(type: SearchForm::class, data: $searchParams, options: ['method' => 'GET']);
 
@@ -35,7 +36,6 @@ class SearchController extends Controller
 
         if ($searchParams['sort'] && 'date' === $searchParams['sort']) {
             $sortField = 'createdAt';
-            $sortOrder = 'desc';
         }
 
         // Perform the search

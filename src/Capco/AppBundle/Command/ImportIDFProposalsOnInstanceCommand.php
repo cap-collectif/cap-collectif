@@ -311,7 +311,7 @@ class ImportIDFProposalsOnInstanceCommand extends Command
 
         $rows = [];
         while (false !== ($values = fgetcsv(stream: $handle, length: 0, separator: $delimiter))) {
-            if ([null] === $values || [] === $values) {
+            if ([null] === $values) {
                 continue;
             }
 

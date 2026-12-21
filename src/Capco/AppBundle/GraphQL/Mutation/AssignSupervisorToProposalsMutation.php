@@ -177,12 +177,10 @@ class AssignSupervisorToProposalsMutation implements MutationInterface
             if (!$supervisor instanceof User) {
                 continue;
             }
-            if (!isset($revokations[$supervisor->getUsername()])) {
-                $revokations[$supervisor->getUsername()] = [
-                    'supervisor' => $supervisor,
-                    'unassignations' => [],
-                ];
-            }
+            $revokations[$supervisor->getUsername()] ??= [
+                'supervisor' => $supervisor,
+                'unassignations' => [],
+            ];
             $revokations[$supervisor->getUsername()]['unassignations'][] = $proposal;
         }
 

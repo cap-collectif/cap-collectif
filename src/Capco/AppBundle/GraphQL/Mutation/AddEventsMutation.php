@@ -91,8 +91,6 @@ class AddEventsMutation extends AbstractEventMutation
                 $brokenDates[] = null;
             }
 
-            $hasDates = $eventInput['startAt'] && $eventInput['endAt'];
-
             if ($author) {
                 unset($eventInput['authorEmail']);
 

@@ -9,6 +9,7 @@ use Capco\AppBundle\Enum\SSOType;
 use Capco\AppBundle\Repository\AbstractSSOConfigurationRepository;
 use Capco\AppBundle\Repository\UserInviteRepository;
 use Capco\AppBundle\Toggle\Manager;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Error\UserError;
@@ -43,7 +44,7 @@ class UserController extends AbstractController
     public function invitation(Request $request)
     {
         try {
-            $token = $request->get(key: 'token') ?? '';
+            $token = RequestParameter::get(request: $request, key: 'token') ?? '';
             $invitation = $this->getInvitation(token: $token);
             if ($this->accountAlreadyCreated(invitation: $invitation)) {
                 return $this->redirectFollowingInvitation(invitation: $invitation);

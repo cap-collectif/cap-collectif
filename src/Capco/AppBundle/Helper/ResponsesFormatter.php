@@ -50,7 +50,6 @@ class ResponsesFormatter
             if (!$question) {
                 throw new UserError(message: sprintf('Unknown question with id "%d"', $questionId));
             }
-            $questions[] = $question;
             $response['question'] = $question->getId();
             $response['position'] = $question->getPosition();
             if ($question instanceof MediaQuestion) {

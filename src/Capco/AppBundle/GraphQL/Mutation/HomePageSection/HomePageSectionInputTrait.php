@@ -100,7 +100,7 @@ trait HomePageSectionInputTrait
     }
 
     /**
-     * @param array{title?: string, teaser?: ?string, body?: ?string} $translation
+     * @param array{locale?: string, title?: string, teaser?: ?string, body?: ?string} $translation
      */
     private static function isBlankTranslation(array $translation, string $sectionType): bool
     {

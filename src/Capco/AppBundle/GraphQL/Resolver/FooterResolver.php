@@ -16,7 +16,7 @@ class FooterResolver implements QueryInterface
     ) {}
 
     /**
-     * @return array{'socialNetworks': mixed, 'links': mixed, 'legals': mixed, 'cookiesPath': string, 'privacyPath': string, 'legalPath': string}
+     * @return array{'socialNetworks': mixed, 'links': mixed, 'legals': mixed, 'cookiesPath': string, 'privacyPath': string, 'legalPath': string, 'title': mixed, 'body': mixed}
      */
     public function __invoke(Argument $argument): array
     {

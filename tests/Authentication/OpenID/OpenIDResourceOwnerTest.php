@@ -56,7 +56,7 @@ final class OpenIDResourceOwnerTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->previousInstanceName = getenv('SYMFONY_INSTANCE_NAME');
+        $this->previousInstanceName = getenv(name: 'SYMFONY_INSTANCE_NAME');
 
         $this->httpClientMock = $this->createMock(ClientInterface::class);
         $this->httpUtilsMock = $this->createMock(HttpUtils::class);

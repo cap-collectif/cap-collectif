@@ -47,7 +47,7 @@ class UnsubscribeUserFromCsvCommand extends Command
         $filePath = $input->getArgument(name: 'filePath');
         $data = $this->convertCsvToArray->convert(filename: $filePath);
 
-        foreach ($data as $key => $row) {
+        foreach ($data as $row) {
             $user = $this->userRepository->findOneBy(criteria: ['email' => $row['EMAIL']]);
             if ($user instanceof User) {
                 $user->setConsentExternalCommunication(consentExternalCommunication: false);

@@ -81,7 +81,7 @@ class GlobalDistrictsPersister
     private function recomputePositions(array $oldPositioners): void
     {
         $firstPosition = 1;
-        foreach ($oldPositioners as $key => $positioner) {
+        foreach ($oldPositioners as $positioner) {
             $positioner->setPosition($firstPosition++);
 
             $this->em->persist($positioner);

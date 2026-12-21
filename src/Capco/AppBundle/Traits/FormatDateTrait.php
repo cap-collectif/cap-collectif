@@ -25,7 +25,7 @@ trait FormatDateTrait
             \IntlDateFormatter::GREGORIAN
         );
 
-        $formattedDate = $dateFormatter->format(datetime: $dateTime);
+        $formattedDate = datefmt_format(formatter: $dateFormatter, datetime: $dateTime->getTimestamp());
         if (!\is_string(value: $formattedDate)) {
             throw new \RuntimeException(message: 'Cannot format the date.');
         }

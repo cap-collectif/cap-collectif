@@ -184,9 +184,7 @@ class CreateProposalMutation implements MutationInterface
             );
         }
 
-        if (null === $shouldTriggerWorkflow) {
-            $shouldTriggerWorkflow = $this->getShouldTriggerWorkflow(proposalForm: $proposalForm, contributor: $contributor);
-        }
+        $shouldTriggerWorkflow ??= $this->getShouldTriggerWorkflow(proposalForm: $proposalForm, contributor: $contributor);
 
         $messageBody = json_encode(value: ['proposalId' => $proposal->getId()]);
         if (false === $messageBody) {

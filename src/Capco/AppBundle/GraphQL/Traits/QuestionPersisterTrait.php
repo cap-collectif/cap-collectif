@@ -43,7 +43,7 @@ trait QuestionPersisterTrait
         // We need an array of questions ids from arguments
         $argumentsQuestionsId = [];
 
-        foreach ($arguments['questions'] as $key => &$dataQuestion) {
+        foreach ($arguments['questions'] as &$dataQuestion) {
             // we create a unique identifier for the question because new questions didn't have id
             $temporaryId = $dataQuestion['question']['temporaryId'] ?? uniqid(prefix: '', more_entropy: false);
             $dataQuestion['question']['temporaryId'] = $temporaryId;
@@ -67,7 +67,7 @@ trait QuestionPersisterTrait
 
                 // Translate ids to GlobalId
                 $dataQuestionChoicesIds = [];
-                foreach ($dataQuestion['question']['choices'] as $key => &$dataQuestionChoice) {
+                foreach ($dataQuestion['question']['choices'] as &$dataQuestionChoice) {
                     if (isset($dataQuestionChoice['id'])) {
                         $dataQuestionChoicesIds[] = GlobalId::fromGlobalId(
                             globalId: $dataQuestionChoice['id']
@@ -372,10 +372,7 @@ trait QuestionPersisterTrait
                     $choice->setColor($choiceData['color']);
                 }
                 if (isset($choiceData['image'])) {
-                    $image = null;
-                    if (null !== $choiceData['image']) {
-                        $image = $em->getRepository(Media::class)->find(id: $choiceData['image']);
-                    }
+                    $image = $em->getRepository(Media::class)->find(id: $choiceData['image']);
                     $choice->setImage($image);
                 }
             }

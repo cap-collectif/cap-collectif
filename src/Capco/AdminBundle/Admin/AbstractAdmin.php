@@ -2,6 +2,7 @@
 
 namespace Capco\AdminBundle\Admin;
 
+use Capco\AppBundle\Utils\RequestParameter;
 use Doctrine\Common\Util\ClassUtils;
 use Knp\Menu\ItemInterface;
 use Sonata\AdminBundle\Admin\AdminExtensionInterface;
@@ -12,6 +13,7 @@ use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\DependencyInjection\Admin\AbstractTaggedAdmin;
+use Sonata\AdminBundle\Exception\AbstractClassException;
 use Sonata\AdminBundle\Exception\AdminClassNotFoundException;
 use Sonata\AdminBundle\FieldDescription\FieldDescriptionCollection;
 use Sonata\AdminBundle\FieldDescription\FieldDescriptionInterface;
@@ -25,7 +27,6 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\AdminBundle\Security\Acl\Permission\AdminPermissionMap;
 use Sonata\AdminBundle\Security\Handler\AclSecurityHandlerInterface;
 use Sonata\AdminBundle\Show\ShowMapper;
-use Sonata\AdminBundle\Util\Instantiator;
 use Sonata\AdminBundle\Util\ParametersManipulator;
 use Sonata\Exporter\Source\SourceIteratorInterface;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -220,7 +221,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     /**
      * The datagrid instance.
      *
-     * @var null|DatagridInterface<ProxyQueryInterface>
+     * @var null|DatagridInterface<ProxyQueryInterface<object>>
      */
     private $datagrid;
 
@@ -506,7 +507,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
                 $parentAssociationMapping = $this->getParentAssociationMapping();
                 if (null !== $parentAssociationMapping) {
                     $name = str_replace(search: '.', replace: '__', subject: $parentAssociationMapping);
-                    $parameters[$name] = ['value' => $this->getRequest()->get(key: $this->getParent()->getIdParameter())];
+                    $parameters[$name] = ['value' => RequestParameter::get(request: $this->getRequest(), key: $this->getParent()->getIdParameter())];
                 }
             }
         }
@@ -781,7 +782,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         }
 
         $request = $this->getRequest();
-        $route = $request->get(key: '_route');
+        $route = RequestParameter::get(request: $request, key: '_route');
 
         if (null !== $adminCode) {
             $pool = $this->getConfigurationPool();
@@ -1108,7 +1109,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function hasSubject(): bool
     {
         if (null === $this->subject && $this->hasRequest() && !$this->hasParentFieldDescription()) {
-            $id = $this->getRequest()->get(key: $this->getIdParameter());
+            $id = RequestParameter::get(request: $this->getRequest(), key: $this->getIdParameter());
 
             if (null !== $id) {
                 $this->subject = $this->getObject(id: $id);
@@ -1381,9 +1382,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function getUniqId(): string
     {
-        if (null === $this->uniqId) {
-            $this->uniqId = sprintf('s%s', uniqid());
-        }
+        $this->uniqId ??= sprintf('s%s', uniqid());
 
         return $this->uniqId;
     }
@@ -1809,11 +1808,24 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     protected function configure(): void {}
 
     /**
+     * @param null|class-string<T> $class
+     *
      * @phpstan-return T
      */
     protected function createNewInstance(?string $class = null): object
     {
-        return Instantiator::instantiate(class: $class ?? $this->getClass());
+        $class ??= $this->getClass();
+        $reflection = new \ReflectionClass(objectOrClass: $class);
+        if ($reflection->isAbstract()) {
+            throw new AbstractClassException(class: $class);
+        }
+
+        $constructor = $reflection->getConstructor();
+        if ($constructor && (!$constructor->isPublic() || $constructor->getNumberOfRequiredParameters() > 0)) {
+            return $reflection->newInstanceWithoutConstructor();
+        }
+
+        return new $class();
     }
 
     /**
@@ -2126,7 +2138,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
             if (null !== $parentAssociationMapping) {
                 $parentAdmin = $this->getParent();
-                $parentObject = $parentAdmin->getObject(id: $this->getRequest()->get(key: $parentAdmin->getIdParameter()));
+                $parentObject = $parentAdmin->getObject(id: RequestParameter::get(request: $this->getRequest(), key: $parentAdmin->getIdParameter()));
 
                 if (null !== $parentObject) {
                     $propertyAccessor = PropertyAccess::createPropertyAccessor();
@@ -2146,7 +2158,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
         if ($this->hasParentFieldDescription()) {
             $parentAdmin = $this->getParentFieldDescription()->getAdmin();
-            $parentObject = $parentAdmin->getObject(id: $this->getRequest()->get(key: $parentAdmin->getIdParameter()));
+            $parentObject = $parentAdmin->getObject(id: RequestParameter::get(request: $this->getRequest(), key: $parentAdmin->getIdParameter()));
 
             if (null !== $parentObject) {
                 ObjectManipulator::setObject(instance: $object, object: $parentObject, parentFieldDescription: $this->getParentFieldDescription());
@@ -2155,7 +2167,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     }
 
     /**
-     * @return null|DatagridInterface<ProxyQueryInterface>
+     * @return null|DatagridInterface<ProxyQueryInterface<object>>
      */
     private function buildDatagrid(): ?DatagridInterface
     {

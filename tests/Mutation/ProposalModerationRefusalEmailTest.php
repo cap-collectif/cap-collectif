@@ -294,7 +294,6 @@ class ProposalModerationRefusalEmailTest extends EmailWebTestCase
     public function testModerationDeletionAfterModerationUpdatesTheModerationAudit(): void
     {
         $proposal = $this->prepareProposal(proposalId: 'proposal1', requiresPriorModeration: true);
-        $expectedUpdatedAt = $proposal->getUpdatedAt()?->format(format: \DATE_ATOM);
         $admin = $this->em->getRepository(User::class)->find(id: 'userAdmin');
         $initialModerator = $this->em->getRepository(User::class)->find(id: 'user1');
         self::assertInstanceOf(User::class, $admin);

@@ -18,6 +18,7 @@ use Capco\AppBundle\Service\ParticipationWorkflow\ProposalReconcillier;
 use Capco\AppBundle\Service\ParticipationWorkflow\ReplyReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VocalContributionReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VotesReconcilier;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Capco\UserBundle\Security\PasswordResetService;
@@ -238,7 +239,7 @@ class ConfirmationController extends Controller
             $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
-        $redirectUrl = $request->get(key: 'redirectUrl');
+        $redirectUrl = RequestParameter::get(request: $request, key: 'redirectUrl');
         $homePageUrl = $this->router->generate(name: 'app_homepage');
 
         $responseUrl = $redirectUrl ?? $homePageUrl;
@@ -250,7 +251,7 @@ class ConfirmationController extends Controller
             return $response;
         }
 
-        $participationCookies = $request->get(key: 'participationCookies');
+        $participationCookies = RequestParameter::get(request: $request, key: 'participationCookies');
         $decryptedParticipationCookies = $this->encryptor->decryptData(encodedData: $participationCookies);
         $cookies = json_decode(json: $decryptedParticipationCookies, associative: true);
 

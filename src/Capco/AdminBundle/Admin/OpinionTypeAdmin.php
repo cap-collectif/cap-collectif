@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Opinion;
 use Capco\AppBundle\Entity\OpinionType;
 use Capco\AppBundle\Repository\ConsultationRepository;
 use Capco\AppBundle\Repository\OpinionTypeRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Form\Type\ModelType;
@@ -62,11 +63,9 @@ class OpinionTypeAdmin extends AbstractAdmin
             $consultationId = $cst ? $cst->getId() : null;
         }
 
-        if (null === $consultationId) {
-            $consultationId = $this->getRequest()->get(key: 'consultation_id');
-        }
+        $consultationId ??= RequestParameter::get(request: $this->getRequest(), key: 'consultation_id');
 
-        $consultationName = $this->getRequest()->get(key: 'consultation_name');
+        $consultationName = RequestParameter::get(request: $this->getRequest(), key: 'consultation_name');
 
         return [
             'consultation_id' => $consultationId,

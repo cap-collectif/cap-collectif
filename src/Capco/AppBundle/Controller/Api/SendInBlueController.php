@@ -70,7 +70,7 @@ class SendInBlueController extends AbstractController
 
             try {
                 $this->entityManager->flush();
-            } catch (\RuntimeException) {
+            } catch (\Exception) {
                 $this->logger->error(message: 'fail on save');
 
                 return $this->json(data: ['KO' => true], status: 500);

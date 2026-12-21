@@ -222,7 +222,7 @@ class QuestionnaireResultsAccessResolver implements QueryInterface
             : ($viewer ? array_keys(array: $this->getManagedQuestionnaireStepIds(viewer: $viewer, context: $context)) : []);
 
         return [
-            'id' => $this->getAuthorizedReplyIds(context: $context, viewer: $viewer),
+            'id' => $this->getAuthorizedReplyIds(viewer: $viewer),
             'author' => $viewer?->getId() ? [$viewer->getId()] : [],
             'participant' => ($id = $viewer ? null : ($participant ?? $this->participantAuthentication->getParticipant())?->getId()) ? [$id] : [],
             'questionnaire' => $questionnaireIds,
@@ -243,7 +243,7 @@ class QuestionnaireResultsAccessResolver implements QueryInterface
     }
 
     /** @return list<string> */
-    private function getAuthorizedReplyIds(?\ArrayObject $context, ?User $viewer): array
+    private function getAuthorizedReplyIds(?User $viewer): array
     {
         $ids = [];
         if ($viewer || $this->participantAuthentication->getParticipant()) {

@@ -30,7 +30,6 @@ class VoiceMessageController extends AbstractController
         }
         $decodedId = GlobalId::fromGlobalId(globalId: $vocalId);
         $vocalContribution = null;
-        $media = null;
 
         if ('VocalContribution' === ($decodedId['type'] ?? null)) {
             $vocalContribution = $vocalContributionRepository->find(id: $decodedId['id']);

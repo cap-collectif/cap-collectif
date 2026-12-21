@@ -178,7 +178,7 @@ final class CasAuthenticationTest extends IdentityWebTestCase
         $gateway->method('getUserType')->willReturn($userType);
         self::getContainer()->set(id: CapebUserFilter::class, service: $gateway);
         $this->casSession(identifier: $identifier);
-        $originalInstance = getenv('SYMFONY_INSTANCE_NAME');
+        $originalInstance = getenv(name: 'SYMFONY_INSTANCE_NAME');
         putenv(assignment: 'SYMFONY_INSTANCE_NAME=capcapeb');
 
         try {

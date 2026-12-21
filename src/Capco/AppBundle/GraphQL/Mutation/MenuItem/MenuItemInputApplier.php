@@ -95,7 +95,7 @@ class MenuItemInputApplier
     /**
      * The title is required in the platform default locale only.
      *
-     * @param iterable<array{locale?: string, title?: string}> $translations
+     * @param iterable<array{locale?: string, title?: string, link?: ?string}> $translations
      */
     private static function hasDefaultLocaleTitle(iterable $translations, string $defaultLocale): bool
     {

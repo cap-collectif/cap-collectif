@@ -2,6 +2,7 @@
 
 namespace Capco\AdminBundle\Controller;
 
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\Exception\ProjectAccessDeniedException;
 use Sonata\AdminBundle\Exception\ModelManagerException;
@@ -14,7 +15,7 @@ class CommentController extends CRUDController
     // But we check if we are super admin or author
     public function deleteAction(Request $request): Response
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
         $viewer = $this->getUser();
 

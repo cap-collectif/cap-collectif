@@ -80,10 +80,8 @@ final class ProjectAdmin extends CapcoAdmin
                 $this->elasticsearchDoctrineListener->addToMessageStack(entity: $comment);
             };
 
-            $mappedComments = [];
-
-            foreach ($comments as $key => $comment) {
-                $mappedComments[$key] = $transform(comment: $comment);
+            foreach ($comments as $comment) {
+                $transform(comment: $comment);
             }
         }
 
@@ -96,10 +94,8 @@ final class ProjectAdmin extends CapcoAdmin
                 $this->elasticsearchDoctrineListener->addToMessageStack(entity: $vote);
             };
 
-            $mappedVotes = [];
-
-            foreach ($votes as $key => $vote) {
-                $mappedVotes[$key] = $transform(vote: $vote);
+            foreach ($votes as $vote) {
+                $transform(vote: $vote);
             }
         }
 

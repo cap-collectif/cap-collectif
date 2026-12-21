@@ -14,6 +14,7 @@ use Capco\AppBundle\Service\ParticipationWorkflow\ProposalReconcillier;
 use Capco\AppBundle\Service\ParticipationWorkflow\ReplyReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VocalContributionReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VotesReconcilier;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Authenticator\MagicLinkAuthenticator;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -79,7 +80,7 @@ class MagicLinkController extends AbstractController
 
     private function handleParticipationCookies(Request $request, TokenInterface $securityToken): ?Response
     {
-        $participationCookies = $request->get(key: 'participationCookies');
+        $participationCookies = RequestParameter::get(request: $request, key: 'participationCookies');
         if (!$participationCookies) {
             return null;
         }

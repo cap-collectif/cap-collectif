@@ -24,40 +24,32 @@ abstract class BaseNotifier
 
     protected function getBaseUrl(): ?string
     {
-        if (null === $this->baseUrl) {
-            $this->baseUrl = $this->router->generate(
-                name: 'app_homepage',
-                parameters: ['_locale' => $this->localeResolver->getDefaultLocaleCodeForRequest()],
-                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
-            );
-        }
+        $this->baseUrl ??= $this->router->generate(
+            name: 'app_homepage',
+            parameters: ['_locale' => $this->localeResolver->getDefaultLocaleCodeForRequest()],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
+        );
 
         return $this->baseUrl;
     }
 
     protected function getSiteName(): ?string
     {
-        if (null === $this->siteName) {
-            $this->siteName = $this->siteParams->getValue(key: 'global.site.fullname');
-        }
+        $this->siteName ??= $this->siteParams->getValue(key: 'global.site.fullname');
 
         return $this->siteName;
     }
 
     protected function getSiteUrl(): ?string
     {
-        if (null === $this->siteUrl) {
-            $this->siteUrl = $this->siteParams->getValue(key: 'global.site.url');
-        }
+        $this->siteUrl ??= $this->siteParams->getValue(key: 'global.site.url');
 
         return $this->siteUrl;
     }
 
     protected function getOrganizationName(): ?string
     {
-        if (null === $this->organizationName) {
-            $this->organizationName = $this->siteParams->getValue(key: 'global.site.organization_name');
-        }
+        $this->organizationName ??= $this->siteParams->getValue(key: 'global.site.organization_name');
 
         return $this->organizationName;
     }

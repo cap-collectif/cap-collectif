@@ -113,7 +113,7 @@ final class VoteReconciliationTest extends ParticipantWebTestCase
     /** @dataProvider identities */
     public function testCharacterizationGapIndexationFailureLeavesPartialPersistedReconciliation(string $type, bool $toUser): void
     {
-        [$step, $source, $target, $votes] = $this->ballots(type: $type, toUser: $toUser);
+        [, $source, $target, $votes] = $this->ballots(type: $type, toUser: $toUser);
         $sourceId = $source->getId();
         $targetId = $target->getId();
         $ids = [];

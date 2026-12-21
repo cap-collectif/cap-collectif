@@ -3,6 +3,7 @@
 namespace Capco\AdminBundle\Controller;
 
 use Capco\AppBundle\Entity\District\ProjectDistrictPositioner;
+use Capco\AppBundle\Utils\RequestParameter;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Exception\LockException;
 use Sonata\AdminBundle\Exception\ModelManagerException;
@@ -20,7 +21,7 @@ class CRUDController extends AbstractSonataCrudController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $existingObject = $this->admin->getObject(id: $id);
 
         if (!$existingObject) {
@@ -302,7 +303,7 @@ class CRUDController extends AbstractSonataCrudController
     public function deleteAction(Request $request): Response
     {
         // NEXT_MAJOR: Remove the unused $id parameter
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
 
         if (!$object) {
@@ -380,9 +381,9 @@ class CRUDController extends AbstractSonataCrudController
     protected function retrieveAutocompleteItems(Request $request, mixed $conditions = [])
     {
         $pool = $this->get(id: 'sonata.admin.pool');
-        $admin = $pool->getInstance($request->get(key: 'admin_code'));
+        $admin = $pool->getInstance(RequestParameter::get(request: $request, key: 'admin_code'));
         $admin->setRequest($request);
-        $context = $request->get(key: '_context', default: '');
+        $context = RequestParameter::get(request: $request, key: '_context', default: '');
 
         if ('filter' === $context && false === $admin->isGranted('LIST')) {
             throw $this->createAccessDeniedException();
@@ -403,7 +404,7 @@ class CRUDController extends AbstractSonataCrudController
             // filter
             $fieldDescription = $this->retrieveFilterFieldDescription(
                 $admin,
-                $request->get(key: 'field')
+                RequestParameter::get(request: $request, key: 'field')
             );
             $filterAutocomplete = $admin->getDatagrid()->getFilter($fieldDescription->getName());
 
@@ -418,7 +419,7 @@ class CRUDController extends AbstractSonataCrudController
             $toStringCallback = $filterAutocomplete->getFieldOption('to_string_callback');
         } else {
             // create/edit form
-            $fieldDescription = $this->retrieveFormFieldDescription(admin: $admin, field: $request->get(key: 'field'));
+            $fieldDescription = $this->retrieveFormFieldDescription(admin: $admin, field: RequestParameter::get(request: $request, key: 'field'));
             $formAutocomplete = $admin->getForm()->get($fieldDescription->getName());
 
             if ($formAutocomplete->getConfig()->getAttribute('disabled')) {
@@ -439,7 +440,7 @@ class CRUDController extends AbstractSonataCrudController
             $toStringCallback = $formAutocomplete->getConfig()->getAttribute('to_string_callback');
         }
 
-        $searchText = $request->get(key: 'q');
+        $searchText = RequestParameter::get(request: $request, key: 'q');
 
         $targetAdmin = $fieldDescription->getAssociationAdmin();
 
@@ -574,17 +575,17 @@ class CRUDController extends AbstractSonataCrudController
     {
         $url = false;
 
-        if (null !== $request->get(key: 'btn_update_and_list')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_update_and_list')) {
             return $this->redirectToList();
         }
-        if (null !== $request->get(key: 'btn_create_and_list')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_create_and_list')) {
             return $this->redirectToList();
         }
 
-        if (null !== $request->get(key: 'btn_create_and_create')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_create_and_create')) {
             $params = [];
             if ($this->admin->hasActiveSubClass()) {
-                $params['subclass'] = $request->get(key: 'subclass');
+                $params['subclass'] = RequestParameter::get(request: $request, key: 'subclass');
             }
             $url = $this->admin->generateUrl(name: 'create', parameters: $params);
         }

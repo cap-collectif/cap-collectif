@@ -32,9 +32,9 @@ class ProposalCollectEmailPublishedNotifier extends BaseNotifier
             \IntlDateFormatter::LONG,
             \IntlDateFormatter::SHORT
         );
-        $formatter->setPattern(pattern: 'd MMMM y à HH\'h\'mm');
+        datefmt_set_pattern(formatter: $formatter, pattern: 'd MMMM y à HH\'h\'mm');
 
-        $publishedAt = $formatter->format(datetime: $proposal->getPublishedAt());
+        $publishedAt = datefmt_format(formatter: $formatter, datetime: $proposal->getPublishedAt());
 
         $this->mailer->createAndSendMessage(
             type: ProposalCollectEmailPublishedMessage::class,

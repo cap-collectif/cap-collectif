@@ -24,8 +24,8 @@ class QuestionnaireOwnerQuestionnairesResolver implements QueryInterface
         $orderByField = QuestionnaireOrderField::SORT_FIELD[$args->offsetGet(offset: 'orderBy')['field']];
         $orderByDirection = $args->offsetGet(offset: 'orderBy')['direction'];
         $affiliations = $args->offsetGet(offset: 'affiliations') ?? [];
-        $availableOnly = $args->offsetGet(offset: 'availableOnly') ?? null;
-        $types = $args->offsetGet(offset: 'types') ?? null;
+        $availableOnly = $args->offsetGet(offset: 'availableOnly');
+        $types = $args->offsetGet(offset: 'types');
 
         $paginator = new Paginator(fetcher: fn (?int $offset, ?int $limit) => $this->questionnaireRepository->getAll(
             offset: $offset,

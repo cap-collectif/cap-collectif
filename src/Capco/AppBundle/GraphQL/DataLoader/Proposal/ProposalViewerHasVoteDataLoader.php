@@ -101,7 +101,6 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
 
             return $this->getPromiseAdapter()->createAll(array_fill_keys(keys: array_keys(array: $keys), value: false));
         }
-        $repo = null;
         if ($step instanceof CollectStep) {
             $repo = $this->proposalCollectVoteRepository;
         } elseif ($step instanceof SelectionStep) {

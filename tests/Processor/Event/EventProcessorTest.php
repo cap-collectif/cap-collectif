@@ -42,7 +42,7 @@ class EventProcessorTest extends MailerSnapshotCommandTestCase
 
         self::assertStringContainsString($subject, $message->getSubject());
 
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
         }
 

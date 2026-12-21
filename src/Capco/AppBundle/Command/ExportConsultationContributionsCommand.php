@@ -107,8 +107,7 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
                 $filePaths = $this->getFilePaths(consultationStep: $consultationStep);
                 $opinionsExported = $this->exportConsultationStepOpinionsByBatch(
                     input: $input,
-                    consultationStep: $consultationStep,
-                    filePaths: $filePaths
+                    consultationStep: $consultationStep
                 );
 
                 $totalOpinions += $opinionsExported;
@@ -130,8 +129,7 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
                     $filePaths = $this->getFilePaths(consultationStep: $consultationStep);
                     $opinionsExported = $this->exportConsultationStepOpinionsByBatch(
                         input: $input,
-                        consultationStep: $consultationStep,
-                        filePaths: $filePaths
+                        consultationStep: $consultationStep
                     );
 
                     $totalOpinions += $opinionsExported;
@@ -178,10 +176,7 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
         return $filePaths;
     }
 
-    /**
-     * @param array<string, string> $filePaths
-     */
-    private function exportConsultationStepOpinionsByBatch(InputInterface $input, ConsultationStep $consultationStep, array $filePaths): int
+    private function exportConsultationStepOpinionsByBatch(InputInterface $input, ConsultationStep $consultationStep): int
     {
         $offset = 0;
         $countOpinions = 0;

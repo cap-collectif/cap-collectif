@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Opinion;
 use Capco\AppBundle\Enum\ProjectVisibilityMode;
 use Capco\AppBundle\Form\Type\TrashedStatusType;
 use Capco\AppBundle\Repository\OpinionTypeRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Entity\User;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
@@ -45,7 +46,7 @@ class OpinionAdmin extends CapcoAdmin
                 ? $this->getSubject()
                     ->getOpinionType()
                     ->getId()
-                : $this->getRequest()->get(key: 'opinion_type_id');
+                : RequestParameter::get(request: $this->getRequest(), key: 'opinion_type_id');
 
         return ['opinion_type' => $opinionTypeId];
     }
@@ -95,7 +96,7 @@ class OpinionAdmin extends CapcoAdmin
         /** @var Opinion $opinion */
         $opinion = parent::getNewInstance();
 
-        if ($opinionTypeId = $this->getRequest()->get(key: 'opinion_type')) {
+        if ($opinionTypeId = RequestParameter::get(request: $this->getRequest(), key: 'opinion_type')) {
             $opinionType = $this->opinionTypeRepository->find(id: $opinionTypeId);
             $opinion->setConsultation(consultation: $opinionType ? $opinionType->getConsultation() : null);
         }

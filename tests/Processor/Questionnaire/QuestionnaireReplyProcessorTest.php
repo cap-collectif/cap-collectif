@@ -95,7 +95,7 @@ class QuestionnaireReplyProcessorTest extends MailerSnapshotCommandTestCase
 
         self::assertStringContainsString($subject, (string) $message->getSubject());
 
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             file_put_contents(
                 filename: static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshot,
                 data: $this->getSnapshotBody(message: $message)

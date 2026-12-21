@@ -305,9 +305,7 @@ class ProposalNormalizer extends BaseNormalizer implements NormalizerInterface
                 continue;
             }
 
-            if (!isset($keyCounters[$questionTitle])) {
-                $keyCounters[$questionTitle] = 0;
-            }
+            $keyCounters[$questionTitle] ??= 0;
 
             $formattedKey = $questionTitle;
 

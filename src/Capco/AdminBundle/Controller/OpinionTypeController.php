@@ -4,6 +4,7 @@ namespace Capco\AdminBundle\Controller;
 
 use Capco\AdminBundle\Controller\CRUDController as Controller;
 use Capco\AppBundle\Repository\OpinionTypeRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use Sonata\AdminBundle\Admin\BreadcrumbsBuilderInterface;
 use Sonata\AdminBundle\Admin\Pool;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -32,7 +33,7 @@ class OpinionTypeController extends Controller
 
     public function editAction(Request $request): Response
     {
-        $opinionTypeId = $request->get(key: 'id');
+        $opinionTypeId = RequestParameter::get(request: $request, key: 'id');
         $opinionType = $this->opinionTypeRepository->find(id: $opinionTypeId);
         $consultation = $opinionType->getConsultation();
 
@@ -56,31 +57,31 @@ class OpinionTypeController extends Controller
 
         $consultationId = $object->getConsultation()
             ? $object->getConsultation()->getId()
-            : $request->get(key: 'consultation_id');
+            : RequestParameter::get(request: $request, key: 'consultation_id');
 
-        if (null !== $request->get(key: 'btn_update_and_list')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_update_and_list')) {
             $url = $this->generateUrl(route: 'admin_capco_app_consultation_edit', parameters: [
                 'id' => $consultationId,
                 '_locale' => $locale,
             ]);
         }
-        if (null !== $request->get(key: 'btn_create_and_list')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_create_and_list')) {
             $url = $this->generateUrl(route: 'admin_capco_app_consultation_edit', parameters: [
                 'id' => $consultationId,
                 '_locale' => $locale,
             ]);
         }
 
-        if (null !== $request->get(key: 'btn_create_and_create')) {
+        if (null !== RequestParameter::get(request: $request, key: 'btn_create_and_create')) {
             $params = [];
             if ($this->admin->hasActiveSubClass()) {
-                $params['subclass'] = $request->get(key: 'subclass');
+                $params['subclass'] = RequestParameter::get(request: $request, key: 'subclass');
             }
             $url = $this->admin->generateUrl(name: 'create', parameters: $params);
         }
 
         if ('DELETE' === $request->getMethod()) {
-            $consultationId = $request->get(key: 'consultation_id');
+            $consultationId = RequestParameter::get(request: $request, key: 'consultation_id');
             $url = $this->generateUrl(route: 'admin_capco_app_consultation_edit', parameters: [
                 'id' => $consultationId,
                 '_locale' => $locale,

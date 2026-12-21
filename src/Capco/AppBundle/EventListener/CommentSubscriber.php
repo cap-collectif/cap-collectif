@@ -29,7 +29,6 @@ class CommentSubscriber implements EventSubscriberInterface
     {
         $comment = $event->getComment();
         $action = $event->getAction();
-        $entity = $comment->getRelatedObject();
         if ('remove' === $action) {
             if ($comment instanceof ProposalComment) {
                 $isAnonymous = null === $comment->getAuthor();

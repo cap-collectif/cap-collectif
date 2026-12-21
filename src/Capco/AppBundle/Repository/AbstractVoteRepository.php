@@ -123,7 +123,7 @@ class AbstractVoteRepository extends EntityRepository
         $result = [];
         $counts = ['date' => '', '-1' => 0, '0' => 0, '1' => 0];
 
-        foreach ($votes as $i => $vote) {
+        foreach ($votes as $vote) {
             if (isset($counts[$vote['value']])) {
                 ++$counts[$vote['value']];
                 $counts['date'] = (new \DateTime(

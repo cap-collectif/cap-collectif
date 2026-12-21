@@ -33,7 +33,7 @@ class CreateCASSSOConfigurationMutation implements MutationInterface
 
     private static function generateFile(Argument $input): string
     {
-        $path = getenv('SYMFONY_CAS_CERTIFICATE_DIRECTORY');
+        $path = getenv(name: 'SYMFONY_CAS_CERTIFICATE_DIRECTORY');
         is_dir(filename: $path) || mkdir(directory: $path);
         $fileURI = $path . '/' . str_replace(search: '', replace: '_', subject: (string) $input->offsetGet(offset: 'name')) . '.crt';
         file_put_contents(filename: $fileURI, data: $input->offsetGet(offset: 'casCertificate'));

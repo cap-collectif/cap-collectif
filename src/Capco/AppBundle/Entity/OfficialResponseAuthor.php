@@ -65,7 +65,7 @@ class OfficialResponseAuthor implements EntityInterface, Authorable
 
     public function getUsername(): ?string
     {
-        return $this->getAuthor() ?? $this->getAuthor()->getUsername();
+        return $this->getAuthor()?->getUsername();
     }
 
     public function getOrganization(): ?Organization

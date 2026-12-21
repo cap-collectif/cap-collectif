@@ -147,8 +147,6 @@ class ProposalStepVotesResolver extends AbstractExtension
 
     private function checkIntanceOfProposalVote($vote): bool
     {
-        $connected = $anonymous = $step = null;
-
         switch (true) {
             case $vote instanceof ProposalSelectionVote:
                 $step = $vote->getSelectionStep();

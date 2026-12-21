@@ -2,6 +2,7 @@
 
 namespace Capco\AdminBundle\Controller;
 
+use Capco\AppBundle\Utils\RequestParameter;
 use Sonata\AdminBundle\Admin\BreadcrumbsBuilderInterface;
 use Sonata\AdminBundle\Admin\Pool;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -19,7 +20,7 @@ abstract class PositionableController extends CRUDController
 
     public function upAction(Request $request)
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
 
         $this->move(object: $object, relativePosition: -1);
@@ -31,7 +32,7 @@ abstract class PositionableController extends CRUDController
 
     public function downAction(Request $request)
     {
-        $id = $request->get(key: $this->admin->getIdParameter());
+        $id = RequestParameter::get(request: $request, key: $this->admin->getIdParameter());
         $object = $this->admin->getObject(id: $id);
 
         $this->move(object: $object, relativePosition: 1);

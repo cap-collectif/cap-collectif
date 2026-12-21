@@ -45,8 +45,6 @@ class StepUrlResolver implements QueryInterface
             $locale = $request->getLocale();
         }
 
-        $routeName = null;
-
         switch (ClassUtils::getClass(object: $step)) {
             case PresentationStep::class:
                 $routeName = $step->isConsultationStep()

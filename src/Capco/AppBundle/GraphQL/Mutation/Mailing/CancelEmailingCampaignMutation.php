@@ -13,7 +13,6 @@ class CancelEmailingCampaignMutation extends AbstractEmailingCampaignMutation
 {
     public function __invoke(Argument $input, User $viewer)
     {
-        $emailingCampaign = null;
         $error = null;
 
         try {

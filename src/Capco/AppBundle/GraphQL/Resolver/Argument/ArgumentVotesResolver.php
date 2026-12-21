@@ -17,11 +17,9 @@ class ArgumentVotesResolver implements QueryInterface
 
     public function __invoke(Argument $argument, ?Arg $args = null): ConnectionInterface
     {
-        if (null === $args) {
-            $args = new Arg(rawArguments: [
-                'first' => 0,
-            ]);
-        }
+        $args ??= new Arg(rawArguments: [
+            'first' => 0,
+        ]);
 
         $totalCount = 0;
         $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (

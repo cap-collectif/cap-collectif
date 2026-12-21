@@ -4,6 +4,7 @@ namespace Capco\AdminBundle\Admin\Extension;
 
 use Capco\AppBundle\Repository\LocaleRepository;
 use Capco\AppBundle\Toggle\Manager;
+use Capco\AppBundle\Utils\RequestParameter;
 use Sonata\AdminBundle\Admin\AbstractAdminExtension;
 use Sonata\AdminBundle\Admin\AdminInterface;
 
@@ -66,10 +67,7 @@ class TranslatableAdminExtension extends AbstractAdminExtension
 
     public function getTranslatableLocale(AdminInterface $admin): string
     {
-        if (null === $this->translatableLocale) {
-            $this->translatableLocale
-                = $this->getLocaleFromRequest(admin: $admin) ?? $this->getDefaultTranslationLocale(admin: $admin);
-        }
+        $this->translatableLocale ??= $this->getLocaleFromRequest(admin: $admin) ?? $this->getDefaultTranslationLocale(admin: $admin);
 
         return $this->translatableLocale;
     }
@@ -91,7 +89,7 @@ class TranslatableAdminExtension extends AbstractAdminExtension
     private function getLocaleFromRequest(AdminInterface $admin): ?string
     {
         return $admin->hasRequest()
-            ? $admin->getRequest()->get(key: self::TRANSLATABLE_LOCALE_PARAMETER)
+            ? RequestParameter::get(request: $admin->getRequest(), key: self::TRANSLATABLE_LOCALE_PARAMETER)
             : null;
     }
 

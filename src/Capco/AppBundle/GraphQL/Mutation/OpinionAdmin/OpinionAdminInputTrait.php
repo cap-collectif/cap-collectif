@@ -153,7 +153,7 @@ trait OpinionAdminInputTrait
         }
 
         // Required, as in Sonata: Answer has the HasAuthor constraint
-        $answerAuthor = $this->findUser(id: $answerInput['author'] ?? null, userRepository: $userRepository);
+        $answerAuthor = $this->findUser(id: $answerInput['author'], userRepository: $userRepository);
         if (!$answerAuthor) {
             return OpinionAdminErrorCode::AUTHOR_NOT_FOUND;
         }

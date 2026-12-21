@@ -289,7 +289,7 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $this->browser->request(method: 'GET', uri: '/profile/franceconnect/associate');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         $this->browser->followRedirect();
-        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        self::assertResponseStatusCodeSame(expectedCode: 302);
         $authorizationUrl = $this->browser->getResponse()->headers->get(key: 'Location');
         parse_str(string: (string) parse_url(url: (string) $authorizationUrl, component: \PHP_URL_QUERY), result: $parameters);
         self::assertSame('https://capco.test/login/service/franceconnect', $parameters['redirect_uri']);
@@ -359,7 +359,7 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $this->browser->request(method: 'GET', uri: '/projects');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         $location = (string) $this->browser->getResponse()->headers->get(key: 'Location');
-        self::assertSame('https://provider.test/franceconnect/logout', strtok($location, '?'));
+        self::assertSame('https://provider.test/franceconnect/logout', strtok(string: $location, token: '?'));
         parse_str(string: (string) parse_url(url: $location, component: \PHP_URL_QUERY), result: $parameters);
         self::assertSame('https://capco.test/', $parameters['post_logout_redirect_uri']);
         self::assertSame($this->providerResponses['/franceconnect/token']['id_token'], $parameters['id_token_hint']);

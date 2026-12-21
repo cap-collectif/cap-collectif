@@ -112,9 +112,12 @@ class ProposalVoterTest extends AuthorizationTestCase
             $token = $this->createStub(TokenInterface::class);
             $token->method('getUser')->willReturn($viewer);
 
-            self::assertSame($expected, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
+            $beforeAssignment = $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]);
             $proposal->addAnalyst(analyst: $viewer);
-            self::assertSame($expected, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]));
+            $afterAssignment = $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_PROPOSAL_NOTATION]);
+
+            self::assertSame($expected, $beforeAssignment);
+            self::assertSame($expected, $afterAssignment);
         }
     }
 

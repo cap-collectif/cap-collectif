@@ -157,7 +157,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
     }
 
     /**
-     * @param array{access_token?: string, id_token?: string} $accessToken
+     * @param array{access_token?: string, id_token?: string, ...} $accessToken
      */
     public function resolveAccessToken(array $accessToken): ?string
     {
@@ -229,7 +229,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
     }
 
     /**
-     * @param array{access_token?: string, id_token?: string} $accessToken
+     * @param array{access_token?: string, id_token?: string, ...} $accessToken
      */
     private function getTokenField(array $accessToken): ?string
     {
@@ -253,7 +253,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
     }
 
     /**
-     * @param array{access_token?: string, id_token?: string} $accessToken
+     * @param array{access_token?: string, id_token?: string, ...} $accessToken
      *
      * @return null|array<string, null|scalar>
      */

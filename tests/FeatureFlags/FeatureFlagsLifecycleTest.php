@@ -32,8 +32,8 @@ final class FeatureFlagsLifecycleTest extends TestCase
     {
         $this->redis = new Client(parameters: sprintf(
             'tcp://%s:%s',
-            getenv('SYMFONY_REDIS_HOST') ?: '127.0.0.1',
-            getenv('SYMFONY_REDIS_PORT') ?: '6379'
+            getenv(name: 'SYMFONY_REDIS_HOST') ?: '127.0.0.1',
+            getenv(name: 'SYMFONY_REDIS_PORT') ?: '6379'
         ));
         foreach (Manager::$toggles as $flag) {
             $key = 'testfeature_toggle__TOGGLE__' . $flag;

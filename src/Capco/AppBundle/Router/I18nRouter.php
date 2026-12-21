@@ -5,6 +5,7 @@ namespace Capco\AppBundle\Router;
 use Capco\AppBundle\Repository\LocaleRepository;
 use Capco\AppBundle\Resolver\LocaleResolver;
 use Capco\AppBundle\Toggle\Manager;
+use JMS\I18nRoutingBundle\Controller\RedirectController;
 use JMS\I18nRoutingBundle\Exception\NotAcceptableLanguageException;
 use JMS\I18nRoutingBundle\Router\I18nLoader;
 use JMS\I18nRoutingBundle\Router\LocaleResolverInterface;
@@ -32,7 +33,7 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
         Manager $manager,
         LocaleRepository $localeRepository,
         ContainerInterface $container,
-        $resource,
+        mixed $resource,
         array $options = [],
         ?RequestContext $context = null
     ) {
@@ -237,7 +238,7 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
             }
 
             return [
-                '_controller' => 'JMS\I18nRoutingBundle\Controller\RedirectController::redirectAction',
+                '_controller' => RedirectController::class . '::redirectAction',
                 'path' => $url,
                 'host' => $host,
                 'permanent' => true,

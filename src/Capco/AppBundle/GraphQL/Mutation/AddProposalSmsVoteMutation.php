@@ -93,7 +93,6 @@ class AddProposalSmsVoteMutation implements MutationInterface
             throw new UserError(message: 'Unknown step with id: ' . $stepId);
         }
 
-        $countParticipantsVotes = 0;
         if ($step instanceof CollectStep) {
             // Check if proposal is in step
             if ($step !== $proposal->getProposalForm()->getStep()) {

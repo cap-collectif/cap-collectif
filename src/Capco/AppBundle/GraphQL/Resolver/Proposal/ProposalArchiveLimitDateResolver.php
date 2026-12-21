@@ -31,13 +31,13 @@ class ProposalArchiveLimitDateResolver implements QueryInterface
 
         $unit = $units[$step->getProposalArchivedUnitTime()];
 
-        /** * @var \DateTime $dateLimit  */
+        /** @var \DateTime $dateLimit */
         $dateLimit = clone $startDate;
         // we reset the time to 00:00:00 and add one day so the limit date in the front end is matching the cron's
-        $dateLimit->setTime(0, 0, 0);
-        $dateLimit->modify('+1 day');
+        $dateLimit->setTime(hour: 0, minute: 0, second: 0);
+        $dateLimit->modify(modifier: '+1 day');
 
-        $dateLimit->modify("+{$step->getProposalArchivedTime()} {$unit}");
+        $dateLimit->modify(modifier: "+{$step->getProposalArchivedTime()} {$unit}");
 
         return $dateLimit;
     }

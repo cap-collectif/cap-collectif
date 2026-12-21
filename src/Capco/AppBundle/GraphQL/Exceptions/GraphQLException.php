@@ -30,7 +30,7 @@ class GraphQLException extends UserErrors
     {
         $errors = [];
 
-        foreach ($form->getErrors() as $key => $error) {
+        foreach ($form->getErrors() as $error) {
             $errors[] = $error->getMessage();
         }
 

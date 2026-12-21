@@ -51,9 +51,7 @@ class GraphQLLocaleResolver
     private function getValidLocale(?string $locale): string
     {
         $cacheKey = $locale ?? '__default';
-        if (!isset($this->validatedLocales[$cacheKey])) {
-            $this->validatedLocales[$cacheKey] = $this->localeRepository->getValidCode(userLocaleCode: $locale);
-        }
+        $this->validatedLocales[$cacheKey] ??= $this->localeRepository->getValidCode(userLocaleCode: $locale);
 
         return $this->validatedLocales[$cacheKey];
     }

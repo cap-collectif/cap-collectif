@@ -114,7 +114,7 @@ class EmailingCampaignRecipientsTest extends KernelTestCase
 
             $sortedRecipients[] = $recipient;
         }
-        usort(array: $sortedRecipients, callback: [$this, 'compareRecipients']);
+        usort(array: $sortedRecipients, callback: $this->compareRecipients(...));
 
         return $sortedRecipients;
     }

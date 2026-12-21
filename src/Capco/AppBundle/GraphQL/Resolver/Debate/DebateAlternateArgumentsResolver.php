@@ -118,8 +118,8 @@ class DebateAlternateArgumentsResolver implements QueryInterface
         ?DebateArgumentInterface $againstArgument
     ): array {
         return [
-            'for' => $forArgument ?? null,
-            'against' => $againstArgument ?? null,
+            'for' => $forArgument,
+            'against' => $againstArgument,
         ];
     }
 

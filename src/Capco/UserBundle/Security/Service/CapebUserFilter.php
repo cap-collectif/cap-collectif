@@ -42,8 +42,8 @@ class CapebUserFilter
                     'Content-Type' => 'application/xml',
                 ],
                 'auth' => [
-                    getenv('SYMFONY_CAPCAPEB_CAS_USER'),
-                    getenv('SYMFONY_CAPCAPEB_CAS_PASSWORD'),
+                    getenv(name: 'SYMFONY_CAPCAPEB_CAS_USER'),
+                    getenv(name: 'SYMFONY_CAPCAPEB_CAS_PASSWORD'),
                 ],
                 'verify' => false, // deactivate ssl verification because server certificate not valid put it true otherwise
                 'body' => '<IdentificationRequest>

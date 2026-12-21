@@ -23,7 +23,7 @@ abstract class OAuthLogoutWebTestCase extends IdentityWebTestCase
         $token->setRawToken(token: ['access_token' => 'access-token', 'id_token' => 'identity-token']);
         $session = $this->browser->getRequest()->getSession();
         $session->set(name: '_security_main', value: serialize(value: $token));
-        $session->set(name: 'theToken', value: $token->serialize());
+        $session->set(name: 'theToken', value: serialize(value: $token->__serialize()));
         $session->save();
 
         return $session;
@@ -34,7 +34,7 @@ abstract class OAuthLogoutWebTestCase extends IdentityWebTestCase
     {
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         $url = $this->browser->getResponse()->headers->get(key: 'Location');
-        self::assertSame('https://provider.test/logout', strtok($url, '?'));
+        self::assertSame('https://provider.test/logout', strtok(string: $url, token: '?'));
         parse_str(string: (string) parse_url(url: (string) $url, component: \PHP_URL_QUERY), result: $parameters);
 
         return $parameters;

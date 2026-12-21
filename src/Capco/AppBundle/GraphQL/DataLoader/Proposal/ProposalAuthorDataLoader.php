@@ -48,12 +48,6 @@ class ProposalAuthorDataLoader extends BatchDataLoader
 
     public function all(array $keys)
     {
-        $ids = [];
-
-        foreach ($keys as $index => $key2) {
-            $ids[$index] = $key2['proposal']->getId();
-        }
-
         $authors = [];
 
         foreach ($keys as $index => $key2) {

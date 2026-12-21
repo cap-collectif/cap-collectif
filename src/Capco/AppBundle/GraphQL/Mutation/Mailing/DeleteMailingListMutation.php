@@ -34,7 +34,7 @@ class DeleteMailingListMutation implements MutationInterface
         $deletedIds = [];
 
         try {
-            $mailingLists = $this->getMailingLists(input: $input, viewer: $viewer);
+            $mailingLists = $this->getMailingLists(input: $input);
             foreach ($mailingLists as $globalId => $mailingList) {
                 $this->entityManager->remove($mailingList);
                 $deletedIds[] = $globalId;
@@ -50,7 +50,7 @@ class DeleteMailingListMutation implements MutationInterface
         return compact('error', 'deletedIds');
     }
 
-    private function getMailingLists(Argument $input, User $viewer): array
+    private function getMailingLists(Argument $input): array
     {
         $mailingLists = [];
         foreach ($input->offsetGet(offset: 'ids') as $globalId) {
@@ -59,7 +59,7 @@ class DeleteMailingListMutation implements MutationInterface
                 throw new UserError(message: DeleteMailingListErrorCode::ID_NOT_FOUND);
             }
 
-            $mailingLists[$globalId] = $this->getMailingListFromId(id: $id, viewer: $viewer);
+            $mailingLists[$globalId] = $this->getMailingListFromId(id: $id);
         }
 
         if (empty($mailingLists)) {
@@ -69,7 +69,7 @@ class DeleteMailingListMutation implements MutationInterface
         return $mailingLists;
     }
 
-    private function getMailingListFromId(string $id, User $viewer): MailingList
+    private function getMailingListFromId(string $id): MailingList
     {
         $mailingList = $this->repository->find(id: $id);
         if (

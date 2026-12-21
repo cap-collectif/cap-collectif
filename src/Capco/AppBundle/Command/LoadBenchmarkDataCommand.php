@@ -70,8 +70,8 @@ class LoadBenchmarkDataCommand extends Command
     {
         $eventManager = $this->entityManager->getEventManager();
 
-        foreach ($eventManager->getListeners() as $event => $listeners) {
-            foreach ($listeners as $key => $listener) {
+        foreach ($eventManager->getListeners() as $listeners) {
+            foreach ($listeners as $listener) {
                 if (\is_string(value: $listener) || \in_array(needle: $listener::class, haystack: $whitelist, strict: true)) {
                     continue;
                 }

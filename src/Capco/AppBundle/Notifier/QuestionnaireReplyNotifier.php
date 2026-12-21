@@ -211,14 +211,14 @@ class QuestionnaireReplyNotifier extends BaseNotifier
             $params = [
                 'date' => $this->getLongDate(
                     dateTime: $reply->getUpdatedAt(),
-                    locale: $locale = $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
+                    locale: $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
                     timezone: $this->siteParams->getValue(key: 'global.timezone')
                 ),
                 'time' => $this->getTime(dateTime: $reply->getUpdatedAt()),
                 'endDate' => $reply->getStep()->getEndAt()
                     ? $this->getLongDate(
                         dateTime: $reply->getStep()->getEndAt(),
-                        locale: $locale = $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
+                        locale: $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
                         timezone: $this->siteParams->getValue(key: 'global.timezone')
                     )
                     : null,

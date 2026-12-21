@@ -52,8 +52,6 @@ class SSOController extends Controller
             return $this->redirect(url: '/');
         }
 
-        $ssoConfiguration = null;
-
         if ($user->isFranceConnectAccount()) {
             $ssoConfiguration = $this->fcRepository->findOneBy(criteria: ['enabled' => 1]);
         } elseif ($user->isOpenidAccount()) {

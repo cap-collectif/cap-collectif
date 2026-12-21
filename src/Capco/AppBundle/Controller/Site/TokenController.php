@@ -13,6 +13,7 @@ use Capco\AppBundle\Repository\ActionTokenRepository;
 use Capco\AppBundle\Repository\Debate\DebateAnonymousArgumentRepository;
 use Capco\AppBundle\Repository\Debate\DebateVoteTokenRepository;
 use Capco\AppBundle\Repository\ParticipantRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\Common\Util\ClassUtils;
@@ -43,7 +44,7 @@ class TokenController extends AbstractController
      */
     public function voteByToken(Request $request): RedirectResponse
     {
-        $tokenId = $request->get(key: 'token') ?? '';
+        $tokenId = RequestParameter::get(request: $request, key: 'token') ?? '';
         $voteToken = $this->debateVoteTokenRepository->find(id: $tokenId);
         if (null === $voteToken) {
             $this->logger->info(message: "invalid token {$tokenId} used to vote on debate");
@@ -71,7 +72,7 @@ class TokenController extends AbstractController
         try {
             $debateVote = $this->tokenManager->consumeVoteToken(
                 voteToken: $voteToken,
-                value: $request->get(key: 'value') ?? ''
+                value: RequestParameter::get(request: $request, key: 'value') ?? ''
             );
         } catch (\RuntimeException $exception) {
             $this->addFlash(
@@ -100,7 +101,7 @@ class TokenController extends AbstractController
         Request $request,
         ActionTokenRepository $repository
     ): Response {
-        $tokenId = $request->get(key: 'token') ?? '';
+        $tokenId = RequestParameter::get(request: $request, key: 'token') ?? '';
         $token = $repository->find(id: $tokenId);
         if (null === $token) {
             $this->logger->info(message: __METHOD__ . " : invalid token {$tokenId}");
@@ -145,7 +146,7 @@ class TokenController extends AbstractController
         Indexer $indexer,
         Request $request
     ): RedirectResponse {
-        $token = $request->get(key: 'token') ?? '';
+        $token = RequestParameter::get(request: $request, key: 'token') ?? '';
 
         /** @var DebateAnonymousArgument $argument */
         $argument = $repository->findOneByToken($token);
@@ -200,8 +201,8 @@ class TokenController extends AbstractController
         ParticipantRepository $participantRepository,
         Request $request
     ): Response {
-        $email = $request->get(key: 'email');
-        $token = $request->get(key: 'token');
+        $email = RequestParameter::get(request: $request, key: 'email');
+        $token = RequestParameter::get(request: $request, key: 'token');
         $argument = $argumentRepository->findOneBy(criteria: ['email' => $email, 'token' => $token]);
         if (null === $argument) {
             $participant = $participantRepository->findOneBy(criteria: ['email' => $email, 'token' => $token]);

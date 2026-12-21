@@ -17,6 +17,7 @@ use Capco\AppBundle\Repository\ProposalFormRepository;
 use Capco\AppBundle\Repository\QuestionnaireRepository;
 use Capco\AppBundle\Repository\StatusRepository;
 use Capco\AppBundle\Toggle\Manager;
+use Capco\AppBundle\Utils\RequestParameter;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
@@ -66,7 +67,7 @@ class StepAdmin extends CapcoAdmin
         $subClass = $this->getRequest()->query->get(key: 'subclass');
         // Workaround for proposals autocompletion
         $subClass = $subClass ?: 'selection_step';
-        $object = $this->createNewInstance(class: $subClass);
+        $object = $this->createNewInstance(class: $this->getSubClass(name: $subClass));
 
         foreach ($this->getExtensions() as $extension) {
             $extension->alterNewInstance(admin: $this, object: $object);
@@ -85,7 +86,7 @@ class StepAdmin extends CapcoAdmin
                 $projectId = $project->getId();
             }
         } else {
-            $projectId = $this->getRequest()->get(key: 'projectId');
+            $projectId = RequestParameter::get(request: $this->getRequest(), key: 'projectId');
         }
 
         return ['projectId' => $projectId];
@@ -214,7 +215,7 @@ class StepAdmin extends CapcoAdmin
                             ->andWhere(
                                 $queryBuilder->getRootAlias() . '.step IS NULL OR s.id = :stepId'
                             )
-                            ->setParameter('stepId', $admin->getRequest()->get(key: 'stepId'))
+                            ->setParameter('stepId', RequestParameter::get(request: $admin->getRequest(), key: 'stepId'))
                         ;
                         $datagrid->setValue(name: $property, operator: null, value: $value);
                     },

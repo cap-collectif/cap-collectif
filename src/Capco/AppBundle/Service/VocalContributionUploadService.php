@@ -55,11 +55,11 @@ class VocalContributionUploadService
 
         $fileSize = $file->getSize();
         if (\in_array(needle: $file->getError(), haystack: [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], strict: true)
-            || (null !== $fileSize && $fileSize > min($this->getMediaSizeLimitInBytes(), self::MAX_FILE_SIZE))) {
+            || $fileSize > min($this->getMediaSizeLimitInBytes(), self::MAX_FILE_SIZE)) {
             throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 
-        if (!$file->isValid() || null === $fileSize || 0 === $fileSize) {
+        if (!$file->isValid() || 0 === $fileSize) {
             throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_BAD_REQUEST);
         }
 

@@ -19,8 +19,6 @@ class WriterFactory
      */
     public static function create(string $writerType, string $delimiter = ';'): WriterInterface
     {
-        $writer = null;
-
         $writer = match ($writerType) {
             Type::CSV => WriterEntityFactory::createCSVWriter(),
             Type::XLSX => WriterEntityFactory::createXLSXWriter(),

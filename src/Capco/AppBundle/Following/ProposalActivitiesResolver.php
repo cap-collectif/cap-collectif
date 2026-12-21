@@ -267,10 +267,8 @@ class ProposalActivitiesResolver extends ActivitiesResolver
 
                     continue;
                 }
-                foreach ($project['proposals'] as $proposalId => $proposal) {
-                    if (!isset($project['countActivities'])) {
-                        $project['countActivities'] = 0;
-                    }
+                foreach ($project['proposals'] as $proposal) {
+                    $project['countActivities'] ??= 0;
                     $project['countActivities'] += $proposal['countActivities'];
                     $userActivity->addUserProject(userProject: $project, projectId: $projectId);
                 }

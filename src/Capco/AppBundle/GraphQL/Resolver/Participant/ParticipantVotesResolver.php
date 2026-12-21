@@ -23,7 +23,7 @@ class ParticipantVotesResolver implements QueryInterface
 
     public function __invoke(Participant $participant, User $viewer, ?Argument $args = null): ConnectionInterface
     {
-        $mediatorId = $args->offsetGet(offset: 'mediatorId') ?? null;
+        $mediatorId = $args->offsetGet(offset: 'mediatorId');
         $mediator = $mediatorId ? $this->getMediator(mediatorId: $mediatorId, viewer: $viewer) : null;
 
         ['project' => $project, 'step' => $step] = $this->getContribuable(args: $args, viewer: $viewer);

@@ -90,7 +90,7 @@ class ArgumentSearch extends Search
         $responses = $globalQuery->search();
         $results = [];
         $resultSets = $responses->getResultSets();
-        foreach ($resultSets as $key => $resultSet) {
+        foreach ($resultSets as $resultSet) {
             $results[] = $this->getData(cursors: $this->getCursors(resultSet: $resultSet), response: $resultSet);
         }
 

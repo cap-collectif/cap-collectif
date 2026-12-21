@@ -35,7 +35,7 @@ class FollowerNotifierCommandTest extends MailerSnapshotCommandTestCase
         foreach ($snapshots as [$recipient, $snapshot]) {
             $message = $emails->getMessageForRecipient(recipient: $recipient);
             $this->assertEmailMetadata(message: $message, recipient: $recipient, subject: 'your-activity-summary-of');
-            if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+            if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
                 $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
             }
             $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: $snapshot);

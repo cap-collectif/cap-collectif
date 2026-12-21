@@ -47,7 +47,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
         $data['progressStatus'] = $object->getGlobalProgressStatus();
         $data = $this->countPointsAndVotes(proposal: $object, data: $data);
         foreach (
-            $publicResponses = $this->proposalResponsesResolver->__invoke(
+            $this->proposalResponsesResolver->__invoke(
                 proposal: $object,
                 viewer: null,
                 context: new \ArrayObject(array: ['disable_acl' => false])
@@ -133,9 +133,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
         ]);
         foreach ($paperVoteCounters as $paperVoteCounter) {
             $stepId = $paperVoteCounter->getStep()->getId();
-            if (!isset($stepCounter[$stepId])) {
-                $stepCounter[$stepId] = self::emptyStepCounter(stepId: $stepId);
-            }
+            $stepCounter[$stepId] ??= self::emptyStepCounter(stepId: $stepId);
             $stepCounter[$stepId]['paperVotes'] += $paperVoteCounter->getTotalCount();
             $stepCounter[$stepId]['paperPoints'] += $paperVoteCounter->getTotalPointsCount();
             $stepCounter[$stepId]['votes'] += $paperVoteCounter->getTotalCount();
@@ -174,9 +172,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
     private function votesCount($votesCount, array $stepCounter, $totalNumericVoteCount, $totalVoteCount): array
     {
         foreach ($votesCount as $stepId => $value) {
-            if (!isset($stepCounter[$stepId])) {
-                $stepCounter[$stepId] = self::emptyStepCounter(stepId: $stepId);
-            }
+            $stepCounter[$stepId] ??= self::emptyStepCounter(stepId: $stepId);
             $stepCounter[$stepId]['numericVotes'] += $value;
             $stepCounter[$stepId]['votes'] += $value;
             $totalNumericVoteCount += $value;
@@ -189,9 +185,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
     private function pointsCount($countPoints, $stepCounter, $totalNumericPointsCount, $totalPointsCount): array
     {
         foreach ($countPoints as $stepId => $value) {
-            if (!isset($stepCounter[$stepId])) {
-                $stepCounter[$stepId] = self::emptyStepCounter(stepId: $stepId);
-            }
+            $stepCounter[$stepId] ??= self::emptyStepCounter(stepId: $stepId);
             $stepCounter[$stepId]['numericPoints'] += $value;
             $stepCounter[$stepId]['points'] += $value;
             $totalNumericPointsCount += $value;

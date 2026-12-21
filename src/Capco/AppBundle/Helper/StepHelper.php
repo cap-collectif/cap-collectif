@@ -8,9 +8,7 @@ class StepHelper
 {
     public function getStatus(AbstractStep $step, ?\DateTime $now = null): string
     {
-        if (null === $now) {
-            $now = new \DateTime();
-        }
+        $now ??= new \DateTime();
 
         if ($step->isOpen(now: $now)) {
             return 'open';

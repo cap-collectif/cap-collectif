@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\EventListener;
 
+use Capco\AppBundle\Utils\RequestParameter;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -29,7 +30,7 @@ class EmptyUsernameListener
             return;
         }
         $request = $event->getRequest();
-        $route = $request->get(key: '_route');
+        $route = RequestParameter::get(request: $request, key: '_route');
         // Skip if route is allowed
         $routes = array_merge(ShieldListener::AVAILABLE_ROUTES, [
             'graphql_endpoint',

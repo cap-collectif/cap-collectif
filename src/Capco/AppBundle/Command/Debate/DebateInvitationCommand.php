@@ -171,9 +171,7 @@ class DebateInvitationCommand extends Command
         bool $isReminder,
         bool $fixedToken = false
     ): void {
-        if (null === $token) {
-            $token = $this->createVoteToken(user: $user, debate: $debate, fixedToken: $fixedToken);
-        }
+        $token ??= $this->createVoteToken(user: $user, debate: $debate, fixedToken: $fixedToken);
 
         $this->debateNotifier->sendDebateInvitation(voteToken: $token, isReminder: $isReminder);
     }

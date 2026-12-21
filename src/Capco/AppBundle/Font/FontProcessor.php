@@ -91,16 +91,16 @@ class FontProcessor
                     $file->getFilename()
                 )
             );
-        } finally {
-            return [
-                'file' => $file,
-                'extension' => $extension,
-                'name' => $name,
-                'format' => self::CSS_FORMAT_MAPPING[$extension] ?? 'truetype',
-                'style' => $style,
-                'fullname' => $fullname,
-                'weight' => (int) $font->getFontWeight(),
-            ];
         }
+
+        return [
+            'file' => $file,
+            'extension' => $extension,
+            'name' => $name,
+            'format' => self::CSS_FORMAT_MAPPING[$extension] ?? 'truetype',
+            'style' => $style,
+            'fullname' => $fullname,
+            'weight' => (int) $font->getFontWeight(),
+        ];
     }
 }

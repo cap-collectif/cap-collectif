@@ -36,7 +36,7 @@ class UpdateProposalFusionMutation implements MutationInterface
 
         $proposalForm = $proposal->getProposalForm();
         $proposalUuids = [];
-        foreach ($proposalIds as $key => $id) {
+        foreach ($proposalIds as $id) {
             $child = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user);
             if (!$child) {
                 throw new UserError(message: "Unknown proposal to merge with globalId: {$id}");

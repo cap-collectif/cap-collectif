@@ -237,11 +237,9 @@ class ProjectStepPersister
 
     private static function setDefaultMainViewIfNeeded(array &$stepData, Project $project): void
     {
-        if (!isset($stepData['mainView'])) {
-            $stepData['mainView'] = $project->getFirstCollectStep()
-                ? $project->getFirstCollectStep()->getMainView()
-                : ViewConfiguration::GRID;
-        }
+        $stepData['mainView'] ??= $project->getFirstCollectStep()
+            ? $project->getFirstCollectStep()->getMainView()
+            : ViewConfiguration::GRID;
     }
 
     private function getConsultationsFromInput(array &$input, User $viewer): array

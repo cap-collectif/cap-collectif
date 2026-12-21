@@ -98,8 +98,8 @@ class RequestLocaleResolver
             return null;
         }
 
-        $firstSegment = explode(separator: '/', string: ltrim(string: $pathInfo, characters: '/'))[0] ?? null;
-        if (!\is_string(value: $firstSegment) || '' === $firstSegment) {
+        $firstSegment = explode(separator: '/', string: ltrim(string: $pathInfo, characters: '/'))[0];
+        if ('' === $firstSegment) {
             return null;
         }
 

@@ -121,7 +121,6 @@ class ProposalAnalyseProcessor implements ProcessorInterface
 
     private function getProposal(array $jsonDecoded): ?Proposal
     {
-        $proposal = null;
         $proposal = $this->proposalRepository->find(id: $jsonDecoded['proposalId']);
         if (null === $proposal) {
             $this->logger->error(
@@ -134,7 +133,6 @@ class ProposalAnalyseProcessor implements ProcessorInterface
 
     private function getAnalysis(array $jsonDecoded): ?ProposalAnalysis
     {
-        $analysis = null;
         $analysis = $this->analysisRepository->find(id: $jsonDecoded['analysisId']);
         if (null === $analysis) {
             $this->logger->error(

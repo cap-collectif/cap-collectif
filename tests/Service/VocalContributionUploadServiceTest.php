@@ -36,7 +36,7 @@ class VocalContributionUploadServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->originalPath = (string) getenv('PATH');
+        $this->originalPath = (string) getenv(name: 'PATH');
         $this->fixtureDirectory = sys_get_temp_dir() . '/vocal-upload-' . bin2hex(string: random_bytes(length: 8));
         self::assertTrue(mkdir(directory: $this->fixtureDirectory));
 

@@ -15,7 +15,7 @@ class UserRegistrationConfirmationUrlResolver implements QueryInterface
 
     public function __invoke(User $user): ?string
     {
-        return ($token = $user->getConfirmationToken())
+        return ($user->getConfirmationToken())
             ? $this->router->generate(
                 name: 'account_confirm_email',
                 parameters: ['token' => $user->getConfirmationToken()],

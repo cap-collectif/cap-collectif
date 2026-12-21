@@ -22,7 +22,7 @@ final class FranceConnectLogoutHandlerTest extends OAuthLogoutWebTestCase
     public function testFranceConnectLogoutForwardsItsIdentityTokenOnlyWhenEnabled(bool $enabled, bool $stored): void
     {
         $this->setFeature(feature: 'login_franceconnect', enabled: $enabled);
-        $session = $this->providerSession(provider: 'franceconnect');
+        $this->providerSession(provider: 'franceconnect');
         if ($stored) {
             $user = $this->account();
             $this->browser->loginUser(user: $user);

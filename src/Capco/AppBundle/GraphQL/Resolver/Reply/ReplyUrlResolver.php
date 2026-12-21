@@ -16,7 +16,7 @@ class ReplyUrlResolver implements QueryInterface
     public function __invoke(Reply $reply): string
     {
         $questionnaire = $reply->getQuestionnaire();
-        $step = $questionnaire->getStep() ?? null;
+        $step = $questionnaire->getStep();
 
         if (!$step) {
             return '/';

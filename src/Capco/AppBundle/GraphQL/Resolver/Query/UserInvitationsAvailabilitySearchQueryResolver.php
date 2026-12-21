@@ -27,11 +27,6 @@ class UserInvitationsAvailabilitySearchQueryResolver implements QueryInterface
             $nonAvailableUsersEmails[$key] = $user->getEmail();
         }
         $existingInvitations = $this->userInviteRepository->findBy(criteria: ['email' => $emails]);
-        $nonAvailableInvitationEmails = [];
-
-        foreach ($existingInvitations as $key => $userInvite) {
-            $nonAvailableInvitationEmails[$key] = $userInvite->getEmail();
-        }
 
         $payload = [];
 

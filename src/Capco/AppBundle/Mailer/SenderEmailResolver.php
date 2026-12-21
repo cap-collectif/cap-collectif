@@ -19,9 +19,7 @@ class SenderEmailResolver
     {
         $senderEmail = $this->getFromRepository();
 
-        if (null === $senderEmail) {
-            $senderEmail = $this->getFromParameters();
-        }
+        $senderEmail ??= $this->getFromParameters();
 
         if (null === $senderEmail) {
             throw new \Exception(message: self::ERROR_NO_CONF);

@@ -56,7 +56,7 @@ class FindDuplicatesSsoUsersCommand extends Command
         $input->setInteractive(interactive: true);
         $sso = 'sso';
 
-        $res = $this->findDuplicatesUsers(sso: $sso, input: $input, output: $output, io: $io);
+        $res = $this->findDuplicatesUsers(sso: $sso, output: $output, io: $io);
         if (!$res) {
             return 0;
         }
@@ -294,11 +294,9 @@ class FindDuplicatesSsoUsersCommand extends Command
         );
 
         $userIdToKeep = $helper->ask($input, $output, $question);
-        $userToKeep = null;
         $keyToKeep = null;
         foreach ($usersWithContributions as $key => $user) {
             if ($user['userId'] === $userIdToKeep) {
-                $userToKeep = $user;
                 $keyToKeep = $key;
             }
         }
@@ -317,7 +315,6 @@ class FindDuplicatesSsoUsersCommand extends Command
     private function countUserContributions(array $users, SymfonyStyle $io): array
     {
         $rows = [];
-        $columnNumber = 1;
         foreach ($users as $user) {
             $user = $this->userRepository->find(id: $user['userId']);
             $totalContributions = $this->countResolver->__invoke(user: $user);
@@ -330,7 +327,6 @@ class FindDuplicatesSsoUsersCommand extends Command
                     ? $user->getUpdatedAt()->format(format: 'Y-m-d H:i:s')
                     : 'NULL',
             ];
-            ++$columnNumber;
         }
 
         $this->generateTable(io: $io, rows: $rows, header: [
@@ -346,7 +342,6 @@ class FindDuplicatesSsoUsersCommand extends Command
 
     private function findDuplicatesUsers(
         string $sso,
-        InputInterface $input,
         OutputInterface $output,
         SymfonyStyle $io
     ): ?array {

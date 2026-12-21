@@ -26,7 +26,7 @@ class UserInviteNewInvitationProcessorTest extends MailerSnapshotCommandTestCase
         $this->processor()->process(message: $this->message(), options: []);
         $message = $emails->getMessageWithSubject(subject: 'email-user-invitation-subject');
 
-        if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
+        if ('1' === getenv(name: 'UPDATE_EMAIL_SNAPSHOTS')) {
             $this->updateEmailSnapshot(message: $message, snapshotFilename: 'userInvitation.html');
         }
 

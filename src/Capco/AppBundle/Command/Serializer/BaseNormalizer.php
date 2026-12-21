@@ -388,7 +388,7 @@ abstract class BaseNormalizer
 
     protected function getNullableDatetime(?\DateTimeInterface $dateTime): ?string
     {
-        return (null !== $dateTime) ? $dateTime->format(format: 'Y-m-d H:i:s') : null;
+        return $dateTime?->format(format: 'Y-m-d H:i:s');
     }
 
     /**

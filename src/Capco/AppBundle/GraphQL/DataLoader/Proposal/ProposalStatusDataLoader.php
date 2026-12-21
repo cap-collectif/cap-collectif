@@ -72,7 +72,7 @@ class ProposalStatusDataLoader extends BatchDataLoader
         $batch = false;
 
         if ($batch) {
-            $statuses = $this->resolveBatch(keys: $keys);
+            $statuses = $this->resolveBatch();
         } else {
             $statuses = $this->resolveWithoutBatch(keys: $keys);
         }
@@ -100,7 +100,7 @@ class ProposalStatusDataLoader extends BatchDataLoader
         ];
     }
 
-    private function resolveBatch(array $keys): array
+    private function resolveBatch(): array
     {
         // TODO
         return [];

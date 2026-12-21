@@ -10,12 +10,12 @@ use Doctrine\Common\Collections\Collection;
 trait TranslatablePropertiesTrait
 {
     /**
-     * @var Collection<string, TranslationInterface>
+     * @var null|Collection<string, TranslationInterface>
      */
     protected $translations;
 
     /**
-     * @var Collection<string, TranslationInterface>
+     * @var null|Collection<string, TranslationInterface>
      */
     protected $newTranslations;
 

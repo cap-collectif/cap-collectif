@@ -233,7 +233,6 @@ class Version20180122115338 extends AbstractMigration
         ];
         foreach ($this->siteImages as $siteImage) {
             $this->connection->insert(table: 'site_image', data: array_merge($siteImage, $defaultValues));
-            $id = $this->connection->lastInsertId();
             $this->write(message: '-> Added ' . $siteImage['keyname'] . ' thumbnails to site_image');
         }
         foreach ($this->siteParameters as $siteParameter) {
@@ -241,7 +240,6 @@ class Version20180122115338 extends AbstractMigration
                 table: 'site_parameter',
                 data: array_merge($siteParameter, $defaultValues)
             );
-            $id = $this->connection->lastInsertId();
             $this->write(message: '-> Added ' . $siteParameter['keyname'] . ' settings to site_parameter');
         }
         foreach ($this->siteCustomCodes as $siteCustomCode) {
@@ -249,7 +247,6 @@ class Version20180122115338 extends AbstractMigration
                 table: 'site_parameter',
                 data: array_merge($siteCustomCode, $defaultValues)
             );
-            $id = $this->connection->lastInsertId();
             $this->write(
                 message: '-> Added ' . $siteCustomCode['keyname'] . ' custom code to site_parameter'
             );

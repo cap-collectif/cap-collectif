@@ -27,8 +27,8 @@ class ProposalType extends AbstractType
     ) {}
 
     /**
-     * @param FormBuilderInterface<Proposal> $builder
-     * @param array<string, mixed>           $options
+     * @param FormBuilderInterface<null|Proposal> $builder
+     * @param array<string, mixed>                $options
      *
      * @throws \Exception
      */

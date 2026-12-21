@@ -100,6 +100,6 @@ class ProposalMutationTest extends TestCase
     private function setInheritedProperty(ProposalMutation $mutation, string $name, mixed $value): void
     {
         $property = new \ReflectionProperty(class: CreateProposalMutation::class, property: $name);
-        $property->setValue($mutation, $value);
+        $property->setValue(objectOrValue: $mutation, value: $value);
     }
 }

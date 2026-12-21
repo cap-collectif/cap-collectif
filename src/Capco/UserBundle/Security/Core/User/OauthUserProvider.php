@@ -261,7 +261,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $rawToken = $response->getOAuthToken()->getRawToken();
         $franceConnectJwtToken = $rawToken['id_token'];
         $tokenParts = explode(separator: '.', string: (string) $franceConnectJwtToken);
-        $tokenPayload = json_decode(json: base64_decode(string: $tokenParts[1]), associative: true) ?? null;
+        $tokenPayload = json_decode(json: base64_decode(string: $tokenParts[1]), associative: true);
         $nonce = $tokenPayload['nonce'] ?? null;
         $this->requestStack->getSession()->remove(name: FranceConnectOptionsModifier::SESSION_FRANCE_CONNECT_STATE_KEY);
 

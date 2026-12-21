@@ -31,9 +31,6 @@ class Encryptor
             return '';
         }
         $hmac = hash_hmac(algo: 'sha256', data: $ciphertext_raw, key: $this->privateKey, binary: true);
-        if (!$hmac) {
-            return '';
-        }
 
         return base64_encode(string: $iv . $hmac . $ciphertext_raw);
     }
@@ -46,10 +43,10 @@ class Encryptor
             return '';
         }
         $iv = substr(string: $c, offset: 0, length: $ivLen);
-        $hmac = substr(string: $c, offset: $ivLen, length: $sha2len = 32);
+        $sha2len = 32;
         $ciphertext_raw = substr(string: $c, offset: $ivLen + $sha2len);
 
-        $decryptedData = openssl_decrypt(data: $ciphertext_raw, cipher_algo: self::CIPHERING, passphrase: $this->privateKey, options: $options = \OPENSSL_RAW_DATA, iv: $iv);
+        $decryptedData = openssl_decrypt(data: $ciphertext_raw, cipher_algo: self::CIPHERING, passphrase: $this->privateKey, options: \OPENSSL_RAW_DATA, iv: $iv);
 
         return $decryptedData ?: '';
     }

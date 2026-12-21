@@ -33,7 +33,6 @@ final class UserInvitationHandlerTest extends IdentityWebTestCase
         $group = (new Group())->setTitle(title: 'Invited group')->setDescription(description: 'Registration membership');
         $this->em->persist($group);
         $this->setFeature(feature: 'project_admin', enabled: $feature);
-        $invitation = null;
         if ('none' !== $kind) {
             $invitation = (new UserInvite())->setEmail(email: $email)->setToken(token: 'invitation-' . bin2hex(string: random_bytes(length: 8)))->setIsAdmin(isAdmin: 'admin' === $kind)->setIsProjectAdmin(isProjectAdmin: 'project admin' === $kind)->setExpiresAt(expiresAt: new \DateTime(datetime: 'expired' === $kind ? '2000-01-01' : '2100-01-01'))->setGroups(groups: new ArrayCollection(elements: [$group]));
             $this->em->persist($invitation);

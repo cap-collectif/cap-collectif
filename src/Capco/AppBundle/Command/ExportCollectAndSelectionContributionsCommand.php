@@ -634,7 +634,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
     }
 
     /**
-     * @param array<string, array{handle: resource, headers: array<string>}>                                                  $variants
+     * @param array<string, array{handle: resource, headers: array<string>, ...}>                                             $variants
      * @param array<string, mixed>                                                                                            $proposalData
      * @param array{votes: array<string, int>, proposals: array<string, int>, votedProposalReferences: array<string, string>} $userStats
      */

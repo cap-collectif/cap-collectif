@@ -104,13 +104,11 @@ class UpdateContactPageMutation implements MutationInterface
     ): string {
         if ($parameter->isTranslatable()) {
             $updatedTranslation = $this->updateOldTranslationIfAny(parameter: $parameter, newTranslation: $value, locale: $locale);
-            if (null === $updatedTranslation) {
-                $updatedTranslation = $this->createAndPersistNewTranslation(
-                    parameter: $parameter,
-                    newValue: $value,
-                    locale: $locale
-                );
-            }
+            $updatedTranslation ??= $this->createAndPersistNewTranslation(
+                parameter: $parameter,
+                newValue: $value,
+                locale: $locale
+            );
 
             return $updatedTranslation->getValue();
         }

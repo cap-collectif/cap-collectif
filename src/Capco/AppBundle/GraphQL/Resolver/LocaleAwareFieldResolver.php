@@ -73,7 +73,7 @@ class LocaleAwareFieldResolver
         }
 
         try {
-            $reflectionMethod = new \ReflectionMethod($object, $method);
+            $reflectionMethod = new \ReflectionMethod(objectOrMethod: $object, method: $method);
             $parameters = $reflectionMethod->getParameters();
             $requiredParametersCount = $reflectionMethod->getNumberOfRequiredParameters();
 

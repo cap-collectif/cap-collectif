@@ -44,13 +44,22 @@ abstract class OAuthWebTestCase extends IdentityWebTestCase
     private ?string $originalCacheNamespaceEnv = null;
     private ?string $originalCacheNamespaceServer = null;
 
+    private readonly string $instance;
+
+    /** @param array<int|string, mixed> $data */
+    public function __construct(?string $name = null, array $data = [], int|string $dataName = '')
+    {
+        parent::__construct($name, $data, $dataName);
+        $this->instance = $data['instance'] ?? 'dev';
+    }
+
     protected function setUp(): void
     {
-        $this->originalInstance = getenv('SYMFONY_INSTANCE_NAME');
+        $this->originalInstance = getenv(name: 'SYMFONY_INSTANCE_NAME');
         $this->originalInstanceEnv = $_ENV['SYMFONY_INSTANCE_NAME'] ?? null;
         $this->originalInstanceServer = $_SERVER['SYMFONY_INSTANCE_NAME'] ?? null;
         // Instance-specific scenarios select their configuration before any service is constructed.
-        $instance = $this->getProvidedData()['instance'] ?? 'dev';
+        $instance = $this->instance;
         putenv(assignment: 'SYMFONY_INSTANCE_NAME=' . $instance);
         $_ENV['SYMFONY_INSTANCE_NAME'] = $_SERVER['SYMFONY_INSTANCE_NAME'] = $instance;
         $this->providerSubject = 'provider-' . bin2hex(string: random_bytes(length: 8));

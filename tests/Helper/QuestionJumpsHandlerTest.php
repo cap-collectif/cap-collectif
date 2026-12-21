@@ -50,8 +50,7 @@ class QuestionJumpsHandlerTest extends TestCase
         $questionnaire = new Questionnaire();
         $questionnaire->addQuestion(question: (new QuestionnaireAbstractQuestion())->setQuestion(question: $origin));
 
-        $method = new \ReflectionMethod(QuestionJumpsHandler::class, 'entityHasJumps');
-        $method->setAccessible(accessible: true);
+        $method = new \ReflectionMethod(objectOrMethod: QuestionJumpsHandler::class, method: 'entityHasJumps');
 
         self::assertTrue($method->invoke($handler, $questionnaire));
     }

@@ -3,6 +3,7 @@
 namespace Capco\UserBundle\Security\Http\Logout\Handler;
 
 use Capco\AppBundle\Enum\DeleteAccountType;
+use Capco\AppBundle\Utils\RequestParameter;
 use Symfony\Component\Routing\RouterInterface;
 
 class BasicAuthLogoutHandler implements LogoutHandlerInterface
@@ -14,7 +15,7 @@ class BasicAuthLogoutHandler implements LogoutHandlerInterface
     public function handle(
         RedirectResponseWithRequestInterface $responseWithRequest
     ): RedirectResponseWithRequestInterface {
-        $deleteType = $responseWithRequest->getRequest()->get(key: 'deleteType');
+        $deleteType = RequestParameter::get(request: $responseWithRequest->getRequest(), key: 'deleteType');
         if ($deleteType) {
             $returnTo
                 = DeleteAccountType::SOFT === $deleteType || DeleteAccountType::HARD === $deleteType

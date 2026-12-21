@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\Controller\Site;
 
 use Capco\AppBundle\Repository\ParticipantRepository;
+use Capco\AppBundle\Utils\RequestParameter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,7 +24,7 @@ class QuestionnaireController extends AbstractController
         TranslatorInterface $translator,
         Request $request
     ): RedirectResponse {
-        $token = $request->get(key: 'token') ?? '';
+        $token = RequestParameter::get(request: $request, key: 'token') ?? '';
         $participant = $repository->findOneBy(criteria: ['confirmationToken' => $token]);
         if (null === $participant) {
             $logger->info(message: "invalid token {$token} used to confirm anonymous email");

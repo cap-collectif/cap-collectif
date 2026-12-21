@@ -40,7 +40,7 @@ class DebateArgumentInterfaceNormalizer extends BaseNormalizer implements Normal
         /** @var ExportableDebateContributionInterface $object */
         $author = $object->getAuthor();
         $username = $this->contributorNameResolver->resolveUsername(contributor: $author);
-        $email = null !== $author ? $author->getEmail() : null;
+        $email = $author?->getEmail();
         $hasAccount = null !== $author ? $this->getReadableBoolean(value: true) : null;
 
         if ($object instanceof DebateAnonymousArgument) {
@@ -56,11 +56,11 @@ class DebateArgumentInterfaceNormalizer extends BaseNormalizer implements Normal
 
         $debateArgumentArray = [
             self::EXPORT_CONTRIBUTION_ARGUMENT_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
-            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ID => null !== $author ? $author->getId() : null,
+            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ID => $author?->getId(),
             self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_USERNAME => $username,
-            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_USER_TYPE_NAME => null !== $author ? $author->getId() : null,
-            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ZIP_CODE => null !== $author ? $author->getZipCode() : null,
-            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ACCOUNT => $hasAccount ?? null,
+            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_USER_TYPE_NAME => $author?->getId(),
+            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ZIP_CODE => $author?->getZipCode(),
+            self::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ACCOUNT => $hasAccount,
             self::EXPORT_CONTRIBUTION_ARGUMENT_CONTENT => $object->getBodyText(),
             self::EXPORT_CONTRIBUTION_ARGUMENT_TYPE => $this->getArgumentTypeTranslated(type: $object->getType()),
             self::EXPORT_CONTRIBUTION_ARGUMENT_VOTE_NUMBER => $object->getVotes()->count(),

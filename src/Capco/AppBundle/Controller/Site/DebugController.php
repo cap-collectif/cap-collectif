@@ -18,7 +18,7 @@ class DebugController extends AbstractController
             'success' => true,
             'message' => 'Instance is alive',
             'data' => [
-                'instance' => getenv('SYMFONY_INSTANCE_NAME'),
+                'instance' => getenv(name: 'SYMFONY_INSTANCE_NAME'),
             ],
         ]);
     }

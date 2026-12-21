@@ -73,7 +73,8 @@ class CollectStepContributorCountTest extends KernelTestCase
             self::assertSame(37, $adapter->await(promise: $resolver(collectStep: $step)));
             $project->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
             $tokenStorage->setToken(token: null);
-            self::assertSame(37, $adapter->await(promise: $resolver(collectStep: $step)));
+            $publicCount = $adapter->await(promise: $resolver(collectStep: $step));
+            self::assertSame(37, $publicCount);
         } finally {
             $loader->invalidateAll();
             $tokenStorage->setToken(token: null);

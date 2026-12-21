@@ -88,6 +88,8 @@ class QuestionnaireAbstractQuestion implements EntityInterface, \Stringable
     {
         if ($this->id) {
             $this->id = null;
+
+            /** @var AbstractQuestion $clonedQuestion */
             $clonedQuestion = clone $this->question;
             $this->setQuestion(question: $clonedQuestion);
         }
