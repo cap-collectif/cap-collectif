@@ -26,7 +26,7 @@ overblog_graphql:
         default_field_resolver: "Capco\\AppBundle\\GraphQL\\Resolver\\LocaleAwareFieldResolver"
         # disable listener of the bundle out of box classLoader
         use_classloader_listener: false
-        # We generate types manually with "graphql:compile" command.
+        # graphql:compile generates the PHP types and their per-schema alias index together.
         auto_compile: false
         cache_dir: '%kernel.project_dir%/src/Capco/AppBundle/GraphQL/__generated__'
         class_namespace: "Capco\\AppBundle\\GraphQL\\__generated__"
@@ -188,3 +188,13 @@ overblog_graphql:
                     # Union
                     - AnswerOrPost
                     - OpinionOrVersion
+
+services:
+    Capco\AppBundle\GraphQL\SchemaTypeAliasIndex:
+        autowire: true
+        tags:
+            - { name: kernel.event_listener, event: console.terminate, method: onConsoleTerminate }
+
+    Capco\AppBundle\GraphQL\IndexedSchemaBuilder:
+        decorates: overblog_graphql.schema_builder
+        arguments: ['@.inner']
