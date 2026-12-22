@@ -23,6 +23,7 @@ import {
 } from '@cap-collectif/ui'
 import { StepLinkedEvents_step$data, StepLinkedEvents_step$key } from '@relay/StepLinkedEvents_step.graphql'
 import useIsMobile from '@shared/hooks/useIsMobile'
+import { pxToRem } from '@shared/utils/pxToRem'
 import moment from 'moment'
 import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -103,7 +104,8 @@ const StepEventCard = ({ event, vertical }: { event: EventNode; vertical: boolea
 
   return (
     <Card format={vertical ? 'vertical' : 'horizontal'} variantSize="medium" flex="1">
-      <CardCover>
+      {/* Horizontal cover is capped at 30% of the card by the DS: force a 3:2 cover (288 × 192) */}
+      <CardCover {...(vertical ? {} : { width: pxToRem(288), maxWidth: 'none', flexShrink: 0 })}>
         {event.media?.url ? (
           <CardCoverImage src={event.media.url} />
         ) : (

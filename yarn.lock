@@ -1728,9 +1728,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cap-collectif/ui@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@cap-collectif/ui@npm:7.0.2"
+"@cap-collectif/ui@npm:7.1.1":
+  version: 7.1.1
+  resolution: "@cap-collectif/ui@npm:7.1.1"
   dependencies:
     "@ariakit/react": "npm:^0.4.17"
     "@atlaskit/pragmatic-drag-and-drop": "npm:^1.7.7"
@@ -1754,7 +1754,7 @@ __metadata:
     moment: ^2.29.1
     react: ">=18"
     styled-components: ^6.1.8
-  checksum: 10c0/6a20dc7787e71dd683cf73e29783b98675dec540d4159bf6fcc93d0843ed2e4f20444c59062deaeb2e6cfee18300b30b041cbc6c911587a6f1c261fe83ff9727
+  checksum: 10c0/e4267ccfc39bc5b0215a64863a82a8b245453255d67639e6bb4040f744cba97ceb7713e9693684fc8aa19de63bb801fd317dfbeec14129d39daa9762e1db96b6
   languageName: node
   linkType: hard
 
@@ -7574,7 +7574,7 @@ __metadata:
     "@babel/preset-react": "npm:^7.0.0"
     "@babel/preset-typescript": "npm:^7.23.0"
     "@babel/runtime-corejs3": "npm:^7.28.4"
-    "@cap-collectif/ui": "npm:7.0.2"
+    "@cap-collectif/ui": "npm:7.1.1"
     "@cfaester/enzyme-adapter-react-18": "npm:0.7.1"
     "@emotion/babel-preset-css-prop": "npm:^11.11.0"
     "@emotion/react": "npm:^11.4.0"

@@ -5,14 +5,15 @@ import {
   CardContent,
   CardCover,
   CardCoverImage,
-  CardCoverPlaceholder,
   Icon,
   useTheme,
 } from '@cap-collectif/ui'
 import { FC, memo, useEffect, useMemo, useRef } from 'react'
 import L from 'leaflet'
-import { Marker, Popup } from 'react-leaflet'
+import { Marker, Popup, useMap } from 'react-leaflet'
 import { renderToString } from 'react-dom/server'
+import ProposalCoverPlaceholder from '@components/FrontOffice/ProposalCard/ProposalCoverPlaceholder'
+import { hasProposalCardImage } from '@components/FrontOffice/ProposalCard/hasProposalCardImage'
 import convertIconToDs from '@shared/utils/convertIconToDs'
 import useIsMobile from '@shared/hooks/useIsMobile'
 import { graphql, useFragment } from 'react-relay'
@@ -41,6 +42,10 @@ const PROPOSAL_FRAGMENT = graphql`
     media {
       url
     }
+    form {
+      usingIllustration
+      usingCategories
+    }
   }
 `
 
@@ -52,6 +57,7 @@ const ProposalMarkerComponent: FC<ProposalMarkerProps> = ({ proposal: proposalKe
   const proposal = useFragment(PROPOSAL_FRAGMENT, proposalKey)
   const { colors } = useTheme()
   const isMobile = useIsMobile()
+  const map = useMap()
 
   const markerRef = useRef<L.Marker>(null)
 
@@ -104,7 +110,15 @@ const ProposalMarkerComponent: FC<ProposalMarkerProps> = ({ proposal: proposalKe
       icon={markerIcon}
       eventHandlers={{
         click: () => {
-          if (isMobile) window.dispatchEvent(new CustomEvent('proposal-selected', { detail: proposal.id }))
+          if (isMobile) {
+            window.dispatchEvent(new CustomEvent('proposal-selected', { detail: proposal.id }))
+            return
+          }
+          // Leaflet toggles the popup on click. Once it has done so, open the popup again if this click closed it:
+          // clicking the selected pin keeps it selected
+          setTimeout(() => {
+            if (!markerRef.current?.isPopupOpen()) markerRef.current?.openPopup()
+          }, 0)
         },
         // Leaflet exposes markers as buttons. With a bound popup (desktop) it already toggles the popup on Enter, but
         // not on Space; without a popup (mobile) it handles neither key
@@ -122,24 +136,42 @@ const ProposalMarkerComponent: FC<ProposalMarkerProps> = ({ proposal: proposalKe
         },
         popupclose: () => {
           markerRef.current?.getElement()?.classList.remove('active')
+          // Zooming or moving the map can take the pin off the map (clustered, out of view), which closes its popup.
+          // The proposal then stays selected: only closing the popup of a displayed pin clears the selection
+          if (markerRef.current && !map.hasLayer(markerRef.current)) return
           window.dispatchEvent(new CustomEvent('proposal-selected', { detail: null }))
         },
       }}
     >
       {!isMobile && (
-        <Popup className="leaflet-card-popup" closeButton={false}>
-          <Card format="horizontal" height={pxToRem(66)}>
-            <CardCover width="auto" maxWidth="none" sx={{ aspectRatio: '3/2' }}>
-              {proposalCover ? (
-                <CardCoverImage src={proposalCover} />
-              ) : (
-                <CardCoverPlaceholder
-                  icon={icon ? convertIconToDs(icon) : CapUIIcon.BubbleO}
-                  color={proposal.category?.color || 'primary.base'}
-                />
-              )}
-            </CardCover>
+        // As wide as the DS small horizontal card (320px): Leaflet caps the popup content at 300px by default
+        <Popup className="leaflet-card-popup" closeButton={false} minWidth={320} maxWidth={320}>
+          <Card
+            id={`proposal-map-popup-${proposal.id}`}
+            className="cap-map-proposal-popup"
+            format="horizontal"
+            variantSize="small"
+            height={pxToRem(66)}
+          >
+            {hasProposalCardImage(proposal.form) ? (
+              <CardCover
+                className="cap-map-proposal-popup-cover"
+                width="auto"
+                maxWidth="none"
+                sx={{ aspectRatio: '3/2' }}
+              >
+                {proposalCover ? (
+                  <CardCoverImage src={proposalCover} />
+                ) : (
+                  <ProposalCoverPlaceholder
+                    icon={icon ? convertIconToDs(icon) : undefined}
+                    color={proposal.category?.color}
+                  />
+                )}
+              </CardCover>
+            ) : null}
             <CardContent
+              className="cap-map-proposal-popup-content"
               primaryInfo={proposal.title}
               href={proposal.url}
               sx={

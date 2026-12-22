@@ -14,7 +14,6 @@ import {
   useTheme,
 } from '@cap-collectif/ui'
 import VotesPopup from '@components/FrontOffice/Steps/VoteStep/VotesPopup/VotesPopup'
-import { useMatchMedia } from '@liinkiing/react-hooks'
 import {
   ProposalStepVoteTypeValue,
   VoteStepUserInfos_proposalStep$key,
@@ -22,10 +21,11 @@ import {
 import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
 import WYSIWYGRender from '@shared/form/WYSIWYGRender'
 import useIsMobile from '@shared/hooks/useIsMobile'
-import { getVoteButtonIcon } from '@shared/utils/getVoteButtonIcon'
+import useIsTablet from '@shared/hooks/useIsTablet'
 import { getVoteAction, VoteAction } from '@shared/utils/getVoteAction'
+import { getVoteButtonIcon } from '@shared/utils/getVoteButtonIcon'
 import { isWYSIWYGContentEmpty } from '@shared/utils/isWYSIWYGContentEmpty'
-import { FC, useState } from 'react'
+import { FC, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
 import { getTitleValue } from './VoteStepUserInfos.utils'
@@ -204,9 +204,18 @@ const VoteStepUserInfos: FC<Props> = ({ step: stepKey }) => {
   const objectType = getContributionObjectTypeTranslationKey(step.form?.objectType)
   const intl = useIntl()
   const isMobile = useIsMobile()
-  const isTabletOrSmaller = useMatchMedia(`screen and (max-width: 1024px)`)
+  const isTablet = useIsTablet()
+  const isTabletOrSmaller = isMobile || isTablet
   const { colors } = useTheme()
   const [isVotePopupOpen, setIsVotePopupOpen] = useState(false)
+  // Height of the closed block, kept while the open block overlays the page so the content below does not move
+  const [closedHeight, setClosedHeight] = useState<number | null>(null)
+  const blockRef = useRef<HTMLDivElement>(null)
+
+  const toggleVotePopup = () => {
+    if (!isVotePopupOpen) setClosedHeight(blockRef.current?.offsetHeight ?? null)
+    setIsVotePopupOpen(!isVotePopupOpen)
+  }
 
   const type = deriveTypeFromVoteTypes(step.voteTypes, step.votesMin)
   const { buttonKey, showCircularProgress, getTitleKey, getDescKey } = VOTE_TYPE_CONFIG[type]
@@ -269,103 +278,139 @@ const VoteStepUserInfos: FC<Props> = ({ step: stepKey }) => {
   })()
 
   const progress = circularLimit > 0 ? Math.min(100, (100 * circularProgress) / circularLimit) : 0
+  // Mobile: size S block (64px high, 48px indicator), title and description on one line each
+  const mobileSingleLine = isMobile
+    ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }
+    : undefined
 
   return (
-    <Box
-      boxShadow={isVotePopupOpen ? 'medium' : 'none'}
-      backgroundColor="white"
-      borderRadius="xs"
-      position={isVotePopupOpen ? 'absolute' : 'relative'}
-      padding="md"
+    // Flex container: the closed block stretches to the height given by its parent
+    <Flex
+      id="vote-step-user-infos-container"
+      position="relative"
       width="100%"
-      maxHeight="calc(100vh - 48px)"
-      display="flex"
-      flexDirection="column"
-      gap="lg"
-      zIndex={1}
+      minHeight={isVotePopupOpen && closedHeight ? `${closedHeight}px` : undefined}
     >
-      <Flex gap="md" alignItems="center">
-        {showCircularProgress ? (
-          <CircularStep
-            id="vote-step-user-votes-indicator"
-            icon={voteIcon}
-            progress={progress}
-            variantSize={isTabletOrSmaller ? 'small' : 'medium'}
-          />
-        ) : (
-          <Icon
-            id="vote-step-user-votes-indicator"
-            name={voteIcon}
-            color="primary.base"
-            size={isTabletOrSmaller ? CapUIIconSize.Lg : CapUIIconSize.Xl}
-          />
-        )}
-        <Box color="text.primary" fontSize={CapUIFontSize.BodyLarge} flex="1">
-          <Box id="vote-step-user-infos-title" fontWeight={CapUIFontWeight.Semibold}>
-            {intl.formatMessage({ id: titleTranslationKey }, { n: titleValue })}
-          </Box>
-          {descKey && (
-            <Box id="vote-step-user-infos-description" as="p">
-              {intl.formatMessage(
-                { id: descTranslationKey },
-                { n: descriptionValue, v: (step.votesLimit ?? 0) - voteProgress },
-              )}
-            </Box>
+      <Box
+        ref={blockRef}
+        id="vote-step-user-infos"
+        boxShadow={isVotePopupOpen ? 'medium' : 'none'}
+        backgroundColor="white"
+        borderRadius="xs"
+        position={isVotePopupOpen ? 'absolute' : 'relative'}
+        px="md"
+        py={isMobile ? 'xs' : 'md'}
+        width="100%"
+        maxHeight="calc(100vh - 48px)"
+        display="flex"
+        flexDirection="column"
+        gap="lg"
+        zIndex={1}
+      >
+        <Flex gap="md" alignItems={isMobile ? 'center' : 'flex-start'}>
+          {showCircularProgress ? (
+            <CircularStep
+              id="vote-step-user-infos-indicator"
+              icon={voteIcon}
+              progress={progress}
+              variantSize={isTabletOrSmaller ? 'small' : 'medium'}
+            />
+          ) : (
+            <Icon
+              id="vote-step-user-infos-indicator"
+              name={voteIcon}
+              color="primary.base"
+              size={isTablet ? CapUIIconSize.Lg : CapUIIconSize.Xl}
+            />
           )}
-          {!isMobile && (
-            <Button
-              id="change-to-votes-view"
-              variantSize="small"
-              variant="tertiary"
-              marginTop="xxs"
-              paddingLeft="0"
-              rightIcon={isVotePopupOpen ? CapUIIcon.ArrowUpO : CapUIIcon.ArrowDownO}
-              onClick={() => setIsVotePopupOpen(!isVotePopupOpen)}
-            >
-              {intl.formatMessage({ id: `proposal.step.user.${buttonNamespace}.infos.btn.${displayButtonKey}` })}
-            </Button>
-          )}
-        </Box>
-      </Flex>
-      {isVotePopupOpen && (
-        <Box overflow="auto">
-          <VotesPopup step={step} />
-        </Box>
-      )}
-      {hasVotesHelpText && (
-        <Box alignSelf="flex-start" position="absolute" top={isMobile ? '0px' : '9px'} right={isMobile ? '0px' : '7px'}>
-          <Modal
-            disclosure={
-              <Button variant="tertiary" variantSize="small">
-                <Icon name={CapUIIcon.Info} color="primary.base" />
-              </Button>
-            }
-            hideCloseButton={false}
-            size={CapUIModalSize.Md}
-            ariaLabel={intl.formatMessage({ id: helpLabelId })}
+          <Box
+            color="text.primary"
+            fontSize={isMobile ? CapUIFontSize.BodyRegular : CapUIFontSize.BodyLarge}
+            flex="1"
+            minWidth={0}
+            // Flex column: an inline button would add 1px below it
+            display="flex"
+            flexDirection="column"
+            // Leaves room for the help button, absolutely positioned at the top right
+            pr={isMobile && hasVotesHelpText ? 'xl' : undefined}
           >
-            {({ hide }) => (
-              <>
-                <Modal.Header closeIconLabel={intl.formatMessage({ id: 'global.close' })}>
-                  <Heading as="h2" color={`${colors.text.secondary}!important`}>
-                    {/* Needs !important otherwise it's overridden by the default color u_U */}
-                    {intl.formatMessage({ id: helpLabelId })}
-                  </Heading>
-                </Modal.Header>
-                <Modal.Body>
-                  <WYSIWYGRender value={step.votesHelpText} />
-                </Modal.Body>
-                <Modal.Footer>
-                  <Button variantSize="big" onClick={hide}>
-                    {intl.formatMessage({ id: 'global.close' })}
-                  </Button>
-                </Modal.Footer>
-              </>
+            <Box id="vote-step-user-infos-title" fontWeight={CapUIFontWeight.Semibold} sx={mobileSingleLine}>
+              {intl.formatMessage({ id: titleTranslationKey }, { n: titleValue })}
+            </Box>
+            {descKey && (
+              <Box id="vote-step-user-infos-description" as="p" sx={mobileSingleLine}>
+                {intl.formatMessage(
+                  { id: descTranslationKey },
+                  { n: descriptionValue, v: (step.votesLimit ?? 0) - voteProgress },
+                )}
+              </Box>
             )}
-          </Modal>
-        </Box>
-      )}
-    </Box>
+            {!isMobile && (
+              <Button
+                id="change-to-votes-view"
+                variantSize="small"
+                variant="tertiary"
+                paddingLeft="0"
+                paddingTop="0"
+                paddingBottom="0"
+                alignSelf="flex-start"
+                rightIcon={isVotePopupOpen ? CapUIIcon.ArrowUpO : CapUIIcon.ArrowDownO}
+                onClick={toggleVotePopup}
+              >
+                {intl.formatMessage({
+                  id: isVotePopupOpen
+                    ? `proposal.step.user.${buttonNamespace}.infos.btn.hide`
+                    : `proposal.step.user.${buttonNamespace}.infos.btn.${displayButtonKey}`,
+                })}
+              </Button>
+            )}
+          </Box>
+        </Flex>
+        {isVotePopupOpen && (
+          <Box id="vote-step-user-infos-votes" overflow="auto">
+            <VotesPopup step={step} />
+          </Box>
+        )}
+        {hasVotesHelpText && (
+          <Box
+            alignSelf="flex-start"
+            position="absolute"
+            top={isMobile ? '0px' : '9px'}
+            right={isMobile ? '0px' : '7px'}
+          >
+            <Modal
+              disclosure={
+                <Button id="vote-step-user-infos-help-button" variant="tertiary" variantSize="small">
+                  <Icon name={CapUIIcon.Info} color="primary.base" />
+                </Button>
+              }
+              hideCloseButton={false}
+              size={CapUIModalSize.Md}
+              ariaLabel={intl.formatMessage({ id: helpLabelId })}
+            >
+              {({ hide }) => (
+                <>
+                  <Modal.Header closeIconLabel={intl.formatMessage({ id: 'global.close' })}>
+                    <Heading as="h2" color={`${colors.text.secondary}!important`}>
+                      {/* Needs !important otherwise it's overridden by the default color u_U */}
+                      {intl.formatMessage({ id: helpLabelId })}
+                    </Heading>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <WYSIWYGRender value={step.votesHelpText} />
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button variantSize="big" onClick={hide}>
+                      {intl.formatMessage({ id: 'global.close' })}
+                    </Button>
+                  </Modal.Footer>
+                </>
+              )}
+            </Modal>
+          </Box>
+        )}
+      </Box>
+    </Flex>
   )
 }
 

@@ -64,7 +64,7 @@ exports[`<ProjectListSection /> should render correctly 1`] = `
           class="sc-bcXGCL cpoarP"
         >
           <div
-            class="sc-bcXGCL oOUGT cap-card cap-project-card"
+            class="sc-bcXGCL cJUGfV cap-card cap-project-card"
             id="cap-project-card-project1"
           >
             <div
@@ -72,7 +72,7 @@ exports[`<ProjectListSection /> should render correctly 1`] = `
             >
               <img
                 alt=""
-                class="sc-bcXGCL PIRyg"
+                class="sc-bcXGCL hLhSqg"
                 loading="lazy"
                 sizes="(max-width: 320px) 320px,(max-width: 640px) 640px,(max-width: 960px) 960px,(max-width: 1280px) 960px,(max-width: 2560px) 960px,"
                 srcset="
@@ -88,7 +88,7 @@ exports[`<ProjectListSection /> should render correctly 1`] = `
               />
               <div
                 aria-label="Tag  step.status.future"
-                class="sc-bcXGCL jdxlvp cap-tag"
+                class="sc-bcXGCL ftsFSJ cap-tag"
                 title=" step.status.future"
               >
                 <svg
@@ -116,7 +116,7 @@ exports[`<ProjectListSection /> should render correctly 1`] = `
               </div>
               <div
                 aria-label="Tag  restrictedaccess"
-                class="sc-bcXGCL kJnQSN cap-tag"
+                class="sc-bcXGCL fOZwbJ cap-tag"
                 title=" restrictedaccess"
               >
                 <svg

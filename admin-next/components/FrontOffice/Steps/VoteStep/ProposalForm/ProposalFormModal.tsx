@@ -1,19 +1,5 @@
 import type { AddressComplete } from '@cap-collectif/form'
-import {
-  Box,
-  Button,
-  ButtonGroup,
-  CapUIFontSize,
-  CapUIIcon,
-  CapUIIconSize,
-  CapUILineHeight,
-  CapUIModalSize,
-  Flex,
-  Heading,
-  Icon,
-  Modal,
-  Text,
-} from '@cap-collectif/ui'
+import { Box, Button, ButtonGroup, CapUIIcon, CapUIModalSize, Flex, Heading, Modal, Text } from '@cap-collectif/ui'
 import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import { yupResolver } from '@hookform/resolvers/yup'
 import ChangeProposalContentMutation from '@mutations/ChangeProposalContentMutation'
@@ -22,6 +8,7 @@ import { ProposalFormModalThemesQuery } from '@relay/ProposalFormModalThemesQuer
 import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import useIsMobile from '@shared/hooks/useIsMobile'
+import StepVoteMobileActionBtn from '../ListActions/VoteStepMobileActionBtn'
 import { openChartModal } from '@shared/register/ChartModal'
 import CookieMonster from '@shared/utils/CookieMonster'
 import { getProposalSuccessMessage } from '@components/ParticipationWorkflow/utils/getProposalSuccessMessage'
@@ -137,6 +124,7 @@ const PROPOSAL_FORM_FRAGMENT = graphql`
       title
       type
       required
+      private
       helpText
       description
       alwaysJumpDestinationQuestion {
@@ -975,24 +963,14 @@ const ProposalFormModal: React.FC<Props> = props => {
     return (
       <Modal
         disclosure={
-          <Button
-            variant={'tertiary'}
+          <StepVoteMobileActionBtn
             id="add-proposal"
-            flexDirection="column"
-            flex="1 0 0"
+            icon={CapUIIcon.Add}
             onClick={handleMobileOpen}
             disabled={props.disabled}
           >
-            <Icon name={CapUIIcon.Add} size={CapUIIconSize.Md} />
-            <Box
-              as="span"
-              fontSize={CapUIFontSize.BodySmall}
-              lineHeight={CapUILineHeight.S}
-              sx={{ whiteSpace: 'nowrap' }}
-            >
-              {intl.formatMessage({ id: 'global.collect' })}
-            </Box>
-          </Button>
+            {intl.formatMessage({ id: 'global.collect' })}
+          </StepVoteMobileActionBtn>
         }
         ariaLabel={intl.formatMessage({
           id: `front.contribution.${getContributionObjectTypeTranslationKey(proposalForm.objectType)}.submit`,

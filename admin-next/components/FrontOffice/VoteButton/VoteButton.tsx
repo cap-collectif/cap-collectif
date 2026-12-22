@@ -1,4 +1,4 @@
-import { Button, CapUIFontWeight, CapUIIcon, Flex, Icon, Tag, Text, Tooltip } from '@cap-collectif/ui'
+import { Button, CapUIFontSize, CapUIFontWeight, CapUIIcon, Flex, Icon, Tag, Text, Tooltip } from '@cap-collectif/ui'
 import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import AddProposalSmsVoteMutation from '@mutations/AddProposalSmsVoteMutation'
 import AddProposalVoteMutation from '@mutations/AddProposalVoteMutation'
@@ -24,6 +24,7 @@ type Props = {
   step: VoteButton_step$key
   disabled?: boolean
   triggerRequirementModal: (id: string) => void
+  variantSize?: 'small' | 'medium'
 }
 
 type BallotUpdateResult = 'MISSING_REQUIREMENTS' | void
@@ -146,7 +147,12 @@ const STEP_FRAGMENT = graphql`
  * labelled button while the proposal can be voted for, and an outcome sentence replaces both
  * once the step is closed or the vote period of the proposal is over (archived or deadline passed).
  */
-export const VoteButton: React.FC<Props> = ({ proposal: proposalRef, step: stepRef, triggerRequirementModal }) => {
+export const VoteButton: React.FC<Props> = ({
+  proposal: proposalRef,
+  step: stepRef,
+  triggerRequirementModal,
+  variantSize = 'medium',
+}) => {
   const step = useFragment(STEP_FRAGMENT, stepRef)
   const proposal = useFragment(PROPOSAL_FRAGMENT, proposalRef)
   const { viewerSession } = useAppContext()
@@ -367,9 +373,20 @@ export const VoteButton: React.FC<Props> = ({ proposal: proposalRef, step: stepR
 
   // Step closed or proposal no longer votable: show vote count only
   if (!canVote) {
+    // Outlined like the other counters of the card, for the icons that have an outlined version
+    const counterIcon =
+      voteIcon === CapUIIcon.ThumbUp ? CapUIIcon.ThumbUpO : voteIcon === CapUIIcon.Heart ? CapUIIcon.HeartO : voteIcon
     const tagContent = (
-      <Tag variantColor="infoGray" transparent>
-        <Icon name={voteIcon} />
+      // First counter of the card action line: starts at the edge of the title, without the tag's own padding.
+      // A prop and not sx: the Tag sets its padding with the px prop, which overrides sx
+      <Tag
+        id={`proposal-vote-counter-${proposal.id}`}
+        className="cap-vote-counter"
+        variantColor="infoGray"
+        transparent
+        paddingLeft={0}
+      >
+        <Icon className="cap-vote-counter-icon" name={counterIcon} />
         <Text>
           {step.canDisplayBallot
             ? displayedCount
@@ -390,9 +407,11 @@ export const VoteButton: React.FC<Props> = ({ proposal: proposalRef, step: stepR
   const buttonContent = (
     <Button
       id={`proposal-vote-btn-${proposal.id}`}
+      className="cap-vote-button"
       data-cy={`proposal-vote-button-${proposal.id}`}
       onClick={onClick}
       variant={hasVote ? 'primary' : 'secondary'}
+      variantSize={variantSize}
       {...(hasThreshold
         ? { 'aria-pressed': Boolean(hasVote) }
         : { 'aria-label': intl.formatMessage({ id: hasVote ? 'global.delete' : 'global.add' }) })}
@@ -402,7 +421,11 @@ export const VoteButton: React.FC<Props> = ({ proposal: proposalRef, step: stepR
       isLoading={isLoading}
       flexShrink={0}
     >
-      <Text fontWeight={CapUIFontWeight.Semibold} whiteSpace="nowrap">
+      <Text
+        fontSize={variantSize === 'small' ? CapUIFontSize.BodySmall : undefined}
+        fontWeight={CapUIFontWeight.Semibold}
+        whiteSpace="nowrap"
+      >
         {showCountInButton ? displayedCount : buttonLabel}
       </Text>
     </Button>

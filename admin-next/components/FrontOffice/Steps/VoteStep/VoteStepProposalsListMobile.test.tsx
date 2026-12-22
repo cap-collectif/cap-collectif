@@ -37,7 +37,15 @@ const TestList = () => {
   ) : null
 }
 
-const renderList = (mobile: boolean, search: string, statusColor?: 'INFO' | 'PRIMARY') => {
+// Default form: an illustration field, so the cards have an image block
+const ILLUSTRATED_FORM = { usingIllustration: true, usingCategories: false }
+
+const renderList = (
+  mobile: boolean,
+  search: string,
+  statusColor?: 'INFO' | 'PRIMARY',
+  form: { usingIllustration: boolean; usingCategories: boolean } = ILLUSTRATED_FORM,
+) => {
   window.history.replaceState({}, '', `/${search}`)
   window.matchMedia = jest.fn(query => ({
     ...originalMatchMedia(query),
@@ -66,7 +74,7 @@ const renderList = (mobile: boolean, search: string, statusColor?: 'INFO' | 'PRI
                   category: null,
                   author: null,
                   status: statusColor ? { name: 'Under review', color: statusColor } : null,
-                  form: { usingIllustration: false },
+                  form,
                 },
               },
             ],
@@ -102,13 +110,26 @@ describe('Proposal list on mobile', () => {
   it.each(['', '?list_view=list'])('shows thumbnails for a list-default step on mobile with URL %s', async search => {
     renderList(true, search)
     expect(await screen.findByRole('link', { name: 'Community garden' })).not.toBeNull()
+    expect(window.getComputedStyle(document.getElementById('proposal-proposal') as HTMLElement).flexDirection).toBe(
+      'column',
+    )
     expect(screen.getByAltText('').getAttribute('src')).toBe('/garden.jpg')
   })
 
   it('keeps the list format on desktop', async () => {
     renderList(false, '')
     expect(await screen.findByRole('link', { name: 'Community garden' })).not.toBeNull()
+    expect(window.getComputedStyle(document.getElementById('proposal-proposal') as HTMLElement).flexDirection).toBe(
+      'row',
+    )
+  })
+
+  it('shows neither image nor placeholder, and the status above the title, without illustration nor categories', async () => {
+    renderList(true, '', 'INFO', { usingIllustration: false, usingCategories: false })
+    expect(await screen.findByRole('link', { name: 'Community garden' })).not.toBeNull()
     expect(screen.queryByAltText('')).toBeNull()
+    expect(document.querySelector('#proposal-proposal .cap-card-cover')).toBeNull()
+    expect(screen.getByLabelText('Tag Under review').closest('#proposal-card-status-tags-proposal')).not.toBeNull()
   })
 
   it('keeps an INFO status blue on a platform with a red primary color', async () => {

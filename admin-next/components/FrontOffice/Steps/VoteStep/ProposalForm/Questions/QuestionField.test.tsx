@@ -6,13 +6,20 @@ import QuestionField from './QuestionField'
 
 jest.mock('components/BackOffice/Form/TextEditor/TextEditor', () => () => null)
 
-const QuestionForm = ({ type }: { type: string }) => {
+const QuestionForm = ({ type, isPrivate = false }: { type: string; isPrivate?: boolean }) => {
   const form = useForm({ defaultValues: { answer: '' } })
   return (
     <FormProvider {...form}>
       <form noValidate onSubmit={form.handleSubmit(() => {})}>
         <QuestionField
-          question={{ id: 'question1', title: 'Question', type, required: true, helpText: 'Question help' }}
+          question={{
+            id: 'question1',
+            title: 'Question',
+            type,
+            required: true,
+            private: isPrivate,
+            helpText: 'Question help',
+          }}
           id="proposal-form-responses0"
           name="answer"
           control={form.control}
@@ -40,6 +47,33 @@ test.each(['text', 'select'])('matches legacy label and help IDs for a %s questi
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   const error = await screen.findByText('fill-field')
   expect(error.id).toBe(type === 'select' ? 'answer-error' : 'proposal-form-responses0-error')
+})
+
+test.each(['text', 'select'])('tells under the label of a private %s question who can see the answer', type => {
+  render(
+    <MockProviders>
+      <QuestionForm type={type} isPrivate />
+    </MockProviders>,
+  )
+
+  const mention = screen.getByText('global.private')
+  expect(mention.id).toBe('proposal-form-responses0-private')
+  // Between the label and the help text
+  const label = screen.getByText('Question').closest('label')!
+  expect(label.compareDocumentPosition(mention) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(
+    mention.compareDocumentPosition(screen.getByText('Question help')) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})
+
+test('does not show the private mention for a public question', () => {
+  render(
+    <MockProviders>
+      <QuestionForm type="text" />
+    </MockProviders>,
+  )
+
+  expect(screen.queryByText('global.private')).toBeNull()
 })
 
 test('sends the question context with each attachment upload', async () => {

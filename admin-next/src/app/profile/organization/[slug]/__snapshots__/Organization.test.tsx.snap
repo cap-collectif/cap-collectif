@@ -48,7 +48,7 @@ exports[`<Organization /> renders correctly 1`] = `
             class="sc-bcXGCL cLxXtn"
           >
             <div
-              class="sc-bcXGCL bLoqkp cap-card cap-project-card"
+              class="sc-bcXGCL dKZCUr cap-card cap-project-card"
               id="cap-project-card-project-id-1"
             >
               <div
@@ -56,7 +56,7 @@ exports[`<Organization /> renders correctly 1`] = `
               >
                 <img
                   alt=""
-                  class="sc-bcXGCL PIRyg"
+                  class="sc-bcXGCL hLhSqg"
                   loading="lazy"
                   sizes="(max-width: 320px) 320px,(max-width: 640px) 640px,(max-width: 960px) 960px,(max-width: 1280px) 960px,(max-width: 2560px) 960px,"
                   srcset="
@@ -72,7 +72,7 @@ exports[`<Organization /> renders correctly 1`] = `
                 />
                 <div
                   aria-label="Tag  global-archived"
-                  class="sc-bcXGCL kZxQcy cap-tag"
+                  class="sc-bcXGCL gMVvWq cap-tag"
                   title=" global-archived"
                 >
                   <span
@@ -104,7 +104,7 @@ exports[`<Organization /> renders correctly 1`] = `
                 >
                   <div
                     aria-label="Tag 0 project.votes.widget.votes"
-                    class="sc-bcXGCL elGwKn cap-tag"
+                    class="sc-bcXGCL euXKBb cap-tag"
                     title="0 project.votes.widget.votes"
                   >
                     <svg
@@ -155,7 +155,7 @@ exports[`<Organization /> renders correctly 1`] = `
                   </div>
                   <div
                     aria-label="Tag 0 global.contribution"
-                    class="sc-bcXGCL elGwKn cap-tag"
+                    class="sc-bcXGCL euXKBb cap-tag"
                     title="0 global.contribution"
                   >
                     <svg
@@ -187,7 +187,7 @@ exports[`<Organization /> renders correctly 1`] = `
                   </div>
                   <div
                     aria-label="Tag 0 capco.section.metrics.participants"
-                    class="sc-bcXGCL elGwKn cap-tag"
+                    class="sc-bcXGCL euXKBb cap-tag"
                     title="0 capco.section.metrics.participants"
                   >
                     <svg
@@ -241,14 +241,14 @@ exports[`<Organization /> renders correctly 1`] = `
               menu.news
             </h2>
             <div
-              class="sc-bcXGCL deXulA cap-card"
+              class="sc-bcXGCL dGzCyO cap-card"
             >
               <div
-                class="sc-bcXGCL jcmCEk cap-card-cover"
+                class="sc-bcXGCL jMOwEl cap-card-cover"
               >
                 <img
                   alt=""
-                  class="sc-bcXGCL PIRyg"
+                  class="sc-bcXGCL hLhSqg"
                   loading="lazy"
                   sizes="(max-width: 320px) 320px,(max-width: 640px) 640px,(max-width: 960px) 960px,(max-width: 1280px) 960px,(max-width: 2560px) 960px,"
                   srcset="
@@ -320,11 +320,11 @@ exports[`<Organization /> renders correctly 1`] = `
               </button>
             </div>
             <div
-              class="sc-bcXGCL deXulA cap-card"
+              class="sc-bcXGCL dGzCyO cap-card"
               style="display: none;"
             >
               <div
-                class="sc-bcXGCL cQnSnr cap-card-cover"
+                class="sc-bcXGCL bGcMau cap-card-cover"
               >
                 <div
                   class="sc-bcXGCL eJQvyz"

@@ -12,11 +12,9 @@ Array [
   >
     <div
       aria-label="Tag "
-      className="sc-bcXGCL fFOsnG cap-tag"
+      className="sc-bcXGCL hUfWpy cap-tag"
       id="restricted-access"
-      onBlur={[Function]}
       onClick={[Function]}
-      onFocus={[Function]}
       title=""
     >
       <svg

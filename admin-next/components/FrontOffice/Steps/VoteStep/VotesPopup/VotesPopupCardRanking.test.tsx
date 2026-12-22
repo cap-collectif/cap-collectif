@@ -19,7 +19,7 @@ jest.mock('@cap-collectif/ui', () => ({
   Flex: ({ children }) => <div>{children}</div>,
   Text: ({ children }) => <span>{children}</span>,
   Icon: ({ name }) => <span>{name}</span>,
-  CapUIIcon: { ArrowUpO: 'Move up', ArrowDownO: 'Move down' },
+  CapUIIcon: { CaretUpO: 'Move up', CaretDownO: 'Move down' },
   toast: jest.fn(),
 }))
 

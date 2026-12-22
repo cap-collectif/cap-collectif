@@ -1,6 +1,5 @@
 import { CapUIFontWeight, CapUIIcon, Tag, useTheme } from '@cap-collectif/ui'
 import { VoteStepQuickFilter_proposalStep$key } from '@relay/VoteStepQuickFilter_proposalStep.graphql'
-import useWindowWidth from '@shared/hooks/useWindowWidth'
 import { useQueryState } from 'nuqs'
 import { graphql, useFragment } from 'react-relay'
 
@@ -26,7 +25,6 @@ const ListActionsQuickFilter: React.FC<Props> = ({ quickFilterBtn, step: stepKey
   const defaultSort = step.defaultSort?.toLowerCase() ?? null
   const [sort, setSort] = useQueryState('sort', { defaultValue: defaultSort })
   const { colors } = useTheme()
-  const { width } = useWindowWidth()
 
   return sort === quickFilterBtn.filter ? (
     <Tag
@@ -53,7 +51,7 @@ const ListActionsQuickFilter: React.FC<Props> = ({ quickFilterBtn, step: stepKey
       onClick={() => setSort(quickFilterBtn.filter)}
     >
       <Tag.LeftIcon name={quickFilterBtn.icon} />
-      {width >= 1200 ? <Tag.Label>{quickFilterBtn.label}</Tag.Label> : null}
+      <Tag.Label>{quickFilterBtn.label}</Tag.Label>
     </Tag>
   )
 }

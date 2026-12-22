@@ -195,7 +195,7 @@ const VotesPopupCardRanking: FC<Props> = ({ vote: voteKey, step: stepKey }) => {
         disabled={isLoading || vote.ranking <= 0}
         sx={{ cursor: isLoading || vote.ranking <= 0 ? 'default' : 'pointer' }}
       >
-        <Icon name={CapUIIcon.ArrowUpO} />
+        <Icon name={CapUIIcon.CaretUpO} />
       </Box>
       <Text>+{maxPoints - vote.ranking}pts</Text>
       <Box
@@ -205,7 +205,7 @@ const VotesPopupCardRanking: FC<Props> = ({ vote: voteKey, step: stepKey }) => {
         disabled={isLoading || vote.ranking === step.rankedViewerVotes.edges.length - 1}
         sx={{ cursor: isLoading || vote.ranking === step.rankedViewerVotes.edges.length - 1 ? 'default' : 'pointer' }}
       >
-        <Icon name={CapUIIcon.ArrowDownO} />
+        <Icon name={CapUIIcon.CaretDownO} />
       </Box>
     </Flex>
   )

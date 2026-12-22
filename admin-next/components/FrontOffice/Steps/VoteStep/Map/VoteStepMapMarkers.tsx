@@ -4,6 +4,7 @@ import { isValidLatLng } from '@utils/leaflet'
 import L from 'leaflet'
 import { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
+import { useMap, useMapEvents } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-markercluster'
 import { graphql, usePaginationFragment } from 'react-relay'
 import MobileProposalCard from './MobileProposalCard'
@@ -64,6 +65,7 @@ const VoteStepMapMarkers: FC<Props> = ({ step: stepKey }) => {
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment(MARKERS_FRAGMENT, stepKey)
   const isMobile = useIsMobile()
   const intl = useIntl()
+  const map = useMap()
   const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null)
 
   // Same icon as the markercluster default one, with an accessible name ("7 propositions" instead of "7")
@@ -92,6 +94,28 @@ const VoteStepMapMarkers: FC<Props> = ({ step: stepKey }) => {
     window.addEventListener('proposal-selected', handler as EventListener)
     return () => window.removeEventListener('proposal-selected', handler as EventListener)
   }, [isMobile])
+
+  // On desktop, the proposal selected from its pin stays selected until a click elsewhere, on the map or in the page.
+  // Leaflet does not send this event for a click on a pin, a popup or a control, nor at the end of a drag
+  useMapEvents({
+    click: () => {
+      if (!isMobile) window.dispatchEvent(new CustomEvent('proposal-selected', { detail: null }))
+    },
+  })
+
+  useEffect(() => {
+    if (isMobile) return
+    const handler = (event: MouseEvent) => {
+      const target = event.target as Element | null
+      // The map handles its own clicks, and the selected card is not "elsewhere"
+      if (target?.closest('.leaflet-container, .cap-proposal-card.active')) return
+      // Only the popup of a pin: the one opened by a click on the map to submit a proposal stays open
+      if (map.getContainer().querySelector('.leaflet-card-popup')) map.closePopup()
+      window.dispatchEvent(new CustomEvent('proposal-selected', { detail: null }))
+    }
+    document.addEventListener('click', handler)
+    return () => document.removeEventListener('click', handler)
+  }, [isMobile, map])
 
   const proposals = useMemo(
     () => data.entity.edges?.map(edge => edge?.node).filter(node => isValidLatLng(node?.address)) || [],

@@ -133,6 +133,8 @@ const VoteStepMapContainer: FC<Props> = ({ step: stepKey, onWorkflowTrigger, foc
       sx={{
         '.leaflet-card-popup .leaflet-popup-content-wrapper': { borderRadius: '8px' },
         '.leaflet-card-popup .leaflet-popup-content': { margin: 0 },
+        // Leaflet adds 10px around its controls: the map controls set their own 16px margin instead
+        '.leaflet-top.leaflet-right .cap-map-controls': { margin: 0 },
       }}
     >
       <MapContainer
@@ -160,6 +162,7 @@ const VoteStepMapContainer: FC<Props> = ({ step: stepKey, onWorkflowTrigger, foc
         ))}
         <LocateAndZoomControl>
           <ChangeSizeButton
+            className="cap-map-controls-size"
             display={['none', 'block']}
             onClick={() => setIsMapExpanded(isMapExpanded == 1 ? 0 : 1)}
             icon={isMapExpanded ? CapUIIcon.Shrink : CapUIIcon.Expand}

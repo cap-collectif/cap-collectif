@@ -5,7 +5,8 @@ import { VoteStepProjectHeroSkeleton, VoteStepWebLayoutSkeleton } from './VoteSt
 const VoteStepLoading = () => (
   <>
     <VoteStepProjectHeroSkeleton />
-    <VoteStepWebLayoutSkeleton hasMapView={false} />
+    {/* The project is not loaded yet: most projects have several steps */}
+    <VoteStepWebLayoutSkeleton hasMapView={false} hasMultipleSteps />
   </>
 )
 

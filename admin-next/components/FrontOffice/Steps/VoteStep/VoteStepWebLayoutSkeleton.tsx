@@ -3,9 +3,21 @@ import * as React from 'react'
 import { pxToRem } from '@shared/utils/pxToRem'
 import ProjectsListPlaceholder from '@shared/projectCard/ProjectsListSkeleton'
 
-export const VoteStepWebLayoutSkeleton: React.FC<{ hasMapView: boolean }> = ({ hasMapView }) => (
+export const VoteStepWebLayoutSkeleton: React.FC<{ hasMapView: boolean; hasMultipleSteps: boolean }> = ({
+  hasMapView,
+  hasMultipleSteps,
+}) => (
   <Box backgroundColor="neutral-gray.50">
-    <Box maxWidth={pxToRem(1280)} width="100%" margin="auto" py={8} px={[4, 6]}>
+    {/* Same top padding as the loaded body: room for the frieze overlap, shown only with several steps */}
+    <Box
+      id="vote-step-body-skeleton"
+      maxWidth={pxToRem(1280)}
+      width="100%"
+      margin="auto"
+      pt={[8, hasMultipleSteps ? pxToRem(32 + 48) : 'xxl']}
+      pb={8}
+      px={[4, 6]}
+    >
       <Skeleton.Text width="100%" height={pxToRem(100)} mb="xl" />
       <Skeleton.Text width="100%" height={pxToRem(40)} mb="xl" py="lg" />
       <Box>

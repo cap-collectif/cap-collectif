@@ -61,15 +61,15 @@ exports[`<PostListSection /> should render correctly 1`] = `
         class="sc-bcXGCL jhFiXu post-list-section-posts"
       >
         <div
-          class="sc-bcXGCL lcwKih cap-card cap-post-card"
+          class="sc-bcXGCL jfvICj cap-card cap-post-card"
           id="cap-post-card-post1"
         >
           <div
-            class="sc-bcXGCL jcmCEk cap-card-cover"
+            class="sc-bcXGCL jMOwEl cap-card-cover"
           >
             <img
               alt=""
-              class="sc-bcXGCL PIRyg"
+              class="sc-bcXGCL hLhSqg"
               loading="lazy"
               sizes="(max-width: 320px) 320px,(max-width: 640px) 640px,(max-width: 960px) 960px,(max-width: 1280px) 960px,(max-width: 2560px) 960px,"
               srcset="
@@ -102,11 +102,11 @@ exports[`<PostListSection /> should render correctly 1`] = `
               </h3>
             </div>
             <div
-              class="sc-bcXGCL hrEHcD"
+              class="sc-bcXGCL iIyQbv"
             >
               <div
                 aria-label="Tag Invalid Date (export_proposal_news_published_at)"
-                class="sc-bcXGCL elGwKn cap-tag"
+                class="sc-bcXGCL euXKBb cap-tag"
                 title="Invalid Date (export_proposal_news_published_at)"
               >
                 <svg
@@ -139,7 +139,7 @@ exports[`<PostListSection /> should render correctly 1`] = `
               </div>
               <div
                 aria-label="Tag <mock-value-for-field-"title"> (export_proposal_news_themes)"
-                class="sc-bcXGCL elGwKn cap-tag"
+                class="sc-bcXGCL euXKBb cap-tag"
                 title="<mock-value-for-field-"title"> (export_proposal_news_themes)"
               >
                 <svg

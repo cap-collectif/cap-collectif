@@ -6,7 +6,6 @@ import {
   CardContent,
   CardCover,
   CardCoverImage,
-  CardCoverPlaceholder,
   CardProps,
   CardRestricted,
   CardStatusTag,
@@ -18,11 +17,14 @@ import {
   Text,
   Tooltip,
 } from '@cap-collectif/ui'
+import ProposalCoverPlaceholder from '@components/FrontOffice/ProposalCard/ProposalCoverPlaceholder'
+import { hasProposalCardImage } from '@components/FrontOffice/ProposalCard/hasProposalCardImage'
 import { VoteButton } from '@components/FrontOffice/VoteButton/VoteButton'
 import { ProposalCard_proposal$key } from '@relay/ProposalCard_proposal.graphql'
 import { ProposalCard_step$key } from '@relay/ProposalCard_step.graphql'
 import { isFeminineObjectType } from '@shared/constants/proposalStepObjectType'
 import useIsMobile from '@shared/hooks/useIsMobile'
+import useIsTablet from '@shared/hooks/useIsTablet'
 import convertIconToDs from '@shared/utils/convertIconToDs'
 import stripHTML from '@shared/utils/stripHTML'
 import { getProposalAuthorDisplayName } from '@utils/proposalAuthor'
@@ -37,6 +39,7 @@ type Props = BoxProps & {
   format?: CardProps['format']
   primaryInfoTag?: React.ElementType
   active?: boolean
+  isMapVisible?: boolean
   triggerRequirementModal: (id: string) => void
 }
 
@@ -78,6 +81,7 @@ const PROPOSAL_FRAGMENT = graphql`
     isArchived
     form {
       usingIllustration
+      usingCategories
       commentable
     }
     ...VoteButton_proposal @arguments(isAuthenticated: $isAuthenticated)
@@ -130,12 +134,14 @@ export const ProposalCard: React.FC<Props> = ({
   step: stepFragment,
   primaryInfoTag,
   active,
+  isMapVisible = false,
   triggerRequirementModal,
   ...props
 }) => {
   const proposal = useFragment(PROPOSAL_FRAGMENT, proposalKey)
   const step = useFragment(STEP_FRAGMENT, stepFragment)
   const isMobile = useIsMobile()
+  const isTablet = useIsTablet()
   const intl = useIntl()
   const authorName = getProposalAuthorDisplayName(proposal.author)
   const { id, title, url, media, summary, body, category, form, status } = proposal
@@ -155,6 +161,9 @@ export const ProposalCard: React.FC<Props> = ({
   const [requestedView] = useQueryState('list_view', { defaultValue: defaultView })
   const listView = isMobile ? 'grid' : requestedView
   const [isMapShown] = useQueryState('map_shown', parseAsInteger)
+  // Mobile and tablet grid, with or without the map: small vertical cards
+  const isSmallCard = (isMobile || isTablet) && listView === 'grid'
+  const variantSize = isSmallCard ? 'small' : 'medium'
 
   const isPrivate = step.__typename === 'CollectStep' && !!step.private
   const descriptionLineClamp = isMapShown !== 0 ? 3 : 4
@@ -176,8 +185,17 @@ export const ProposalCard: React.FC<Props> = ({
       </>
     ) : null
   const pointsTag = (
-    <Tag variantColor="infoGray" transparent data-cy={`proposal-points-counter-${id}`}>
-      <Icon name={CapUIIcon.Trophy} />
+    <Tag
+      className="cap-proposal-card-points"
+      variantColor="infoGray"
+      transparent
+      data-cy={`proposal-points-counter-${id}`}
+      // First counter of the action line: starts at the edge of the title, without the tag's own padding.
+      // A prop and not sx: the Tag sets its padding with the px prop, which overrides sx. Spread only when needed:
+      // paddingLeft={undefined} would remove the padding too
+      {...(step.votable ? {} : { paddingLeft: 0 })}
+    >
+      <Icon className="cap-proposal-card-points-icon" name={CapUIIcon.Trophy} />
       <Text>{numericPointsCount + paperPointsCount}</Text>
     </Tag>
   )
@@ -186,7 +204,9 @@ export const ProposalCard: React.FC<Props> = ({
   // Left-side counters: vote button, then budget, points or comments
   const hasLeftCounters = step.votable || step.budget !== null || !!step.votesRanking || showComments
 
-  const hasCover = listView === 'grid' || form?.usingIllustration || (proposalIcon && proposalCover)
+  // Tablet list next to the map: no cover, the card only keeps its texts and action line
+  const isCoverHidden = isTablet && listView === 'list' && isMapVisible
+  const hasCover = !isCoverHidden && hasProposalCardImage(form)
 
   // Status and archived tags sit on the image, or above the title when the card has no image
   const statusLabel = status ? (
@@ -234,25 +254,27 @@ export const ProposalCard: React.FC<Props> = ({
       hasButton={step?.votable}
       isArchived={showArchivedState}
       minWidth="unset"
-      variantSize="medium"
+      variantSize={variantSize}
+      // The small card is capped at 290px by the DS: it fills its grid column instead
+      {...(isSmallCard ? { maxWidth: 'none' } : {})}
       height={listView === 'list' ? 224 : '100%'}
       className={'cap-proposal-card' + (active ? ' active' : '')}
-      sx={{ boxShadow: active ? CapUIShadow.Small : 'inherit' }}
+      // Hover state of the DS card. A prop and not sx: the card sets boxShadow="none", which overrides sx
+      boxShadow={active ? CapUIShadow.Small : 'none'}
       {...props}
     >
       {hasCover ? (
-        <CardCover alignSelf="stretch" maxWidth={listView === 'list' ? 288 : 'auto'} height="initial">
+        <CardCover
+          className="cap-proposal-card-cover"
+          alignSelf="stretch"
+          maxWidth={listView === 'list' ? 288 : 'auto'}
+          height="initial"
+        >
           {privateBadge}
           {proposalCover ? (
             <CardCoverImage src={proposalCover} />
           ) : (
-            <CardCoverPlaceholder
-              icon={proposalIcon}
-              color={proposalColor}
-              // The archived card darkens its placeholder, which only suits the icon variant:
-              // behind the default illustration it would show as a dark edge
-              {...(showArchivedState && !proposalIcon ? { backgroundColor: 'neutral-gray.100' } : {})}
-            />
+            <ProposalCoverPlaceholder icon={proposalIcon} color={proposalColor} />
           )}
           {showArchivedState ? (
             <Flex
@@ -281,6 +303,7 @@ export const ProposalCard: React.FC<Props> = ({
         privateBadge
       )}
       <CardContent
+        className="cap-proposal-card-content"
         primaryInfo={title}
         secondaryInfo={summaryOrBodyExcerpt}
         href={url}
@@ -312,7 +335,16 @@ export const ProposalCard: React.FC<Props> = ({
         {/* Without an image, the tags go above the title: CardContent renders its children after the title,
             so the row is moved first with `order` */}
         {!hasCover && (showArchivedState || status) ? (
-          <Flex className="cap-proposal-card-content-tags" order={-1} gap="xs" maxWidth="100%">
+          <Flex
+            id={`proposal-card-status-tags-${id}`}
+            className="cap-proposal-card-content-tags"
+            order={-1}
+            gap="xs"
+            minWidth={0}
+            maxWidth="100%"
+            // Leaves room for the private badge, absolutely positioned at the top right of the card
+            pr={isPrivate ? 'xl' : undefined}
+          >
             {showArchivedState ? (
               archivedTags
             ) : status ? (
@@ -322,22 +354,42 @@ export const ProposalCard: React.FC<Props> = ({
             ) : null}
           </Flex>
         ) : null}
-        {/* With a threshold, the action line sticks to the bottom to keem gauges and threshold aligned */}
-        <CardTagList mt={hasVoteThreshold ? 'auto' : undefined}>
+        {/* The action line sticks to the bottom so it lines up across the cards of a grid row,
+            and across gauges with a threshold */}
+        <CardTagList
+          id={`proposal-card-actions-${id}`}
+          className="cap-proposal-card-actions"
+          mt={listView === 'grid' || hasVoteThreshold ? 'auto' : undefined}
+        >
           {hasVoteThreshold ? (
             <Flex align="center" width="100%" minHeight="32px">
-              <VoteButton proposal={proposal} step={step} triggerRequirementModal={triggerRequirementModal} />
+              <VoteButton
+                proposal={proposal}
+                step={step}
+                triggerRequirementModal={triggerRequirementModal}
+                variantSize={variantSize}
+              />
             </Flex>
           ) : (
             <Flex justifyContent="space-between" align="center" width="100%">
               {hasLeftCounters ? (
                 <Flex align="center" gap="md" flexShrink={0}>
                   {step.votable ? (
-                    <VoteButton proposal={proposal} step={step} triggerRequirementModal={triggerRequirementModal} />
+                    <VoteButton
+                      proposal={proposal}
+                      step={step}
+                      triggerRequirementModal={triggerRequirementModal}
+                      variantSize={variantSize}
+                    />
                   ) : null}
                   {step.budget !== null ? (
-                    <Tag variantColor="infoGray" transparent>
-                      <Icon name={CapUIIcon.Budget} />
+                    <Tag
+                      className="cap-proposal-card-budget"
+                      variantColor="infoGray"
+                      transparent
+                      {...(step.votable ? {} : { paddingLeft: 0 })}
+                    >
+                      <Icon className="cap-proposal-card-budget-icon" name={CapUIIcon.Budget} />
                       <Text>{proposal.estimation}€</Text>
                     </Tag>
                   ) : step.votesRanking ? (
@@ -356,8 +408,15 @@ export const ProposalCard: React.FC<Props> = ({
                           { num: proposal.comments.totalCountWithAnswers },
                         )}
                       </span>
-                      <Tag variantColor="infoGray" transparent flexShrink={0} aria-hidden="true">
-                        <Icon name={CapUIIcon.BubbleO} />
+                      <Tag
+                        className="cap-proposal-card-comments"
+                        variantColor="infoGray"
+                        transparent
+                        flexShrink={0}
+                        aria-hidden="true"
+                        {...(step.votable ? {} : { paddingLeft: 0 })}
+                      >
+                        <Icon className="cap-proposal-card-comments-icon" name={CapUIIcon.BubbleO} />
                         <Text>{proposal.comments.totalCountWithAnswers}</Text>
                       </Tag>
                     </>
@@ -369,8 +428,16 @@ export const ProposalCard: React.FC<Props> = ({
                   <span className="sr-only">{intl.formatMessage({ id: 'global.author' })}</span>
                   {/* No tooltipLabel: it made the tag a keyboard stop repeating the visible name, once per card.
                       Tag still sets a native title with the full name, for truncated names. */}
-                  <Tag variantColor="infoGray" transparent flex={1} minWidth={0} ml={hasLeftCounters ? 'md' : 0}>
-                    <Icon name={CapUIIcon.UserO} flexShrink={0} />
+                  <Tag
+                    className="cap-proposal-card-author"
+                    variantColor="infoGray"
+                    transparent
+                    flex={1}
+                    minWidth={0}
+                    ml={hasLeftCounters ? 'md' : 0}
+                    {...(hasLeftCounters ? {} : { paddingLeft: 0 })}
+                  >
+                    <Icon className="cap-proposal-card-author-icon" name={CapUIIcon.UserO} flexShrink={0} />
                     <Text overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
                       {authorName}
                     </Text>

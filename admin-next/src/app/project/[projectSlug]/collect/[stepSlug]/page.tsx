@@ -1,17 +1,17 @@
 /* eslint-disable relay/unused-fields */
+import ProjectAccessDenied from '@components/FrontOffice/Project/ProjectAccessDenied'
+import ProjectShowTrash from '@components/FrontOffice/ProjectTrash/ProjectShowTrash'
+import VoteStep from '@components/FrontOffice/Steps/VoteStep/VoteStep'
+import { pageProjectStepAccessQuery$data } from '@relay/pageProjectStepAccessQuery.graphql'
+import { pageProjectStepMetadataQuery$data } from '@relay/pageProjectStepMetadataQuery.graphql'
+import { removeAccents } from '@shared/utils/removeAccents'
+import { messages } from '@utils/withPageAuthRequired'
+import { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { graphql } from 'relay-runtime'
-import { Metadata } from 'next'
-import { pageProjectStepMetadataQuery$data } from '@relay/pageProjectStepMetadataQuery.graphql'
-import { pageProjectStepAccessQuery$data } from '@relay/pageProjectStepAccessQuery.graphql'
-import { notFound } from 'next/navigation'
-import { removeAccents } from '@shared/utils/removeAccents'
-import VoteStep from '@components/FrontOffice/Steps/VoteStep/VoteStep'
-import ProjectShowTrash from '@components/FrontOffice/ProjectTrash/ProjectShowTrash'
-import ProjectAccessDenied from '@components/FrontOffice/Project/ProjectAccessDenied'
-import { ssrGraphqlWithLocale } from '../../../../server/ssr-graphql-with-locale'
 import { getRequestLocale } from '../../../../server/request-locale'
-import { messages } from '@utils/withPageAuthRequired'
+import { ssrGraphqlWithLocale } from '../../../../server/ssr-graphql-with-locale'
 
 const COLLECT_SELECTION_STEP_METADATA_QUERY = graphql`
   query pageProjectStepMetadataQuery($slug: String!, $projectSlug: String) {
@@ -41,6 +41,9 @@ const COLLECT_SELECTION_STEP_METADATA_QUERY = graphql`
             form {
               isMapViewEnabled
             }
+          }
+          steps {
+            id
           }
         }
         id

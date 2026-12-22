@@ -54,9 +54,7 @@ Array [
           </p>
           <div
             aria-label="Tag "
-            className="sc-bcXGCL cBeRJJ cap-tag"
-            onBlur={[Function]}
-            onFocus={[Function]}
+            className="sc-bcXGCL bGIudt cap-tag"
             title=""
           >
             <h5
@@ -177,9 +175,7 @@ Array [
           </p>
           <div
             aria-label="Tag "
-            className="sc-bcXGCL cBeRJJ cap-tag"
-            onBlur={[Function]}
-            onFocus={[Function]}
+            className="sc-bcXGCL bGIudt cap-tag"
             title=""
           >
             <h5
@@ -300,9 +296,7 @@ Array [
           </p>
           <div
             aria-label="Tag "
-            className="sc-bcXGCL cBeRJJ cap-tag"
-            onBlur={[Function]}
-            onFocus={[Function]}
+            className="sc-bcXGCL bGIudt cap-tag"
             title=""
           >
             <h5

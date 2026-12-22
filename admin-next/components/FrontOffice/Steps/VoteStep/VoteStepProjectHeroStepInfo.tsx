@@ -100,7 +100,7 @@ const VoteStepProjectHeroStepInfo: React.FC<Props> = ({ state, timeRange }) => {
   if (state !== 'CLOSED' && !hasDates) return null
 
   return (
-    <Box width="100%" marginTop={4} aria-label="step-information">
+    <Box width="100%" marginTop={[4, 0]} aria-label="step-information">
       {state === 'CLOSED' ? (
         <InfoMessage variant="info" marginBottom={4}>
           <InfoMessage.Title>

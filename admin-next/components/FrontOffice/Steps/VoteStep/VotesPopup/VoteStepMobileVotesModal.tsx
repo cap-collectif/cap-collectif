@@ -1,19 +1,10 @@
-import {
-  Box,
-  Button,
-  CapUIFontSize,
-  CapUIIcon,
-  CapUIIconSize,
-  CapUILineHeight,
-  CapUIModalSize,
-  Icon,
-  Modal,
-} from '@cap-collectif/ui'
+import { Box, CapUIIcon, CapUIModalSize, Modal } from '@cap-collectif/ui'
 import { VoteStepMobileVotesModal_proposalStep$key } from '@relay/VoteStepMobileVotesModal_proposalStep.graphql'
 import { FC } from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
 import VotesPopup from './VotesPopup'
+import StepVoteMobileActionBtn from '../ListActions/VoteStepMobileActionBtn'
 import VoteStepUserInfos from '../VoteStepUserInfos'
 import { pxToRem } from '@shared/utils/pxToRem'
 import { getVoteAction, VoteAction } from '@shared/utils/getVoteAction'
@@ -63,18 +54,9 @@ const VoteStepMobileVotesModal: FC<Props> = ({ step: stepKey, isActive = false, 
       show={isActive}
       onClose={onClose}
       disclosure={
-        <Button
-          id="change-to-votes-view"
-          variant={isActive ? 'primary' : 'tertiary'}
-          flexDirection="column"
-          flex="1 0 0"
-          onClick={() => onButtonClick?.()}
-        >
-          <Icon name={CapUIIcon.ThumbUpO} size={CapUIIconSize.Md} />
-          <Box as="span" fontSize={CapUIFontSize.BodySmall} lineHeight={CapUILineHeight.S}>
-            {intl.formatMessage({ id: tabLabelId })}
-          </Box>
-        </Button>
+        <StepVoteMobileActionBtn id="change-to-votes-view" icon={CapUIIcon.ThumbUpO} onClick={() => onButtonClick?.()}>
+          {intl.formatMessage({ id: tabLabelId })}
+        </StepVoteMobileActionBtn>
       }
       ariaLabel={intl.formatMessage({ id: ariaLabelId })}
       size={CapUIModalSize.Fullscreen}

@@ -26,6 +26,7 @@ type Question = {
   title: string
   type: string
   required: boolean
+  private?: boolean
   helpText?: string | null
   description?: string | null
   isOtherAllowed?: boolean
@@ -52,6 +53,13 @@ const QuestionField: React.FC<Props> = ({ question, id, name, control, defaultLo
   const { type, title, helpText, description } = question
   const intl = useIntl()
 
+  // The answer to a private question is only shown to its author and the administrators
+  const privateMention = question.private ? (
+    <FormGuideline id={`${id}-private`} className="cap-proposal-form-question-private">
+      {intl.formatMessage({ id: 'global.private' })}
+    </FormGuideline>
+  ) : null
+
   const renderQuestionLabel = () => (
     <>
       <FormLabel id={type === 'select' ? `label-select-${id}` : `label-${id}`} htmlFor={id} label={title}>
@@ -61,6 +69,7 @@ const QuestionField: React.FC<Props> = ({ question, id, name, control, defaultLo
           <OptionalMention />
         )}
       </FormLabel>
+      {privateMention}
       {helpText && <FormGuideline id={type === 'select' ? undefined : `${id}-help`}>{helpText}</FormGuideline>}
       {description && !isWYSIWYGContentEmpty(description) && (
         <Text color="text.tertiary" fontSize="sm" mb={2} dangerouslySetInnerHTML={{ __html: description }} />
@@ -116,6 +125,8 @@ const QuestionField: React.FC<Props> = ({ question, id, name, control, defaultLo
             platformLanguage={defaultLocale}
             selectedLanguage={defaultLocale}
           />
+          {/* The editor renders its own label above the field: the mention goes after the field, with the help text */}
+          {privateMention}
           {helpText && <FormGuideline id={`${id}-help`}>{helpText}</FormGuideline>}
           {description && !isWYSIWYGContentEmpty(description) && (
             <Text color="text.tertiary" fontSize="sm" mb={2} dangerouslySetInnerHTML={{ __html: description }} />

@@ -94,7 +94,7 @@ exports[`<Projects /> renders correctly 1`] = `
           class="sc-bcXGCL cpoarP"
         >
           <div
-            class="sc-bcXGCL oOUGT cap-card cap-project-card"
+            class="sc-bcXGCL cJUGfV cap-card cap-project-card"
             id="cap-project-card-project-id-1"
           >
             <div
@@ -102,7 +102,7 @@ exports[`<Projects /> renders correctly 1`] = `
             >
               <img
                 alt=""
-                class="sc-bcXGCL PIRyg"
+                class="sc-bcXGCL hLhSqg"
                 loading="lazy"
                 sizes="(max-width: 320px) 320px,(max-width: 640px) 640px,(max-width: 960px) 960px,(max-width: 1280px) 960px,(max-width: 2560px) 960px,"
                 srcset="
@@ -118,7 +118,7 @@ exports[`<Projects /> renders correctly 1`] = `
               />
               <div
                 aria-label="Tag  global-archived"
-                class="sc-bcXGCL kZxQcy cap-tag"
+                class="sc-bcXGCL gMVvWq cap-tag"
                 title=" global-archived"
               >
                 <span
@@ -150,7 +150,7 @@ exports[`<Projects /> renders correctly 1`] = `
               >
                 <div
                   aria-label="Tag 0 project.votes.widget.votes"
-                  class="sc-bcXGCL elGwKn cap-tag"
+                  class="sc-bcXGCL euXKBb cap-tag"
                   title="0 project.votes.widget.votes"
                 >
                   <svg
@@ -201,7 +201,7 @@ exports[`<Projects /> renders correctly 1`] = `
                 </div>
                 <div
                   aria-label="Tag 0 global.contribution"
-                  class="sc-bcXGCL elGwKn cap-tag"
+                  class="sc-bcXGCL euXKBb cap-tag"
                   title="0 global.contribution"
                 >
                   <svg
@@ -233,7 +233,7 @@ exports[`<Projects /> renders correctly 1`] = `
                 </div>
                 <div
                   aria-label="Tag 0 capco.section.metrics.participants"
-                  class="sc-bcXGCL elGwKn cap-tag"
+                  class="sc-bcXGCL euXKBb cap-tag"
                   title="0 capco.section.metrics.participants"
                 >
                   <svg

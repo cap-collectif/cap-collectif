@@ -1,15 +1,4 @@
-import {
-  Box,
-  Button,
-  CapUIFontSize,
-  CapUIIcon,
-  CapUIIconSize,
-  CapUILineHeight,
-  CapUIModalSize,
-  Heading,
-  Icon,
-  Modal,
-} from '@cap-collectif/ui'
+import { Box, Button, CapUIIcon, CapUIModalSize, Heading, Modal } from '@cap-collectif/ui'
 import { useDisclosure } from '@liinkiing/react-hooks'
 import useInertOutside from '@shared/hooks/useInertOutside'
 import { useMemo, useState } from 'react'
@@ -19,23 +8,17 @@ import useVoteStepFilters, { FilterState } from './useVoteStepFilters'
 import useVoteStepQueryFilters from './useVoteStepQueryFilters'
 import VoteStepFiltersAccordions from './VoteStepFiltersAccordions'
 import VoteStepSearchBar from './VoteStepSearchBar'
+import StepVoteMobileActionBtn from '../ListActions/VoteStepMobileActionBtn'
 import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
 
 type Props = {
   stepId: string
   proposalsCount: number
-  isActive?: boolean
   onButtonClick?: () => void
   onModalClose?: () => void
 }
 
-const VoteStepMobileFiltersModal: React.FC<Props> = ({
-  stepId,
-  proposalsCount,
-  isActive = false,
-  onButtonClick,
-  onModalClose,
-}) => {
+const VoteStepMobileFiltersModal: React.FC<Props> = ({ stepId, proposalsCount, onButtonClick, onModalClose }) => {
   const intl = useIntl()
   const { filters, defaultSort, defaultState, form } = useVoteStepFilters(stepId)
   const objectType = getContributionObjectTypeTranslationKey(form?.objectType)
@@ -76,19 +59,14 @@ const VoteStepMobileFiltersModal: React.FC<Props> = ({
 
   return (
     <>
-      <Button
-        variant={isActive ? 'primary' : 'tertiary'}
-        flexDirection="column"
-        flex="1 0 0"
+      <StepVoteMobileActionBtn
+        icon={CapUIIcon.Search}
         onClick={handleOpen}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <Icon name={CapUIIcon.Search} size={CapUIIconSize.Md} />
-        <Box as="span" fontSize={CapUIFontSize.BodySmall} lineHeight={CapUILineHeight.S}>
-          {intl.formatMessage({ id: 'global.search.label' })}
-        </Box>
-      </Button>
+        {intl.formatMessage({ id: 'global.search.label' })}
+      </StepVoteMobileActionBtn>
 
       <Modal
         show={isOpen}

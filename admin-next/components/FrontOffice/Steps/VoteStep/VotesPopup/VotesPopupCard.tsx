@@ -5,11 +5,12 @@ import {
   CardContent,
   CardCover,
   CardCoverImage,
-  CardCoverPlaceholder,
   Flex,
   Icon,
   useTheme,
 } from '@cap-collectif/ui'
+import ProposalCoverPlaceholder from '@components/FrontOffice/ProposalCard/ProposalCoverPlaceholder'
+import { hasProposalCardImage } from '@components/FrontOffice/ProposalCard/hasProposalCardImage'
 import { FC, useState } from 'react'
 import VotesPopupCardRanking from './VotesPopupCardRanking'
 import { graphql, useFragment } from 'react-relay'
@@ -48,6 +49,7 @@ const VOTE_FRAGMENT = graphql`
       }
       form {
         usingIllustration
+        usingCategories
       }
     }
   }
@@ -97,14 +99,17 @@ const VotesPopupCard: FC<Props> = ({ step: stepKey, vote: voteKey }) => {
           false,
         )
       } else {
-        await RemoveProposalSmsVoteMutation.commit({
-          input: {
-            proposalId: vote.proposal.id,
+        await RemoveProposalSmsVoteMutation.commit(
+          {
+            input: {
+              proposalId: vote.proposal.id,
+              stepId: step.id,
+              token: CookieMonster.getParticipantCookie(),
+            },
             stepId: step.id,
-            token: CookieMonster.getParticipantCookie(),
           },
-          stepId: step.id,
-        }, false)
+          false,
+        )
       }
     } catch {
       // The optimistic Relay update is automatically reverted on failure.
@@ -116,13 +121,19 @@ const VotesPopupCard: FC<Props> = ({ step: stepKey, vote: voteKey }) => {
   return (
     <Flex gap="sm" width="100%" pl="xs" py="xs" alignItems="center">
       {step.votesRanking && <VotesPopupCardRanking vote={vote} step={step} />}
-      <Card format="horizontal" p="0" _hover={{ boxShadow: 'none' }}>
-        {!step.votesRanking && (proposal.form?.usingIllustration || (proposalIcon && proposalCover)) ? (
+      <Card
+        id={`votes-popup-card-${vote.proposal.id}`}
+        className="cap-votes-popup-card"
+        format="horizontal"
+        p="0"
+        _hover={{ boxShadow: 'none' }}
+      >
+        {hasProposalCardImage(proposal.form) ? (
           <CardCover width="auto" maxWidth="none" height="66px" sx={{ aspectRatio: '3/2' }}>
             {proposalCover ? (
               <CardCoverImage src={proposalCover} />
             ) : (
-              <CardCoverPlaceholder icon={proposalIcon} color={proposalColor} />
+              <ProposalCoverPlaceholder icon={proposalIcon} color={proposalColor} />
             )}
           </CardCover>
         ) : null}

@@ -1,12 +1,21 @@
-import { Box, Button, CapUIIcon, Flex, Tag, useTheme } from '@cap-collectif/ui'
+import { Box, Button, CapUIFontWeight, CapUIIcon, Flex, Tag, useTheme } from '@cap-collectif/ui'
 import { VoteStepListActions_proposalStep$key } from '@relay/VoteStepListActions_proposalStep.graphql'
-import useWindowWidth from '@shared/hooks/useWindowWidth'
+import { useMatchMedia } from '@liinkiing/react-hooks'
+import useIsTablet from '@shared/hooks/useIsTablet'
 import { isFeminineObjectType } from '@shared/constants/proposalStepObjectType'
 import { parseAsInteger, useQueryState } from 'nuqs'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
 import VoteStepFiltersModal from '../Filters/VoteStepFiltersModal'
 import ListActionsQuickFilter, { QuickFilter } from './VoteStepQuickFilter'
+
+/**
+ * Toolbar layouts of a votable step, by window width (the toolbar is not shown on mobile):
+ * - tablet (< 1200px, see useIsTablet): "Grille | Liste" with labels, "Filtrer", map toggle; sorts are only in "Filtrer"
+ * - desktop (≥ 1200px): labelled quick sorts, "Grille | Liste" as icons, "Filtrer", map toggle
+ * - wide desktop (≥ 1260px): same as desktop, with more space between quick sorts
+ * Non-votable steps always use the desktop layout without quick sorts.
+ */
 
 interface ListViewButton {
   id: 'grid' | 'list'
@@ -59,7 +68,8 @@ const FRAGMENT = graphql`
 
 const VoteStepListActions: React.FC<Props> = ({ step: stepKey }) => {
   const intl = useIntl()
-  const { width } = useWindowWidth()
+  const isTablet = useIsTablet()
+  const isWideDesktop = useMatchMedia('screen and (min-width: 1260px)')
   const { colors } = useTheme()
 
   const step = useFragment(FRAGMENT, stepKey)
@@ -83,6 +93,8 @@ const VoteStepListActions: React.FC<Props> = ({ step: stepKey }) => {
   const [listView, setListView] = useQueryState('list_view', { defaultValue: defaultView })
   const [, setIsMapExpanded] = useQueryState('map_expanded', parseAsInteger)
   const isMapShown = mapShown ?? (viewStep?.mainView === 'MAP' ? 1 : mapShownByDefault ? 1 : 0)
+  const showQuickFilters = step.votable && !isTablet
+  const showViewLabels = step.votable && isTablet
 
   const quickFilterButtons: QuickFilter[] = [
     {
@@ -112,7 +124,7 @@ const VoteStepListActions: React.FC<Props> = ({ step: stepKey }) => {
   ]
 
   const listViewButtons = (): ListViewButton[] => [
-    { id: 'grid', icon: CapUIIcon.Grid, label: intl.formatMessage({ id: 'step.vote.list_actions.view_btn.grid' }) },
+    { id: 'grid', icon: CapUIIcon.GridO, label: intl.formatMessage({ id: 'step.vote.list_actions.view_btn.grid' }) },
     { id: 'list', icon: CapUIIcon.List, label: intl.formatMessage({ id: 'step.vote.list_actions.view_btn.list' }) },
   ]
 
@@ -126,8 +138,8 @@ const VoteStepListActions: React.FC<Props> = ({ step: stepKey }) => {
       height={40}
       gap="xl"
     >
-      {width > 1024 && step.votable && (
-        <Flex gap={width >= 1260 ? 'md' : 'xs'}>
+      {showQuickFilters && (
+        <Flex gap={isWideDesktop ? 'md' : 'xs'}>
           {quickFilterButtons.map((filter, index) => (
             <ListActionsQuickFilter key={`quick-filter-${index}`} quickFilterBtn={filter} step={step} />
           ))}
@@ -146,11 +158,12 @@ const VoteStepListActions: React.FC<Props> = ({ step: stepKey }) => {
               transparent={listView !== viewButton.id}
               label={viewButton.icon}
               aria-label={`Vue ${viewButton.label}`}
+              fontWeight={CapUIFontWeight.Semibold}
               height="100%"
               justifyContent="center"
               tooltipLabel={viewButton.label}
               sx={{
-                aspectRatio: width <= 1024 ? 'none' : '1 / 1',
+                aspectRatio: showViewLabels ? 'none' : '1 / 1',
                 cursor: 'pointer',
                 '&:first-child': { borderTopRightRadius: 0, borderBottomRightRadius: 0 },
                 '&:last-child': { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
@@ -158,7 +171,7 @@ const VoteStepListActions: React.FC<Props> = ({ step: stepKey }) => {
               onClick={() => setListView(viewButton.id)}
             >
               <Tag.LeftIcon name={viewButton.icon} />
-              {width <= 1024 && step.votable && <Tag.Label>{viewButton.label}</Tag.Label>}
+              {showViewLabels && <Tag.Label>{viewButton.label}</Tag.Label>}
             </Tag>
           ))}
         </Flex>

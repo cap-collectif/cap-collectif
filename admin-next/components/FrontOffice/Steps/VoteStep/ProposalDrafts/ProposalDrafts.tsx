@@ -9,7 +9,6 @@ import {
   CardContent,
   CardCover,
   CardCoverImage,
-  CardCoverPlaceholder,
   Divider,
   Flex,
   Icon,
@@ -17,16 +16,19 @@ import {
   useTheme,
 } from '@cap-collectif/ui'
 import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
+import ProposalCoverPlaceholder from '@components/FrontOffice/ProposalCard/ProposalCoverPlaceholder'
+import { hasProposalCardImage } from '@components/FrontOffice/ProposalCard/hasProposalCardImage'
+import convertIconToDs from '@shared/utils/convertIconToDs'
 import { ProposalDraftsQuery as ProposalDraftsQueryType } from '@relay/ProposalDraftsQuery.graphql'
 import { ProposalDrafts_step$data, ProposalDrafts_step$key } from '@relay/ProposalDrafts_step.graphql'
 import { ProposalDraftsUnpublishedPaginationQuery } from '@relay/ProposalDraftsUnpublishedPaginationQuery.graphql'
 import { ProposalDrafts_unpublished$key } from '@relay/ProposalDrafts_unpublished.graphql'
+import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
+import CookieMonster from '@shared/utils/CookieMonster'
 import { pxToRem } from '@shared/utils/pxToRem'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment, useLazyLoadQuery, usePaginationFragment } from 'react-relay'
-import { getContributionObjectTypeTranslationKey } from '@shared/constants/proposalStepObjectType'
-import CookieMonster from '@shared/utils/CookieMonster'
 import ProposalFormModal from '../ProposalForm/ProposalFormModal'
 
 type Props = {
@@ -43,6 +45,8 @@ const FRAGMENT = graphql`
     form {
       id
       objectType
+      usingIllustration
+      usingCategories
       ...ProposalFormModal_proposalForm
     }
   }
@@ -177,65 +181,74 @@ const ProposalDraftsList: React.FC<ProposalDraftsListProps> = ({
   const awaitingModeration = unpublished.filter(edge => edge?.node?.notPublishedReason === 'WAITING_MODERATION')
   const awaitingConfirmation = unpublished.filter(edge => edge?.node?.notPublishedReason !== 'WAITING_MODERATION')
   const objectType = getContributionObjectTypeTranslationKey(proposalForm.objectType)
+  const hasImage = hasProposalCardImage(proposalForm)
 
   if (drafts.length === 0 && unpublished.length === 0) return null
 
-  const renderProposals = (proposals: typeof drafts, moderated = false) =>
-    proposals.map(edge => {
-      if (!edge?.node) return null
-      const draft = edge.node
-      return (
-        <Card
-          key={draft.id}
-          tabIndex={0}
-          hasButton
-          format="horizontal"
-          maxWidth={pxToRem(320)}
-          sx={{ alignItems: 'flex-start!important' }}
-        >
-          <CardCover width={pxToRem(100)} height={pxToRem(66)}>
-            {draft.media?.url ? (
-              <CardCoverImage src={draft.media.url} />
-            ) : (
-              <CardCoverPlaceholder
-                icon={draft.category?.icon as CapUIIcon | undefined}
-                color={draft.category?.color ?? undefined}
-              />
-            )}
-          </CardCover>
-          <CardContent primaryInfo={draft.title} gap={0}>
-            {moderated ? (
-              <Button
-                as="a"
-                href={getPendingProposalUrl(draft.url, isAuthenticated ? undefined : emailToken)}
-                variant="link"
-                p={0}
-                fontWeight={CapUIFontWeight.Normal}
-                sx={{ color: `${colors.text.secondary}!important` }}
-              >
-                {intl.formatMessage({ id: `admin.proposal.moderation.publication.view-${objectType}` })}
-              </Button>
-            ) : (
-              <Button
-                variant="link"
-                p={0}
-                fontWeight={CapUIFontWeight.Normal}
-                sx={{ color: `${colors.text.secondary}!important` }}
-                onClick={() => {
-                  setSelectedProposal(draft)
-                  setIsEditModalOpen(true)
-                }}
-              >
-                {intl.formatMessage({ id: `front.contribution.${objectType}.keep-editing` })}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      )
-    })
+  const renderProposals = (proposals: typeof drafts, moderated = false) => (
+    <Flex wrap="wrap" gap="md">
+      {proposals.map(edge => {
+        if (!edge?.node) return null
+        const draft = edge.node
+        return (
+          <Card
+            key={draft.id}
+            id={`proposal-draft-card-${draft.id}`}
+            className="cap-proposal-draft-card"
+            tabIndex={0}
+            hasButton
+            format="horizontal"
+            width={pxToRem(320)}
+            maxWidth="100%"
+            sx={{ alignItems: 'flex-start!important' }}
+          >
+            {hasImage ? (
+              <CardCover width={pxToRem(100)} height={pxToRem(66)}>
+                {draft.media?.url ? (
+                  <CardCoverImage src={draft.media.url} />
+                ) : (
+                  <ProposalCoverPlaceholder
+                    icon={draft.category?.icon ? convertIconToDs(draft.category.icon) : undefined}
+                    color={draft.category?.color}
+                  />
+                )}
+              </CardCover>
+            ) : null}
+            <CardContent primaryInfo={draft.title} gap={0}>
+              {moderated ? (
+                <Button
+                  as="a"
+                  href={getPendingProposalUrl(draft.url, isAuthenticated ? undefined : emailToken)}
+                  variant="link"
+                  p={0}
+                  fontWeight={CapUIFontWeight.Normal}
+                  sx={{ color: `${colors.text.secondary}!important` }}
+                >
+                  {intl.formatMessage({ id: `admin.proposal.moderation.publication.view-${objectType}` })}
+                </Button>
+              ) : (
+                <Button
+                  variant="link"
+                  p={0}
+                  fontWeight={CapUIFontWeight.Normal}
+                  sx={{ color: `${colors.text.secondary}!important` }}
+                  onClick={() => {
+                    setSelectedProposal(draft)
+                    setIsEditModalOpen(true)
+                  }}
+                >
+                  {intl.formatMessage({ id: `front.contribution.${objectType}.keep-editing` })}
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        )
+      })}
+    </Flex>
+  )
 
   return (
-    <>
+    <Flex direction="column" gap="md">
       {drafts.length > 0 && (
         <>
           <Flex alignItems="center" lineHeight={CapUILineHeight.Normal} gap={2}>
@@ -297,7 +310,7 @@ const ProposalDraftsList: React.FC<ProposalDraftsListProps> = ({
           }}
         />
       )}
-    </>
+    </Flex>
   )
 }
 

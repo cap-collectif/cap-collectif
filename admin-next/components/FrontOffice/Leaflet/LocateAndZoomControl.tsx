@@ -62,25 +62,29 @@ const LocateAndZoomControl: React.FC<{ children?: React.ReactNode }> = ({ childr
   })
   return (
     <>
-      <LeafletControl position="topright">
-        <Flex direction="column" m="1rem">
+      {/* Leaflet's own control margin is reset by the map container, so the margin below is the whole offset */}
+      <LeafletControl position="topright" className="cap-map-controls">
+        <Flex direction="column" m="md">
           <ControlButton
-            mb={4}
+            className="cap-map-controls-locate"
+            mb="md"
             onClick={() => map.locate()}
             icon={CapUIIcon.LocationTarget}
             aria-label={intl.formatMessage({ id: 'front.vote-step.map-locate-me' })}
           />
-          <Flex direction="column" display={['none', 'flex']}>
+          <Flex className="cap-map-controls-zoom" direction="column" display={['none', 'flex']}>
             <ControlButton
+              className="cap-map-controls-zoom-in"
               mb={1}
               onClick={() => map.zoomIn()}
               icon={CapUIIcon.Add}
               aria-label={intl.formatMessage({ id: 'front.vote-step.map-zoom-in' })}
             />
             <ControlButton
+              className="cap-map-controls-zoom-out"
               onClick={() => map.zoomOut()}
               icon={CapUIIcon.Minus}
-              mb={4}
+              mb="md"
               aria-label={intl.formatMessage({ id: 'front.vote-step.map-zoom-out' })}
             />
           </Flex>

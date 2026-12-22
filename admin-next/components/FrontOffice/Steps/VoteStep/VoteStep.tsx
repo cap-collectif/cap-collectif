@@ -23,10 +23,11 @@ export const VoteStepWeb: React.FC<{
   customCode?: string
   defaultSort?: string | null
   defaultState?: string | null
+  hasMultipleSteps: boolean
   projectCustomCode?: string
   token: string
   stepId: string
-}> = ({ stepId, customCode, defaultSort, defaultState, projectCustomCode }) => {
+}> = ({ stepId, customCode, defaultSort, defaultState, hasMultipleSteps, projectCustomCode }) => {
   const { viewerSession } = useAppContext()
 
   const { filters } = useVoteStepQueryFilters({ defaultSort, defaultState })
@@ -49,7 +50,14 @@ export const VoteStepWeb: React.FC<{
 
   const { step } = data
 
-  return <VoteStepWebLayout step={step} customCode={customCode} projectCustomCode={projectCustomCode} />
+  return (
+    <VoteStepWebLayout
+      step={step}
+      customCode={customCode}
+      hasMultipleSteps={hasMultipleSteps}
+      projectCustomCode={projectCustomCode}
+    />
+  )
 }
 
 const VoteStepHero: React.FC<{ stepId: string }> = ({ stepId }) => {
@@ -83,6 +91,7 @@ export const VoteStep: React.FC<{
 
   const hasMapView =
     __typename === 'CollectStep' ? form?.isMapViewEnabled : project?.firstCollectStep?.form?.isMapViewEnabled
+  const hasMultipleSteps = (project?.steps?.length ?? 0) > 1
 
   return (
     <>
@@ -91,13 +100,16 @@ export const VoteStep: React.FC<{
         <VoteStepHero stepId={prefetchedStep.id} />
       </React.Suspense>
       <VoteStepResultsAnnouncer>
-        <React.Suspense fallback={<VoteStepWebLayoutSkeleton hasMapView={hasMapView} />}>
+        <React.Suspense
+          fallback={<VoteStepWebLayoutSkeleton hasMapView={hasMapView} hasMultipleSteps={hasMultipleSteps} />}
+        >
           <VoteStepWeb
             stepId={prefetchedStep.id}
             token={token}
             customCode={customCode}
             defaultSort={defaultSort}
             defaultState={defaultState}
+            hasMultipleSteps={hasMultipleSteps}
             projectCustomCode={projectCustomCode}
           />
         </React.Suspense>

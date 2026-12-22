@@ -1,4 +1,6 @@
-import { Box, CapUIIcon, Card, CardContent, CardCover, CardCoverImage, CardCoverPlaceholder } from '@cap-collectif/ui'
+import { Box, Card, CardContent, CardCover, CardCoverImage } from '@cap-collectif/ui'
+import ProposalCoverPlaceholder from '@components/FrontOffice/ProposalCard/ProposalCoverPlaceholder'
+import { hasProposalCardImage } from '@components/FrontOffice/ProposalCard/hasProposalCardImage'
 import L from 'leaflet'
 import { FC, useEffect, useRef } from 'react'
 import { graphql, useFragment } from 'react-relay'
@@ -22,6 +24,10 @@ const FRAGMENT = graphql`
     media {
       url
     }
+    form {
+      usingIllustration
+      usingCategories
+    }
   }
 `
 
@@ -44,17 +50,27 @@ const MobileProposalCard: FC<Props> = ({ proposal: proposalKey }) => {
 
   return (
     <Box ref={cardRef} position="absolute" left="0" bottom="md" width="100%" px="md" zIndex={9999}>
-      <Card format="horizontal">
-        <CardCover>
-          {proposalCover ? (
-            <CardCoverImage src={proposalCover} />
-          ) : (
-            <CardCoverPlaceholder
-              icon={icon ? convertIconToDs(icon) : CapUIIcon.BubbleO}
-              color={proposal.category?.color || 'primary.base'}
-            />
-          )}
-        </CardCover>
+      <Card
+        id={`proposal-map-mobile-card-${proposal.id}`}
+        className="cap-map-mobile-proposal-card"
+        format="horizontal"
+        variantSize="small"
+        // Full width between the 16px gutters, instead of the fixed 320px of the DS small horizontal card
+        maxWidth="none"
+        minWidth={0}
+      >
+        {hasProposalCardImage(proposal.form) ? (
+          <CardCover>
+            {proposalCover ? (
+              <CardCoverImage src={proposalCover} />
+            ) : (
+              <ProposalCoverPlaceholder
+                icon={icon ? convertIconToDs(icon) : undefined}
+                color={proposal.category?.color}
+              />
+            )}
+          </CardCover>
+        ) : null}
         <CardContent
           primaryInfo={proposal.title}
           href={proposal.url}

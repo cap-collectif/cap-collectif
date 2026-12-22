@@ -36,9 +36,19 @@ const VoteStepListHeader: React.FC<Props> = ({ step: stepKey, onWorkflowTrigger 
   const isCollectStep = step.__typename === 'CollectStep'
 
   return (
-    <Flex gap="lg" width="100%" align="start">
+    // Stretched so the vote block ends level with the toolbar
+    <Flex id="vote-step-list-header" gap="lg" width="100%" align="stretch">
       <Box minWidth="0" flex="2 1 0">
-        <Flex gap="xl" width="100%" alignItems="stretch" direction={!step.votable ? 'row' : 'column'}>
+        <Flex
+          id="vote-step-list-header-toolbar"
+          gap={step.votable ? 'lg' : 'xl'}
+          width="100%"
+          // Follows the vote block when its text wraps, so both stay aligned at the bottom
+          height="100%"
+          justifyContent={step.votable ? 'space-between' : undefined}
+          alignItems="stretch"
+          direction={!step.votable ? 'row' : 'column'}
+        >
           <Flex gap="md" alignItems="stretch" justifyContent="flex-start" flexGrow={1} flexShrink={0}>
             {step.form && isCollectStep ? (
               <ProposalFormModal
@@ -55,9 +65,10 @@ const VoteStepListHeader: React.FC<Props> = ({ step: stepKey, onWorkflowTrigger 
         </Flex>
       </Box>
       {step.votable ? (
-        <Box flex={`0 0 min(32%, ${pxToRem(395)})`} position="relative" minHeight={pxToRem(116)}>
+        // Flex container: the closed vote block stretches to the header height
+        <Flex id="vote-step-list-header-user-infos" flex={`0 0 min(32%, ${pxToRem(395)})`} position="relative">
           <VoteStepUserInfos step={step} />
-        </Box>
+        </Flex>
       ) : null}
     </Flex>
   )

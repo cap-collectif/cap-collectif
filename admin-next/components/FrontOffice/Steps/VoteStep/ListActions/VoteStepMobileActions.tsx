@@ -69,12 +69,22 @@ const StepVoteMobileActions: React.FC<Props> = ({ step: stepKey, onWorkflowTrigg
   }
 
   return (
-    <Box position="fixed" zIndex={1000} bottom={0} left={0} width="100%" backgroundColor="white" px="xs" py="sm">
+    <Box
+      position="fixed"
+      zIndex={1000}
+      bottom={0}
+      left={0}
+      width="100%"
+      backgroundColor="white"
+      borderTop="1px solid"
+      borderColor="neutral-gray.150"
+      px="xs"
+      py="sm"
+    >
       <Flex id="view-change-panel" width="100%">
         <VoteStepMobileFiltersModal
           stepId={step.id}
           proposalsCount={step.allProposals?.totalCount ?? 0}
-          isActive={activeAction === 'search'}
           onButtonClick={() => handleActionClick('search')}
           onModalClose={() => setActiveAction(null)}
         />
@@ -99,11 +109,11 @@ const StepVoteMobileActions: React.FC<Props> = ({ step: stepKey, onWorkflowTrigg
         {viewForm?.isMapViewEnabled && (viewForm.isGridViewEnabled !== false || viewForm.isListViewEnabled !== false) && (
           <StepVoteMobileActionBtn
             id={isMapVisible ? 'change-to-list-view' : 'change-to-map-view'}
-            icon={isMapVisible ? CapUIIcon.Grid : CapUIIcon.PinO}
+            icon={isMapVisible ? CapUIIcon.GridO : CapUIIcon.PinO}
             onClick={() => handleActionClick('map')}
           >
             {isMapVisible
-              ? intl.formatMessage({ id: 'step.vote.list_actions.thumbnails' })
+              ? intl.formatMessage({ id: 'step.vote.list-actions.thumbnail' })
               : intl.formatMessage({ id: 'global.card' })}
           </StepVoteMobileActionBtn>
         )}
