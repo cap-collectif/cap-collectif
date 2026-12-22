@@ -8,7 +8,6 @@ services:
         public: false
         bind:
             Psr\Log\LoggerInterface: '@monolog.logger.request'
-            Caxy\HtmlDiffBundle\Service\HtmlDiffService: '@caxy.html_diff'
             $samlIdp: '%saml_sp%'
             $logger: '@logger'
             $projectDir: '%kernel.project_dir%'
@@ -95,7 +94,9 @@ services:
         arguments:
             $webDir: '%kernel.project_dir%/public/'
 
-    Capco\AppBundle\Generator\DiffGenerator: ~
+    Capco\AppBundle\Generator\DiffGenerator:
+        arguments:
+            $cacheDir: '%kernel.cache_dir%'
 
     Geocoder\Provider\GoogleMaps\GoogleMaps:
         arguments:

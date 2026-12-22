@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8c86c3e402cb4a593c80e4c5606f80b8",
+    "content-hash": "d81a4f62393ae3a0d39890e6ac9cb905",
     "packages": [
         {
             "name": "ankitpokhrel/tus-php",
@@ -444,66 +444,6 @@
                 }
             ],
             "time": "2023-10-01T12:35:29+00:00"
-        },
-        {
-            "name": "caxy/htmldiff-bundle",
-            "version": "v0.1.4",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/caxy/HtmlDiffBundle.git",
-                "reference": "ce759bb402809d182dde1e819effedfa85f9006c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/caxy/HtmlDiffBundle/zipball/ce759bb402809d182dde1e819effedfa85f9006c",
-                "reference": "ce759bb402809d182dde1e819effedfa85f9006c",
-                "shasum": ""
-            },
-            "require": {
-                "caxy/php-htmldiff": "~0.1",
-                "php": ">=7.0",
-                "symfony/framework-bundle": "~2.3||3.*||4.*||5.*||6.*"
-            },
-            "require-dev": {
-                "doctrine/doctrine-cache-bundle": "~1.0"
-            },
-            "suggest": {
-                "doctrine/doctrine-cache-bundle": "Used for caching the calculated diffs in caxy/php-htmldiff"
-            },
-            "type": "symfony-bundle",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "0.1.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Caxy\\HtmlDiffBundle\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Josh Schroeder",
-                    "email": "jschroeder@caxy.com",
-                    "homepage": "http://www.caxy.com"
-                }
-            ],
-            "description": "Symfony Bundle for php-htmldiff (caxy/php-htmldiff)",
-            "homepage": "https://github.com/caxy/HtmlDiffBundle",
-            "keywords": [
-                "diff",
-                "diffing",
-                "html"
-            ],
-            "support": {
-                "issues": "https://github.com/caxy/HtmlDiffBundle/issues",
-                "source": "https://github.com/caxy/HtmlDiffBundle/tree/v0.1.4"
-            },
-            "time": "2021-12-12T15:28:17+00:00"
         },
         {
             "name": "caxy/php-htmldiff",

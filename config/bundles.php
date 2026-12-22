@@ -36,7 +36,6 @@ return [
     Qandidate\Bundle\ToggleBundle\QandidateToggleBundle::class => ['all' => true],
     JoliTypo\Bridge\Symfony\JoliTypoBundle::class => ['all' => true],
     FOS\CKEditorBundle\FOSCKEditorBundle::class => ['all' => true],
-    Caxy\HtmlDiffBundle\CaxyHtmlDiffBundle::class => ['all' => true],
     Overblog\GraphQLBundle\OverblogGraphQLBundle::class => ['all' => true],
     Swarrot\SwarrotBundle\SwarrotBundle::class => ['all' => true],
     Limenius\ReactBundle\LimeniusReactBundle::class => ['all' => true],

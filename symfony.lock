@@ -1,7 +1,4 @@
 {
-    "caxy/htmldiff-bundle": {
-        "version": "v0.1.4"
-    },
     "doctrine/annotations": {
         "version": "1.14",
         "recipe": {

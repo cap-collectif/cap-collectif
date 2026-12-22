@@ -24,7 +24,7 @@
         "bgalati/monolog-sentry-handler": "^2.0",
         "bjeavons/zxcvbn-php": "^1.0",
         "box/spout": "^3.1",
-        "caxy/htmldiff-bundle": "~0.1.2",
+        "caxy/php-htmldiff": "^0.1.14",
         "cocur/slugify": "^4.7",
         "doctrine/annotations": "^1.12",
         "doctrine/cache": "^1.10",

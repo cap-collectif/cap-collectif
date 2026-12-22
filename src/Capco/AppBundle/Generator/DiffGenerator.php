@@ -5,37 +5,32 @@ namespace Capco\AppBundle\Generator;
 use Capco\AppBundle\Entity\OpinionModal;
 use Capco\AppBundle\Entity\OpinionVersion;
 use Capco\AppBundle\Model\HasDiffInterface;
-use Caxy\HtmlDiffBundle\Service\HtmlDiffService;
+use Caxy\HtmlDiff\HtmlDiff;
+use Caxy\HtmlDiff\HtmlDiffConfig;
 
 class DiffGenerator
 {
-    public function __construct(
-        protected HtmlDiffService $diffService
-    ) {}
+    public function __construct(private readonly string $cacheDir) {}
 
-    /**
-     * @return bool
-     */
-    public function generate(HasDiffInterface $entity)
+    public function generate(HasDiffInterface $entity): bool
     {
         if ($entity instanceof OpinionVersion) {
-            $oldText = html_entity_decode(string: (string) $entity->getParent()->getBody());
-            $newText = html_entity_decode(string: (string) $entity->getBody());
-            $diff = $this->diffService->diff(oldText: $oldText, newText: $newText);
-            $entity->setDiff(diff: $diff);
-
-            return true;
+            $before = $entity->getParent()->getBody();
+            $after = $entity->getBody();
+        } elseif ($entity instanceof OpinionModal) {
+            $before = $entity->getBefore();
+            $after = $entity->getAfter();
+        } else {
+            return false;
         }
 
-        if ($entity instanceof OpinionModal) {
-            $oldText = html_entity_decode(string: (string) $entity->getBefore());
-            $newText = html_entity_decode(string: (string) $entity->getAfter());
-            $diff = $this->diffService->diff(oldText: $oldText, newText: $newText);
-            $entity->setDiff(diff: $diff);
+        $diff = HtmlDiff::create(
+            oldText: html_entity_decode(string: (string) $before),
+            newText: html_entity_decode(string: (string) $after),
+            config: HtmlDiffConfig::create()->setPurifierCacheLocation(purifierCacheLocation: $this->cacheDir)
+        );
+        $entity->setDiff(diff: $diff->build());
 
-            return true;
-        }
-
-        return false;
+        return true;
     }
 }
