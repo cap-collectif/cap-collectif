@@ -53,7 +53,7 @@ final class RedirectUrlSanitizer
         return $this->isSameOrigin(request: $request, parts: $parts) ? $url : null;
     }
 
-    /** @param array{scheme: string, host: string, port?: int} $parts */
+    /** @param array{scheme: string, host: string, port?: int, path?: string, query?: string, fragment?: string} $parts */
     private function isSameOrigin(Request $request, array $parts): bool
     {
         $scheme = strtolower(string: $parts['scheme']);
