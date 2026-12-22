@@ -12,9 +12,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 
-/**
- * Our only CAS for now is CAPEB.
- */
 class CasUserProvider implements UserProviderInterface
 {
     public function __construct(
@@ -22,7 +19,9 @@ class CasUserProvider implements UserProviderInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly GroupMutation $groupMutation,
         private readonly CapebUserFilter $capebUserFilter,
-        private readonly LoggerInterface $logger
+        private readonly SsoUsernameGenerator $usernameGenerator,
+        private readonly LoggerInterface $logger,
+        private readonly string $instanceName
     ) {}
 
     /**
@@ -33,12 +32,17 @@ class CasUserProvider implements UserProviderInterface
         $user = $this->userRepository->findOneBy(criteria: ['casId' => $casId]);
 
         if (!$user) {
+            $username = match ($this->instanceName) {
+                'univ-lille' => $this->usernameGenerator->random(),
+                default => $casId,
+            };
+
             $user = new User();
             $user->setCasId(casId: $casId);
-            $user->setUsername(username: $casId);
+            $user->setUsername(username: $username);
 
             // capcapeb custom code
-            if ('capcapeb' === getenv(name: 'SYMFONY_INSTANCE_NAME')) {
+            if ('capcapeb' === $this->instanceName) {
                 $userType = $this->capebUserFilter->getUserType(username: $casId);
 
                 if (null === $userType) {

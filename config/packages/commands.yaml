@@ -48,6 +48,10 @@ services:
         arguments:
             $name: 'capco:user_archives:delete'
 
+    Capco\AppBundle\Command\RenameUnivLilleCasUsersCommand:
+        arguments:
+            $instanceName: '%env(SYMFONY_INSTANCE_NAME)%'
+
     Capco\AppBundle\Command\FeatureFlagFixIssue17714Command:
 
     Capco\AppBundle\Command\ResetFeatureFlagsCommand:

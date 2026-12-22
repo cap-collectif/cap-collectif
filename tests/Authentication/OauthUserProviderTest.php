@@ -75,6 +75,38 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         yield 'other email ignored outside CATP' => ['instance' => 'dev', 'claim' => 'other email', 'usesClaim' => false];
     }
 
+    /** @dataProvider occitanieUsernames */
+    public function testOccitanieUsesThePreferredUsernameOrGeneratesOneFromInitials(string $instance, ?string $preferredUsername): void
+    {
+        $this->configureProvider(provider: 'openid', email: $this->uniqueEmail());
+        $this->providerResponses['/openid/userinfo']['given_name'] = 'Marie';
+        $this->providerResponses['/openid/userinfo']['family_name'] = 'Dupont';
+        if (null === $preferredUsername) {
+            unset($this->providerResponses['/openid/userinfo']['preferred_username']);
+        } else {
+            $this->providerResponses['/openid/userinfo']['preferred_username'] = $preferredUsername;
+        }
+
+        $this->completeLogin(provider: 'openid');
+
+        $username = $this->providerAccount(field: 'openId')->getUsername();
+        if (null !== $preferredUsername) {
+            self::assertSame($preferredUsername, $username);
+
+            return;
+        }
+        self::assertNotNull($username);
+        self::assertMatchesRegularExpression('/^MD[0-9a-f]{4}$/D', $username);
+    }
+
+    /** @return iterable<string, array{instance: string, preferredUsername: ?string}> */
+    public static function occitanieUsernames(): iterable
+    {
+        yield 'preferred username' => ['instance' => 'occitanie', 'preferredUsername' => 'Lilas'];
+
+        yield 'initials and random suffix' => ['instance' => 'occitanie', 'preferredUsername' => null];
+    }
+
     /** @dataProvider catpInstance */
     public function testCatpCallbackPrefersThePrimaryEmailOverTheAlternativeEmail(string $instance): void
     {

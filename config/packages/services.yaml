@@ -419,6 +419,8 @@ services:
             $sessionTimeout: '%session_timeout_seconds%'
     Capco\UserBundle\Security\Core\User\CasUserProvider:
         public: true
+        arguments:
+            $instanceName: '%env(SYMFONY_INSTANCE_NAME)%'
 
     Capco\UserBundle\Security\Service\CapebUserFilter:
         autowire: true

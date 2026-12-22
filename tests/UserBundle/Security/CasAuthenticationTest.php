@@ -161,6 +161,7 @@ final class CasAuthenticationTest extends IdentityWebTestCase
     /** @dataProvider capebRoles */
     public function testCapebAuthorizationControlsAccountCreationAndUserType(?string $role): void
     {
+        $_ENV['SYMFONY_INSTANCE_NAME'] = 'capcapeb';
         $this->enableCas();
         $identifier = 'capeb-' . bin2hex(string: random_bytes(length: 8));
         $this->casIdentifier = $identifier;
@@ -178,14 +179,8 @@ final class CasAuthenticationTest extends IdentityWebTestCase
         $gateway->method('getUserType')->willReturn($userType);
         self::getContainer()->set(id: CapebUserFilter::class, service: $gateway);
         $this->casSession(identifier: $identifier);
-        $originalInstance = getenv(name: 'SYMFONY_INSTANCE_NAME');
-        putenv(assignment: 'SYMFONY_INSTANCE_NAME=capcapeb');
 
-        try {
-            $this->browser->request(method: 'POST', uri: '/graphql/internal', parameters: [], files: [], server: ['CONTENT_TYPE' => 'application/json'], content: '{"query":"{ viewer { id } }"}');
-        } finally {
-            putenv(assignment: false === $originalInstance ? 'SYMFONY_INSTANCE_NAME' : 'SYMFONY_INSTANCE_NAME=' . $originalInstance);
-        }
+        $this->browser->request(method: 'POST', uri: '/graphql/internal', parameters: [], files: [], server: ['CONTENT_TYPE' => 'application/json'], content: '{"query":"{ viewer { id } }"}');
 
         $this->em->clear();
         $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['casId' => $identifier]);

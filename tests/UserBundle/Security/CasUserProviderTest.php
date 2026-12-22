@@ -39,23 +39,22 @@ final class CasUserProviderTest extends IdentityWebTestCase
     }
 
     /** @dataProvider accountStates */
-    public function testCasLoginCreatesOrReusesItsLocalAccountWithoutOverwritingItsProfile(bool $existing): void
+    public function testCasLoginCreatesOrReusesItsLocalAccountWithoutOverwritingItsProfile(string $instance, bool $existing): void
     {
+        $_ENV['SYMFONY_INSTANCE_NAME'] = $instance;
         $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy(criteria: []) ?? new CASSSOConfiguration();
         $configuration->setEnabled(enabled: true);
         $this->em->persist($configuration);
         $this->em->flush();
         $this->setFeature(feature: 'login_cas', enabled: true);
-        $identifier = 'cas-' . bin2hex(string: random_bytes(length: 8));
+        $identifier = 'marie.dupont-' . bin2hex(string: random_bytes(length: 8));
         $this->casIdentifier = $identifier;
         $expectedEmail = $identifier . '@fake-email-cap-collectif.com';
-        $expectedUsername = $identifier;
         $existingId = null;
         $existingPassword = null;
         if ($existing) {
             $account = $this->account()->setCasId(casId: $identifier)->setUsername(username: 'Updated CAS profile');
             $expectedEmail = $account->getEmail();
-            $expectedUsername = 'Updated CAS profile';
             $existingId = $account->getId();
             $existingPassword = $account->getPassword();
             $this->em->flush();
@@ -70,38 +69,50 @@ final class CasUserProviderTest extends IdentityWebTestCase
         $this->em->clear();
         $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['casId' => $identifier]);
         self::assertNotNull($user);
-        self::assertSame($expectedUsername, $user->getUsername());
+        $username = $viewer['username'];
+        if ($existing) {
+            self::assertSame('Updated CAS profile', $username);
+        } elseif ('univ-lille' === $instance) {
+            self::assertMatchesRegularExpression('/^[A-Z]{2}[0-9a-f]{4}$/D', $username);
+        } else {
+            self::assertSame($identifier, $username);
+        }
+        self::assertSame($username, $user->getUsername());
         self::assertSame($expectedEmail, $user->getEmail());
         self::assertTrue($user->isEnabled());
         self::assertCount(1, $user->getUserGroups());
         self::assertSame('CAS', $user->getUserGroups()->first()->getGroup()->getTitle());
         $id = $user->getId();
         self::assertSame(GlobalId::toGlobalId(type: 'User', id: $id), $viewer['id']);
-        self::assertSame($expectedUsername, $viewer['username']);
         self::assertSame($expectedEmail, $viewer['email']);
         if ($existing) {
             self::assertSame($existingId, $id);
             self::assertSame($existingPassword, $user->getPassword());
         }
-        $viewer = $this->graphql(query: '{ viewer { id } }')['viewer'];
+        $viewer = $this->graphql(query: '{ viewer { id username } }')['viewer'];
         self::assertSame(GlobalId::toGlobalId(type: 'User', id: $id), $viewer['id']);
+        self::assertSame($username, $viewer['username']);
         $this->em->clear();
         self::assertCount(1, $this->em->getRepository(User::class)->findBy(criteria: ['casId' => $identifier]));
         $persisted = $this->em->find(className: User::class, id: $id);
         self::assertCount(1, $persisted->getUserGroups());
-        self::assertSame($expectedUsername, $persisted->getUsername());
+        self::assertSame($username, $persisted->getUsername());
         self::assertSame($expectedEmail, $persisted->getEmail());
         if ($existing) {
             self::assertSame($existingPassword, $persisted->getPassword());
         }
     }
 
-    /** @return iterable<string, array{bool}> */
+    /** @return iterable<string, array{string, bool}> */
     public static function accountStates(): iterable
     {
-        yield 'new CAS account' => [false];
+        yield 'new CAS account' => ['dev', false];
 
-        yield 'existing account with updated profile' => [true];
+        yield 'existing account with updated profile' => ['dev', true];
+
+        yield 'new Univ-Lille account' => ['univ-lille', false];
+
+        yield 'existing Univ-Lille account with updated profile' => ['univ-lille', true];
     }
 
     /** @dataProvider disabledCasConfigurations */

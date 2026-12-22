@@ -287,6 +287,12 @@ docker exec -w /var/www capco_application_1 php -d memory_limit=-1 bin/console c
 docker exec -w /var/www capco_application_1 php -d memory_limit=-1 bin/console capco:es:create
 docker exec -w /var/www capco_application_1 php -d memory_limit=-1 bin/console capco:es:populate
 
+# Preview existing Univ-Lille CAS accounts whose username still matches their login
+docker exec -w /var/www capco_application_1 php bin/console capco:univ-lille:rename-cas-users
+
+# Apply the renames after reviewing the count
+docker exec -w /var/www capco_application_1 php bin/console capco:univ-lille:rename-cas-users --apply
+
 # Account anonymization by inclusive activity-date range
 docker exec -w /var/www capco_application_1 php -d memory_limit=-1 bin/console capco:anonymize_users_automated --startAt=2020-01-01 --endAt=2020-12-31
 
@@ -296,6 +302,13 @@ docker exec -w /var/www capco_application_1 php -d memory_limit=-1 bin/console c
 # Run any Symfony command via Castor
 castor app:console --command-name="<cmd>"
 ```
+
+`capco:univ-lille:rename-cas-users` runs only on `univ-lille`. It counts accounts
+whose username matches their nonempty CAS login exactly, including case, and
+skips deleted and anonymized accounts. With `--apply`, it generates the same
+random usernames as new registrations and updates profile URLs. Old links may
+stop working. CAS IDs and email addresses stay unchanged. Rerunning the command
+skips accounts already renamed. Deployment never runs it automatically.
 
 The `--startAt` and `--endAt` account-anonymization options must be supplied together in
 `Y-m-d` format. They narrow both the identities that already satisfy the configured inactivity

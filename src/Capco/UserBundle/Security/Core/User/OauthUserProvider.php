@@ -54,6 +54,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         private readonly RedisCache $redisCache,
         private readonly TranslatorInterface $translator,
         private readonly RouterInterface $router,
+        private readonly SsoUsernameGenerator $usernameGenerator,
         private readonly string $instanceName
     ) {
         $this->properties = array_merge($this->properties, $properties);
@@ -405,7 +406,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         }
 
         if (str_contains(haystack: $this->instanceName, needle: 'occitanie')) {
-            return sprintf('%s%s%s', strtoupper(string: substr(string: $firstName, offset: 0, length: 1)), strtoupper(string: substr(string: $lastName, offset: 0, length: 1)), substr(string: bin2hex(string: random_bytes(length: 2)), offset: 0, length: 4));
+            return $this->usernameGenerator->fromInitials(firstName: $firstName, lastName: $lastName);
         }
 
         return trim(string: "{$firstName} {$lastName}");
