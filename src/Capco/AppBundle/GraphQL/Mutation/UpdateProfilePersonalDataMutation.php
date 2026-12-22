@@ -57,18 +57,7 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
             }
         }
 
-        $oldPhone = $viewer->getPhone();
-        $newPhone = $this->arguments['phone'] ?? null;
-
-        $hasUpdatedPhoneWithEmptyValue = \array_key_exists(key: 'phone', array: $this->arguments) && null === $this->arguments['phone'];
-        $hasUpdatedWithNewPhone = $newPhone && $oldPhone !== $newPhone;
-        if (
-            $hasUpdatedPhoneWithEmptyValue
-            || $hasUpdatedWithNewPhone
-        ) {
-            $viewer->setPhoneConfirmed(phoneConfirmed: false);
-        }
-
+        $oldPhone = $this->user->getPhone();
         $form = $this->formFactory->create(type: PersonalDataFormType::class, data: $this->user);
 
         try {
@@ -78,6 +67,8 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
         }
 
         if (!$form->isValid()) {
+            // Discard rejected changes before returning the user or a later mutation flushes them.
+            $this->em->refresh($this->user);
             $errors = $form->getErrors(deep: true, flatten: true);
             foreach ($errors as $error) {
                 $message = $error->getMessageTemplate();
@@ -105,6 +96,10 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
                 'user' => $this->user,
                 'errorCode' => self::CANT_UPDATE,
             ];
+        }
+
+        if ($oldPhone !== $this->user->getPhone()) {
+            $this->user->setPhoneConfirmed(phoneConfirmed: false);
         }
 
         try {

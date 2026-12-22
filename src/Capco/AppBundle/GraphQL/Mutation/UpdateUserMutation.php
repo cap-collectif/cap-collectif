@@ -38,7 +38,7 @@ class UpdateUserMutation implements MutationInterface
 
         $user = $this->getUser(arguments: $arguments);
         $this->checkShieldRoleChange(user: $user, input: $arguments, controlsEnabled: $shieldAuthorizationControls);
-        $this->handlePhone(arguments: $arguments, user: $user);
+        $oldPhone = $user->getPhone();
         $this->handleUserType(arguments: $arguments);
 
         $form = $this->formFactory->create(type: UserDataFormType::class, data: $user, options: [
@@ -50,7 +50,14 @@ class UpdateUserMutation implements MutationInterface
         $validationErrors = $this->getFormValidationErrors(form: $form);
 
         if (!empty($validationErrors)) {
+            // A later mutation in the same request can flush this managed user.
+            $this->em->refresh($user);
+
             return ['user' => null, 'validationErrors' => json_encode(value: $validationErrors)];
+        }
+
+        if ($oldPhone !== $user->getPhone()) {
+            $user->setPhoneConfirmed(phoneConfirmed: false);
         }
 
         $this->em->flush();
@@ -73,19 +80,6 @@ class UpdateUserMutation implements MutationInterface
         unset($arguments['userId']);
 
         return $user;
-    }
-
-    /**
-     * @param array<mixed> $arguments
-     */
-    private function handlePhone(array &$arguments, User $user): void
-    {
-        $oldPhone = $user->getPhone();
-        $newPhone = $arguments['phone'] ?? null;
-
-        if (!$newPhone || ($oldPhone !== $newPhone)) {
-            $arguments['phoneConfirmed'] = false;
-        }
     }
 
     /**

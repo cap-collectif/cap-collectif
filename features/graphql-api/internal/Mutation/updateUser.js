@@ -42,6 +42,17 @@ const UpdateUserMutation = /* GraphQL */ `
   }
 `
 
+const PhoneConfirmationQuery = /* GraphQL */ `
+  query PhoneConfirmationQuery($userId: ID!) {
+    node(id: $userId) {
+      ... on User {
+        phone
+        phoneConfirmed
+      }
+    }
+  }
+`
+
 const input = {
   userId: 'VXNlcjp1c2VyMQ==', // User:user1
   firstname: 'firstname',
@@ -55,7 +66,6 @@ const input = {
   city: 'city',
   zipCode: '77185',
   dateOfBirth: '1994-09-22',
-  phoneConfirmed: false,
   email: 'lbrunet@cap-collectif.com',
   birthPlace: 'paris',
   userIdentificationCode: 'GG2AZR54',
@@ -78,6 +88,44 @@ const input = {
 }
 
 describe('mutations.updateUserMutation', () => {
+  /**
+   * @jest-status compliant
+   * @jest-reason Verifies a partial update through the real GraphQL API preserves the persisted phone verification.
+   */
+  it('preserves phone confirmation when the phone is omitted', async () => {
+    const userId = 'VXNlcjp1c2VyNQ=='
+    const before = await graphql(PhoneConfirmationQuery, { userId }, 'internal_admin')
+    expect(before.node).toEqual({ phone: '+33635492871', phoneConfirmed: true })
+
+    const result = await graphql(
+      UpdateUserMutation,
+      { input: { userId, username: 'user', roles: ['ROLE_USER'], firstname: 'Updated without phone' } },
+      'internal_admin',
+    )
+    expect(result.updateUser.validationErrors).toBeNull()
+
+    const after = await graphql(PhoneConfirmationQuery, { userId }, 'internal_admin')
+    expect(after.node).toEqual(before.node)
+  })
+
+  /**
+   * @jest-status compliant
+   * @jest-reason Verifies the administrative GraphQL input rejects direct phone verification before the mutation runs.
+   */
+  it('rejects direct phone confirmation', async () => {
+    const response = await rawInternalGraphql(
+      UpdateUserMutation,
+      { input: { userId: 'VXNlcjp1c2VyNQ==', username: 'user', roles: ['ROLE_USER'], phoneConfirmed: true } },
+      { email: 'admin@test.com', password: 'admin' },
+    )
+
+    expect(response.errors).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('Field "phoneConfirmed" is not defined by type UpdateUserInput.'),
+      }),
+    ])
+  })
+
   /**
    * @jest-status non-compliant
    * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.

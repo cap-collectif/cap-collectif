@@ -35,7 +35,6 @@ type FormValue = {
   phone: string
   userIdentificationCode: string
   isEmailConfirmed: boolean
-  phoneConfirmed: boolean
   gender: GenderValue
   dateOfBirth: string
 }
@@ -340,7 +339,6 @@ const mapStateToProps = (state: State, { user, viewer }: RelayProps) => ({
     city: user.city ? user.city : null,
     zipCode: user.zipCode ? user.zipCode : null,
     phone: user ? user.phone : null,
-    phoneConfirmed: user ? user.phoneConfirmed : null,
     isEmailConfirmed: user ? user.isEmailConfirmed : null,
     userIdentificationCode: user ? user.userIdentificationCode : null,
   },

@@ -70,7 +70,6 @@ class UserDataFormType extends AbstractType
                 'constraints' => [new CheckPhoneNumber()],
             ])
             ->add(child: 'email', type: EmailType::class)
-            ->add(child: 'phoneConfirmed')
             ->add(child: 'birthPlace')
             ->add(child: 'dateOfBirth', type: DateType::class, options: [
                 'widget' => 'single_text',

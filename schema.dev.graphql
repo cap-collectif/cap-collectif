@@ -23530,9 +23530,6 @@ input UpdateProfilePersonalDataInput {
   """Your date of birth"""
   dateOfBirth: String
 
-  """Is your phone confirmed ?"""
-  phoneConfirmed: Boolean
-
   """Your email"""
   email: String
 
@@ -24557,9 +24554,6 @@ input UpdateUserInput {
 
   """Your date of birth"""
   dateOfBirth: String
-
-  """Is your phone confirmed ?"""
-  phoneConfirmed: Boolean
 
   """Your email"""
   email: String

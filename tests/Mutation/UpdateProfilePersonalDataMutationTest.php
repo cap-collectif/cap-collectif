@@ -19,6 +19,33 @@ use Overblog\GraphQLBundle\Relay\Node\GlobalId;
  */
 final class UpdateProfilePersonalDataMutationTest extends IdentityWebTestCase
 {
+    public function testRejectedPhoneChangeIsDiscardedBeforeTheNextProfileUpdate(): void
+    {
+        $viewer = $this->account()->setPhone(phone: '+33612345678')->setPhoneConfirmed(phoneConfirmed: true);
+        $this->em->flush();
+        $this->login(email: $viewer->getEmail());
+
+        $result = $this->graphql(query: <<<'GRAPHQL'
+            mutation {
+                rejected: updateProfilePersonalData(input: {phone: "+33687654321", userIdentificationCode: "unknown"}) {
+                    errorCode
+                    user { phone phoneConfirmed }
+                }
+                accepted: updateProfilePersonalData(input: {firstname: "Updated"}) {
+                    errorCode
+                }
+            }
+            GRAPHQL);
+
+        self::assertSame('BAD_CODE', $result['rejected']['errorCode']);
+        self::assertNull($result['accepted']['errorCode']);
+        $persisted = $this->reload(id: $viewer->getId());
+        self::assertSame('Updated', $persisted->getFirstname());
+        self::assertSame('+33612345678', $persisted->getPhone());
+        self::assertTrue($persisted->isPhoneConfirmed());
+        self::assertSame(['phone' => '+33612345678', 'phoneConfirmed' => true], $result['rejected']['user']);
+    }
+
     /** @dataProvider franceConnectEdits */
     public function testFranceConnectIdentityRequiresAnAdministrativeOverride(string $role, bool $includeUserId, bool $canOverride): void
     {
