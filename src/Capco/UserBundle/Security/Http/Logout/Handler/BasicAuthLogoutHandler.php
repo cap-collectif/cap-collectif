@@ -17,12 +17,11 @@ class BasicAuthLogoutHandler implements LogoutHandlerInterface
     ): RedirectResponseWithRequestInterface {
         $deleteType = RequestParameter::get(request: $responseWithRequest->getRequest(), key: 'deleteType');
         if ($deleteType) {
-            $returnTo
-                = DeleteAccountType::SOFT === $deleteType || DeleteAccountType::HARD === $deleteType
-                    ? $this->router->generate(name: 'app_homepage', parameters: ['deleteType' => $deleteType])
-                    : $responseWithRequest->getRequest()->headers->get(key: 'referer', default: '/');
+            if (DeleteAccountType::isValid(value: $deleteType)) {
+                $returnTo = $this->router->generate(name: 'app_homepage', parameters: ['deleteType' => $deleteType]);
+                $responseWithRequest->getResponse()->setTargetUrl(url: $returnTo);
+            }
 
-            $responseWithRequest->getResponse()->setTargetUrl(url: $returnTo);
             $responseWithRequest
                 ->getRequest()
                 ->getSession()

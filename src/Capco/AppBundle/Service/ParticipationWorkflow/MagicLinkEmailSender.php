@@ -9,6 +9,7 @@ use Capco\AppBundle\Service\EmailRateLimiter;
 use Capco\UserBundle\Authenticator\Dto\MagicLinkPayload;
 use Capco\UserBundle\Authenticator\MagicLinkAuthenticator;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\Http\RedirectUrlSanitizer;
 use Doctrine\ORM\EntityManagerInterface;
 use Firebase\JWT\JWT;
 use Swarrot\Broker\Message;
@@ -32,7 +33,8 @@ class MagicLinkEmailSender
         private readonly Publisher $publisher,
         private readonly EmailRateLimiter $emailRateLimiter,
         private readonly KernelInterface $kernel,
-        private readonly ParticipationCookieManager $participationCookieManager
+        private readonly ParticipationCookieManager $participationCookieManager,
+        private readonly RedirectUrlSanitizer $redirectUrlSanitizer
     ) {}
 
     /**
@@ -81,11 +83,8 @@ class MagicLinkEmailSender
 
         $privateKey = $this->filesystem->get(key: 'jwt/private.pem')->getContent();
 
-        if ($customRedirectUrl) {
-            $redirectUrl = $customRedirectUrl;
-        } else {
-            $redirectUrl = $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
-        }
+        $redirectUrl = $customRedirectUrl ? $this->redirectUrlSanitizer->sanitize(url: $customRedirectUrl) : null;
+        $redirectUrl ??= $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
 
         $payload = (new MagicLinkPayload(email: $email, username: $username, redirect: $redirectUrl))->toArray();
         $token = JWT::encode(payload: $payload, key: $privateKey, alg: MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);

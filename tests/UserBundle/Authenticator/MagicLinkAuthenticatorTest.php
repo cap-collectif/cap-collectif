@@ -76,6 +76,20 @@ final class MagicLinkAuthenticatorTest extends IdentityWebTestCase
     {
         yield 'valid link' => ['valid', 'https://capco.test/themes', 'https://capco.test/themes'];
 
+        yield 'local path' => ['valid', '/themes', '/themes'];
+
+        yield 'control character in a previously signed link' => ['valid', "/the\tmes", '/'];
+
+        yield 'encoded backslash in a previously signed link' => ['valid', 'https://capco.test/legal%5cdetails', '/'];
+
+        yield 'same origin with mixed case' => ['valid', 'https://Capco.Test/themes', 'https://Capco.Test/themes'];
+
+        yield 'previously signed international destination' => ['valid', 'https://capco.test/actualités?q=été#détails', 'https://capco.test/actualités?q=été#détails'];
+
+        yield 'external redirect' => ['valid', 'https://attacker.example/login', '/'];
+
+        yield 'protocol-relative redirect' => ['valid', '//attacker.example/login', '/'];
+
         yield 'expired' => ['expired', 'https://capco.test/themes', null];
 
         yield 'unknown account' => ['unknown', 'https://capco.test/themes', null];

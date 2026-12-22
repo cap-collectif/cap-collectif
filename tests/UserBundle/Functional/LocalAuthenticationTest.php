@@ -30,6 +30,37 @@ final class LocalAuthenticationTest extends AccountWebTestCase
         $this->logout();
     }
 
+    public function testLogoutWithUnknownDeleteTypeEndsSessionAndIgnoresExternalReferer(): void
+    {
+        $this->login(email: $this->account()->getEmail());
+
+        $this->request(method: 'GET', uri: '/logout?deleteType=unknown', server: ['HTTP_REFERER' => 'https://other.test/legal']);
+
+        self::assertResponseRedirects(expectedLocation: '/', expectedCode: 302);
+        $this->assertViewer(authenticated: false);
+    }
+
+    /** @dataProvider logoutDestinations */
+    public function testAnonymousLogoutRedirect(string $uri, ?string $referer, string $expected): void
+    {
+        $server = null === $referer ? [] : ['HTTP_REFERER' => $referer];
+        $this->request(method: 'GET', uri: $uri, server: $server);
+
+        self::assertResponseRedirects(expectedLocation: $expected, expectedCode: 302);
+    }
+
+    /** @return iterable<string, array{string, ?string, string}> */
+    public static function logoutDestinations(): iterable
+    {
+        yield 'missing header' => ['/logout', null, '/'];
+
+        yield 'same origin' => ['/logout', 'https://capco.test/actualités?q=%C3%A9', 'https://capco.test/actualités?q=%C3%A9'];
+
+        yield 'external host' => ['/logout', 'https://other.test/legal', '/'];
+
+        yield 'account deletion' => ['/logout?deleteType=SOFT', 'https://other.test/', '/?deleteType=SOFT'];
+    }
+
     public function testSuccessfulLoginUpdatesLastLogin(): void
     {
         $user = $this->account();

@@ -8,6 +8,7 @@ use Capco\AppBundle\FileSystem\ConfigFileSystem;
 use Capco\UserBundle\Authenticator\Dto\MagicLinkPayload;
 use Capco\UserBundle\Authenticator\Exception\InvalidTokenException;
 use Capco\UserBundle\Security\Core\User\UserEmailProvider;
+use Capco\UserBundle\Security\Http\RedirectUrlSanitizer;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -24,6 +25,7 @@ class MagicLinkAuthenticator
     public function __construct(
         private readonly UserEmailProvider $userProvider,
         private readonly ConfigFileSystem $filesystem,
+        private readonly RedirectUrlSanitizer $redirectUrlSanitizer,
         private readonly string $firewallName,
         private readonly int $tokenLifetimeInMinutes = self::DEFAULT_TOKEN_LIFETIME_IN_MINUTES
     ) {}
@@ -35,7 +37,7 @@ class MagicLinkAuthenticator
     {
         $payload = $this->deserializePayload(token: $token);
         $user = $this->authenticateUser(payload: $payload);
-        $this->redirectUrl = $this->sanitizeUrl(url: $payload->getRedirect());
+        $this->redirectUrl = $this->redirectUrlSanitizer->sanitize(url: $payload->getRedirect());
 
         $rolesAsString = [];
 
@@ -81,12 +83,5 @@ class MagicLinkAuthenticator
         $now = new \DateTime();
 
         return $now > $expirationDate;
-    }
-
-    private function sanitizeUrl(string $url): ?string
-    {
-        $url = preg_replace(pattern: '/<script\b[^>]*>(.*?)<\/script>/is', replacement: '', subject: $url);
-
-        return false !== filter_var(value: $url, filter: \FILTER_SANITIZE_URL) ? $url : null;
     }
 }

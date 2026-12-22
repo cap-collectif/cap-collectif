@@ -5,8 +5,10 @@ namespace Capco\Tests\UserBundle\Security\Http\Logout;
 use Capco\AppBundle\Exception\UnserializableException;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\Http\Logout\LogoutSuccessHandler;
+use Capco\UserBundle\Security\Http\RedirectUrlSanitizer;
 use HWI\Bundle\OAuthBundle\Security\Core\Authentication\Token\OAuthToken;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -39,7 +41,8 @@ class LogoutSuccessHandlerTest extends TestCase
             handlers: $handlers,
             tokenStorage: $tokenStorage,
             router: $router,
-            kernel: $kernel
+            kernel: $kernel,
+            redirectUrlSanitizer: new RedirectUrlSanitizer(requestStack: new RequestStack())
         );
 
         $currentToken = $this->createMock(OAuthToken::class);

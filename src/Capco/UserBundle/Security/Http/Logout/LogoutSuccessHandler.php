@@ -5,6 +5,7 @@ namespace Capco\UserBundle\Security\Http\Logout;
 use Capco\AppBundle\Exception\UnserializableException;
 use Capco\UserBundle\Security\Http\Logout\Handler\LogoutHandlerInterface;
 use Capco\UserBundle\Security\Http\Logout\Handler\RedirectResponseWithRequest;
+use Capco\UserBundle\Security\Http\RedirectUrlSanitizer;
 use HWI\Bundle\OAuthBundle\Security\Core\Authentication\Token\OAuthToken;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +24,8 @@ class LogoutSuccessHandler implements LogoutSuccessHandlerInterface
         protected array $handlers,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly RouterInterface $router,
-        private readonly KernelInterface $kernel
+        private readonly KernelInterface $kernel,
+        private readonly RedirectUrlSanitizer $redirectUrlSanitizer
     ) {}
 
     public function onLogoutSuccess(Request $request): RedirectResponse
@@ -31,10 +33,11 @@ class LogoutSuccessHandler implements LogoutSuccessHandlerInterface
         $currentToken = $this->tokenStorage->getToken();
         $theToken = $request->getSession()->get(name: 'theToken');
 
-        $url = $request->headers->get(key: 'referer') ?? $this->router->generate(name: 'app_homepage');
-        if ('dev' === $this->kernel->getEnvironment() && str_contains(haystack: (string) $request->headers->get(key: 'referer'), needle: 'https://capco.dev/admin-next/')) {
-            $url = $this->router->generate(name: 'app_homepage');
-        }
+        $referer = $request->headers->get(key: 'referer') ?? '';
+        $isDevAdmin = 'dev' === $this->kernel->getEnvironment() && str_contains(haystack: $referer, needle: 'https://capco.dev/admin-next/');
+        $url = $isDevAdmin ? null : $this->redirectUrlSanitizer->sanitize(url: $referer);
+        $url ??= $this->router->generate(name: 'app_homepage');
+
         self::setOauthTokenFromSession(currentToken: $currentToken, theToken: $theToken);
         $responseWithRequest = new RedirectResponseWithRequest(
             request: $request,
