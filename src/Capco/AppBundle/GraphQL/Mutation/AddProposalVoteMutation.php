@@ -17,7 +17,6 @@ use Capco\AppBundle\GraphQL\ConnectionBuilder;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalViewerHasVoteDataLoader;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalViewerVoteDataLoader;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalVotesDataLoader;
-use Capco\AppBundle\GraphQL\DataLoader\User\ViewerProposalVotesDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Requirement\StepRequirementsResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
@@ -58,7 +57,6 @@ class AddProposalVoteMutation implements MutationInterface
         private readonly ProposalSelectionVoteRepository $proposalSelectionVoteRepository,
         private readonly ProposalViewerVoteDataLoader $proposalViewerVoteDataLoader,
         private readonly ProposalViewerHasVoteDataLoader $proposalViewerHasVoteDataLoader,
-        private readonly ViewerProposalVotesDataLoader $viewerProposalVotesDataLoader,
         private readonly GlobalIdResolver $globalIdResolver,
         private readonly RequestGuesserInterface $requestGuesser,
         private readonly ContributionValidator $contributionValidator,
@@ -193,7 +191,6 @@ class AddProposalVoteMutation implements MutationInterface
             $this->proposalVotesDataLoader->invalidate(proposal: $proposal);
             $this->proposalViewerVoteDataLoader->invalidate(proposal: $proposal);
             $this->proposalViewerHasVoteDataLoader->invalidate(proposal: $proposal);
-            $this->viewerProposalVotesDataLoader->invalidate(user: $user);
             $this->proposalVoteAccountHandler->indexVoteAddition(step: $step, vote: $vote, contributor: $user, previousVoteCount: $countUserVotes);
             $this->indexer->index(entityFQN: User::class, identifier: $user->getId());
             if ($vote->getIsAccounted()) {

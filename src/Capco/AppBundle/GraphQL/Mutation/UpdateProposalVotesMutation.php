@@ -9,7 +9,6 @@ use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Capco\AppBundle\GraphQL\ConnectionBuilderInterface;
-use Capco\AppBundle\GraphQL\DataLoader\User\ViewerProposalVotesDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Repository\AbstractStepRepository;
@@ -33,7 +32,6 @@ class UpdateProposalVotesMutation implements MutationInterface
         private readonly ProposalCollectVoteRepository $proposalCollectVoteRepository,
         private readonly ProposalSelectionVoteRepository $proposalSelectionVoteRepository,
         private readonly AbstractStepRepository $stepRepo,
-        private readonly ViewerProposalVotesDataLoader $viewerProposalVotesDataLoader,
         private readonly LoggerInterface $logger,
         private readonly GlobalIdResolver $globalIdResolver,
         private readonly ProposalVoteAccountHandler $proposalVoteAccountHandler,
@@ -112,8 +110,6 @@ class UpdateProposalVotesMutation implements MutationInterface
             $this->reindexObjects(objects: $votes->getArrayCopy());
         }
         $this->indexer->finishBulk();
-
-        $this->viewerProposalVotesDataLoader->invalidate(user: $viewer);
 
         return [
             'step' => $step,

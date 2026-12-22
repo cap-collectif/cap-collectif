@@ -103,7 +103,6 @@ services:
         public: true
         arguments:
             $cachePrefix: ViewerProposalVotes
-            $cacheTtl: 600
 
     Capco\AppBundle\GraphQL\DataLoader\Project\ProjectProposalsDataLoader:
         public: true

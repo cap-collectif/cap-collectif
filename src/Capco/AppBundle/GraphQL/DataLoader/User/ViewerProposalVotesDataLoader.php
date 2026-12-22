@@ -12,13 +12,11 @@ use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Capco\AppBundle\GraphQL\ConnectionBuilder;
 use Capco\AppBundle\GraphQL\DataLoader\BatchDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
-use Capco\AppBundle\Repository\AbstractVoteRepository;
 use Capco\AppBundle\Repository\ProposalCollectVoteRepository;
 use Capco\AppBundle\Repository\ProposalSelectionVoteRepository;
 use Capco\AppBundle\Resolver\ProposalStepVotesResolver;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\UserBundle\Entity\User;
-use DeepCopy\DeepCopy;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Relay\Connection\ConnectionInterface;
@@ -46,8 +44,6 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
         bool $debug,
         GraphQLCollector $collector,
         Stopwatch $stopwatch,
-        bool $enableCache,
-        private readonly AbstractVoteRepository $abstractVoteRepository,
         private readonly EntityManagerInterface $em,
         private readonly ParticipantHelper $participantHelper
     ) {
@@ -61,13 +57,9 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
             debug: $debug,
             collector: $collector,
             stopwatch: $stopwatch,
-            enableCache: $enableCache
+            // Keep vote entities local to the current GraphQL request.
+            enableCache: false
         );
-    }
-
-    public function invalidate(User $user): void
-    {
-        $this->cache->invalidateTags([$user->getId()]);
     }
 
     public function all(array $keys)
@@ -178,37 +170,6 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
         $connection->{'creditsLeft'} = $step->getBudget() - $creditsSpent;
 
         return $connection;
-    }
-
-    protected function normalizeValue($value)
-    {
-        $copier = new DeepCopy(useCloneMethod: true);
-
-        $connection = $copier->copy(object: $value);
-
-        if ($connection) {
-            foreach ($connection->getEdges() as $vote) {
-                $vote->setNode($vote->getNode()->getId());
-            }
-        }
-
-        return $connection;
-    }
-
-    protected function denormalizeValue($value)
-    {
-        if ($value) {
-            foreach ($value->getEdges() as $vote) {
-                $vote->setNode($this->abstractVoteRepository->find(id: $vote->getNode()));
-            }
-        }
-
-        return $value;
-    }
-
-    protected function getCacheTag($key): array
-    {
-        return [$key['user']->getId()];
     }
 
     protected function serializeKey($key)
