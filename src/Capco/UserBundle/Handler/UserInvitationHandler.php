@@ -2,7 +2,10 @@
 
 namespace Capco\UserBundle\Handler;
 
+use Capco\AppBundle\Entity\Organization\OrganizationMember;
+use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
 use Capco\AppBundle\Entity\UserGroup;
+use Capco\AppBundle\Entity\UserInvite;
 use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\Mailer\SendInBlue\SendInBluePublisher;
 use Capco\AppBundle\Manager\ContributionManager;
@@ -14,6 +17,8 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class UserInvitationHandler
 {
+    public const SESSION_INVITATION_TOKEN = 'pending_user_invitation_token';
+
     public function __construct(
         private readonly UserInviteRepository $userInviteRepository,
         private readonly PendingOrganizationInvitationRepository $organizationInvitationRepository,
@@ -23,12 +28,31 @@ class UserInvitationHandler
         private readonly ContributionManager $contributionManager
     ) {}
 
-    public function handleUserOrganizationInvite(User $user): void
+    public function handleSsoInvitation(User $user, ?string $token): void
     {
-        if (!$user->getEmail() || $this->organizationInvitationRepository->countByEmail(email: $user->getEmail()) < 1) {
+        $email = $user->getEmail();
+        if (!$token || !$email) {
             return;
         }
 
+        $invitation = $this->userInviteRepository->findOneByTokenNotExpiredAndEmail(token: $token, email: $email);
+        $organizationInvitation = $this->organizationInvitationRepository->findOneBy(criteria: ['token' => $token, 'email' => $email, 'user' => null]);
+        if ($organizationInvitation && $organizationInvitation->hasExpired()) {
+            $organizationInvitation = null;
+        }
+        $this->handleUserInvite(user: $user, invitation: $invitation);
+        $this->handleUserOrganizationInvite(user: $user, invitation: $organizationInvitation);
+    }
+
+    public function handleUserOrganizationInvite(User $user, ?PendingOrganizationInvitation $invitation): void
+    {
+        if (!$invitation) {
+            return;
+        }
+
+        $member = OrganizationMember::create(organization: $invitation->getOrganization(), user: $user, role: $invitation->getRole());
+        $user->addMemberOfOrganization(organizationMember: $member);
+        $this->em->remove($invitation);
         $this->contributionManager->confirmAndPublish(contributor: $user, confirm: static fn (User $confirmedUser) => $confirmedUser->confirmAccount());
         $this->contributionManager->publishContributions(contributor: $user);
         if ($user->isConsentInternalCommunication()) {
@@ -36,14 +60,8 @@ class UserInvitationHandler
         }
     }
 
-    public function handleUserInvite(User $user): void
+    public function handleUserInvite(User $user, ?UserInvite $invitation): void
     {
-        $email = $user->getEmail();
-        if (!$email) {
-            return;
-        }
-        $invitation = $this->userInviteRepository->findOneByEmailAndNotExpired(email: $email);
-
         if (!$invitation) {
             return;
         }

@@ -312,6 +312,8 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
 
     private function getUser(UserResponseInterface $response, ?User $viewer = null): User
     {
+        $session = $this->requestStack->getSession();
+        $invitationToken = $session->remove(name: UserInvitationHandler::SESSION_INVITATION_TOKEN);
         $resourceOwner = $response->getResourceOwner();
         $serviceName = $resourceOwner->getName();
 
@@ -333,8 +335,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             $user->setUsername(username: $username);
             $user->setEmail(email: $email);
             $user->setEnabled(enabled: true);
-            $this->userInvitationHandler->handleUserInvite(user: $user);
-            $this->userInvitationHandler->handleUserOrganizationInvite(user: $user);
+            $this->userInvitationHandler->handleSsoInvitation(user: $user, token: \is_string(value: $invitationToken) ? $invitationToken : null);
             $this->entityManager->persist($user);
             $this->entityManager->flush();
         }

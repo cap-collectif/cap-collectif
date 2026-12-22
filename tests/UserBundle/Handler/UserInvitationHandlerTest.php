@@ -33,13 +33,14 @@ final class UserInvitationHandlerTest extends IdentityWebTestCase
         $group = (new Group())->setTitle(title: 'Invited group')->setDescription(description: 'Registration membership');
         $this->em->persist($group);
         $this->setFeature(feature: 'project_admin', enabled: $feature);
+        $invitation = null;
         if ('none' !== $kind) {
             $invitation = (new UserInvite())->setEmail(email: $email)->setToken(token: 'invitation-' . bin2hex(string: random_bytes(length: 8)))->setIsAdmin(isAdmin: 'admin' === $kind)->setIsProjectAdmin(isProjectAdmin: 'project admin' === $kind)->setExpiresAt(expiresAt: new \DateTime(datetime: 'expired' === $kind ? '2000-01-01' : '2100-01-01'))->setGroups(groups: new ArrayCollection(elements: [$group]));
             $this->em->persist($invitation);
         }
         $this->em->flush();
         $groupId = $group->getId();
-        $result = $this->register(email: $email);
+        $result = $this->register(email: $email, invitationToken: $invitation?->getToken());
         self::assertNull($result['errorsCode']);
         $this->em->clear();
         $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
@@ -68,5 +69,38 @@ final class UserInvitationHandlerTest extends IdentityWebTestCase
         yield 'without invitation' => ['none', false, ['ROLE_USER'], false];
 
         yield 'expired invitation' => ['expired', false, ['ROLE_USER'], false];
+    }
+
+    /** @dataProvider invalidInvitations */
+    public function testRegistrationWithoutValidInvitationDoesNotApplyAdminPrivileges(?string $token, bool $expired): void
+    {
+        $email = $this->uniqueEmail();
+        $invitation = (new UserInvite())
+            ->setEmail(email: $email)
+            ->setToken(token: 'expected-token')
+            ->setIsAdmin(isAdmin: true)
+            ->setIsProjectAdmin(isProjectAdmin: false)
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: $expired ? '2000-01-01' : '2100-01-01'))
+        ;
+        $this->em->persist($invitation);
+        $this->em->flush();
+
+        $result = $this->register(email: $email, invitationToken: $token);
+        self::assertNull($result['errorsCode']);
+        $this->em->clear();
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
+        self::assertNotNull($user);
+        self::assertFalse($user->isEmailConfirmed());
+        self::assertSame(['ROLE_USER'], $user->getRoles());
+    }
+
+    /** @return iterable<string, array{?string, bool}> */
+    public static function invalidInvitations(): iterable
+    {
+        yield 'missing token' => [null, false];
+
+        yield 'incorrect token' => ['incorrect-token', false];
+
+        yield 'expired token' => ['expected-token', true];
     }
 }

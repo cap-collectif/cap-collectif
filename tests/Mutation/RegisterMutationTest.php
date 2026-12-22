@@ -23,6 +23,48 @@ use Capco\UserBundle\Entity\User;
  */
 final class RegisterMutationTest extends IdentityWebTestCase
 {
+    /** @dataProvider invalidOrganizationInvitations */
+    public function testOrganizationInvitationDoesNotConfirmAnAccountWithoutItsToken(?string $token, bool $expired): void
+    {
+        $email = $this->uniqueEmail();
+        $creator = $this->account();
+        $organization = (new Organization())
+            ->setTitle(title: 'Registration organization')
+            ->setBody(body: 'Organization')
+            ->setEmail(email: $this->uniqueEmail())
+        ;
+        $invitation = (new PendingOrganizationInvitation())
+            ->setEmail(email: $email)
+            ->setOrganization(organization: $organization)
+            ->setCreator(creator: $creator)
+            ->setRole(role: 'user')
+            ->setToken(token: 'expected-token')
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: $expired ? '2000-01-01' : '2100-01-01'))
+        ;
+        $this->em->persist($organization);
+        $this->em->persist($invitation);
+        $this->em->flush();
+        $id = $invitation->getId();
+
+        self::assertNull($this->register(email: $email, invitationToken: $token)['errorsCode']);
+        $this->em->clear();
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
+        self::assertNotNull($user);
+        self::assertFalse($user->isEmailConfirmed());
+        self::assertCount(0, $this->em->getRepository(OrganizationMember::class)->findBy(criteria: ['user' => $user]));
+        self::assertNotNull($this->em->find(className: PendingOrganizationInvitation::class, id: $id));
+    }
+
+    /** @return iterable<string, array{?string, bool}> */
+    public static function invalidOrganizationInvitations(): iterable
+    {
+        yield 'missing token' => [null, false];
+
+        yield 'incorrect token' => ['incorrect-token', false];
+
+        yield 'expired token' => ['expected-token', true];
+    }
+
     public function testOrganizationRegistrationPersistsMembershipAndConsumesInvitation(): void
     {
         $email = $this->uniqueEmail();

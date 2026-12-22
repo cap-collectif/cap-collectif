@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capco\Tests\UserBundle\Security;
 
+use Capco\AppBundle\Entity\UserInvite;
 use Capco\Tests\SamlTestKernel;
 use Capco\Tests\SamlWebTestCase;
 use Capco\UserBundle\Entity\User;
@@ -21,6 +22,46 @@ use Capco\UserBundle\Entity\User;
  */
 final class SamlUserProviderTest extends SamlWebTestCase
 {
+    /** @dataProvider invitationCases */
+    public function testSamlRequiresMatchingInvitationToken(bool $visitInvitation, bool $matchingEmail, bool $admin): void
+    {
+        $invitedEmail = $this->uniqueEmail();
+        $token = bin2hex(string: random_bytes(length: 16));
+        $invitation = (new UserInvite())
+            ->setEmail(email: $invitedEmail)
+            ->setToken(token: $token)
+            ->setIsAdmin(isAdmin: true)
+            ->setIsProjectAdmin(isProjectAdmin: false)
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))
+        ;
+        $this->em->persist($invitation);
+        $this->em->flush();
+        $identifier = $matchingEmail ? $invitedEmail : $this->uniqueEmail();
+        $this->samlIdentifier = $identifier;
+        $this->configureSaml(attributes: ['email' => [$identifier]]);
+        if ($visitInvitation) {
+            $this->browser->request(method: 'GET', uri: '/invitation?token=' . $token);
+            self::assertSame(200, $this->browser->getResponse()->getStatusCode());
+        }
+
+        $this->browser->request(method: 'GET', uri: '/login-saml?_destination=/projects');
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        $this->em->clear();
+        $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['samlId' => $identifier]);
+        self::assertNotNull($account);
+        self::assertSame($admin, \in_array(needle: 'ROLE_ADMIN', haystack: $account->getRoles(), strict: true));
+    }
+
+    /** @return iterable<string, array{bool, bool, bool}> */
+    public static function invitationCases(): iterable
+    {
+        yield 'valid token' => [true, true, true];
+
+        yield 'missing token' => [false, true, false];
+
+        yield 'wrong email' => [true, false, false];
+    }
+
     public static function featureFlagOverrides(): array
     {
         // Error page content is rendered by Twig; React rendering belongs to browser tests.

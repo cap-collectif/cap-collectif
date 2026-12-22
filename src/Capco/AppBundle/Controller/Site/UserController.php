@@ -10,6 +10,7 @@ use Capco\AppBundle\Repository\AbstractSSOConfigurationRepository;
 use Capco\AppBundle\Repository\UserInviteRepository;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Utils\RequestParameter;
+use Capco\UserBundle\Handler\UserInvitationHandler;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Error\UserError;
@@ -43,6 +44,8 @@ class UserController extends AbstractController
      */
     public function invitation(Request $request)
     {
+        $request->getSession()->remove(name: UserInvitationHandler::SESSION_INVITATION_TOKEN);
+
         try {
             $token = RequestParameter::get(request: $request, key: 'token') ?? '';
             $invitation = $this->getInvitation(token: $token);
@@ -50,6 +53,7 @@ class UserController extends AbstractController
                 return $this->redirectFollowingInvitation(invitation: $invitation);
             }
             $this->checkInvitation(invitation: $invitation);
+            $request->getSession()->set(name: UserInvitationHandler::SESSION_INVITATION_TOKEN, value: $token);
         } catch (UserError $error) {
             $this->logger->info(message: $error->getMessage());
 

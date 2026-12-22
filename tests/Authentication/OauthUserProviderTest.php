@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Capco\Tests\Authentication;
 
+use Capco\AppBundle\Entity\Organization\Organization;
+use Capco\AppBundle\Entity\Organization\OrganizationMember;
+use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
 use Capco\AppBundle\Entity\SSO\FranceConnectSSOConfiguration;
+use Capco\AppBundle\Entity\UserInvite;
 use Capco\Tests\OAuthWebTestCase;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\Core\User\OauthUserProvider;
@@ -27,6 +31,127 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  */
 final class OauthUserProviderTest extends OAuthWebTestCase
 {
+    /** @dataProvider invitationCases */
+    public function testSsoRequiresTheMatchingInvitationToken(bool $visitInvitation, bool $matchingEmail, bool $admin): void
+    {
+        $invitedEmail = $this->uniqueEmail();
+        $token = bin2hex(string: random_bytes(length: 16));
+        $invitation = (new UserInvite())
+            ->setEmail(email: $invitedEmail)
+            ->setToken(token: $token)
+            ->setIsAdmin(isAdmin: true)
+            ->setIsProjectAdmin(isProjectAdmin: false)
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))
+        ;
+        $this->em->persist($invitation);
+        $this->em->flush();
+        $email = $matchingEmail ? $invitedEmail : $this->uniqueEmail();
+        $this->configureProvider(provider: 'openid', email: $email);
+        if ($visitInvitation) {
+            $this->browser->request(method: 'GET', uri: '/invitation?token=' . $token);
+            self::assertSame(200, $this->browser->getResponse()->getStatusCode());
+        }
+
+        $this->completeLogin(provider: 'openid');
+
+        $account = $this->providerAccount(field: 'openId');
+        self::assertSame($admin, \in_array(needle: 'ROLE_ADMIN', haystack: $account->getRoles(), strict: true));
+    }
+
+    /** @return iterable<string, array{bool, bool, bool}> */
+    public static function invitationCases(): iterable
+    {
+        yield 'valid invitation' => [true, true, true];
+
+        yield 'no invitation' => [false, true, false];
+
+        yield 'wrong email' => [true, false, false];
+    }
+
+    /** @dataProvider organizationInvitationCases */
+    public function testSsoRequiresTokenToAcceptOrganizationInvitation(bool $visitInvitation): void
+    {
+        $email = $this->uniqueEmail();
+        $token = bin2hex(string: random_bytes(length: 16));
+        $creator = $this->account();
+        $organization = (new Organization())
+            ->setTitle(title: 'SSO organization')
+            ->setBody(body: 'Organization')
+            ->setEmail(email: $this->uniqueEmail())
+        ;
+        $invitation = (new UserInvite())
+            ->setEmail(email: $email)
+            ->setToken(token: $token)
+            ->setIsAdmin(isAdmin: false)
+            ->setIsProjectAdmin(isProjectAdmin: false)
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))
+        ;
+        $pending = (new PendingOrganizationInvitation())
+            ->setEmail(email: $email)
+            ->setOrganization(organization: $organization)
+            ->setCreator(creator: $creator)
+            ->setRole(role: 'user')
+            ->setToken(token: $token)
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))
+        ;
+        $this->em->persist($organization);
+        $this->em->persist($invitation);
+        $this->em->persist($pending);
+        $this->em->flush();
+        $organizationId = $organization->getId();
+        $pendingId = $pending->getId();
+        $this->configureProvider(provider: 'openid', email: $email);
+        if ($visitInvitation) {
+            $this->browser->request(method: 'GET', uri: '/invitation?token=' . $token);
+            self::assertSame(200, $this->browser->getResponse()->getStatusCode());
+        }
+
+        $this->completeLogin(provider: 'openid');
+
+        $account = $this->providerAccount(field: 'openId');
+        $this->em->clear();
+        $membership = $this->em->getRepository(OrganizationMember::class)->findOneBy(criteria: ['user' => $account->getId(), 'organization' => $organizationId]);
+        self::assertSame($visitInvitation, null !== $membership);
+        self::assertSame(!$visitInvitation, null !== $this->em->find(className: PendingOrganizationInvitation::class, id: $pendingId));
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function organizationInvitationCases(): iterable
+    {
+        yield 'valid token' => [true];
+
+        yield 'missing token' => [false];
+    }
+
+    public function testSsoRejectsInvitationThatExpiresDuringAuthentication(): void
+    {
+        $email = $this->uniqueEmail();
+        $token = bin2hex(string: random_bytes(length: 16));
+        $invitation = (new UserInvite())
+            ->setEmail(email: $email)
+            ->setToken(token: $token)
+            ->setIsAdmin(isAdmin: true)
+            ->setIsProjectAdmin(isProjectAdmin: false)
+            ->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))
+        ;
+        $this->em->persist($invitation);
+        $this->em->flush();
+        $this->configureProvider(provider: 'openid', email: $email);
+        $this->browser->request(method: 'GET', uri: '/invitation?token=' . $token);
+        self::assertSame(200, $this->browser->getResponse()->getStatusCode());
+        $parameters = $this->beginLogin(provider: 'openid');
+        $this->em->clear();
+        $invitation = $this->em->getRepository(UserInvite::class)->findOneBy(criteria: ['token' => $token]);
+        self::assertNotNull($invitation);
+        $invitation->setExpiresAt(expiresAt: new \DateTime(datetime: '2000-01-01'));
+        $this->em->flush();
+        $this->setProviderNonce(nonce: $parameters['nonce']);
+        $this->browser->request(method: 'GET', uri: '/login/check-openid?' . http_build_query(data: ['code' => 'authorization-code', 'state' => $parameters['state'], '_destination' => '/projects']));
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+
+        self::assertNotContains('ROLE_ADMIN', $this->providerAccount(field: 'openId')->getRoles());
+    }
+
     /** @dataProvider openidEmailClaims */
     public function testOpenidCallbackSelectsTheEmailClaimWithoutLinkingAnUnrelatedAccount(string $instance, string $claim, bool $usesClaim): void
     {

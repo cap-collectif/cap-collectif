@@ -16,6 +16,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -60,6 +62,7 @@ class UserControllerSpec extends ObjectBehavior
         $expectedResponse = new RedirectResponse(url: '/admin-next/projects');
 
         $request = new Request(query: ['token' => 'fakeToken']);
+        $request->setSession(session: new Session(storage: new MockArraySessionStorage()));
 
         $userInvite
             ->getEmail()

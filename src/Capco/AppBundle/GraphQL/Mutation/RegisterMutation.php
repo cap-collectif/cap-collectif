@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
-use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
 use Capco\AppBundle\Entity\UserInvite;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
@@ -142,16 +141,8 @@ class RegisterMutation implements MutationInterface
             $this->notifier->sendConfirmationEmailMessage(user: $user);
         }
 
-        if ($organizationInvitation instanceof PendingOrganizationInvitation) {
-            $organization = $organizationInvitation->getOrganization();
-            $role = $organizationInvitation->getRole();
-            $memberOfOrganization = OrganizationMember::create(organization: $organization, user: $user, role: $role);
-            $user->addMemberOfOrganization(organizationMember: $memberOfOrganization);
-            $this->em->remove($organizationInvitation);
-        }
-
-        $this->userInvitationHandler->handleUserInvite(user: $user);
-        $this->userInvitationHandler->handleUserOrganizationInvite(user: $user);
+        $this->userInvitationHandler->handleUserInvite(user: $user, invitation: $invitation);
+        $this->userInvitationHandler->handleUserOrganizationInvite(user: $user, invitation: $organizationInvitation);
         $this->em->persist($user);
         $this->em->flush();
 
@@ -170,10 +161,13 @@ class RegisterMutation implements MutationInterface
         $invitationToken,
         $email
     ): ?PendingOrganizationInvitation {
-        return $this->organizationInvitationRepository->findOneBy(criteria: [
+        $invitation = $this->organizationInvitationRepository->findOneBy(criteria: [
             'token' => $invitationToken,
             'email' => $email,
+            'user' => null,
         ]);
+
+        return $invitation && !$invitation->hasExpired() ? $invitation : null;
     }
 
     private function isRegistrationAllowed(
