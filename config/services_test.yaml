@@ -14,6 +14,10 @@ services:
         autowire: true
         autoconfigure: true
 
+    test.hwi_oauth.http_client:
+        alias: hwi_oauth.http_client
+        public: true
+
     test.messenger.transport.async:
         alias: messenger.transport.async
         public: true

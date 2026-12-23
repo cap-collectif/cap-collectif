@@ -16,13 +16,11 @@ use Firebase\JWT\ExpiredException;
 use Firebase\JWT\SignatureInvalidException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
-use Http\Client\Common\HttpMethodsClientInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Exception\HttpTransportException;
 use HWI\Bundle\OAuthBundle\OAuth\RequestDataStorageInterface;
 use HWI\Bundle\OAuthBundle\OAuth\ResourceOwner\GenericOAuth2ResourceOwner;
 use HWI\Bundle\OAuthBundle\OAuth\Response\PathUserResponse;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
-use HWI\Bundle\OAuthBundle\OAuth\State\State;
 use HWI\Bundle\OAuthBundle\Security\Core\Authentication\Token\OAuthToken;
 use HWI\Bundle\OAuthBundle\Security\Helper\NonceGenerator;
 use Psr\Cache\InvalidArgumentException;
@@ -33,9 +31,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\HttpUtils;
-use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -48,7 +45,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
     /**
      * @var array{identifier: string, email: string, firstname: string, lastname: string, nickname: string, birthplace: string}
      */
-    protected $paths = [
+    protected array $paths = [
         'identifier' => 'sub',
         'email' => 'email',
         'firstname' => 'given_name',
@@ -61,7 +58,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
      * @param array<string, mixed> $options
      */
     public function __construct(
-        HttpMethodsClientInterface $hwiHttpClient,
+        HttpClientInterface $hwiHttpClient,
         HttpUtils $httpUtils,
         array $options,
         string $name,
@@ -75,33 +72,10 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         private readonly FranceConnectSSOConfigurationRepository $repository,
         private readonly Jwt $jwt
     ) {
-        $this->httpClient = $hwiHttpClient;
-        $this->httpUtils = $httpUtils;
         $this->name = $name;
-        $this->storage = $hwiStorage;
-
         $options = $this->optionsModifier->modifyOptions(options: $options, resourceOwner: $this);
 
-        if (!empty($options['paths'])) {
-            $this->addPaths(paths: $options['paths']);
-        }
-        unset($options['paths']);
-
-        if (!empty($options['options'])) {
-            $options += $options['options'];
-        }
-
-        unset($options['options']);
-
-        // Resolve merged options
-        $resolver = new OptionsResolver();
-        $this->configureOptions(resolver: $resolver);
-
-        $this->options = $resolver->resolve(options: $options);
-
-        $this->state = new State(parameters: $this->options['state'] ?: null);
-
-        $this->configure();
+        parent::__construct(httpClient: $hwiHttpClient, httpUtils: $httpUtils, options: $options, name: $name, storage: $hwiStorage);
     }
 
     /**
@@ -258,10 +232,6 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
      * @param array<string, mixed>  $extraParameters
      *
      * @return PathUserResponse|UserResponseInterface
-     *
-     * @throws ClientExceptionInterface
-     * @throws RedirectionExceptionInterface
-     * @throws ServerExceptionInterface
      */
     public function getUserInformation(array $accessToken, array $extraParameters = [])
     {
@@ -283,24 +253,22 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
                 content: null,
                 headers: ['Authorization' => 'Bearer ' . $accessToken['access_token']]
             );
-        } catch (HttpTransportException $e) {
+            $status = $content->getStatusCode();
+            $token = $content->getContent(throw: false);
+        } catch (HttpTransportException|TransportExceptionInterface $e) {
             $this->requestStack->getSession()->getFlashBag()->add('danger', $errorMessage);
 
             throw new AuthenticationException(message: 'Error while retrieving information from FranceConnect.', code: $e->getCode(), previous: $e);
         }
 
-        if (200 !== $content->getStatusCode()) {
+        if (200 !== $status) {
             $this->logger->error(message: 'Error at retrieving information from FranceConnect.', context: [
-                'response' => $content,
-                'response_code' => $content->getStatusCode(),
-                'response_body' => $content->getBody(),
+                'response_code' => $status,
             ]);
             $this->requestStack->getSession()->getFlashBag()->add('danger', $errorMessage);
 
             throw new AuthenticationException(message: 'Error at retrieving information from FranceConnect.');
         }
-
-        $token = $content->getBody();
 
         $this->checkSignature(token: $token, fcConfiguration: $fcConfiguration);
 

@@ -5,18 +5,16 @@ namespace Capco\Tests\Authentication\OpenID;
 use Capco\UserBundle\Hwi\FeatureChecker;
 use Capco\UserBundle\Hwi\OptionsModifierInterface;
 use Capco\UserBundle\OpenID\OpenIDResourceOwner;
-use GuzzleHttp\Psr7\HttpFactory;
-use Http\Client\Common\HttpMethodsClient;
 use HWI\Bundle\OAuthBundle\OAuth\RequestDataStorageInterface;
 use HWI\Bundle\OAuthBundle\OAuth\ResourceOwnerInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use PHPUnit\Framework\MockObject\Exception as MockException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Client\ClientInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Http\HttpUtils;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * @internal
@@ -30,7 +28,7 @@ use Symfony\Component\Security\Http\HttpUtils;
  */
 final class OpenIDResourceOwnerTest extends TestCase
 {
-    private ClientInterface&MockObject $httpClientMock;
+    private HttpClientInterface&MockObject $httpClientMock;
     private HttpUtils&MockObject $httpUtilsMock;
     private MockObject&OptionsModifierInterface $optionsModifierMock;
     private MockObject&RequestDataStorageInterface $storageMock;
@@ -58,7 +56,7 @@ final class OpenIDResourceOwnerTest extends TestCase
     {
         $this->previousInstanceName = getenv(name: 'SYMFONY_INSTANCE_NAME');
 
-        $this->httpClientMock = $this->createMock(ClientInterface::class);
+        $this->httpClientMock = $this->createMock(HttpClientInterface::class);
         $this->httpUtilsMock = $this->createMock(HttpUtils::class);
         $this->optionsModifierMock = $this->createMock(OptionsModifierInterface::class);
         $this->storageMock = $this->createMock(RequestDataStorageInterface::class);
@@ -84,7 +82,7 @@ final class OpenIDResourceOwnerTest extends TestCase
 
     public function testGetUserInformationCompletesMissingClaimsWithIdTokenPayload(): void
     {
-        $this->httpClientMock->expects($this->never())->method('sendRequest');
+        $this->httpClientMock->expects($this->never())->method('request');
 
         $userInformation = $this->openIDResourceOwner->getUserInformation(accessToken: [
             'access_token' => $this->generateJwt(payload: [
@@ -110,7 +108,7 @@ final class OpenIDResourceOwnerTest extends TestCase
     {
         $resourceOwner = $this->createOpenIDResourceOwner(instanceName: 'capco');
 
-        $this->httpClientMock->expects($this->never())->method('sendRequest');
+        $this->httpClientMock->expects($this->never())->method('request');
 
         $userInformation = $resourceOwner->getUserInformation(accessToken: [
             'access_token' => $this->generateJwt(payload: [
@@ -132,7 +130,7 @@ final class OpenIDResourceOwnerTest extends TestCase
 
     public function testGetUserInformationUsesIdTokenWhenAccessTokenIsOpaque(): void
     {
-        $this->httpClientMock->expects($this->never())->method('sendRequest');
+        $this->httpClientMock->expects($this->never())->method('request');
 
         $idToken = $this->generateJwt(payload: [
             'sub' => 'openid_id',
@@ -150,7 +148,7 @@ final class OpenIDResourceOwnerTest extends TestCase
 
     public function testGetUserInformationUsesAccessTokenWhenIdTokenIsMissing(): void
     {
-        $this->httpClientMock->expects($this->never())->method('sendRequest');
+        $this->httpClientMock->expects($this->never())->method('request');
 
         $accessToken = $this->generateJwt(payload: [
             'sub' => 'openid_id',
@@ -169,13 +167,13 @@ final class OpenIDResourceOwnerTest extends TestCase
     public function testGetUserInformationFallsBackToUserInfoWhenNoTokenPayloadCanBeDecoded(): void
     {
         $responseMock = $this->createMock(ResponseInterface::class);
-        $responseMock->method('getBody')->willReturn(json_encode(value: [
+        $responseMock->method('toArray')->willReturn([
             'sub' => 'openid_id',
             'email' => 'openid_user@test.com',
-        ]));
+        ]);
 
         $this->httpClientMock->expects($this->once())
-            ->method('sendRequest')
+            ->method('request')
             ->willReturn($responseMock)
         ;
 
@@ -191,10 +189,8 @@ final class OpenIDResourceOwnerTest extends TestCase
     {
         putenv(assignment: 'SYMFONY_INSTANCE_NAME=' . $instanceName);
 
-        $httpFactory = new HttpFactory();
-
         return new OpenIDResourceOwner(
-            hwiHttpClient: new HttpMethodsClient(httpClient: $this->httpClientMock, requestFactory: $httpFactory, streamFactory: $httpFactory),
+            hwiHttpClient: $this->httpClientMock,
             httpUtils: $this->httpUtilsMock,
             options: $this->options,
             name: 'openid',

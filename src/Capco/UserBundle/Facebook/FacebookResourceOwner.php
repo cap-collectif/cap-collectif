@@ -6,20 +6,19 @@ namespace Capco\UserBundle\Facebook;
 
 use Capco\UserBundle\Hwi\FeatureChecker;
 use Capco\UserBundle\Hwi\OptionsModifierInterface;
-use Http\Client\Common\HttpMethodsClientInterface;
 use HWI\Bundle\OAuthBundle\OAuth\RequestDataStorageInterface;
 use HWI\Bundle\OAuthBundle\OAuth\ResourceOwner\GenericOAuth2ResourceOwner;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
-use HWI\Bundle\OAuthBundle\OAuth\State\State;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\HttpUtils;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class FacebookResourceOwner extends GenericOAuth2ResourceOwner
 {
-    protected $paths = [
+    protected array $paths = [
         'identifier' => 'id',
         'nickname' => 'name',
         'firstname' => 'first_name',
@@ -33,7 +32,7 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
      * @param array<string, mixed> $options
      */
     public function __construct(
-        HttpMethodsClientInterface $hwiHttpClient,
+        HttpClientInterface $hwiHttpClient,
         HttpUtils $httpUtils,
         array $options,
         string $name,
@@ -42,31 +41,9 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
         private readonly FeatureChecker $featureChecker,
         private ?LoggerInterface $logger = null
     ) {
-        $this->httpClient = $hwiHttpClient;
-        $this->httpUtils = $httpUtils;
         $this->name = $name;
-        $this->storage = $hwiStorage;
-
         $options = $optionsModifier->modifyOptions(options: $options, resourceOwner: $this);
-        if (!empty($options['paths'])) {
-            $this->addPaths(paths: $options['paths']);
-        }
-        unset($options['paths']);
 
-        if (!empty($options['options'])) {
-            $options += $options['options'];
-            unset($options['options']);
-        }
-        unset($options['options']);
-
-        // Resolve merged options
-        $resolver = new OptionsResolver();
-        $this->configureOptions(resolver: $resolver);
-        $this->options = $resolver->resolve(options: $options);
-
-        $this->state = new State(parameters: $this->options['state'] ?: null);
-
-        $this->configure();
         parent::__construct(httpClient: $hwiHttpClient, httpUtils: $httpUtils, options: $options, name: $name, storage: $hwiStorage);
     }
 

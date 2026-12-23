@@ -6,28 +6,27 @@ use Capco\AppBundle\Helper\EnvHelper;
 use Capco\UserBundle\Hwi\FeatureChecker;
 use Capco\UserBundle\Hwi\OptionsModifierInterface;
 use Capco\UserBundle\Security\JWT;
-use Http\Client\Common\HttpMethodsClientInterface;
 use HWI\Bundle\OAuthBundle\OAuth\RequestDataStorageInterface;
 use HWI\Bundle\OAuthBundle\OAuth\ResourceOwner\GenericOAuth2ResourceOwner;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
-use HWI\Bundle\OAuthBundle\OAuth\State\State;
 use HWI\Bundle\OAuthBundle\Security\Core\Authentication\Token\OAuthToken;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\HttpUtils;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
 {
-    protected $paths = [
+    protected array $paths = [
         'identifier' => 'sub',
     ];
 
     private ?string $instanceName = null;
 
     public function __construct(
-        HttpMethodsClientInterface $hwiHttpClient,
+        HttpClientInterface $hwiHttpClient,
         HttpUtils $httpUtils,
         array $options,
         string $name,
@@ -36,28 +35,10 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
         private readonly FeatureChecker $featureChecker,
         private readonly LoggerInterface $logger
     ) {
-        parent::__construct(httpClient: $hwiHttpClient, httpUtils: $httpUtils, options: $options, name: $name, storage: $hwiStorage);
-
+        $this->name = $name;
         $options = $optionsModifier->modifyOptions(options: $options, resourceOwner: $this);
-        if (!empty($options['paths'])) {
-            $this->addPaths(paths: $options['paths']);
-        }
-        unset($options['paths']);
 
-        if (!empty($options['options'])) {
-            $options += $options['options'];
-            unset($options['options']);
-        }
-        unset($options['options']);
-
-        // Resolve merged options
-        $resolver = new OptionsResolver();
-        $this->configureOptions(resolver: $resolver);
-        $this->options = $resolver->resolve(options: $options);
-
-        $this->state = new State(parameters: $this->options['state'] ?: null);
-
-        $this->configure();
+        parent::__construct(httpClient: $hwiHttpClient, httpUtils: $httpUtils, options: $options, name: $name, storage: $hwiStorage);
     }
 
     // TODO: please save this configuration in BO instead.
@@ -102,31 +83,17 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
             ? $this->resolveTokenPayload(accessToken: $accessToken)
             : JWT::getPayloadFromJWT(token: $accessToken['access_token']);
 
-        if (null === $content && $this->options['use_bearer_authorization'] && null !== $resolvedAccessToken) {
-            $content = $this->httpRequest(
-                url: $this->normalizeUrl(url: $this->options['infos_url'], parameters: $extraParameters),
-                content: null,
-                headers: ['Authorization' => 'Bearer ' . $resolvedAccessToken]
-            );
+        if (null !== $resolvedAccessToken) {
+            $accessToken['access_token'] = $resolvedAccessToken;
         }
-
-        if (null === $content && null !== $resolvedAccessToken) {
-            $content = $this->doGetUserInformationRequest(
-                url: $this->normalizeUrl(
-                    url: $this->options['infos_url'],
-                    parameters: array_merge([$this->options['attr_name'] => $resolvedAccessToken], $extraParameters)
-                )
-            );
+        if (null === $content) {
+            return parent::getUserInformation(accessToken: $accessToken, extraParameters: $extraParameters);
         }
 
         $response = $this->getUserResponse();
-        $response->setData(data: $content instanceof ResponseInterface ? $content->getBody() : $content);
+        $response->setData(data: $content);
         $response->setResourceOwner(resourceOwner: $this);
-        $responseToken = $accessToken;
-        if (null !== $resolvedAccessToken) {
-            $responseToken['access_token'] = $resolvedAccessToken;
-        }
-        $response->setOAuthToken(token: new OAuthToken(accessToken: $responseToken));
+        $response->setOAuthToken(token: new OAuthToken(accessToken: $accessToken));
 
         return $response;
     }

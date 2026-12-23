@@ -38,7 +38,7 @@
         "geocoder-php/common-http": "4.4.*",
         "geocoder-php/google-maps-provider": "4.6.*",
         "google/recaptcha": "^1.1",
-        "hwi/oauth-bundle": "^1.4",
+        "hwi/oauth-bundle": "^2.4",
         "imagine/imagine": "^1.0",
         "infinite-networks/form-bundle": "~3.0",
         "itamair/geophp": "^1.6",

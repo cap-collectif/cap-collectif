@@ -4,45 +4,24 @@ services:
         alias: Capco\UserBundle\Security\UserChecker
         public: true
 
+    # Keep the authentication error in the session after the OAuth redirect.
+    hwi_oauth.authentication.failure_handler:
+        parent: security.authentication.failure_handler
+
+    hwi_oauth.http_client:
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: ['Symfony\Component\HttpClient\HttpClient', 'create']
+        arguments:
+            - { timeout: 10, max_redirects: 1 }
+
 hwi_oauth:
-    http:
-        client: httplug.client.hwi
     connect:
         account_connector: Capco\UserBundle\Security\Core\User\OauthUserProvider
-    firewall_names: [main]
     target_path_parameter: _destination
     resource_owners:
         facebook:
-            class: Capco\UserBundle\Facebook\FacebookResourceOwner
-            type: oauth2
-            # Parameters below need to be set and must be a non-empty string because of options resolver's validation from library.
-            client_id: 'fake'
-            client_secret: 'fake'
-            scope: 'email'
-            options:
-                display: page
+            service: hwi_oauth.resource_owner.facebook
         openid:
-            class: Capco\UserBundle\OpenID\OpenIDResourceOwner
-            type: oauth2
-            # Parameters below need to be set and must be a non-empty string because of options resolver's validation from library.
-            client_id: 'fake'
-            client_secret: 'fake'
-            access_token_url: 'fake'
-            authorization_url: 'fake'
-            infos_url: 'fake'
-            options:
-                logout_url: 'fake'
+            service: hwi_oauth.resource_owner.openid
         franceconnect:
-            class: Capco\UserBundle\FranceConnect\FranceConnectResourceOwner
-            type: oauth2
-            # Parameters below need to be set and must be a non-empty string because of options resolver's validation from library.
-            client_id: 'fake'
-            client_secret: 'fake'
-            access_token_url: 'fake'
-            authorization_url: 'fake'
-            infos_url: 'fake'
-            options:
-                logout_url: 'fake'
-                # France Connect is using state parameter to avoid CSRF.
-                # See https://partenaires.franceconnect.gouv.fr/fcp/fournisseur-service#glossary
-                csrf: true
+            service: hwi_oauth.resource_owner.franceconnect

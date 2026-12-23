@@ -17,11 +17,8 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
-use Http\Client\Common\HttpMethodsClient;
-use Http\Client\Exception\NetworkException;
-use Http\Client\HttpClient;
-use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 abstract class OAuthWebTestCase extends IdentityWebTestCase
 {
@@ -73,20 +70,19 @@ abstract class OAuthWebTestCase extends IdentityWebTestCase
         $cache = self::getContainer()->get(id: RedisCache::class);
         self::assertInstanceOf(RedisCache::class, $cache);
         $this->providerCache = $cache;
-        $transport = $this->createStub(HttpClient::class);
-        $transport->method('sendRequest')->willReturnCallback(function (RequestInterface $request): ResponseInterface {
-            $path = $request->getUri()->getPath();
+        $transport = new MockHttpClient(responseFactory: function (string $method, string $url): MockResponse {
+            $path = parse_url(url: $url, component: \PHP_URL_PATH);
             if ($path === $this->transportFailurePath) {
-                throw new NetworkException(message: 'Provider transport unavailable', request: $request);
+                return new MockResponse(info: ['error' => 'Provider transport unavailable']);
             }
             if (!isset($this->providerResponses[$path])) {
-                throw new \RuntimeException(message: 'Unexpected provider request: ' . $request->getMethod() . ' ' . $request->getUri());
+                throw new \RuntimeException(message: "Unexpected provider request: {$method} {$url}");
             }
+            $response = $this->providerResponses[$path];
 
-            return new Response(status: 200, headers: ['Content-Type' => 'application/json'], body: \is_string(value: $this->providerResponses[$path]) ? $this->providerResponses[$path] : json_encode(value: $this->providerResponses[$path], flags: \JSON_THROW_ON_ERROR));
+            return new MockResponse(body: \is_string(value: $response) ? $response : json_encode(value: $response, flags: \JSON_THROW_ON_ERROR), info: ['response_headers' => ['Content-Type: application/json']]);
         });
-        $factory = new HttpFactory();
-        self::getContainer()->set(id: 'hwi_oauth.http_client', service: new HttpMethodsClient(httpClient: $transport, requestFactory: $factory, streamFactory: $factory));
+        self::getContainer()->set(id: 'test.hwi_oauth.http_client', service: $transport);
         foreach (['openid', 'facebook', 'franceconnect'] as $provider) {
             $this->setFeature(feature: 'login_' . $provider, enabled: false);
         }
@@ -182,6 +178,9 @@ abstract class OAuthWebTestCase extends IdentityWebTestCase
             $configuration->setAccessTokenUrl(accessTokenUrl: 'https://provider.test/' . $provider . '/token');
             $configuration->setUserInfoUrl(userInfoUrl: 'https://provider.test/' . $provider . '/userinfo');
             $configuration->setLogoutUrl(logoutUrl: 'https://provider.test/' . $provider . '/logout');
+        }
+        if ($configuration instanceof Oauth2SSOConfiguration) {
+            $configuration->setDisconnectSsoOnLogout(disconnectSsoOnLogout: true);
         }
         if ($configuration instanceof FranceConnectSSOConfiguration) {
             $configuration->setUseV2(useV2: $v2)->setEnvironment(environment: 'TESTING');

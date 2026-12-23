@@ -62,11 +62,6 @@ services:
         arguments:
             $url: '%cas_verify_url_profile%'
 
-    # Keep the provider transport replaceable while using real resource owners.
-    hwi_oauth.http_client:
-        class: Http\Client\Common\HttpMethodsClient
-        arguments: ['@hwi_oauth.http.client', '@hwi_oauth.http.message_factory']
-
     Capco\AppBundle\Cache\RedisCache:
         arguments:
             $redisClient: '@snc_redis.default'

@@ -138,7 +138,11 @@ final class OAuthCallbackTest extends OAuthWebTestCase
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
-        $this->assertViewer(authenticated: true, userId: $id);
+        $sessionId = $this->sessionCookieValue();
+        for ($request = 0; $request < 2; ++$request) {
+            $this->assertViewer(authenticated: true, userId: $id);
+            self::assertSame($sessionId, $this->sessionCookieValue());
+        }
         $account = $this->reload(id: $id);
         self::assertSame($email, $account->getEmail());
         self::assertSame('Local profile', $account->getUsername());
@@ -154,6 +158,8 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         self::assertSame($neighborEmail, $neighbor->getEmail());
         self::assertNull($neighbor->{$getter}());
         self::assertCount(0, $neighbor->getUserGroups());
+
+        $this->assertProviderLogout(provider: $provider, v2: $v2);
     }
 
     /** @return iterable<string, array{string, bool, bool, bool}> */
@@ -282,5 +288,32 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         yield 'FranceConnect foreign nonce' => ['franceconnect', 'bad-nonce', 'france-connect-connection-error', false];
 
         yield 'FranceConnect expired state' => ['franceconnect', 'expired-state', 'france-connect-connection-error', false];
+    }
+
+    private function sessionCookieValue(): string
+    {
+        $cookie = $this->browser->getCookieJar()->get(name: 'PHPSESSID', path: '/', domain: 'capco.test');
+        self::assertNotNull($cookie);
+
+        return $cookie->getValue();
+    }
+
+    private function assertProviderLogout(string $provider, bool $v2): void
+    {
+        $this->browser->request(method: 'GET', uri: '/logout', server: ['HTTP_REFERER' => 'https://capco.test/projects']);
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        $logoutUrl = (string) $this->browser->getResponse()->headers->get(key: 'Location');
+        $expectedLogoutUrl = match ($provider) {
+            'openid' => 'https://provider.test/openid/logout',
+            'facebook' => 'https://capco.test/projects',
+            'franceconnect' => $v2 ? 'https://fcp-low.sbx.dev-franceconnect.fr/api/v2/session/end' : 'https://provider.test/franceconnect/logout',
+            default => throw new \InvalidArgumentException(message: 'Unknown provider'),
+        };
+        self::assertSame($expectedLogoutUrl, strtok(string: $logoutUrl, token: '?'));
+        if ('franceconnect' === $provider) {
+            parse_str(string: (string) parse_url(url: $logoutUrl, component: \PHP_URL_QUERY), result: $parameters);
+            self::assertSame($this->providerResponses[$v2 ? '/api/v2/token' : '/franceconnect/token']['id_token'], $parameters['id_token_hint']);
+        }
+        $this->assertViewer(authenticated: false);
     }
 }

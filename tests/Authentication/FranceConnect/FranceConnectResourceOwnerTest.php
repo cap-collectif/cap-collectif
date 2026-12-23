@@ -9,20 +9,20 @@ use Capco\UserBundle\FranceConnect\FranceConnectOptionsModifier;
 use Capco\UserBundle\FranceConnect\FranceConnectResourceOwner;
 use Capco\UserBundle\Hwi\FeatureChecker;
 use Capco\UserBundle\Jwt\Jwt;
-use Http\Client\Common\HttpMethodsClientInterface;
 use HWI\Bundle\OAuthBundle\OAuth\RequestDataStorageInterface;
 use HWI\Bundle\OAuthBundle\OAuth\ResourceOwnerInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use PHPUnit\Framework\MockObject\Exception as MockException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\HttpUtils;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -37,7 +37,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class FranceConnectResourceOwnerTest extends TestCase
 {
-    private HttpMethodsClientInterface|MockObject $httpClientMock;
+    private HttpClientInterface|MockObject $httpClientMock;
     private HttpUtils|MockObject $httpUtilsMock;
     private FranceConnectOptionsModifier|MockObject $optionsModifierMock;
     private MockObject|RequestDataStorageInterface $storageMock;
@@ -68,7 +68,7 @@ final class FranceConnectResourceOwnerTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->httpClientMock = $this->createMock(HttpMethodsClientInterface::class);
+        $this->httpClientMock = $this->createMock(HttpClientInterface::class);
         $this->httpUtilsMock = $this->createMock(HttpUtils::class);
         $this->optionsModifierMock = $this->createMock(FranceConnectOptionsModifier::class);
         $this->storageMock = $this->createMock(RequestDataStorageInterface::class);
@@ -141,20 +141,11 @@ final class FranceConnectResourceOwnerTest extends TestCase
 
         $responseMock = $this->createMock(ResponseInterface::class);
         $responseMock->method('getStatusCode')->willReturn(200);
-        $responseMock->method('getBody')->willReturn('mock_response_token');
+        $responseMock->method('getContent')->willReturn('mock_response_token');
 
         $this->httpClientMock->expects($this->once())
-            ->method('send')
-            ->with(
-                'GET',
-                '',
-                [
-                    'Authorization' => 'Bearer mocked_access_token',
-                    'Content-Type' => 'application/x-www-form-urlencoded',
-                    'User-Agent' => 'HWIOAuthBundle (https://github.com/hwi/HWIOAuthBundle)',
-                ],
-                ''
-            )
+            ->method('request')
+            ->with('GET', '', self::callback(static fn (array $options): bool => 'Bearer mocked_access_token' === ($options['headers']['Authorization'] ?? null)))
             ->willReturn($responseMock)
         ;
 

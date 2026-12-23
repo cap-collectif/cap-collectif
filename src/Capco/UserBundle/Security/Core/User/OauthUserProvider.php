@@ -18,6 +18,7 @@ use Capco\UserBundle\Repository\UserRepository;
 use Capco\UserBundle\Security\Http\Logout\Handler\FranceConnectLogoutHandler;
 use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\EntityManagerInterface;
+use HWI\Bundle\OAuthBundle\Connect\AccountConnectorInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use HWI\Bundle\OAuthBundle\OAuth\State\State;
 use HWI\Bundle\OAuthBundle\Security\Core\User\OAuthAwareUserProviderInterface;
@@ -30,7 +31,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class OauthUserProvider implements OAuthAwareUserProviderInterface
+class OauthUserProvider implements OAuthAwareUserProviderInterface, AccountConnectorInterface
 {
     private bool $isNewUser = false;
 

@@ -22906,17 +22906,7 @@ parameters:
 			path: src/Capco/UserBundle/Facebook/FacebookResourceOwner.php
 
 		-
-			message: "#^Parameter (?:\\#1 )?\\$httpClient of method HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:__construct\\(\\) expects Http\\\\Client\\\\Common\\\\HttpMethodsClient, Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface given\\.$#"
-			count: 1
-			path: src/Capco/UserBundle/Facebook/FacebookResourceOwner.php
-
-		-
 			message: "#^Property Capco\\\\UserBundle\\\\Facebook\\\\FacebookResourceOwner\\:\\:\\$paths type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/UserBundle/Facebook/FacebookResourceOwner.php
-
-		-
-			message: "#^Property HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:\\$httpClient \\(Http\\\\Client\\\\Common\\\\HttpMethodsClient\\) does not accept Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/Facebook/FacebookResourceOwner.php
 
@@ -23131,11 +23121,6 @@ parameters:
 			path: src/Capco/UserBundle/FranceConnect/FranceConnectResourceOwner.php
 
 		-
-			message: "#^Property HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:\\$httpClient \\(Http\\\\Client\\\\Common\\\\HttpMethodsClient\\) does not accept Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface\\.$#"
-			count: 1
-			path: src/Capco/UserBundle/FranceConnect/FranceConnectResourceOwner.php
-
-		-
 			message: "#^Method Capco\\\\UserBundle\\\\Handler\\\\CasHandler\\:\\:getServerUrlParts\\(\\) return type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/Handler/CasHandler.php
@@ -23252,11 +23237,6 @@ parameters:
 
 		-
 			message: "#^Method Capco\\\\UserBundle\\\\OpenID\\\\OpenIDResourceOwner\\:\\:getUserInformation\\(\\) has parameter \\$extraParameters with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Capco/UserBundle/OpenID/OpenIDResourceOwner.php
-
-		-
-			message: "#^Parameter (?:\\#1 )?\\$httpClient of method HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:__construct\\(\\) expects Http\\\\Client\\\\Common\\\\HttpMethodsClient, Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface given\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/OpenID/OpenIDResourceOwner.php
 
