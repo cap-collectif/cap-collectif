@@ -25,7 +25,7 @@ Les workflows `tests`, `test-and-build` et `preprod` exécutent sept suites Cypr
 
 | Job | Exécuteurs |
 | --- | ---: |
-| `cypress-proposals` | 3 |
+| `cypress-proposals` | 5 |
 | `cypress-questionnaires` | 1 |
 | `cypress-consultations-debates` | 3 |
 | `cypress-accounts-access` | 2 |
@@ -33,7 +33,7 @@ Les workflows `tests`, `test-and-build` et `preprod` exécutent sept suites Cypr
 | `cypress-projects-navigation` | 2 |
 | `cypress-site-content` | 3 |
 
-Les 15 exécuteurs remplacent les 20 du découpage par dossier. Chaque machine démarre sa propre stack Docker et restaure les données de test. CircleCI répartit les specs de chaque suite selon leurs durées historiques. `cypress-sso` est isolé car il démarre le fournisseur Keycloak local ; les autres suites n'en dépendent pas.
+Les sept suites utilisent 17 exécuteurs. Les scénarios de vote en sélection sont répartis en trois fichiers pour que CircleCI puisse exécuter en parallèle la participation, le décompte et la réconciliation des votes. Chaque machine démarre sa propre stack Docker et restaure les données de test. CircleCI répartit les specs de chaque suite selon leurs durées historiques. `cypress-sso` est isolé car il démarre le fournisseur Keycloak local ; les autres suites n'en dépendent pas.
 
 `prepare-test-data` construit une seule fois le cache Symfony `test` sans debug
 dans le conteneur applicatif. Chaque machine le restaure avec les données de test

@@ -81,7 +81,11 @@ const mergeCases = [
   },
 ] as const
 
-export const proposalVoteWorkflowMatrix = (kind: 'collect' | 'selection', step: { project: string; step: string }) => {
+export const proposalVoteWorkflowMatrix = (
+  kind: 'collect' | 'selection',
+  step: { project: string; step: string },
+  group: 'counting' | 'reconciliation' | 'all' = 'all',
+) => {
   const isCollect = kind === 'collect'
   const stepId = isCollect ? 'collectStepWorkflowCollectVote' : 'selectionStepWorkflowVote1'
   const proposalPrefix = isCollect ? 'proposalWorkflowCollectVote' : 'proposalWorkflowVote'
@@ -201,7 +205,7 @@ export const proposalVoteWorkflowMatrix = (kind: 'collect' | 'selection', step: 
    * @cypress-status compliant
    * @cypress-reason Verifies vote accounting against visible proposal and project totals.
    */
-  describe('counted votes and ranking', () => {
+  const countedVotesAndRanking = () => {
     for (const anonymous of [true, false]) {
       for (const { min, max, ranked, collectCases } of [
         {
@@ -300,13 +304,13 @@ export const proposalVoteWorkflowMatrix = (kind: 'collect' | 'selection', step: 
         }
       }
     }
-  })
+  }
 
   /**
    * @cypress-status compliant
    * @cypress-reason Uses real browser votes and login to verify the reconciled ballot.
    */
-  describe('reconciling participant and account ballots', () => {
+  const reconcileBallots = () => {
     const cases = isCollect ? mergeCases.filter(voteCase => 'alsoRunOnCollect' in voteCase) : mergeCases
     cases.forEach(({ name, account, participant, expected, ...options }) => {
       it(name, () => {
@@ -336,5 +340,10 @@ export const proposalVoteWorkflowMatrix = (kind: 'collect' | 'selection', step: 
         expectBallot(expected, 'ranked' in options ? options.max : null)
       })
     })
-  })
+  }
+
+  if (group === 'all' || group === 'counting') describe('counted votes and ranking', () => countedVotesAndRanking())
+  if (group === 'all' || group === 'reconciliation') {
+    describe('reconciling participant and account ballots', () => reconcileBallots())
+  }
 }

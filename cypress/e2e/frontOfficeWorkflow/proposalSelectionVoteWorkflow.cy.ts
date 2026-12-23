@@ -1,9 +1,8 @@
 import { toGlobalId } from '~e2e/helper'
 import { ParticipationWorkflowPage, ProposalPage, ProposalVoteListPage } from '~e2e/pages'
-import { proposalVoteWorkflowMatrix } from '../../pages/proposal/proposalVoteWorkflowMatrix'
+import { selectionVoteStep as step, setupSelectionVoteWorkflow } from '../../pages/proposal/selectionVoteWorkflow'
 import { setupFeatureFlags } from '../../support/setupFeatureFlags'
 
-const step = { project: 'bp-vote-parcours', step: 'vote-parcours-min-3-max-5' }
 const stepPath = `/project/${step.project}/selection/${step.step}`
 const proposalA = 'proposalWorkflowVoteA'
 const proposalB = 'proposalWorkflowVoteB'
@@ -13,17 +12,7 @@ const firstThreeProposals = ['A', 'B', 'C'].map(letter => `Proposition ${letter}
 
 describe('Selection vote participation contracts', () => {
   setupFeatureFlags({ turnstile_captcha: true, new_vote_step: true, new_new_vote_step: true })
-
-  beforeEach(() => {
-    cy.viewport(1600, 1000)
-    cy.task('db:restore')
-    ParticipationWorkflowPage.useMockedGooglePlaces()
-    ParticipationWorkflowPage.useMockedTurnstile()
-  })
-
-  after(() => {
-    cy.task('db:restore')
-  })
+  setupSelectionVoteWorkflow()
 
   it('as participant', () => {
     ProposalPage.visitSelectionStepPage(step)
@@ -228,6 +217,4 @@ describe('Selection vote participation contracts', () => {
       { id: 'proposalWorkflowVoteF', title: 'Proposition F' },
     )
   })
-
-  proposalVoteWorkflowMatrix('selection', step)
 })
