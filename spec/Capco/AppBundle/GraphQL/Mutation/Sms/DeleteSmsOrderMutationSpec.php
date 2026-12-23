@@ -5,7 +5,6 @@ namespace spec\Capco\AppBundle\GraphQL\Mutation\Sms;
 use Capco\AppBundle\Entity\SmsOrder;
 use Capco\AppBundle\GraphQL\Mutation\Sms\DeleteSmsOrderMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -13,8 +12,6 @@ use PhpSpec\ObjectBehavior;
 
 class DeleteSmsOrderMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(EntityManagerInterface $em, GlobalIdResolver $globalIdResolver)
     {
         $this->beConstructedWith($em, $globalIdResolver);
@@ -26,19 +23,14 @@ class DeleteSmsOrderMutationSpec extends ObjectBehavior
     }
 
     public function it_should_delete_sms_order(
-        Arg $input,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
         SmsOrder $smsOrder
     ) {
+        $input = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'id')
-            ->shouldBeCalledOnce()
-            ->willReturn($id)
-        ;
+        $input->offsetSet(offset: 'id', value: $id);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
@@ -47,27 +39,24 @@ class DeleteSmsOrderMutationSpec extends ObjectBehavior
 
         $em->remove($smsOrder)->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldReturn(['errorCode' => null, 'deletedSmsOrderId' => $id]);
     }
 
     public function it_should_return_not_found_error_code(
-        Arg $input,
         GlobalIdResolver $globalIdResolver,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'id')
-            ->shouldBeCalledOnce()
-            ->willReturn($id)
-        ;
+        $input->offsetSet(offset: 'id', value: $id);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(null)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldReturn([
             'errorCode' => DeleteSmsOrderMutation::SMS_ORDER_NOT_FOUND,

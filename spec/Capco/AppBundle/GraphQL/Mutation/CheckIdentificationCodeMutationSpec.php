@@ -7,7 +7,6 @@ use Capco\AppBundle\GraphQL\Mutation\CheckIdentificationCodeMutation;
 use Capco\AppBundle\Repository\Security\UserIdentificationCodeRepository;
 use Capco\AppBundle\Security\RateLimiter;
 use Capco\AppBundle\Validator\Constraints\CheckIdentificationCode;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use PhpSpec\ObjectBehavior;
@@ -19,8 +18,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class CheckIdentificationCodeMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         LoggerInterface $logger,
         ValidatorInterface $validator,
@@ -36,7 +33,6 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     }
 
     public function it_check_a_valid_user_identification_code(
-        Arg $arguments,
         User $viewer,
         ValidatorInterface $validator,
         ConstraintViolationList $error,
@@ -46,7 +42,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->initMutation(
             arguments: $arguments,
@@ -59,6 +55,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         );
         $this->firstCallOfCache(rateLimiter: $rateLimiter, viewer: $viewer);
         $error->count()->willReturn(0);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'user' => $viewer,
@@ -67,7 +64,6 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     }
 
     public function it_check_a_user_identification_code_but_user_already_has_code(
-        Arg $arguments,
         User $viewer,
         ValidatorInterface $validator,
         ConstraintViolationList $violationList,
@@ -76,13 +72,14 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
         $viewer
             ->getUserIdentificationCodeValue()
             ->willReturn('UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS')
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'user' => $viewer,
@@ -91,7 +88,6 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     }
 
     public function it_check_a_bad_user_identification_code(
-        Arg $arguments,
         User $viewer,
         ValidatorInterface $validator,
         ConstraintViolationList $violationList,
@@ -100,7 +96,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
         $this->firstCallOfCache(rateLimiter: $rateLimiter, viewer: $viewer);
@@ -109,6 +105,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         $violationList->offsetGet(offset: 0)->willReturn($violation);
 
         $violation->getMessage()->willReturn(CheckIdentificationCode::BAD_CODE);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $this->__invoke($arguments, $viewer)->shouldBe([
             'user' => $viewer,
             'errorCode' => CheckIdentificationCode::BAD_CODE,
@@ -116,7 +113,6 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     }
 
     public function it_check_a_used_user_identification_code(
-        Arg $arguments,
         User $viewer,
         ValidatorInterface $validator,
         ConstraintViolationList $violationList,
@@ -125,7 +121,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
         $validator
@@ -141,6 +137,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         $violationList->offsetGet(offset: 0)->willReturn($violation);
 
         $violation->getMessage()->willReturn(CheckIdentificationCode::CODE_ALREADY_USED);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $this->__invoke($arguments, $viewer)->shouldBe([
             'user' => $viewer,
             'errorCode' => CheckIdentificationCode::CODE_ALREADY_USED,
@@ -148,7 +145,6 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     }
 
     public function it_try_to_force_identification_code(
-        Arg $arguments,
         User $viewer,
         ValidatorInterface $validator,
         ConstraintViolationList $violationList,
@@ -156,7 +152,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
 
@@ -165,6 +161,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn(false)
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'user' => $viewer,
@@ -173,7 +170,6 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     }
 
     public function it_lock_for_five_minutes(
-        Arg $arguments,
         User $viewer,
         ValidatorInterface $validator,
         ConstraintViolationList $violationList,
@@ -182,7 +178,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
 
@@ -191,6 +187,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn(false)
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'user' => $viewer,
@@ -208,7 +205,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         string $code = 'UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS'
     ): void {
         $argumentsValues = ['identificationCode' => $code];
-        $arguments->getArrayCopy()->willReturn($argumentsValues);
+        $arguments->exchangeArray(array: array_replace($arguments->getArrayCopy(), $argumentsValues));
         $viewer->getId()->willReturn('viewerId');
         $viewer->getUserIdentificationCodeValue()->willReturn(null);
         $userIdentificationCodeRepository

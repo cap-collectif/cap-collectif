@@ -5,25 +5,16 @@ namespace Capco\AppBundle\GraphQL\Exceptions;
 use Overblog\GraphQLBundle\Error\UserErrors;
 use Symfony\Component\Form\FormInterface;
 
-class GraphQLException extends UserErrors
+final class GraphQLException
 {
-    public function __construct(
-        array $errors = [],
-        $message = '',
-        $code = 0,
-        ?\Exception $previous = null
-    ) {
-        parent::__construct(errors: $errors, message: $message, code: $code, previous: $previous);
+    public static function fromString($message): UserErrors
+    {
+        return new UserErrors(errors: [$message]);
     }
 
-    public static function fromString($message)
+    public static function fromFormErrors(FormInterface $form): UserErrors
     {
-        return new self(errors: [$message]);
-    }
-
-    public static function fromFormErrors(FormInterface $form)
-    {
-        return new self(errors: self::getPlainErrors(form: $form));
+        return new UserErrors(errors: self::getPlainErrors(form: $form));
     }
 
     public static function getPlainErrors($form)
@@ -36,7 +27,7 @@ class GraphQLException extends UserErrors
 
         foreach ($form->all() as $child) {
             if ($child->isSubmitted() && !$child->isValid()) {
-                $errors = array_merge($errors, static::getPlainErrors(form: $child));
+                $errors = array_merge($errors, self::getPlainErrors(form: $child));
             }
         }
 

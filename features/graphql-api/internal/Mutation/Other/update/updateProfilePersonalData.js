@@ -104,7 +104,7 @@ describe('mutations.updateProfilePersonalData', () => {
     expect(response.errors).toEqual([
       expect.objectContaining({
         message: expect.stringContaining(
-          'Field "phoneConfirmed" is not defined by type UpdateProfilePersonalDataInput.',
+          'Field "phoneConfirmed" is not defined by type "UpdateProfilePersonalDataInput".',
         ),
       }),
     ])

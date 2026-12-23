@@ -13,7 +13,6 @@ use Capco\AppBundle\Repository\MediaRepository;
 use Capco\AppBundle\Repository\SiteImageRepository;
 use Capco\AppBundle\Repository\SiteParameterRepository;
 use Capco\AppBundle\Toggle\Manager;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Doctrine\Common\Cache\Cache;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Configuration;
@@ -24,8 +23,6 @@ use PhpSpec\ObjectBehavior;
 
 class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         RedisCache $cache,
         SiteImageRepository $siteImageRepository,
@@ -61,10 +58,10 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         EntityRepository $siteParameterTranslationRepository,
         Manager $toggleManager,
         SiteParameter $currentIntroductionParameter,
-        Arg $arguments,
         Cache $cacheDriver,
         Configuration $configuration
     ): void {
+        $arguments = new Arg();
         $shieldMode = true;
         $introduction = '';
         $translations = [
@@ -74,11 +71,9 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
             ],
         ];
         $mediaId = 'image';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-        $arguments->offsetGet(offset: 'mediaId')->willReturn($mediaId);
-        $arguments->offsetGet(offset: 'shieldMode')->willReturn($shieldMode);
-        $arguments->offsetGet(offset: 'translations')->willReturn($translations);
+        $arguments->offsetSet(offset: 'mediaId', value: $mediaId);
+        $arguments->offsetSet(offset: 'shieldMode', value: $shieldMode);
+        $arguments->offsetSet(offset: 'translations', value: $translations);
         $siteImage->getIsEnabled()->willReturn(true);
         $siteImage
             ->getKeyname()
@@ -136,6 +131,7 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ;
 
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments)->shouldBe([
             'shieldAdminForm' => compact('media', 'shieldMode', 'introduction', 'translations'),
@@ -151,10 +147,10 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         EntityRepository $siteParameterTranslationRepository,
         Manager $toggleManager,
         SiteParameter $currentIntroductionParameter,
-        Arg $arguments,
         Cache $cacheDriver,
         Configuration $configuration
     ): void {
+        $arguments = new Arg();
         $shieldMode = true;
         $introduction = '';
         $translations = [
@@ -164,12 +160,9 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
             ],
         ];
         $mediaId = null;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
-        $arguments->offsetGet(offset: 'mediaId')->willReturn($mediaId);
-        $arguments->offsetGet(offset: 'shieldMode')->willReturn($shieldMode);
-        $arguments->offsetGet(offset: 'translations')->willReturn($translations);
+        $arguments->offsetSet(offset: 'mediaId', value: $mediaId);
+        $arguments->offsetSet(offset: 'shieldMode', value: $shieldMode);
+        $arguments->offsetSet(offset: 'translations', value: $translations);
         $siteImage->getIsEnabled()->willReturn(true);
         $siteImage
             ->getKeyname()
@@ -223,6 +216,7 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ;
 
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments)->shouldBe([
             'shieldAdminForm' => compact('media', 'shieldMode', 'introduction', 'translations'),
@@ -239,10 +233,10 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         EntityRepository $siteParameterTranslationRepository,
         Manager $toggleManager,
         SiteParameter $currentIntroductionParameter,
-        Arg $arguments,
         Cache $cacheDriver,
         Configuration $configuration
     ): void {
+        $arguments = new Arg();
         $introduction = 'oui';
         $shieldMode = true;
         $translations = [
@@ -256,12 +250,9 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
             ],
         ];
         $mediaId = null;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
-        $arguments->offsetGet(offset: 'mediaId')->willReturn($mediaId);
-        $arguments->offsetGet(offset: 'shieldMode')->willReturn($shieldMode);
-        $arguments->offsetGet(offset: 'translations')->willReturn($translations);
+        $arguments->offsetSet(offset: 'mediaId', value: $mediaId);
+        $arguments->offsetSet(offset: 'shieldMode', value: $shieldMode);
+        $arguments->offsetSet(offset: 'translations', value: $translations);
         $siteImage->getIsEnabled()->willReturn(true);
         $siteImage
             ->getKeyname()
@@ -325,6 +316,7 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ;
 
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments)->shouldBe([
             'shieldAdminForm' => compact('media', 'shieldMode', 'introduction', 'translations'),

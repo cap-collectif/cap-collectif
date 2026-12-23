@@ -7,7 +7,6 @@ use Capco\AppBundle\Entity\HubMetadata;
 use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Steps\OtherStep;
 use Capco\AppBundle\Form\Step\OtherStepFormType;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\UpdateOtherStepMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Project\ProjectUrlResolver;
@@ -18,6 +17,7 @@ use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormErrorIterator;
@@ -77,7 +77,7 @@ class UpdateOtherStepMutationTest extends TestCase
             logger: $logger
         );
 
-        $this->expectException(GraphQLException::class);
+        $this->expectException(UserErrors::class);
         $mutation(input: $this->argument(enabled: true), viewer: $viewer);
     }
 
@@ -177,7 +177,7 @@ class UpdateOtherStepMutationTest extends TestCase
         try {
             $mutation(input: $this->argument(enabled: true), viewer: $viewer);
             self::fail('Expected a GraphQL exception.');
-        } catch (GraphQLException $exception) {
+        } catch (UserErrors $exception) {
             self::assertSame(
                 'folder "T0603151600" is already associated with AIOT "0003013833"',
                 $exception->getErrors()[0]->getMessage()

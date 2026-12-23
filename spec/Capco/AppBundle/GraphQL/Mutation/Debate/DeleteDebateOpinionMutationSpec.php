@@ -6,7 +6,6 @@ use Capco\AppBundle\Entity\Debate\Debate;
 use Capco\AppBundle\Entity\Debate\DebateOpinion;
 use Capco\AppBundle\GraphQL\Mutation\Debate\DeleteDebateOpinionMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use PhpSpec\ObjectBehavior;
@@ -15,8 +14,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DeleteDebateOpinionMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         LoggerInterface $logger,
@@ -34,19 +31,19 @@ class DeleteDebateOpinionMutationSpec extends ObjectBehavior
     public function it_delete_an_opinion(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         DebateOpinion $debateOpinion,
         Debate $debate
     ) {
+        $input = new Arg();
         $id = '123';
-        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'debateOpinionId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn($debateOpinion);
 
         $debateOpinion->getDebate()->willReturn($debate);
 
         $em->remove($debateOpinion)->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(3);
@@ -58,13 +55,13 @@ class DeleteDebateOpinionMutationSpec extends ObjectBehavior
     public function it_errors_on_invalid_id(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         Debate $debate
     ) {
+        $input = new Arg();
         $id = '123';
-        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'debateOpinionId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn(null);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(3);

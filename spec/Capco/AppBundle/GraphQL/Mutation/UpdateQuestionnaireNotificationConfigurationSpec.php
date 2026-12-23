@@ -5,14 +5,13 @@ namespace spec\Capco\AppBundle\GraphQL\Mutation;
 use Capco\AppBundle\Entity\NotificationsConfiguration\QuestionnaireNotificationConfiguration;
 use Capco\AppBundle\Entity\Questionnaire;
 use Capco\AppBundle\Form\QuestionnaireNotificationConfigurationType;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\UpdateQuestionnaireNotificationConfiguration;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Security\QuestionnaireVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
 use Psr\Log\LoggerInterface;
@@ -23,8 +22,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
@@ -47,7 +44,6 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
     }
 
     public function it_should_update_notification_configuration(
-        Arg $arguments,
         User $viewer,
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
@@ -56,6 +52,7 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
         Questionnaire $questionnaire,
         QuestionnaireNotificationConfiguration $notificationConfiguration
     ) {
+        $arguments = new Arg();
         $data = [
             'email' => 'test@capco.com',
             'onQuestionnaireReplyCreate' => true,
@@ -63,11 +60,8 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
             'onQuestionnaireReplyDelete' => true,
         ];
         $questionnaireId = 'abc';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
-        $arguments->getArrayCopy()->willReturn($data);
-        $arguments->offsetGet(offset: 'questionnaireId')->willReturn($questionnaireId);
+        $arguments->exchangeArray(array: $data);
+        $arguments->offsetSet(offset: 'questionnaireId', value: $questionnaireId);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $questionnaireId, userOrAnon: $viewer)->willReturn($questionnaire);
         $questionnaire->getNotificationsConfiguration()->willReturn($notificationConfiguration);
@@ -83,6 +77,7 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
             ->willReturn(true)
         ;
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldReturn([
             'questionnaire' => $questionnaire,
@@ -90,7 +85,6 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
     }
 
     public function it_should_throw_exception_if_form_is_not_valid(
-        Arg $arguments,
         User $viewer,
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
@@ -101,6 +95,7 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
         LoggerInterface $logger,
         FormErrorIterator $formErrorIterator
     ) {
+        $arguments = new Arg();
         $data = [
             'email' => 'test@capco.com',
             'onQuestionnaireReplyCreate' => true,
@@ -108,11 +103,8 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
             'onQuestionnaireReplyDelete' => true,
         ];
         $questionnaireId = 'abc';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
-        $arguments->getArrayCopy()->willReturn($data);
-        $arguments->offsetGet(offset: 'questionnaireId')->willReturn($questionnaireId);
+        $arguments->exchangeArray(array: $data);
+        $arguments->offsetSet(offset: 'questionnaireId', value: $questionnaireId);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $questionnaireId, userOrAnon: $viewer)->willReturn($questionnaire);
         $questionnaire->getNotificationsConfiguration()->willReturn($notificationConfiguration);
@@ -135,8 +127,9 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
 
         $form->all()->willReturn([]);
         $form->getErrors()->willReturn([]);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
-        $this->shouldThrow(GraphQLException::class)->during(method: '__invoke', arguments: [$arguments, $viewer]);
+        $this->shouldThrow(UserErrors::class)->during(method: '__invoke', arguments: [$arguments, $viewer]);
     }
 
     public function it_should_return_false_if_questionnaire_is_not_found(

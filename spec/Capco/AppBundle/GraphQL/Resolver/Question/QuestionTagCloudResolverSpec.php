@@ -29,10 +29,10 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         ResponseSearch $responseSearch,
         SimpleQuestion $question,
         ItemInterface $cacheItem,
-        Argument $args,
         ResultSet $resultSet,
         QuestionnaireResultsAccessResolver $resultsAccess
     ): void {
+        $args = new Argument();
         $resultsAccess->canViewQuestionResults(question: $question, context: null)->willReturn(true);
         $results = [
             [
@@ -46,7 +46,7 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         ];
         $question->getQuestionnaire()->willReturn(null);
         $question->getId()->willReturn('question1');
-        $args->offsetGet(offset: 'size')->willReturn(2);
+        $args->offsetSet(offset: 'size', value: 2);
         $cache
             ->getItem(key: QuestionTagCloudResolver::CACHE_KEY . '-question1-2')
             ->willReturn($cacheItem)
@@ -91,10 +91,10 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         ResponseSearch $responseSearch,
         SimpleQuestion $question,
         ItemInterface $cacheItem,
-        Argument $args,
         ResultSet $resultSet,
         QuestionnaireResultsAccessResolver $resultsAccess
     ): void {
+        $args = new Argument();
         $resultsAccess->canViewQuestionResults(question: $question, context: null)->willReturn(true);
         $results = [
             [
@@ -109,7 +109,7 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         $cacheItem->set(value: $results);
         $question->getQuestionnaire()->willReturn(null);
         $question->getId()->willReturn('question2');
-        $args->offsetGet(offset: 'size')->willReturn(2);
+        $args->offsetSet(offset: 'size', value: 2);
         $cache
             ->getItem(key: QuestionTagCloudResolver::CACHE_KEY . '-question2-2')
             ->willReturn($cacheItem)
@@ -124,9 +124,9 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         RedisCache $cache,
         ResponseSearch $responseSearch,
         SimpleQuestion $question,
-        Argument $args,
         QuestionnaireResultsAccessResolver $resultsAccess
     ): void {
+        $args = new Argument();
         $resultsAccess->canViewQuestionResults(question: $question, context: null)->willReturn(false);
         $cache->getItem(key: \Prophecy\Argument::any())->shouldNotBeCalled();
         $responseSearch->getTagCloud(question: \Prophecy\Argument::cetera())->shouldNotBeCalled();

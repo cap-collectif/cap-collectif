@@ -11,7 +11,7 @@ use Overblog\GraphQLBundle\Definition\Resolver\AliasedInterface;
 
 class EmailType extends ScalarType implements AliasedInterface
 {
-    public $name = 'Email';
+    public string $name = 'Email';
 
     public function serialize($value): string
     {
@@ -44,7 +44,7 @@ class EmailType extends ScalarType implements AliasedInterface
         }
 
         if (!\is_string(value: $value)) {
-            throw new Error(message: 'Email cannot represent a non string value: ' . Utils::printSafe(var: $value));
+            throw new Error(message: 'Email cannot represent a non string value: ' . Utils::printSafe(value: $value));
         }
 
         if (!(new EmailValidator())->isValid(email: $value, emailValidation: new RFCValidation())) {

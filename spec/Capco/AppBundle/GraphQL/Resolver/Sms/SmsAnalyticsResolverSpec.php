@@ -21,9 +21,9 @@ class SmsAnalyticsResolverSpec extends ObjectBehavior
     }
 
     public function it_should_return_sms_analytics(
-        Argument $args,
         SmsAnalyticsHelper $smsAnalyticsHelper
     ) {
+        $args = new Argument();
         $totalCredits = 5000;
         $consumedCredits = 200;
         $remainingCredits = 4800;

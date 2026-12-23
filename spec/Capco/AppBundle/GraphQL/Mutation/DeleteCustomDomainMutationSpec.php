@@ -7,15 +7,12 @@ use Capco\AppBundle\Entity\SiteSettings;
 use Capco\AppBundle\Enum\SiteSettingsStatus;
 use Capco\AppBundle\GraphQL\Mutation\DeleteCustomDomainMutation;
 use Capco\AppBundle\Repository\SiteSettingsRepository;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use PhpSpec\ObjectBehavior;
 
 class DeleteCustomDomainMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         SiteSettingsRepository $siteSettingsRepository,
@@ -31,11 +28,11 @@ class DeleteCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_return_error_deployer_api_error_code_if_api_call_fails(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         SiteSettings $siteSettings,
         EntityManagerInterface $em,
         DeployerClient $deployerClient
     ) {
+        $input = new Arg();
         $capcoDomain = 'domain.capco.com';
         $siteSettingsRepository
             ->findSiteSetting()
@@ -48,14 +45,13 @@ class DeleteCustomDomainMutationSpec extends ObjectBehavior
             ->willReturn($capcoDomain)
         ;
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
         $statusCode = '400';
         $deployerClient->updateCurrentDomain(customDomain: $capcoDomain)->willReturn($statusCode);
 
         $siteSettings->setCustomDomain(customDomain: null)->shouldNotBeCalled();
         $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);
@@ -65,11 +61,11 @@ class DeleteCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_set_idle_status_if_api_call_is_successful(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         SiteSettings $siteSettings,
         EntityManagerInterface $em,
         DeployerClient $deployerClient
     ) {
+        $input = new Arg();
         $capcoDomain = 'domain.capco.com';
         $siteSettingsRepository
             ->findSiteSetting()
@@ -82,14 +78,13 @@ class DeleteCustomDomainMutationSpec extends ObjectBehavior
             ->willReturn($capcoDomain)
         ;
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
         $statusCode = '201';
         $deployerClient->updateCurrentDomain(customDomain: $capcoDomain)->willReturn($statusCode);
 
         $siteSettings->setCustomDomain(customDomain: null)->shouldBeCalledOnce();
         $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);

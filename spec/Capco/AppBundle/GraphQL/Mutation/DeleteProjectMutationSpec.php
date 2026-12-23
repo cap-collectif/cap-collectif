@@ -8,7 +8,6 @@ use Capco\AppBundle\GraphQL\Mutation\DeleteProjectMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Logger\ActionLogger;
 use Capco\AppBundle\Security\ProjectVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -19,8 +18,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DeleteProjectMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -39,19 +36,19 @@ class DeleteProjectMutationSpec extends ObjectBehavior
     }
 
     public function it_should_delete_project(
-        Arg $arguments,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
         Project $project
     ) {
+        $arguments = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $arguments->offsetSet(offset: 'id', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($project);
 
         $em->remove(Argument::type(type: Project::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
             'deletedProjectId' => $id,

@@ -26,9 +26,9 @@ final class SchemaTypeAliasIndex
         foreach ($this->executor->getSchemasNames() as $schemaName) {
             $index[$schemaName] = [];
             foreach ($this->executor->getSchema(name: $schemaName)->getTypeMap() as $name => $type) {
-                // Only index reachable types that would take Overblog's full-schema fallback.
-                if (!$this->resolver->hasSolution(id: $name) && $this->resolver->getSolution(id: $type::class) === $type) {
-                    $index[$schemaName][$name] = $type::class;
+                if ($this->resolver->getSolution(id: $type::class) === $type) {
+                    // Use the same cache key as generated fields and resolvers across kernel resets.
+                    $index[$schemaName][$name] = $this->resolver->getSolutionOptions(id: $type::class)['alias'] ?? $type::class;
                 }
             }
             ksort(array: $index[$schemaName]);

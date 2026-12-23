@@ -10,7 +10,6 @@ use Capco\AppBundle\Form\PostType;
 use Capco\AppBundle\GraphQL\Mutation\CreatePostMutation;
 use Capco\AppBundle\Resolver\SettableOwnerResolver;
 use Capco\AppBundle\Security\PostVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -23,8 +22,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class CreatePostMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     private array $data = [
         'translations' => [
             'fr-FR' => [
@@ -70,7 +67,6 @@ class CreatePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_create_post(
-        Arg $input,
         EntityManagerInterface $em,
         User $viewer,
         FormFactoryInterface $formFactory,
@@ -78,15 +74,13 @@ class CreatePostMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         PostAuthorFactory $postAuthorFactory
     ) {
-        $rawInput['input'] = $this->data;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $this->data);
+        $input = new Arg();
 
         $viewer->isAdmin()->willReturn(true);
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
-        $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->exchangeArray(array: $this->data);
+        $input->offsetSet(offset: 'authors', value: ['VXNlcjp1c2VyVGhlbw==']);
         $settableOwnerResolver
             ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
@@ -113,6 +107,7 @@ class CreatePostMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
 
@@ -124,7 +119,6 @@ class CreatePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_return_invalid_form_error_code(
-        Arg $input,
         EntityManagerInterface $em,
         User $viewer,
         FormFactoryInterface $formFactory,
@@ -132,15 +126,13 @@ class CreatePostMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         PostAuthorFactory $postAuthorFactory
     ) {
-        $rawInput['input'] = $this->data;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $this->data);
+        $input = new Arg();
 
         $viewer->isAdmin()->willReturn(true);
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
-        $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->exchangeArray(array: $this->data);
+        $input->offsetSet(offset: 'authors', value: ['VXNlcjp1c2VyVGhlbw==']);
         $settableOwnerResolver
             ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
@@ -167,6 +159,7 @@ class CreatePostMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: Post::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
 
@@ -175,7 +168,6 @@ class CreatePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_only_set_authors_to_project_admin(
-        Arg $input,
         EntityManagerInterface $em,
         User $viewer,
         FormFactoryInterface $formFactory,
@@ -183,15 +175,13 @@ class CreatePostMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         PostAuthorFactory $postAuthorFactory
     ) {
-        $rawInput['input'] = $this->data;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $this->data);
+        $input = new Arg();
 
         $viewer->isAdmin()->willReturn(false);
         $viewer->isOnlyProjectAdmin()->willReturn(true);
 
-        $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->exchangeArray(array: $this->data);
+        $input->offsetSet(offset: 'authors', value: ['VXNlcjp1c2VyVGhlbw==']);
         $settableOwnerResolver
             ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
@@ -218,6 +208,7 @@ class CreatePostMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
 
@@ -229,7 +220,6 @@ class CreatePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_create_post_with_organization(
-        Arg $input,
         EntityManagerInterface $em,
         User $viewer,
         FormFactoryInterface $formFactory,
@@ -237,21 +227,14 @@ class CreatePostMutationSpec extends ObjectBehavior
         Organization $organization,
         SettableOwnerResolver $settableOwnerResolver
     ) {
+        $input = new Arg();
         $organizationId = 'organizationId';
 
         $data = $this->data;
 
-        $rawInput['input'] = $data;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $data);
-
         unset($data['authors']);
         $data['owner'] = $organizationId;
-        $input
-            ->getArrayCopy()
-            ->shouldBeCalled()
-            ->willReturn($data)
-        ;
+        $input->exchangeArray(array: $data);
         $settableOwnerResolver
             ->__invoke(ownerId: $data['owner'], viewer: $viewer)
             ->shouldBeCalled()
@@ -265,6 +248,7 @@ class CreatePostMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
 

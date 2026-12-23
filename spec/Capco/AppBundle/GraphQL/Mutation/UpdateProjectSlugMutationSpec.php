@@ -9,7 +9,6 @@ use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Project\ProjectUrlResolver;
 use Capco\AppBundle\Repository\HubMetadataRepository;
 use Capco\AppBundle\Service\HubDocumentsStepGuard;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -21,8 +20,6 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 class UpdateProjectSlugMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -53,7 +50,6 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
     }
 
     public function it_should_update_slug(
-        Arg $input,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
@@ -62,13 +58,9 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
         AbstractUnicodeString $abstractUnicodeString,
         HubDocumentsStepGuard $hubDocumentsStepGuard
     ) {
+        $input = new Arg();
         $projectId = 'projectId';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'projectId')
-            ->shouldBeCalledOnce()
-            ->willReturn($projectId)
-        ;
+        $input->offsetSet(offset: 'projectId', value: $projectId);
 
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)
@@ -87,7 +79,7 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
         ;
 
         $rawSlug = 'my new slug';
-        $input->offsetGet(offset: 'slug')->willReturn($rawSlug);
+        $input->offsetSet(offset: 'slug', value: $rawSlug);
         $slug = 'my-new-slug';
 
         $slugger
@@ -104,6 +96,7 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
         $project->setSlug(slug: $slug)->shouldBeCalledOnce();
 
         $em->flush()->shouldBeCalledOnce();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(2);
@@ -112,23 +105,19 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
     }
 
     public function it_should_return_project_not_found_error_code(
-        Arg $input,
         GlobalIdResolver $globalIdResolver,
         User $viewer
     ) {
+        $input = new Arg();
         $projectId = 'not_found';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'projectId')
-            ->shouldBeCalledOnce()
-            ->willReturn($projectId)
-        ;
+        $input->offsetSet(offset: 'projectId', value: $projectId);
 
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(null)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(2);

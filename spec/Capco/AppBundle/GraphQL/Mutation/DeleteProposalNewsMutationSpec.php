@@ -11,7 +11,6 @@ use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\GraphQL\Mutation\DeleteProposalNewsMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalUrlResolver;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,8 +24,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 class DeleteProposalNewsMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -52,34 +49,34 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
 
     public function it_returns_userError_if_not_found(
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer
     ) {
-        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
+        $arguments->offsetSet(offset: 'postId', value: '123456');
 
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn(null);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe(DeleteProposalNewsMutation::POST_NOT_FOUND);
     }
 
     public function it_returns_userError_if_access_denied(
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer,
         User $proposalAuthor,
         Proposal $proposal,
         Post $post
     ) {
+        $arguments = new Arg();
         $proposalAuthor->getId()->willReturn('proposalAuthor');
         $proposal->getAuthor()->willReturn($proposalAuthor);
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetSet(offset: 'postId', value: '123456');
 
         $post->isAuthor(author: $viewer)->willReturn(false);
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($post);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe(DeleteProposalNewsMutation::ACCESS_DENIED);
     }
@@ -87,7 +84,6 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
     public function it_remove_proposal_news_and_send_notification(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer,
         Proposal $proposal,
         Post $proposalNews,
@@ -98,7 +94,7 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         ProposalUrlResolver $proposalUrlResolver,
         CollectStep $collectStep
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->mockData(
             globalIdResolver: $globalIdResolver,
@@ -140,6 +136,7 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
             )
             ->shouldBeCalled()
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
 
@@ -151,7 +148,6 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
     public function it_persists_new_proposal_news_and_dont_send_notification(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer,
         Proposal $proposal,
         Post $proposalNews,
@@ -162,7 +158,7 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         ProposalUrlResolver $proposalUrlResolver,
         CollectStep $collectStep
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->mockData(
             globalIdResolver: $globalIdResolver,
@@ -203,6 +199,7 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
             )
             ->shouldNotBeCalled()
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
 
@@ -224,7 +221,7 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
         $viewer->getDisplayName()->willReturn('username');
-        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $arguments->offsetSet(offset: 'postId', value: '123456');
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposalNews);
         $proposalNews->isAuthor(author: $viewer)->willReturn(true);
         $proposalNews->getId()->willReturn('123456');

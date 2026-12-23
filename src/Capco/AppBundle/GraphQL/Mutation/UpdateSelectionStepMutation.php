@@ -17,6 +17,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -38,7 +39,7 @@ class UpdateSelectionStepMutation implements MutationInterface
     /**
      * @return array<string, bool|SelectionStep>
      *
-     * @throws GraphQLException
+     * @throws UserErrors
      */
     public function __invoke(Argument $input, User $viewer): array
     {

@@ -6,7 +6,6 @@ use Capco\AppBundle\Entity\Post;
 use Capco\AppBundle\GraphQL\Mutation\DeletePostMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Security\PostVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -16,8 +15,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DeletePostMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -32,20 +29,20 @@ class DeletePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_delete_post(
-        Arg $arguments,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
         Post $post
     ) {
+        $arguments = new Arg();
         $id = 'abc';
-        $arguments->offsetGet(offset: 'id')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetSet(offset: 'id', value: $id);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($post);
 
         $em->remove(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldReturn([
             'deletedPostId' => $id,

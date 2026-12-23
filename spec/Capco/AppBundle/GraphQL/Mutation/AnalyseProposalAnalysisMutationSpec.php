@@ -10,7 +10,6 @@ use Capco\AppBundle\Helper\ResponsesFormatter;
 use Capco\AppBundle\Repository\ProposalAnalysisRepository;
 use Capco\AppBundle\Repository\ProposalRepository;
 use Capco\AppBundle\Security\ProposalAnalysisRelatedVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
@@ -24,8 +23,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         ProposalRepository $proposalRepository,
         AuthorizationCheckerInterface $authorizationChecker,
@@ -54,7 +51,6 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
     }
 
     public function it_publish_message_on_new_decision(
-        Argument $argument,
         ProposalRepository $proposalRepository,
         Proposal $proposal,
         AuthorizationCheckerInterface $authorizationChecker,
@@ -65,6 +61,7 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
         FormFactory $formFactory,
         Form $form
     ): void {
+        $argument = new Argument();
         self::fixtures(
             viewer: $viewer,
             authorizationChecker: $authorizationChecker,
@@ -75,24 +72,21 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
             formFactory: $formFactory,
             form: $form
         );
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
-
-        $argument->offsetGet(offset: 'proposalId')->willReturn('proposalId');
-        $argument->offsetGet(offset: 'decision')->willReturn(ProposalStatementState::FAVOURABLE);
-        $argument->offsetGet(offset: 'responses')->willReturn([]);
-        $argument->offsetGet(offset: 'comment')->willReturn(null);
+        $argument->offsetSet(offset: 'proposalId', value: 'proposalId');
+        $argument->offsetSet(offset: 'decision', value: ProposalStatementState::FAVOURABLE);
+        $argument->offsetSet(offset: 'responses', value: []);
+        $argument->offsetSet(offset: 'comment', value: null);
 
         $publisher
             ->publish(messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE, message: \Prophecy\Argument::any())
             ->shouldBeCalled()
         ;
+        $argument->exchangeArray(array: ['input' => $argument->getArrayCopy()]);
 
         $this->__invoke($argument, $viewer);
     }
 
     public function it_does_not_publish_message_if_no_decision(
-        Argument $argument,
         ProposalRepository $proposalRepository,
         Proposal $proposal,
         AuthorizationCheckerInterface $authorizationChecker,
@@ -103,6 +97,7 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
         FormFactory $formFactory,
         Form $form
     ): void {
+        $argument = new Argument();
         self::fixtures(
             viewer: $viewer,
             authorizationChecker: $authorizationChecker,
@@ -113,18 +108,16 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
             formFactory: $formFactory,
             form: $form
         );
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
-
-        $argument->offsetGet(offset: 'proposalId')->willReturn('proposalId');
-        $argument->offsetGet(offset: 'decision')->willReturn(ProposalStatementState::IN_PROGRESS);
-        $argument->offsetGet(offset: 'responses')->willReturn([]);
-        $argument->offsetGet(offset: 'comment')->willReturn(null);
+        $argument->offsetSet(offset: 'proposalId', value: 'proposalId');
+        $argument->offsetSet(offset: 'decision', value: ProposalStatementState::IN_PROGRESS);
+        $argument->offsetSet(offset: 'responses', value: []);
+        $argument->offsetSet(offset: 'comment', value: null);
 
         $publisher
             ->publish(messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE, message: \Prophecy\Argument::any())
             ->shouldNotBeCalled()
         ;
+        $argument->exchangeArray(array: ['input' => $argument->getArrayCopy()]);
 
         $this->__invoke($argument, $viewer);
     }

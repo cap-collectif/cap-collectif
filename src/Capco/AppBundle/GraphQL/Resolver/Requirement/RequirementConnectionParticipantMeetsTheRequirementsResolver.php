@@ -23,9 +23,8 @@ class RequirementConnectionParticipantMeetsTheRequirementsResolver implements Qu
         $token = $args->offsetGet(offset: 'token');
 
         $requirements = [];
-
-        foreach ($connection->getEdges() as $key => $edge) {
-            $requirements[$key] = $edge->getNode();
+        foreach ($connection->getEdges() as $edge) {
+            $requirements[] = $edge->getNode();
         }
 
         if (empty($requirements)) {

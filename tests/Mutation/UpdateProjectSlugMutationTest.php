@@ -5,7 +5,6 @@ namespace Capco\Tests\Mutation;
 use Capco\AppBundle\Client\HubApiGreenClient;
 use Capco\AppBundle\Entity\HubMetadata;
 use Capco\AppBundle\Entity\Project;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\UpdateProjectSlugMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Project\ProjectUrlResolver;
@@ -14,6 +13,7 @@ use Capco\AppBundle\Service\HubDocumentsStepGuard;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -95,7 +95,7 @@ class UpdateProjectSlugMutationTest extends TestCase
         try {
             $mutation(input: $this->argument(), viewer: $this->createMock(User::class));
             self::fail('Expected a GraphQL exception.');
-        } catch (GraphQLException $exception) {
+        } catch (UserErrors $exception) {
             self::assertSame(
                 'La mise à jour du permalien dans le Hub API Green a échoué. Réessayez.',
                 $exception->getErrors()[0]->getMessage()

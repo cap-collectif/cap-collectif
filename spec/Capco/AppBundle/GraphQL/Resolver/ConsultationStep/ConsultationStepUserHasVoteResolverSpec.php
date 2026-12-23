@@ -40,10 +40,10 @@ class ConsultationStepUserHasVoteResolverSpec extends ObjectBehavior
 
     public function it_return_false_if_user_not_found(
         UserRepository $userRepo,
-        ConsultationStep $step,
-        Arg $args
+        ConsultationStep $step
     ) {
-        $args->offsetGet(offset: 'login')->willReturn('not-found@gmail.com');
+        $args = new Arg();
+        $args->offsetSet(offset: 'login', value: 'not-found@gmail.com');
         $userRepo->findOneByEmail(email: 'not-found@gmail.com')->willReturn(null);
         $this->__invoke($step, $args)->shouldReturn(false);
     }

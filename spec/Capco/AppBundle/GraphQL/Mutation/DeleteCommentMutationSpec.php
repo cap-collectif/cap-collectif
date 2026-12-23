@@ -8,7 +8,6 @@ use Capco\AppBundle\GraphQL\DataLoader\Commentable\CommentableCommentsDataLoader
 use Capco\AppBundle\GraphQL\Mutation\DeleteCommentMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Helper\RedisStorageHelper;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -19,8 +18,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DeleteCommentMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         RedisStorageHelper $redisStorage,
@@ -46,13 +43,13 @@ class DeleteCommentMutationSpec extends ObjectBehavior
 
     public function it_returns_userError_if_not_found(
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer
     ) {
+        $arguments = new Arg();
         $commentId = 'commentId';
-        $arguments->offsetGet(offset: 'id')->willReturn($commentId);
+        $arguments->offsetSet(offset: 'id', value: $commentId);
         $globalIdResolver->resolve(uuidOrGlobalId: $commentId, userOrAnon: $viewer)->willReturn(null);
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'userErrors' => [
@@ -67,16 +64,15 @@ class DeleteCommentMutationSpec extends ObjectBehavior
         $em,
         $redisStorage,
         $commentableCommentsDataLoader,
-        Arg $arguments,
         User $viewer,
         ProposalComment $comment,
         Proposal $proposal,
         GlobalIdResolver $globalIdResolver
     ) {
+        $arguments = new Arg();
         $commentId = 'commentId';
-        $arguments->offsetGet(offset: 'id')->willReturn($commentId);
+        $arguments->offsetSet(offset: 'id', value: $commentId);
         $globalIdResolver->resolve(uuidOrGlobalId: $commentId, userOrAnon: $viewer)->willReturn($comment);
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $proposal->getId()->willReturn('012234');
         $comment->getAuthor()->willReturn($viewer);
@@ -85,6 +81,7 @@ class DeleteCommentMutationSpec extends ObjectBehavior
         $em->flush()->shouldBeCalled();
         $commentableCommentsDataLoader->invalidate('012234')->shouldBeCalled();
         $redisStorage->recomputeUserCounters($viewer)->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $this->__invoke($arguments, $viewer)->shouldBe([
             'deletedCommentId' => $commentId,
             'userErrors' => [],

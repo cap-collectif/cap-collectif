@@ -9,7 +9,6 @@ use Capco\AppBundle\GraphQL\Mutation\Debate\AddDebateVoteMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Repository\DebateVoteRepository;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\DBAL\Driver\DriverException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,8 +20,6 @@ use Psr\Log\LoggerInterface;
 
 class AddDebateVoteMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         LoggerInterface $logger,
@@ -53,21 +50,14 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         DebateVoteRepository $repository,
         Indexer $indexer,
-        Arg $input,
         Debate $debate,
         User $viewer
     ) {
+        $input = new Arg();
         $debateId = '123';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
-        $input
-            ->offsetGet(offset: 'widgetOriginURI')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
-        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
+        $input->offsetSet(offset: 'debateId', value: $debateId);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
+        $input->offsetSet(offset: 'type', value: 'AGAINST');
 
         $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
@@ -81,6 +71,7 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: DebateVote::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(3);
@@ -92,24 +83,17 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     public function it_persists_new_vote_and_delete_previous(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         Debate $debate,
         DebateVoteRepository $repository,
         DebateVote $debateVote,
         Indexer $indexer,
         User $viewer
     ) {
+        $input = new Arg();
         $debateId = '123';
-        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input
-            ->offsetGet(offset: 'widgetOriginURI')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
-        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
+        $input->offsetSet(offset: 'debateId', value: $debateId);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
+        $input->offsetSet(offset: 'type', value: 'AGAINST');
 
         $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
@@ -121,6 +105,7 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
         $em->persist(Argument::type(type: DebateVote::class))->shouldBeCalled();
         $em->remove($debateVote)->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(3);
@@ -132,17 +117,14 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     public function it_doesnt_persist_vote_when_closed(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         Debate $debate,
         User $viewer
     ) {
+        $input = new Arg();
         $debateId = '123';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
-        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
-        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
+        $input->offsetSet(offset: 'debateId', value: $debateId);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
+        $input->offsetSet(offset: 'type', value: 'AGAINST');
 
         $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
@@ -150,6 +132,7 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: DebateVote::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(3);
@@ -161,17 +144,15 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     public function it_errors_on_invalid_id(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         Debate $debate,
         User $viewer
     ) {
+        $input = new Arg();
         $debateId = '123';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
-        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $input->offsetSet(offset: 'debateId', value: $debateId);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
         $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn(null);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(3);
@@ -183,17 +164,16 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     public function it_throws_exception_on_flush_error(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         Debate $debate,
         User $viewer,
         DebateVoteRepository $repository,
         DriverException $exception
     ) {
+        $input = new Arg();
         $debateId = '123';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
-        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
-        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
+        $input->offsetSet(offset: 'debateId', value: $debateId);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
+        $input->offsetSet(offset: 'type', value: 'AGAINST');
 
         $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
@@ -202,6 +182,7 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
 
         $em->persist(Argument::type(type: DebateVote::class))->shouldBeCalled();
         $em->flush()->willThrow($exception->getWrappedObject());
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->shouldThrow(UserError::class)->during(method: '__invoke', arguments: [$input, $viewer]);
     }

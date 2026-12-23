@@ -30,7 +30,6 @@ use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
 use Capco\AppBundle\Service\ProposalWorkflowAuthentication;
 use Capco\AppBundle\Toggle\Manager;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Cache\Cache;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -54,8 +53,6 @@ use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
 
 class ProposalMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         LoggerInterface $logger,
         GlobalIdResolver $globalidResolver,
@@ -116,7 +113,6 @@ class ProposalMutationSpec extends ObjectBehavior
     }
 
     public function it_published_a_proposal_draft(
-        Argument $input,
         User $author,
         EntityManagerInterface $em,
         FormFactory $formFactory,
@@ -137,6 +133,7 @@ class ProposalMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker,
         $wasDraft = true,
     ) {
+        $input = new Argument();
         $this->setContainer($container);
 
         $values = [];
@@ -163,9 +160,7 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposalForm->getStep()->willReturn($step);
 
         $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $author)->willReturn(1);
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($values);
+        $input->exchangeArray(array: $values);
 
         $proposal->getId()->willReturn('proposal21');
         $proposal->isDraft()->willReturn(true);
@@ -249,12 +244,12 @@ class ProposalMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->changeContent($input, $user)->shouldBe(['proposal' => $proposal, 'shouldTriggerWorkflow' => true, 'participantAuthenticationRequired' => false]);
     }
 
     public function it_change_content_from_revision_as_role_user(
-        Argument $input,
         User $author,
         User $admin,
         EntityManagerInterface $em,
@@ -280,6 +275,7 @@ class ProposalMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker,
         $wasDraft = false,
     ) {
+        $input = new Argument();
         $this->setContainer($container);
 
         $values = [];
@@ -307,9 +303,7 @@ class ProposalMutationSpec extends ObjectBehavior
         $admin->getUsername()->willReturn('aUser');
         $admin->isEmailConfirmed()->willReturn(true);
         $admin->isAdmin()->willReturn(true);
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($values);
+        $input->exchangeArray(array: $values);
 
         $now = new \DateTime();
         $proposalRevision1->getAuthor()->willReturn($admin);
@@ -430,12 +424,12 @@ class ProposalMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->changeContent($input, $user)->shouldBe(['proposal' => $proposal, 'shouldTriggerWorkflow' => false, 'participantAuthenticationRequired' => false]);
     }
 
     public function it_change_content_as_project_owner(
-        Argument $input,
         User $proposalAuthor,
         User $owner,
         EntityManagerInterface $em,
@@ -456,6 +450,7 @@ class ProposalMutationSpec extends ObjectBehavior
         ProposalRepository $proposalRepository,
         AuthorizationCheckerInterface $authorizationChecker,
     ) {
+        $input = new Argument();
         $this->setContainer($container);
 
         $values = [];
@@ -485,8 +480,7 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $owner)->willReturn(3);
         $proposalForm->getStep()->willReturn($step);
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($values);
+        $input->exchangeArray(array: $values);
 
         $proposal->getId()->willReturn('proposal10');
         $proposal->isDraft()->willReturn(false);
@@ -565,12 +559,12 @@ class ProposalMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->changeContent($input, $owner)->shouldBe(['proposal' => $proposal, 'shouldTriggerWorkflow' => false, 'participantAuthenticationRequired' => false]);
     }
 
     public function it_change_content_as_role_admin(
-        Argument $input,
         User $proposalAuthor,
         User $admin,
         EntityManagerInterface $em,
@@ -591,6 +585,7 @@ class ProposalMutationSpec extends ObjectBehavior
         ProposalAccessResolver $proposalAccessResolver,
         AuthorizationCheckerInterface $authorizationChecker,
     ) {
+        $input = new Argument();
         $this->setContainer($container);
 
         $values = [];
@@ -618,9 +613,7 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $admin)->willReturn(3);
         $proposalForm->getStep()->willReturn($step);
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($values);
+        $input->exchangeArray(array: $values);
 
         $proposal->getId()->willReturn('proposal10');
         $proposal->isDraft()->willReturn(false);
@@ -700,6 +693,7 @@ class ProposalMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->changeContent($input, $admin)->shouldBe(['proposal' => $proposal, 'shouldTriggerWorkflow' => false, 'participantAuthenticationRequired' => false]);
     }

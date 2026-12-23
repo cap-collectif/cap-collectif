@@ -25,14 +25,14 @@ class ProposalPaperVotesResolverSpec extends ObjectBehavior
 
     public function it_should_return_empty_collection(
         Proposal $proposal,
-        Argument $args,
         GlobalIdResolver $globalIdResolver,
         User $viewer,
         VotableStepInterface $step,
         ArrayCollection $emptyResponse
     ) {
+        $args = new Argument();
         $viewer->isAdmin()->willReturn(false);
-        $args->offsetGet(offset: 'stepId')->willReturn('stepWithSecretBallot');
+        $args->offsetSet(offset: 'stepId', value: 'stepWithSecretBallot');
         $step->canResolverDisplayBallot(viewer: $viewer)->willReturn(false);
         $globalIdResolver->resolve(uuidOrGlobalId: 'stepWithSecretBallot', userOrAnon: $viewer)->willReturn($step);
 
@@ -41,14 +41,14 @@ class ProposalPaperVotesResolverSpec extends ObjectBehavior
 
     public function it_should_return_papers_votes(
         Proposal $proposal,
-        Argument $args,
         GlobalIdResolver $globalIdResolver,
         User $viewer,
         VotableStepInterface $step,
         ArrayCollection $votes
     ) {
+        $args = new Argument();
         $viewer->isAdmin()->willReturn(false);
-        $args->offsetGet(offset: 'stepId')->willReturn('stepWithSecretBallot');
+        $args->offsetSet(offset: 'stepId', value: 'stepWithSecretBallot');
         $step->canResolverDisplayBallot(viewer: $viewer)->willReturn(true);
         $globalIdResolver->resolve(uuidOrGlobalId: 'stepWithSecretBallot', userOrAnon: $viewer)->willReturn($step);
         $proposal->getPaperVotes()->willReturn($votes);

@@ -18,7 +18,6 @@ CreateDebateAnonymousArgumentInput:
                 description: "The URL of widget from which the debate argument's vote was added, if any."
             email:
                 type: 'Email!'
-                defaultValue: null
                 description: 'The email of the author'
             username:
                 type: 'String'

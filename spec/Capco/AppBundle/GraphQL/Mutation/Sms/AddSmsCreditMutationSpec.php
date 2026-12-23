@@ -12,7 +12,6 @@ use Capco\AppBundle\Helper\TwilioClient;
 use Capco\AppBundle\Repository\ExternalServiceConfigurationRepository;
 use Capco\AppBundle\Repository\SmsCreditRepository;
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -29,8 +28,6 @@ use Twilio\Rest\Api\V2010\AccountInstance;
 
 class AddSmsCreditMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         SmsCreditRepository $smsCreditRepository,
@@ -61,7 +58,6 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
     }
 
     public function it_should_create_sms_credit_create_twilio_sub_account_and_call_on_initial_sms_credit(
-        Arg $input,
         EntityManagerInterface $em,
         SmsCreditRepository $smsCreditRepository,
         Publisher $publisher,
@@ -74,13 +70,9 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
         SiteParameterResolver $siteParameterResolver,
         ExternalServiceConfigurationRepository $externalServiceConfigurationRepository
     ) {
+        $input = new Arg();
         $smsOrderId = 'smsOrderId';
-        $input
-            ->offsetGet(offset: 'smsOrder')
-            ->shouldBeCalledOnce()
-            ->willReturn($smsOrderId)
-        ;
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'smsOrder', value: $smsOrderId);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $smsOrderId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
@@ -91,11 +83,7 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
             'amount' => 1000,
             'smsOrder' => $smsOrderId,
         ];
-        $input
-            ->getArrayCopy()
-            ->shouldBeCalledOnce()
-            ->willReturn($values)
-        ;
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $values));
 
         $smsCredit = new SmsCredit();
         $formFactory
@@ -162,6 +150,7 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
             ->publish(messageType: 'sms_credit.initial_credit', message: Argument::type(type: Message::class))
             ->shouldBeCalledOnce()
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(1);
@@ -169,7 +158,6 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
     }
 
     public function it_should_create_sms_credit_and_call_on_refill_sms_credit(
-        Arg $input,
         EntityManagerInterface $em,
         SmsCreditRepository $smsCreditRepository,
         Publisher $publisher,
@@ -179,13 +167,9 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
         FormFactoryInterface $formFactory,
         FormInterface $form
     ) {
+        $input = new Arg();
         $smsOrderId = 'smsOrderId';
-        $input
-            ->offsetGet(offset: 'smsOrder')
-            ->shouldBeCalledOnce()
-            ->willReturn($smsOrderId)
-        ;
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'smsOrder', value: $smsOrderId);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $smsOrderId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
@@ -196,12 +180,7 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
             'amount' => 1000,
             'smsOrder' => $smsOrderId,
         ];
-        $input
-            ->getArrayCopy()
-            ->shouldBeCalledOnce()
-            ->willReturn($values)
-        ;
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $values));
         $smsCredit = new SmsCredit();
         $formFactory
             ->create(type: SmsCreditType::class, data: Argument::type(type: SmsCredit::class))
@@ -230,6 +209,7 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
             ->publish(messageType: 'sms_credit.refill_credit', message: Argument::type(type: Message::class))
             ->shouldBeCalledOnce()
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(1);
@@ -237,22 +217,18 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
     }
 
     public function it_should_return_sms_order_not_found_error_code(
-        Arg $input,
         User $viewer,
         GlobalIdResolver $globalIdResolver
     ) {
+        $input = new Arg();
         $smsOrderId = 'smsOrderId';
-        $input
-            ->offsetGet(offset: 'smsOrder')
-            ->shouldBeCalledOnce()
-            ->willReturn($smsOrderId)
-        ;
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'smsOrder', value: $smsOrderId);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $smsOrderId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(null)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(1);
@@ -260,20 +236,15 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
     }
 
     public function it_should_return_sms_order_already_processed_error_code(
-        Arg $input,
         User $viewer,
         GlobalIdResolver $globalIdResolver,
         SmsOrder $smsOrder,
         FormFactoryInterface $formFactory,
         FormInterface $form
     ) {
+        $input = new Arg();
         $smsOrderId = 'smsOrderId';
-        $input
-            ->offsetGet(offset: 'smsOrder')
-            ->shouldBeCalledOnce()
-            ->willReturn($smsOrderId)
-        ;
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'smsOrder', value: $smsOrderId);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $smsOrderId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
@@ -284,12 +255,7 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
             'amount' => 1000,
             'smsOrder' => $smsOrderId,
         ];
-        $input
-            ->getArrayCopy()
-            ->shouldBeCalledOnce()
-            ->willReturn($values)
-        ;
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $values));
         $formFactory
             ->create(type: SmsCreditType::class, data: Argument::type(type: SmsCredit::class))
             ->willReturn($form)
@@ -309,6 +275,7 @@ class AddSmsCreditMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn($formErrorIterator)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(1);

@@ -59,7 +59,7 @@ ProposalStep:
                 args:
                     orderBy:
                         type: 'InternalProposalVoteOrder'
-                        defaultValue: { field: CREATED_AT, direction: DESC }
+                        defaultValue: { field: PUBLISHED_AT, direction: DESC }
                         description: 'Order votes.'
                     token:
                         type: 'String'

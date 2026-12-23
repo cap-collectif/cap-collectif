@@ -4,6 +4,9 @@ PreviewContributionOrderField:
         name: ContributionOrderField
         description: 'Ordering options for contributions connections.'
         values:
+            POSITION:
+                value: !php/const Capco\AppBundle\Enum\ContributionOrderField::POSITION
+                description: 'Allows ordering a list of contributions by position.'
             CREATED_AT:
                 value: !php/const Capco\AppBundle\Enum\ContributionOrderField::CREATED_AT
                 description: 'Allows ordering a list of contributions by when they were created.'

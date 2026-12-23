@@ -854,7 +854,7 @@ Object {
     "pageInfo": Object {
       "endCursor": "YXJyYXljb25uZWN0aW9uOjU=",
       "hasNextPage": true,
-      "hasPreviousPage": false,
+      "hasPreviousPage": true,
       "startCursor": "YXJyYXljb25uZWN0aW9uOjM=",
     },
     "totalCount": 16,

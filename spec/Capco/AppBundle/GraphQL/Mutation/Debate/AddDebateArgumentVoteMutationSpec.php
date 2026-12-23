@@ -10,7 +10,6 @@ use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Repository\Debate\DebateAnonymousArgumentVoteRepository;
 use Capco\AppBundle\Repository\Debate\DebateArgumentVoteRepository;
 use Capco\AppBundle\Security\DebateArgumentVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,8 +20,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         DebateArgumentVoteRepository $repository,
         DebateAnonymousArgumentVoteRepository $anonymousRepository,
@@ -51,20 +48,13 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         AuthorizationCheckerInterface $authorizationChecker,
         Indexer $indexer,
-        Arg $input,
         DebateArgument $debateArgument,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'debateArgumentId';
-        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input
-            ->offsetGet(offset: 'widgetOriginURI')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
+        $input->offsetSet(offset: 'debateArgumentId', value: $id);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->setVotes(votes: new ArrayCollection());
         $debateArgument->isPublished()->willReturn(true);
@@ -79,6 +69,7 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
         $em->flush()->shouldBeCalled();
         $indexer->index(entityFQN: DebateArgumentVote::class, identifier: Argument::any())->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(3);
@@ -90,16 +81,14 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
 
     public function it_fails_on_invalid_id(
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'wrongId';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
-        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $input->offsetSet(offset: 'debateArgumentId', value: $id);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn(null);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe([
             'errorCode' => 'UNKNOWN_DEBATE_ARGUMENT',
@@ -111,16 +100,13 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
     public function it_fails_on_closed_debate(
         GlobalIdResolver $globalIdResolver,
         AuthorizationCheckerInterface $authorizationChecker,
-        Arg $input,
         DebateArgument $debateArgument,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'debateArgumentId';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-
-        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
-        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $input->offsetSet(offset: 'debateArgumentId', value: $id);
+        $input->offsetSet(offset: 'widgetOriginURI', value: null);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->isPublished()->willReturn(true);
 
@@ -128,6 +114,7 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
             ->isGranted(DebateArgumentVoter::PARTICIPATE, $debateArgument)
             ->willReturn(false)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe([
             'errorCode' => 'CLOSED_DEBATE',

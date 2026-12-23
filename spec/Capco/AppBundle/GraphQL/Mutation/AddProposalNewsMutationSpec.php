@@ -14,7 +14,6 @@ use Capco\AppBundle\GraphQL\Mutation\AddProposalNewsMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Post\PostUrlResolver;
 use Capco\AppBundle\Repository\LocaleRepository;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,8 +28,6 @@ use Symfony\Component\Form\FormFactoryInterface;
 
 class AddProposalNewsMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
@@ -58,59 +55,59 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
 
     public function it_returns_userError_if_not_found(
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
-        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $arguments->offsetSet(offset: 'proposalId', value: '123456');
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn(null);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe('PROPOSAL_NOT_FOUND');
     }
 
     public function it_returns_userError_if_access_denied(
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer,
         User $proposalAuthor,
         Proposal $proposal
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $proposalAuthor->getId()->willReturn('proposalAuthor');
         $proposal->getAuthor()->willReturn($proposalAuthor);
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $arguments->offsetSet(offset: 'proposalId', value: '123456');
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposal);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe('ACCESS_DENIED');
     }
 
     public function it_returns_userError_if_step_dont_allow_news(
         GlobalIdResolver $globalIdResolver,
-        Arg $arguments,
         User $viewer,
         Project $project,
         CollectStep $currentStep,
         Proposal $proposal
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: [], values: [], multiCall: true);
-
+        $arguments = new Arg();
         $proposal->getAuthor()->willReturn($viewer);
         $proposal->isProposalAuthorAllowedToAddNews()->willReturn(false);
         $proposal->getProject()->willReturn($project);
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $arguments->offsetSet(offset: 'proposalId', value: '123456');
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposal);
 
         $project->getCurrentStep()->willReturn(null);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe('PROPOSAL_DOESNT_ALLOW_NEWS');
 
         $project->getCurrentStep()->willReturn($currentStep);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe('PROPOSAL_DOESNT_ALLOW_NEWS');
     }
@@ -119,7 +116,6 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
-        Arg $arguments,
         User $viewer,
         Project $project,
         CollectStep $currentStep,
@@ -133,7 +129,7 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
         Publisher $publisher,
         PostUrlResolver $urlResolver
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->mockData(
             em: $em,
@@ -158,6 +154,7 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
             ->publish(messageType: Argument::any(), message: Argument::type(type: Message::class))
             ->shouldBeCalled()
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
 
@@ -171,7 +168,6 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
-        Arg $arguments,
         User $viewer,
         Project $project,
         CollectStep $currentStep,
@@ -185,7 +181,7 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
         Publisher $publisher,
         PostUrlResolver $urlResolver
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments = new Arg();
 
         $this->mockData(
             em: $em,
@@ -212,6 +208,7 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
             ->publish(messageType: Argument::any(), message: Argument::type(type: Message::class))
             ->shouldNotBeCalled()
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
 
@@ -249,7 +246,7 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
         $project->getCurrentStep()->willReturn($currentStep);
         $proposal->getProject()->willReturn($project);
 
-        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $arguments->offsetSet(offset: 'proposalId', value: '123456');
         $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposal);
         $proposalPost->getAuthorsObject()->willReturn(new ArrayCollection(elements: [$viewer->getWrappedObject()]));
         $proposalPost->getUpdatedAt()->willReturn(Argument::type(type: \DateTime::class));
@@ -297,7 +294,7 @@ class AddProposalNewsMutationSpec extends ObjectBehavior
             ->create(type: ProposalPostType::class, data: Argument::type(type: Post::class))
             ->willReturn($form)
         ;
-        $arguments->getArrayCopy()->willReturn($values);
+        $arguments->exchangeArray(array: array_replace($arguments->getArrayCopy(), $values));
         $localeRepository->findEnabledLocalesCodes()->willReturn(['fr-FR']);
 
         $em->persist(Argument::type(type: Post::class))->shouldBeCalled();

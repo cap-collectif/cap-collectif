@@ -7,11 +7,9 @@ namespace Capco\AppBundle\Controller\Api;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\Service\ParticipantAuthentication;
 use Capco\AppBundle\Toggle\Manager;
-use Overblog\GraphQLBundle\Controller\GraphController as BaseController;
 use Overblog\GraphQLBundle\Request\BatchParser;
 use Overblog\GraphQLBundle\Request\Executor;
 use Overblog\GraphQLBundle\Request\Parser;
-use Overblog\GraphQLBundle\Request\ParserInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 
-class GraphQLController extends BaseController
+class GraphQLController
 {
     final public const PREVIEW_HEADER = 'application/vnd.cap-collectif.preview+json';
     private const SCHEMA_PUBLIC = 'public';
@@ -30,24 +28,15 @@ class GraphQLController extends BaseController
     private const ENV_TEST = 'test';
     private const ENV_PROD = 'prod';
 
-    private readonly ParserInterface $batchParser;
-    private readonly Executor $requestExecutor;
-    private readonly Parser $requestParser;
-
     public function __construct(
-        BatchParser $batchParser,
-        Executor $requestExecutor,
-        Parser $requestParser,
+        private readonly BatchParser $batchParser,
+        private readonly Executor $requestExecutor,
+        private readonly Parser $requestParser,
         private readonly LoggerInterface $logger,
         private readonly Manager $manager,
         private readonly string $env,
         private readonly ParticipantAuthentication $participantAuthentication
-    ) {
-        parent::__construct(batchParser: $batchParser, requestExecutor: $requestExecutor, requestParser: $requestParser, shouldHandleCORS: false, graphQLBatchingMethod: 'apollo');
-        $this->batchParser = $batchParser;
-        $this->requestExecutor = $requestExecutor;
-        $this->requestParser = $requestParser;
-    }
+    ) {}
 
     /**
      * @Route("/graphql", name="graphql_endpoint", defaults={"_feature_flags" = "public_api"}, options={"i18n" = false})

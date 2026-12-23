@@ -23,11 +23,11 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
     }
 
     public function it_return_owned_proposalForms(
-        Argument $args,
         ProposalFormRepository $repository,
         ProposalForm $proposalForm,
         User $viewer
     ): void {
+        $args = new Argument();
         $input = [
             'query' => null,
             'orderBy' => [
@@ -37,15 +37,15 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
             'affiliations' => ['OWNER'],
             'availableOnly' => false,
         ];
-        $args->getArrayCopy()->willReturn($input);
+        $args->exchangeArray(array: $input);
 
-        $args->offsetGet(offset: 'query')->willReturn($input['query']);
-        $args->offsetGet(offset: 'orderBy')->willReturn($input['orderBy']);
-        $args->offsetGet(offset: 'affiliations')->willReturn($input['affiliations']);
-        $args->offsetGet(offset: 'availableOnly')->willReturn($input['availableOnly']);
-        $args->offsetExists(offset: 'last')->willReturn(false);
-        $args->offsetExists(offset: 'first')->willReturn(false);
-        $args->offsetExists(offset: 'after')->willReturn(false);
+        $args->offsetSet(offset: 'query', value: $input['query']);
+        $args->offsetSet(offset: 'orderBy', value: $input['orderBy']);
+        $args->offsetSet(offset: 'affiliations', value: $input['affiliations']);
+        $args->offsetSet(offset: 'availableOnly', value: $input['availableOnly']);
+        $args->offsetUnset(offset: 'last');
+        $args->offsetUnset(offset: 'first');
+        $args->offsetUnset(offset: 'after');
 
         $repository
             ->getAll(
@@ -69,8 +69,9 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
         $return->getEdges()->shouldHaveCount(1);
     }
 
-    public function it_throws_when_asking_all_proposalForms(Argument $args, User $viewer): void
+    public function it_throws_when_asking_all_proposalForms(User $viewer): void
     {
+        $args = new Argument();
         $input = [
             'query' => null,
             'orderBy' => [
@@ -80,15 +81,15 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
             'affiliations' => [],
             'availableOnly' => false,
         ];
-        $args->getArrayCopy()->willReturn($input);
+        $args->exchangeArray(array: $input);
 
-        $args->offsetGet(offset: 'query')->willReturn($input['query']);
-        $args->offsetGet(offset: 'orderBy')->willReturn($input['orderBy']);
-        $args->offsetGet(offset: 'affiliations')->willReturn($input['affiliations']);
-        $args->offsetGet(offset: 'availableOnly')->willReturn($input['availableOnly']);
-        $args->offsetExists(offset: 'last')->willReturn(false);
-        $args->offsetExists(offset: 'first')->willReturn(false);
-        $args->offsetExists(offset: 'after')->willReturn(false);
+        $args->offsetSet(offset: 'query', value: $input['query']);
+        $args->offsetSet(offset: 'orderBy', value: $input['orderBy']);
+        $args->offsetSet(offset: 'affiliations', value: $input['affiliations']);
+        $args->offsetSet(offset: 'availableOnly', value: $input['availableOnly']);
+        $args->offsetUnset(offset: 'last');
+        $args->offsetUnset(offset: 'first');
+        $args->offsetUnset(offset: 'after');
 
         $viewer->isAdmin()->willReturn(false);
 
@@ -100,11 +101,11 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
     }
 
     public function it_return_all_proposalForms_for_admin(
-        Argument $args,
         ProposalFormRepository $repository,
         ProposalForm $proposalForm,
         User $viewer
     ): void {
+        $args = new Argument();
         $input = [
             'query' => null,
             'orderBy' => [
@@ -114,15 +115,15 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
             'affiliations' => [],
             'availableOnly' => false,
         ];
-        $args->getArrayCopy()->willReturn($input);
+        $args->exchangeArray(array: $input);
 
-        $args->offsetGet(offset: 'query')->willReturn($input['query']);
-        $args->offsetGet(offset: 'orderBy')->willReturn($input['orderBy']);
-        $args->offsetGet(offset: 'affiliations')->willReturn($input['affiliations']);
-        $args->offsetGet(offset: 'availableOnly')->willReturn($input['availableOnly']);
-        $args->offsetExists(offset: 'last')->willReturn(false);
-        $args->offsetExists(offset: 'first')->willReturn(false);
-        $args->offsetExists(offset: 'after')->willReturn(false);
+        $args->offsetSet(offset: 'query', value: $input['query']);
+        $args->offsetSet(offset: 'orderBy', value: $input['orderBy']);
+        $args->offsetSet(offset: 'affiliations', value: $input['affiliations']);
+        $args->offsetSet(offset: 'availableOnly', value: $input['availableOnly']);
+        $args->offsetUnset(offset: 'last');
+        $args->offsetUnset(offset: 'first');
+        $args->offsetUnset(offset: 'after');
 
         $viewer->isAdmin()->willReturn(true);
 

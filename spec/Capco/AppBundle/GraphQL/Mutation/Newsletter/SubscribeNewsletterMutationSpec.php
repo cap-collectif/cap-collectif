@@ -4,7 +4,6 @@ namespace spec\Capco\AppBundle\GraphQL\Mutation\Newsletter;
 
 use Capco\AppBundle\Entity\NewsletterSubscription;
 use Capco\AppBundle\Form\NewsletterSubscriptionType;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\Newsletter\SubscribeNewsletterMutation;
 use Capco\AppBundle\Mailer\SendInBlue\SendInBluePublisher;
 use Capco\AppBundle\Repository\NewsletterSubscriptionRepository;
@@ -12,11 +11,11 @@ use Capco\AppBundle\Security\CaptchaChecker;
 use Capco\AppBundle\Security\RateLimiter;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Utils\RequestGuesser;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
 use Psr\Log\LoggerInterface;
@@ -28,8 +27,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 class SubscribeNewsletterMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         Manager $toggleManager,
         LoggerInterface $logger,
@@ -60,10 +57,11 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         $this->shouldHaveType(SubscribeNewsletterMutation::class);
     }
 
-    public function it_should_have_newsletter_toggle_on(Manager $toggleManager, Arg $args)
+    public function it_should_have_newsletter_toggle_on(Manager $toggleManager)
     {
+        $args = new Arg();
         $toggleManager->isActive(name: Manager::newsletter)->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -79,10 +77,9 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        SendInBluePublisher $sendInBluePublisher,
-        Arg $args
+        SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
@@ -109,7 +106,8 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->__invoke(captcha: Argument::type(type: 'string'), ip: Argument::type(type: 'string'))
             ->shouldNotBeCalled()
         ;
-        $args->getArrayCopy()->willReturn(['email' => $email]);
+        $args->exchangeArray(array: ['email' => $email]);
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -125,10 +123,9 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        SendInBluePublisher $sendInBluePublisher,
-        Arg $args
+        SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
@@ -157,7 +154,8 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn(false)
         ;
-        $args->getArrayCopy()->willReturn(['email' => $email, 'captcha' => $captcha]);
+        $args->exchangeArray(array: ['email' => $email, 'captcha' => $captcha]);
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -173,11 +171,10 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        Arg $args,
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $email = $this->getEmailToSubscribe(
             toggleManager: $toggleManager,
             logger: $logger,
@@ -191,6 +188,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             form: $form,
             sendInBluePublisher: $sendInBluePublisher
         );
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $this->__invoke($args);
     }
@@ -205,11 +203,10 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        Arg $args,
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
@@ -232,7 +229,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
             ->willReturn(false)
         ;
-        $args->getArrayCopy()->willReturn(['email' => $email]);
+        $args->exchangeArray(array: ['email' => $email]);
 
         $formFactory
             ->create(
@@ -246,8 +243,9 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         $form->isValid()->willReturn(false);
         $form->getErrors(deep: Argument::any(), flatten: Argument::any())->willReturn([]);
         $form->all()->willReturn([]);
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
-        $this->shouldThrow(GraphQLException::class)->during(method: '__invoke', arguments: [$args]);
+        $this->shouldThrow(UserErrors::class)->during(method: '__invoke', arguments: [$args]);
     }
 
     public function it_should_subscribe_new_email(
@@ -260,11 +258,10 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        Arg $args,
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $email = $this->getEmailToSubscribe(
             toggleManager: $toggleManager,
             logger: $logger,
@@ -283,6 +280,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->pushToSendinblue(method: Argument::type(type: 'string'), args: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
         ;
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -298,11 +296,10 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        Arg $args,
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $email = $this->getEmailToSubscribe(
             toggleManager: $toggleManager,
             logger: $logger,
@@ -330,6 +327,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->pushToSendinblue(method: Argument::type(type: 'string'), args: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
         ;
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -345,11 +343,10 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        Arg $args,
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $email = $this->getEmailToSubscribe(
             toggleManager: $toggleManager,
             logger: $logger,
@@ -378,6 +375,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->pushToSendinblue(method: Argument::type(type: 'string'), args: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
         ;
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -393,10 +391,9 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         UserRepository $userRepository,
         RateLimiter $rateLimiter,
-        SendInBluePublisher $sendInBluePublisher,
-        Arg $args
+        SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $args = new Arg();
         $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
@@ -417,6 +414,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             ->canDoAction(action: Argument::type(type: 'string'), identifier: Argument::type(type: 'string'))
             ->willReturn(false)
         ;
+        $args->exchangeArray(array: ['input' => $args->getArrayCopy()]);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -489,7 +487,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         $email = 'something@email.com';
 
         $toggleManager->isActive(name: Manager::newsletter)->willReturn(true);
-        $args->getArrayCopy()->willReturn(['email' => $email]);
+        $args->exchangeArray(array: array_replace($args->getArrayCopy(), ['email' => $email]));
         $toggleManager
             ->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
             ->willReturn(false)

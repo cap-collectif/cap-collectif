@@ -3,11 +3,11 @@
 namespace Capco\AppBundle\GraphQL\Resolver\Participant;
 
 use Capco\AppBundle\Entity\Participant;
-use Overblog\GraphQLBundle\Definition\Resolver\ResolverInterface;
+use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
-class ParticipantConfirmNewEmailUrlResolver implements ResolverInterface
+class ParticipantConfirmNewEmailUrlResolver implements QueryInterface
 {
     public function __construct(
         private readonly RouterInterface $router

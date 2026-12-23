@@ -8,7 +8,6 @@ use Capco\AppBundle\Form\PostType;
 use Capco\AppBundle\GraphQL\Mutation\UpdatePostMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Security\PostVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -22,8 +21,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class UpdatePostMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     private $data = [
         'translations' => [
             'fr-FR' => [
@@ -66,7 +63,6 @@ class UpdatePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_update_post(
-        Arg $input,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
@@ -75,13 +71,12 @@ class UpdatePostMutationSpec extends ObjectBehavior
         Form $form,
         PostAuthorFactory $postAuthorFactory
     ) {
+        $input = new Arg();
         $id = 'abc';
-        $input->offsetGet(offset: 'id')->willReturn($id);
+        $input->offsetSet(offset: 'id', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($post);
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $this->data));
+        $input->offsetSet(offset: 'authors', value: ['VXNlcjp1c2VyVGhlbw==']);
 
         $postAuthorFactory
             ->findOrCreatePostAuthors(post: $post, authorsId: ['VXNlcjp1c2VyVGhlbw=='], viewer: $viewer)
@@ -98,6 +93,7 @@ class UpdatePostMutationSpec extends ObjectBehavior
         $form->isValid()->willReturn(true);
 
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldReturn([
             'post' => $post,
@@ -105,7 +101,6 @@ class UpdatePostMutationSpec extends ObjectBehavior
     }
 
     public function it_should_return_invalid_form_error_code(
-        Arg $input,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
@@ -116,13 +111,13 @@ class UpdatePostMutationSpec extends ObjectBehavior
         LoggerInterface $logger,
         FormErrorIterator $formErrorIterator
     ) {
+        $input = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'id')->willReturn($id);
+        $input->offsetSet(offset: 'id', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($post);
 
-        $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $this->data));
+        $input->offsetSet(offset: 'authors', value: ['VXNlcjp1c2VyVGhlbw==']);
 
         $postAuthorFactory
             ->findOrCreatePostAuthors(post: $post, authorsId: ['VXNlcjp1c2VyVGhlbw=='], viewer: $viewer)
@@ -142,6 +137,7 @@ class UpdatePostMutationSpec extends ObjectBehavior
         $logger->error(message: Argument::any())->shouldBeCalled();
 
         $em->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldReturn([
             'post' => null,

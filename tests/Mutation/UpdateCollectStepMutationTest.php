@@ -10,7 +10,6 @@ use Capco\AppBundle\Entity\ProjectType;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Form\Step\CollectStepFormType;
 use Capco\AppBundle\GraphQL\DataLoader\ProposalForm\ProposalFormProposalsDataLoader;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\UpdateCollectStepMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Service\ProposalStepSplitViewService;
@@ -26,6 +25,7 @@ use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -88,7 +88,7 @@ class UpdateCollectStepMutationTest extends TestCase
         yield 'public consultation with unchanged dates' => ['public-consultation', false, 0];
     }
 
-    public function testConvertsHubErrorToGraphQLException(): void
+    public function testConvertsHubErrorToUserErrors(): void
     {
         $events = [];
         $scenario = $this->createScenario(projectTypeSlug: 'public-consultation', datesChanged: true, expectedHubCalls: 1, events: $events, hubFailure: true);
@@ -105,8 +105,8 @@ class UpdateCollectStepMutationTest extends TestCase
                 ]),
                 viewer: $scenario['viewer']
             );
-            self::fail('Expected the Hub error to be converted to a GraphQLException.');
-        } catch (GraphQLException $exception) {
+            self::fail('Expected the Hub error to be converted to a UserErrors.');
+        } catch (UserErrors $exception) {
             self::assertSame(
                 'La mise à jour des dates de consultation dans le Hub API Green a échoué. Réessayez.',
                 $exception->getErrors()[0]->getMessage()

@@ -7,7 +7,6 @@ use Capco\AppBundle\Entity\Debate\DebateArgument;
 use Capco\AppBundle\Entity\Reporting;
 use Capco\AppBundle\GraphQL\Mutation\ReportMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,8 +18,6 @@ use Swarrot\SwarrotBundle\Broker\Publisher;
 
 class ReportMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
@@ -38,16 +35,14 @@ class ReportMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         Publisher $publisher,
-        Arg $input,
         DebateArgument $debateArgument,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'debateArgumentId';
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'reportableId')->willReturn($id);
-        $input->offsetGet(offset: 'body')->willReturn('nul');
-        $input->offsetGet(offset: 'type')->willReturn(2);
+        $input->offsetSet(offset: 'reportableId', value: $id);
+        $input->offsetSet(offset: 'body', value: 'nul');
+        $input->offsetSet(offset: 'type', value: 2);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->getReports()->willReturn(new ArrayCollection());
@@ -59,6 +54,7 @@ class ReportMutationSpec extends ObjectBehavior
             ->publish(messageType: CapcoAppBundleMessagesTypes::REPORT, message: Argument::type(type: Message::class))
             ->shouldBeCalled()
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $viewer);
         $payload['report']->getReporter()->shouldBe($viewer);
@@ -67,43 +63,43 @@ class ReportMutationSpec extends ObjectBehavior
 
     public function it_fails_on_invalid_id(
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'wrongId';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $input->offsetSet(offset: 'reportableId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn(null);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'REPORTABLE_NOT_FOUND']);
     }
 
     public function it_fails_on_non_reportable_entity(
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         User $viewer
     ) {
+        $input = new Arg();
         $id = 'wrongId';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $input->offsetSet(offset: 'reportableId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($viewer);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'REPORTABLE_NOT_FOUND']);
     }
 
     public function it_fails_if_already_reported(
         GlobalIdResolver $globalIdResolver,
-        Arg $input,
         DebateArgument $debateArgument,
         User $viewer,
         Reporting $report
     ) {
+        $input = new Arg();
         $id = 'debateArgumentId';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $input->offsetSet(offset: 'reportableId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->getReports()->willReturn([$report]);
         $report->getReporter()->willReturn($viewer);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'ALREADY_REPORTED']);
     }

@@ -58,13 +58,23 @@ describe('Internal|Query.homePageSections', () => {
     ).resolves.toMatchSnapshot()
   })
 
+  /**
+   * @jest-status compliant
+   * @jest-reason Checks forward pagination flags against the real API; the snapshot also covers section content.
+   */
   it('fetches home page sections with pagination (next page)', async () => {
     const firstPage = await graphql(HomePageSectionsQuery, { enabled: null, first: 3 }, 'internal_admin')
     const { endCursor } = firstPage.homePageSections.pageInfo
+    const nextPage = await graphql(
+      HomePageSectionsQuery,
+      { enabled: null, first: 3, after: endCursor },
+      'internal_admin',
+    )
 
-    await expect(
-      graphql(HomePageSectionsQuery, { enabled: null, first: 3, after: endCursor }, 'internal_admin'),
-    ).resolves.toMatchSnapshot()
+    expect(firstPage.homePageSections.pageInfo.hasPreviousPage).toBe(false)
+    expect(nextPage.homePageSections.pageInfo).toMatchObject({ hasPreviousPage: true, hasNextPage: true })
+    expect(nextPage.homePageSections.edges).toHaveLength(3)
+    expect(nextPage).toMatchSnapshot()
   })
 
   it('fetches home page sections ordered by position DESC', async () => {

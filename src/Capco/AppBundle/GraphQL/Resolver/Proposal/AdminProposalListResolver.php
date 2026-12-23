@@ -50,7 +50,8 @@ class AdminProposalListResolver implements QueryInterface
         }
 
         // ProposalConnection declares a non-nullable fusionCount, irrelevant for this list
-        $proposalConnection = new ExtraFieldsConnection(edges: $connection->getEdges(), pageInfo: $connection->getPageInfo());
+        $proposalConnection = new ExtraFieldsConnection(pageInfo: $connection->getPageInfo());
+        $proposalConnection->setEdges(edges: $connection->getEdges());
         $proposalConnection->setTotalCount(totalCount: $connection->getTotalCount());
 
         return $proposalConnection;

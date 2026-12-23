@@ -5,7 +5,7 @@ AppLogOrder:
         fields:
             field:
                 type: 'AppLogOrderField!'
-                defaultValue: !php/const Capco\AppBundle\Enum\AppLogOrderField::CREATED_AT
+                defaultValue: CREATED_AT
                 description: The field to order log admin by.
             direction:
                 type: 'OrderDirection!'

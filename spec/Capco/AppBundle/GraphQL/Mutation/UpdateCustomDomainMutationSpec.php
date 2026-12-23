@@ -8,7 +8,6 @@ use Capco\AppBundle\Enum\SiteSettingsStatus;
 use Capco\AppBundle\GraphQL\Mutation\UpdateCustomDomainMutation;
 use Capco\AppBundle\Repository\SiteSettingsRepository;
 use Capco\AppBundle\Validator\Constraints\CheckCustomDomainConstraint;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -21,8 +20,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class UpdateCustomDomainMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         SiteSettingsRepository $siteSettingsRepository,
@@ -46,18 +43,13 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_set_idle_status_if_custom_domain_is_empty(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         User $user,
         SiteSettings $siteSettings,
         EntityManagerInterface $em
     ) {
+        $input = new Arg();
         $customDomain = '';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'customDomain')
-            ->shouldBeCalledOnce()
-            ->willReturn($customDomain)
-        ;
+        $input->offsetSet(offset: 'customDomain', value: $customDomain);
         $siteSettingsRepository
             ->findSiteSetting()
             ->shouldBeCalledOnce()
@@ -68,6 +60,7 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldBeCalledOnce();
         $em->persist(Argument::type(type: SiteSettings::class))->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $user);
         $payload->shouldHaveCount(2);
@@ -77,20 +70,15 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_return_custom_domain_styntax_not_valid_error_code_if_custom_domain_syntax_is_not_valid(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         User $user,
         SiteSettings $siteSettings,
         EntityManagerInterface $em,
         ValidatorInterface $validator,
         ConstraintViolationInterface $violation
     ) {
+        $input = new Arg();
         $customDomain = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'customDomain')
-            ->shouldBeCalledOnce()
-            ->willReturn($customDomain)
-        ;
+        $input->offsetSet(offset: 'customDomain', value: $customDomain);
         $siteSettingsRepository
             ->findSiteSetting()
             ->shouldBeCalledOnce()
@@ -113,6 +101,7 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn(UpdateCustomDomainMutation::CUSTOM_DOMAIN_SYNTAX_NOT_VALID)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $user);
         $payload->shouldHaveCount(2);
@@ -122,19 +111,14 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_set_status_to_pending_if_cname_is_not_valid(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         User $user,
         SiteSettings $siteSettings,
         ValidatorInterface $validator,
         ConstraintViolationInterface $violation
     ) {
+        $input = new Arg();
         $customDomain = 'domain.com';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'customDomain')
-            ->shouldBeCalledOnce()
-            ->willReturn($customDomain)
-        ;
+        $input->offsetSet(offset: 'customDomain', value: $customDomain);
         $siteSettingsRepository
             ->findSiteSetting()
             ->shouldBeCalledOnce()
@@ -153,6 +137,7 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn(UpdateCustomDomainMutation::CNAME_NOT_VALID)
         ;
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $user);
         $payload->shouldHaveCount(2);
@@ -162,20 +147,15 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_return_error_deployer_api_if_deployer_does_not_return_201(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         User $user,
         SiteSettings $siteSettings,
         EntityManagerInterface $em,
         ValidatorInterface $validator,
         DeployerClient $deployerClient
     ) {
+        $input = new Arg();
         $customDomain = 'domain.com';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'customDomain')
-            ->shouldBeCalledOnce()
-            ->willReturn($customDomain)
-        ;
+        $input->offsetSet(offset: 'customDomain', value: $customDomain);
         $siteSettingsRepository
             ->findSiteSetting()
             ->shouldBeCalledOnce()
@@ -193,6 +173,7 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         $deployerClient->updateCurrentDomain(customDomain: $customDomain)->willReturn(400);
         $em->persist(Argument::type(type: SiteSettings::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $user);
         $payload->shouldHaveCount(2);
@@ -202,20 +183,15 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
 
     public function it_should_set_active_status_if_deployer_does_return_201(
         SiteSettingsRepository $siteSettingsRepository,
-        Arg $input,
         User $user,
         SiteSettings $siteSettings,
         EntityManagerInterface $em,
         ValidatorInterface $validator,
         DeployerClient $deployerClient
     ) {
+        $input = new Arg();
         $customDomain = 'domain.com';
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input
-            ->offsetGet(offset: 'customDomain')
-            ->shouldBeCalledOnce()
-            ->willReturn($customDomain)
-        ;
+        $input->offsetSet(offset: 'customDomain', value: $customDomain);
         $siteSettingsRepository
             ->findSiteSetting()
             ->shouldBeCalledOnce()
@@ -238,6 +214,7 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         $siteSettings->setStatus(status: SiteSettingsStatus::ACTIVE)->shouldBeCalledOnce();
         $em->persist(Argument::type(type: SiteSettings::class))->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input, $user);
         $payload->shouldHaveCount(2);

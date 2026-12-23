@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e16626c167133525bad1f73fb04ec0e",
+    "content-hash": "32ecad5a2b72d5707063f1d35317e81c",
     "packages": [
         {
             "name": "ankitpokhrel/tus-php",
@@ -7056,63 +7056,64 @@
         },
         {
             "name": "overblog/graphql-bundle",
-            "version": "v0.14.4",
+            "version": "v1.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/overblog/GraphQLBundle.git",
-                "reference": "ef52da46a2f60437c3c268318e8404bc2e831262"
+                "reference": "3ea786f75f0e02686ff193cfbae3f6539e8ebe80"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/overblog/GraphQLBundle/zipball/ef52da46a2f60437c3c268318e8404bc2e831262",
-                "reference": "ef52da46a2f60437c3c268318e8404bc2e831262",
+                "url": "https://api.github.com/repos/overblog/GraphQLBundle/zipball/3ea786f75f0e02686ff193cfbae3f6539e8ebe80",
+                "reference": "3ea786f75f0e02686ff193cfbae3f6539e8ebe80",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "murtukov/php-code-generator": "^0.1.5",
-                "php": ">=7.4",
-                "phpdocumentor/reflection-docblock": "^5.2",
-                "phpdocumentor/type-resolver": ">1.4.0,<1.6.0",
+                "php": ">=8.1",
+                "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
+                "phpdocumentor/type-resolver": "^1.6.1 || ^2.0",
                 "psr/log": "^1.0 || ^2.0 || ^3.0",
-                "symfony/config": "^4.4.30 || ^5.3.7",
-                "symfony/dependency-injection": "^4.4.30 || ^5.3.7",
-                "symfony/event-dispatcher": "^4.4 || ^5.3",
-                "symfony/expression-language": "^4.4 || ^5.3",
-                "symfony/framework-bundle": "^4.4.30 || ^5.3.7",
-                "symfony/http-foundation": "^4.4.30 || ^5.3.7",
-                "symfony/http-kernel": "^4.4 || ^5.3",
-                "symfony/options-resolver": "^4.4 || ^5.3",
-                "symfony/property-access": "^4.4 || ^5.3",
-                "webonyx/graphql-php": "^14.5"
+                "symfony/config": "^5.4.46 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/dependency-injection": "^5.4.48 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/event-dispatcher": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/expression-language": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/framework-bundle": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/http-foundation": "^5.4.50 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/http-kernel": "^5.4.50 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/options-resolver": "^5.4.45 || ^6.4.30 || ^7.0 || ^8.0",
+                "symfony/property-access": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "webonyx/graphql-php": "^15.24"
             },
             "conflict": {
                 "react/promise": "<2.8"
             },
             "require-dev": {
-                "doctrine/annotations": "^1.13",
-                "doctrine/orm": "^2.5",
-                "monolog/monolog": "^1.26.1",
+                "doctrine/annotations": "^1.14|^2.0",
+                "doctrine/orm": "^2.20.9 || ^3.6",
+                "monolog/monolog": "^2.8.0 || ^3.0",
+                "php-cs-fixer/shim": "^3.93",
                 "phpstan/extension-installer": "^1.0",
-                "phpstan/phpstan": "^0.12.58",
-                "phpstan/phpstan-phpunit": "^0.12.11",
-                "phpstan/phpstan-symfony": "^0.12.6",
-                "phpunit/phpunit": "^9.5.10",
+                "phpstan/phpstan": "1.8.4",
+                "phpstan/phpstan-phpunit": "^1.0",
+                "phpstan/phpstan-symfony": "^1.0",
+                "phpunit/phpunit": "^10.5.63",
                 "react/promise": "^2.5",
-                "symfony/asset": "^4.4 || ^5.3",
-                "symfony/browser-kit": "^4.4 || ^5.3",
-                "symfony/console": "^4.4.30 || ^5.3",
-                "symfony/css-selector": "^4.4 || ^5.3",
-                "symfony/dom-crawler": "^4.4.30 || ^5.3.7",
-                "symfony/finder": "^4.4.30 || ^5.3.7",
-                "symfony/monolog-bundle": "^3.7",
-                "symfony/phpunit-bridge": "^6.0",
-                "symfony/process": "^4.4.30 || ^5.3.7",
-                "symfony/routing": "^4.4 || ^5.3.7",
-                "symfony/security-bundle": "^4.4 || ^5.3",
-                "symfony/validator": "^4.4.30 || ^5.3.7",
-                "symfony/var-dumper": "^4.4.30 || ^5.3.7",
-                "symfony/yaml": "^4.4 || ^5.3",
+                "symfony/asset": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/browser-kit": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/console": "^5.4.47 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/css-selector": "^5.4.45 || ^6.4.24 || ^7.0 || ^8.0",
+                "symfony/dom-crawler": "^5.4.48 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/finder": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/monolog-bundle": "^3.7 || ^4.0",
+                "symfony/phpunit-bridge": "^7.4.3",
+                "symfony/process": "^5.4.47 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/routing": "^5.4.48 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/security-bundle": "^5.4.45 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/validator": "^5.4.48 || ^6.4.31 || ^7.0 || ^8.0",
+                "symfony/var-dumper": "^5.4.48 || ^6.4.32 || ^7.0 || ^8.0",
+                "symfony/yaml": "^5.4.45 || ^6.4.30 || ^7.0 || ^8.0",
                 "twig/twig": "^2.10|^3.0"
             },
             "suggest": {
@@ -7124,7 +7125,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "0.14-dev"
+                    "dev-master": "1.1-dev"
                 }
             },
             "autoload": {
@@ -7149,9 +7150,9 @@
             ],
             "support": {
                 "issues": "https://github.com/overblog/GraphQLBundle/issues",
-                "source": "https://github.com/overblog/GraphQLBundle/tree/v0.14.4"
+                "source": "https://github.com/overblog/GraphQLBundle/tree/v1.11.0"
             },
-            "time": "2023-01-18T17:11:19+00:00"
+            "time": "2026-12-21T10:42:40+00:00"
         },
         {
             "name": "phenx/php-font-lib",
@@ -8263,25 +8264,30 @@
         },
         {
             "name": "phpdocumentor/type-resolver",
-            "version": "1.5.1",
+            "version": "1.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpDocumentor/TypeResolver.git",
-                "reference": "a12f7e301eb7258bb68acd89d4aefa05c2906cae"
+                "reference": "48f445a408c131e38cab1c235aa6d2bb7a0bb20d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/a12f7e301eb7258bb68acd89d4aefa05c2906cae",
-                "reference": "a12f7e301eb7258bb68acd89d4aefa05c2906cae",
+                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/48f445a408c131e38cab1c235aa6d2bb7a0bb20d",
+                "reference": "48f445a408c131e38cab1c235aa6d2bb7a0bb20d",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.2 || ^8.0",
+                "php": "^7.4 || ^8.0",
                 "phpdocumentor/reflection-common": "^2.0"
             },
             "require-dev": {
                 "ext-tokenizer": "*",
-                "psalm/phar": "^4.8"
+                "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan": "^1.8",
+                "phpstan/phpstan-phpunit": "^1.1",
+                "phpunit/phpunit": "^9.5",
+                "rector/rector": "^0.13.9",
+                "vimeo/psalm": "^4.25"
             },
             "type": "library",
             "extra": {
@@ -8307,9 +8313,9 @@
             "description": "A PSR-5 based resolver of Class names, Types and Structural Element Names",
             "support": {
                 "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
-                "source": "https://github.com/phpDocumentor/TypeResolver/tree/1.5.1"
+                "source": "https://github.com/phpDocumentor/TypeResolver/tree/1.6.2"
             },
-            "time": "2021-10-02T14:08:47+00:00"
+            "time": "2022-10-14T12:47:21+00:00"
         },
         {
             "name": "phpfastcache/riak-client",
@@ -19908,38 +19914,49 @@
         },
         {
             "name": "webonyx/graphql-php",
-            "version": "v14.11.10",
+            "version": "v15.39.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webonyx/graphql-php.git",
-                "reference": "d9c2fdebc6aa01d831bc2969da00e8588cffef19"
+                "reference": "efa6b239d48f9ebe37ac0407d04a091b3685a869"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/d9c2fdebc6aa01d831bc2969da00e8588cffef19",
-                "reference": "d9c2fdebc6aa01d831bc2969da00e8588cffef19",
+                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/efa6b239d48f9ebe37ac0407d04a091b3685a869",
+                "reference": "efa6b239d48f9ebe37ac0407d04a091b3685a869",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "ext-mbstring": "*",
-                "php": "^7.1 || ^8"
+                "php": "^7.4 || ^8"
             },
             "require-dev": {
-                "amphp/amp": "^2.3",
-                "doctrine/coding-standard": "^6.0",
-                "nyholm/psr7": "^1.2",
+                "amphp/amp": "^2.6 || ^3",
+                "amphp/http-server": "^2.1 || ^3",
+                "dms/phpunit-arraysubset-asserts": "dev-master",
+                "ergebnis/composer-normalize": "^2.28",
+                "friendsofphp/php-cs-fixer": "3.95.27",
+                "mll-lab/php-cs-fixer-config": "5.13.0",
+                "nyholm/psr7": "^1.5",
                 "phpbench/phpbench": "^1.2",
-                "phpstan/extension-installer": "^1.0",
-                "phpstan/phpstan": "0.12.82",
-                "phpstan/phpstan-phpunit": "0.12.18",
-                "phpstan/phpstan-strict-rules": "0.12.9",
-                "phpunit/phpunit": "^7.2 || ^8.5",
-                "psr/http-message": "^1.0",
-                "react/promise": "2.*",
-                "simpod/php-coveralls-mirror": "^3.0"
+                "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan": "2.2.17",
+                "phpstan/phpstan-phpunit": "2.0.21",
+                "phpstan/phpstan-strict-rules": "2.0.12",
+                "phpunit/phpunit": "^9.5 || ^10.5.21 || ^11",
+                "psr/http-message": "^1 || ^2",
+                "react/http": "^1.6",
+                "react/promise": "^2.0 || ^3.0",
+                "rector/rector": "^2.0",
+                "symfony/polyfill-php81": "^1.23",
+                "symfony/var-exporter": "^5 || ^6 || ^7 || ^8",
+                "thecodingmachine/safe": "^1.3 || ^2 || ^3",
+                "ticketswap/phpstan-error-formatter": "1.3.0"
             },
             "suggest": {
+                "amphp/amp": "To leverage async resolving on AMPHP platform (v3 with AmpFutureAdapter, v2 with AmpPromiseAdapter)",
+                "amphp/http-server": "To leverage async resolving with webserver on AMPHP platform",
                 "psr/http-message": "To use standard GraphQL server",
                 "react/promise": "To leverage async resolving on React PHP platform"
             },
@@ -19961,15 +19978,19 @@
             ],
             "support": {
                 "issues": "https://github.com/webonyx/graphql-php/issues",
-                "source": "https://github.com/webonyx/graphql-php/tree/v14.11.10"
+                "source": "https://github.com/webonyx/graphql-php/tree/v15.39.0"
             },
             "funding": [
+                {
+                    "url": "https://github.com/spawnia",
+                    "type": "github"
+                },
                 {
                     "url": "https://opencollective.com/webonyx-graphql-php",
                     "type": "open_collective"
                 }
             ],
-            "time": "2023-07-05T14:23:37+00:00"
+            "time": "2026-10-25T16:45:38+00:00"
         },
         {
             "name": "whitehat101/apr1-md5",

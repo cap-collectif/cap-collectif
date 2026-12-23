@@ -1106,7 +1106,7 @@ InternalQuery:
                     orderBy:
                         type: 'ContributorOrder'
                         description: 'The ordering direction for the user last login date'
-                resolve: '@=resolver("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\ContributorsResolver", [args])'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\ContributorsResolver", args)'
                 argsBuilder: 'Relay::ForwardConnection'
             appLog:
                 type: 'InternalAppLogConnection!'

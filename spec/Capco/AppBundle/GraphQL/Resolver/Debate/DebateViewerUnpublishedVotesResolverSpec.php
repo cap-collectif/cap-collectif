@@ -56,13 +56,15 @@ class DebateViewerUnpublishedVotesResolverSpec extends ObjectBehavior
         $connection->getEdges()->shouldHaveCount(2);
     }
 
-    public function it_throws_if_viewer_has_no_session(Debate $debate, Argument $args)
+    public function it_throws_if_viewer_has_no_session(Debate $debate)
     {
+        $args = new Argument();
         $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, $args, null]);
     }
 
-    public function it_throws_if_viewer_has_an_anonymous_session(Debate $debate, Argument $args)
+    public function it_throws_if_viewer_has_an_anonymous_session(Debate $debate)
     {
+        $args = new Argument();
         $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, $args, 'anon.']);
     }
 }

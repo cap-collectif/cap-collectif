@@ -38,6 +38,8 @@ services:
     #follwoing mutations are legacy : now we make on mutation file for each mutation
     Capco\AppBundle\GraphQL\Mutation\ProposalMutation:
         public: true
+        calls:
+            - [setContainer, ['@service_container']]
         tags:
             - { name: overblog_graphql.mutation, alias: 'changeProposalNotation', method: 'changeNotation' }
             - { name: overblog_graphql.mutation, alias: 'changeProposalEvaluers', method: 'changeEvaluers' }

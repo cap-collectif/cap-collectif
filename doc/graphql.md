@@ -7,6 +7,37 @@
 
 Nous utilisons le bundle d'[Overblog](https://github.com/overblog/GraphQLBundle). On va souvent la citer, donc vous pouvez déjà l'explorer
 
+Le backend utilise Overblog GraphQLBundle 1.11 et Webonyx GraphQL PHP 15.
+Les resolvers implémentent `QueryInterface` et les expressions YAML utilisent
+`query("Service", args)` ; l'ancienne fonction `resolver()` a été supprimée.
+`GraphQLException::fromString()` et `GraphQLException::fromFormErrors()` renvoient
+des instances de `Overblog\GraphQLBundle\Error\UserErrors`. Intercepter ce type
+pour traiter les erreurs de validation. Webonyx 15 ne renvoie plus le champ
+`errors[].extensions.category` ; les messages, chemins et positions restent disponibles.
+
+Par défaut, Overblog 1.11 conserve les schémas et leurs types entre les appels
+à `kernel.reset`. Si la structure d’un schéma dépend de la requête, activer
+`resettable: true` sur ce schéma pour le reconstruire après chaque reset.
+Lors de la compilation, `SchemaTypeAliasIndex` associe les noms accessibles dans
+chaque schéma aux alias Overblog utilisés par les resolvers. Ainsi, après un
+reset, le fragment `... on ValueResponse` et le resolver qui demande
+`InternalValueResponse` retrouvent la même instance du type.
+`IndexedSchemaBuilder` charge ces types à la demande, même si plusieurs schémas
+exposent le même nom. En l’absence d’index, Webonyx parcourt le schéma demandé.
+Overblog n'injecte plus automatiquement le conteneur dans les services qui
+implémentent `ContainerAwareInterface`. Le service legacy `ProposalMutation`
+déclare donc explicitement son appel à `setContainer` dans `graphql_mutations.yaml`.
+Les champs `viewerVotes` utilisent désormais le tri `PUBLISHED_AT DESC` par défaut,
+et le tri des logs utilise `CREATED_AT`. Le schéma preview expose aussi le tri `POSITION`
+déjà utilisé par défaut pour les contributions d'une consultation. L'email
+obligatoire d'un argument anonyme de débat n'a plus de valeur par défaut nulle.
+La pagination Overblog indique aussi `hasPreviousPage: true` après un curseur
+`after` lorsqu'une page précédente existe.
+
+Après la mise à jour des dépendances, régénérer les classes PHP, les quatre schémas
+et les deux clients Relay avec `castor app:generate-graphql`, puis renouveler les
+caches Symfony lors du déploiement.
+
 #### Sommaire :
 01. [Management des fichiers](#files)
 02. [Déclarer une mutation](#mutation)
@@ -391,6 +422,7 @@ Exemple de query
 
 Voici quelques commandes à connaitre 
 
-- Tout rebuild front et back `yarn relay`
-- Rebuild que la partie front. Comme quand on modifie la requête `yarn run build-relay-schema`
+- Régénérer les classes PHP, les quatre schémas et les deux clients Relay : `castor app:generate-graphql`
+- Recompiler uniquement le client principal : `yarn build-relay-schema`
+- Recompiler uniquement le client admin-next : `cd admin-next && yarn relay`
 

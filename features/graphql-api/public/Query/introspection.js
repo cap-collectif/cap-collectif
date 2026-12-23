@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 const IntrospectionQuery = /* GraphQL */ `
-  {
+  query PublicIntrospection {
     __schema {
       types {
         name
@@ -11,12 +11,16 @@ const IntrospectionQuery = /* GraphQL */ `
 `
 
 /**
- * @jest-status non-compliant
- * @jest-reason Relies on response snapshots for part of the API contract; add explicit assertions for those scenarios.
+ * @jest-status compliant
+ * @jest-reason Checks the schema type set with stable ordering and verifies introspection is denied when disabled.
  */
 describe('Public|introspection query', () => {
   it('fetch schema if enabled', async () => {
-    await expect(graphql(IntrospectionQuery)).resolves.toMatchSnapshot()
+    const result = await graphql(IntrospectionQuery)
+    const typeNames = result.__schema.types.map(type => type.name).sort()
+
+    expect(typeNames).toEqual(expect.arrayContaining(['Query', 'User', 'Project']))
+    expect(typeNames).toMatchSnapshot()
   })
 
   it('doesnt fetch schema if disabled', async () => {

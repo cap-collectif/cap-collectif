@@ -12,7 +12,6 @@ use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Logger\ActionLogger;
 use Capco\AppBundle\Repository\AnalysisConfigurationRepository;
 use Capco\AppBundle\Security\QuestionnaireVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -23,8 +22,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DeleteQuestionnaireMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -49,20 +46,20 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
     }
 
     public function it_should_delete_post(
-        Arg $arguments,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
         Questionnaire $questionnaire
     ) {
+        $arguments = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $arguments->offsetSet(offset: 'id', value: $id);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
         $em->remove(Argument::type(type: Questionnaire::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
             'deletedQuestionnaireId' => $id,
@@ -70,16 +67,15 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
     }
 
     public function it_should_set_proposal_form_evalutation_form_to_null_if_questionnaire_is_linked_to_the_form(
-        Arg $arguments,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
         Questionnaire $questionnaire,
         ProposalForm $proposalForm
     ) {
+        $arguments = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $arguments->offsetSet(offset: 'id', value: $id);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
@@ -91,6 +87,7 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
 
         $em->remove(Argument::type(type: Questionnaire::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
             'deletedQuestionnaireId' => $id,
@@ -98,7 +95,6 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
     }
 
     public function it_should_set_analysis_configuration_evalutation_form_to_null_if_questionnaire_is_linked_to_the_form(
-        Arg $arguments,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
@@ -106,9 +102,9 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         AnalysisConfigurationRepository $analysisConfigurationRepository,
         AnalysisConfiguration $analysisConfiguration
     ) {
+        $arguments = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $arguments->offsetSet(offset: 'id', value: $id);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
@@ -120,6 +116,7 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
 
         $em->remove(Argument::type(type: Questionnaire::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
             'deletedQuestionnaireId' => $id,
@@ -154,7 +151,6 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
     }
 
     public function it_should_set_questionnaire_to_null_if_questionnaire_is_linked_to_a_step(
-        Arg $arguments,
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         User $viewer,
@@ -163,9 +159,9 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         QuestionnaireStep $questionnaireStep,
         Project $project
     ) {
+        $arguments = new Arg();
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $arguments->offsetSet(offset: 'id', value: $id);
 
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
@@ -177,6 +173,7 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         $proposalForm->setEvaluationForm(evaluationForm: null)->shouldBeCalled();
         $questionnaire->getTitle()->shouldBeCalled()->willReturn('Titre du questionnaire');
         $questionnaire->getId()->shouldBeCalled()->willReturn('1');
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
             'deletedQuestionnaireId' => $id,

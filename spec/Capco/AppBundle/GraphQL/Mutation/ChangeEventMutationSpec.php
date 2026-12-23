@@ -10,7 +10,6 @@ use Capco\AppBundle\Form\EventType;
 use Capco\AppBundle\GraphQL\Mutation\ChangeEventMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Security\EventVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
@@ -26,8 +25,6 @@ use Symfony\Component\Translation\Translator;
 
 class ChangeEventMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -57,13 +54,13 @@ class ChangeEventMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         FormFactory $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Event $event,
         Publisher $publisher,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
+        $arguments = new Arg();
         $this->prepareTestData(
             viewer: $viewer,
             arguments: $arguments,
@@ -75,11 +72,10 @@ class ChangeEventMutationSpec extends ObjectBehavior
             authorizationChecker: $authorizationChecker
         );
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOrganizationMember()->willReturn(false);
         $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -91,13 +87,13 @@ class ChangeEventMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         FormFactory $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Event $event,
         Publisher $publisher,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
+        $arguments = new Arg();
         $this->prepareTestData(
             viewer: $viewer,
             arguments: $arguments,
@@ -109,10 +105,9 @@ class ChangeEventMutationSpec extends ObjectBehavior
             authorizationChecker: $authorizationChecker
         );
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
         $viewer->isProjectAdmin()->willReturn(true);
         $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldNotBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -124,13 +119,13 @@ class ChangeEventMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         FormFactory $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Event $event,
         Publisher $publisher,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
+        $arguments = new Arg();
         $this->prepareTestData(
             viewer: $viewer,
             arguments: $arguments,
@@ -142,11 +137,10 @@ class ChangeEventMutationSpec extends ObjectBehavior
             authorizationChecker: $authorizationChecker
         );
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOrganizationMember()->willReturn(true);
         $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldNotBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -158,7 +152,6 @@ class ChangeEventMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         FormFactory $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Event $event,
@@ -166,6 +159,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker,
         User $newAuthor
     ) {
+        $arguments = new Arg();
         $values = [
             'id' => 'base64id',
             'customCode' => 'abc',
@@ -180,13 +174,9 @@ class ChangeEventMutationSpec extends ObjectBehavior
             'animator' => 'def',
         ];
 
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
-
         $viewer->isAdmin()->willReturn(true);
         $viewer->isProjectAdmin()->willReturn(true);
-        $arguments->getArrayCopy()->willReturn($values);
+        $arguments->exchangeArray(array: $values);
         $globalIdResolver->resolve(uuidOrGlobalId: 'base64id', userOrAnon: $viewer)->willReturn($event);
         $event->getId()->willReturn('event1');
         $event->setStartAt(startAt: new \DateTime(datetime: '2050-02-03 10:00:00'))->willReturn($event);
@@ -210,6 +200,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         $em->flush()->shouldBeCalled();
         $authorizationChecker->isGranted('edit', Argument::type(type: Event::class))->willReturn(true);
         $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldNotBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -218,20 +209,17 @@ class ChangeEventMutationSpec extends ObjectBehavior
     }
 
     public function it_try_to_persists_new_event_with_customCode_as_user(
-        Arg $arguments,
         User $viewer
     ) {
+        $arguments = new Arg();
         $values = ['body' => 'My body', 'customCode' => 'abc'];
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $viewer->getId()->willReturn('iMTheAuthor');
         $viewer->getUsername()->willReturn('My username is toto');
         $viewer->isAdmin()->willReturn(false);
         $viewer->isProjectAdmin()->willReturn(false);
-
-        $arguments->getArrayCopy()->willReturn($values);
+        $arguments->exchangeArray(array: $values);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $this->__invoke($arguments, $viewer)->shouldBe([
             'eventEdge' => null,
             'userErrors' => [['message' => 'You are not authorized to add customCode field.']],
@@ -242,7 +230,6 @@ class ChangeEventMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $em,
         FormFactory $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         User $reviewer,
@@ -251,6 +238,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         Publisher $publisher,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
+        $arguments = new Arg();
         $values = [
             'id' => 'base64id',
             'startAt' => '2050-02-03 10:00:00',
@@ -262,15 +250,11 @@ class ChangeEventMutationSpec extends ObjectBehavior
             ],
         ];
 
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
-
         $viewer->isAdmin()->willReturn(false);
         $viewer->getOrganizationId()->willReturn(false);
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOrganizationMember()->willReturn(false);
-        $arguments->getArrayCopy()->willReturn($values);
+        $arguments->exchangeArray(array: $values);
 
         $reviewer->isAdmin()->willReturn(true);
         $reviewer->getId()->willReturn('reviewer');
@@ -302,6 +286,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
 
         $authorizationChecker->isGranted('edit', Argument::type(type: Event::class))->willReturn(true);
         $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -357,7 +342,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         ];
 
         $viewer->isAdmin()->willReturn(true);
-        $arguments->getArrayCopy()->willReturn($values);
+        $arguments->exchangeArray(array: array_replace($arguments->getArrayCopy(), $values));
         $globalIdResolver->resolve(uuidOrGlobalId: 'base64id', userOrAnon: $viewer)->willReturn($event);
         $event->getId()->willReturn('event1');
         $event->setStartAt(startAt: new \DateTime(datetime: '2050-02-03 10:00:00'))->willReturn($event);

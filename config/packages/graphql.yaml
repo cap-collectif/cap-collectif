@@ -7,7 +7,6 @@ overblog_dataloader:
 overblog_graphql:
     errors_handler:
         enabled: true # false will totally disabled errors handling
-        internal_error_message: ~ # custom generic error message
         rethrow_internal_exceptions: false # re-throw internal exception
         debug: '%kernel.debug%' # will add trace stack and debugMessage to error
         log: true # false will disabled the default logging behavior

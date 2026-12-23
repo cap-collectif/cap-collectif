@@ -6,7 +6,6 @@ use Capco\AppBundle\Entity\Debate\DebateOpinion;
 use Capco\AppBundle\Form\DebateOpinionType;
 use Capco\AppBundle\GraphQL\Mutation\Debate\UpdateDebateOpinionMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use PhpSpec\ObjectBehavior;
@@ -17,8 +16,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class UpdateDebateOpinionMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
@@ -44,12 +41,12 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
-        Arg $input,
         Form $form,
         DebateOpinion $debateOpinion
     ) {
+        $input = new Arg();
         $id = '123';
-        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $input->offsetSet(offset: 'debateOpinionId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn($debateOpinion);
 
         $values = [
@@ -58,10 +55,6 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
             'body' => 'Opinion Body',
             'author' => '123456',
         ];
-
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $values);
 
         $form
             ->submit(
@@ -77,9 +70,10 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
         $form->isValid()->willReturn(true);
 
         $formFactory->create(type: DebateOpinionType::class, data: $debateOpinion)->willReturn($form);
-        $input->getArrayCopy()->willReturn($values);
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $values));
 
         $em->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);
@@ -87,12 +81,13 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
         $payload['debateOpinion']->shouldBe($debateOpinion);
     }
 
-    public function it_errors_on_invalid_id(GlobalIdResolver $globalIdResolver, Arg $input)
+    public function it_errors_on_invalid_id(GlobalIdResolver $globalIdResolver)
     {
+        $input = new Arg();
         $id = '123';
-        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetSet(offset: 'debateOpinionId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn(null);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);
@@ -104,13 +99,13 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
         FormFactoryInterface $formFactory,
-        Arg $input,
         Form $form,
         LoggerInterface $logger,
         DebateOpinion $debateOpinion
     ) {
+        $input = new Arg();
         $id = '123';
-        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $input->offsetSet(offset: 'debateOpinionId', value: $id);
         $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn($debateOpinion);
 
         $values = [
@@ -118,12 +113,7 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
             'body' => 'Opinion Body',
             'author' => '123456',
         ];
-
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $values);
-
-        $input->getArrayCopy()->willReturn($values);
+        $input->exchangeArray(array: array_replace($input->getArrayCopy(), $values));
 
         $form->submit(submittedData: $values, clearMissing: false)->willReturn(null);
         $form->isValid()->willReturn(false);
@@ -134,6 +124,7 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $formFactory->create(type: DebateOpinionType::class, data: $debateOpinion)->willReturn($form);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);

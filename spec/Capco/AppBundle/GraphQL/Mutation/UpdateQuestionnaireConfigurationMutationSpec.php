@@ -7,7 +7,6 @@ use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Questionnaire;
 use Capco\AppBundle\Entity\Steps\QuestionnaireStep;
 use Capco\AppBundle\Form\QuestionnaireConfigurationUpdateType;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\UpdateQuestionnaireConfigurationMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Helper\QuestionJumpsHandler;
@@ -16,10 +15,10 @@ use Capco\AppBundle\Repository\AbstractQuestionRepository;
 use Capco\AppBundle\Repository\MultipleChoiceQuestionRepository;
 use Capco\AppBundle\Repository\QuestionnaireAbstractQuestionRepository;
 use Capco\AppBundle\Security\QuestionnaireVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
 use Psr\Log\LoggerInterface;
@@ -31,8 +30,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
@@ -69,7 +66,6 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
     }
 
     public function it_should_update_correctly(
-        Arg $input,
         User $viewer,
         GlobalIdResolver $globalIdResolver,
         Questionnaire $questionnaire,
@@ -80,13 +76,12 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
         EntityManagerInterface $em,
         ActionLogger $actionLogger
     ) {
+        $input = new Arg();
         $arguments = [
             'questionnaireId' => 'abc',
             'title' => 'abc',
         ];
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($arguments);
+        $input->exchangeArray(array: $arguments);
 
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $arguments['questionnaireId'], userOrAnon: $viewer)
@@ -112,6 +107,7 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
         $em->flush()->shouldBeCalled();
 
         $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldReturn([
             'questionnaire' => $questionnaire,
@@ -119,7 +115,6 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
     }
 
     public function it_should_throw_exception_on_invalid_form(
-        Arg $input,
         User $viewer,
         GlobalIdResolver $globalIdResolver,
         Questionnaire $questionnaire,
@@ -129,13 +124,12 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
         LoggerInterface $logger,
         FormErrorIterator $formErrorIterator
     ) {
+        $input = new Arg();
         $arguments = [
             'questionnaireId' => 'abc',
             'title' => 'abc',
         ];
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->getArrayCopy()->willReturn($arguments);
+        $input->exchangeArray(array: $arguments);
         $globalIdResolver
             ->resolve(uuidOrGlobalId: $arguments['questionnaireId'], userOrAnon: $viewer)
             ->willReturn($questionnaire)
@@ -164,8 +158,9 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
         $form->getErrors()->willReturn([]);
 
         $em->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
-        $this->shouldThrow(GraphQLException::class)->during(method: '__invoke', arguments: [$input, $viewer]);
+        $this->shouldThrow(UserErrors::class)->during(method: '__invoke', arguments: [$input, $viewer]);
     }
 
     public function it_should_return_false_if_questionnaire_is_not_found(

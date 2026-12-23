@@ -7,7 +7,6 @@ use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\GraphQL\Mutation\Organization\LeaveOrganizationMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Repository\Organization\OrganizationMemberRepository;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,8 +15,6 @@ use PhpSpec\ObjectBehavior;
 
 class LeaveOrganizationMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         GlobalIdResolver $globalIdResolver,
         EntityManagerInterface $entityManager,
@@ -32,16 +29,16 @@ class LeaveOrganizationMutationSpec extends ObjectBehavior
     }
 
     public function it_return_an_error(
-        Arg $input,
         User $viewer,
         EntityManagerInterface $entityManager,
         GlobalIdResolver $globalIdResolver
     ) {
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'organizationId')->willReturn('organizationNotFound');
+        $input = new Arg();
+        $input->offsetSet(offset: 'organizationId', value: 'organizationNotFound');
         $globalIdResolver->resolve(uuidOrGlobalId: 'organizationNotFound', userOrAnon: $viewer)->willReturn(null);
 
         $entityManager->flush()->shouldNotBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe([
             'errorCode' => LeaveOrganizationMutation::ORGANIZATION_NOT_FOUND,
@@ -49,7 +46,6 @@ class LeaveOrganizationMutationSpec extends ObjectBehavior
     }
 
     public function it_leave_organization(
-        Arg $input,
         User $viewer,
         EntityManagerInterface $entityManager,
         GlobalIdResolver $globalIdResolver,
@@ -59,9 +55,9 @@ class LeaveOrganizationMutationSpec extends ObjectBehavior
         Organization $organization2,
         OrganizationMemberRepository $repository
     ) {
+        $input = new Arg();
         $organization->getId()->willReturn('organization1');
-        $this->getMockedGraphQLArgumentFormatted(argument: $input);
-        $input->offsetGet(offset: 'organizationId')->willReturn('organization1');
+        $input->offsetSet(offset: 'organizationId', value: 'organization1');
         $globalIdResolver->resolve(uuidOrGlobalId: 'organization1', userOrAnon: $viewer)->willReturn($organization);
 
         $organization2->getId()->willReturn('organization2');
@@ -83,6 +79,7 @@ class LeaveOrganizationMutationSpec extends ObjectBehavior
         ;
         $entityManager->remove($organizationMember1)->shouldBeCalled();
         $entityManager->flush()->shouldBeCalled();
+        $input->exchangeArray(array: ['input' => $input->getArrayCopy()]);
 
         $this->__invoke($input, $viewer)->shouldBe([
             'errorCode' => null,

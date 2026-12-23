@@ -63,7 +63,7 @@
         "odolbeau/rabbit-mq-admin-toolkit": "^5.1",
         "overblog/dataloader-bundle": "^1.1.0",
         "overblog/graphiql-bundle": "^1.0",
-        "overblog/graphql-bundle": "^0.14",
+        "overblog/graphql-bundle": "^1.11",
         "phenx/php-font-lib": "^0.5.1",
         "php-http/client-common": "^2.0",
         "php-http/curl-client": "^2.0",
@@ -130,6 +130,7 @@
         "twig/twig": "^2.12|^3.0",
         "twilio/sdk": "^6.32",
         "webklex/php-imap": "^6.2",
+        "webonyx/graphql-php": "^15.39",
         "willdurand/geocoder": "4.4.*",
         "willdurand/negotiation": "^3.0"
     },

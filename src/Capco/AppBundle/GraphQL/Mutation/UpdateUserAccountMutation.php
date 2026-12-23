@@ -65,7 +65,7 @@ class UpdateUserAccountMutation extends BaseUpdateProfile
         $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new GraphQLException(errors: $form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();

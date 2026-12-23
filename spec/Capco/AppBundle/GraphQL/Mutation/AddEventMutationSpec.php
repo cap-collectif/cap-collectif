@@ -5,16 +5,15 @@ namespace spec\Capco\AppBundle\GraphQL\Mutation;
 use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\Event;
 use Capco\AppBundle\Form\EventType;
-use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Mutation\AddEventMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\Repository\LocaleRepository;
 use Capco\AppBundle\Resolver\SettableOwnerResolver;
 use Capco\AppBundle\Security\EventVoter;
-use Capco\Tests\phpspec\MockHelper\GraphQLMock;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
+use Overblog\GraphQLBundle\Error\UserErrors;
 use Overblog\GraphQLBundle\Relay\Connection\Output\Edge;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
@@ -30,8 +29,6 @@ use Symfony\Component\Translation\Translator;
 
 class AddEventMutationSpec extends ObjectBehavior
 {
-    use GraphQLMock;
-
     public function let(
         EntityManagerInterface $em,
         GlobalIdResolver $globalIdResolver,
@@ -65,7 +62,6 @@ class AddEventMutationSpec extends ObjectBehavior
     public function it_persists_new_event(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Indexer $indexer,
@@ -73,6 +69,7 @@ class AddEventMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         Publisher $publisher
     ) {
+        $arguments = new Arg();
         $this->prepareTestData(
             event: $event,
             viewer: $viewer,
@@ -85,11 +82,10 @@ class AddEventMutationSpec extends ObjectBehavior
             settableOwnerResolver: $settableOwnerResolver
         );
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
         $viewer->isOrganizationMember()->willReturn(false);
 
         $publisher->publish(messageType: 'event.create', message: Argument::type(type: Message::class))->shouldBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -102,7 +98,6 @@ class AddEventMutationSpec extends ObjectBehavior
     public function it_persists_new_event_for_organization_member(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Indexer $indexer,
@@ -110,6 +105,7 @@ class AddEventMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         Publisher $publisher
     ) {
+        $arguments = new Arg();
         $this->prepareTestData(
             event: $event,
             viewer: $viewer,
@@ -122,11 +118,10 @@ class AddEventMutationSpec extends ObjectBehavior
             settableOwnerResolver: $settableOwnerResolver
         );
 
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
-
         $viewer->isOrganizationMember()->willReturn(true);
 
         $publisher->publish(messageType: 'event.create', message: Argument::type(type: Message::class))->shouldNotBeCalled();
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -139,7 +134,6 @@ class AddEventMutationSpec extends ObjectBehavior
     public function it_persists_new_event_with_given_author(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Indexer $indexer,
@@ -148,6 +142,7 @@ class AddEventMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         User $author
     ) {
+        $arguments = new Arg();
         $values = [
             'startAt' => '2019-04-09T22:00:23.000',
             'translations' => [
@@ -158,10 +153,6 @@ class AddEventMutationSpec extends ObjectBehavior
             ],
             'author' => 'abc',
         ];
-
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $event->getBody()->willReturn('My body');
         $viewer->getId()->willReturn('iMTheAuthor');
@@ -185,12 +176,8 @@ class AddEventMutationSpec extends ObjectBehavior
         $form->isValid()->willReturn(true);
 
         $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
-        $arguments->getArrayCopy()->willReturn($values);
-        $arguments
-            ->offsetGet(offset: 'owner')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
+        $arguments->exchangeArray(array: $values);
+        $arguments->offsetSet(offset: 'owner', value: null);
 
         $em->persist(Argument::type(type: Event::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
@@ -204,6 +191,7 @@ class AddEventMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -214,9 +202,9 @@ class AddEventMutationSpec extends ObjectBehavior
     }
 
     public function it_try_to_persists_new_event_with_customCode_as_user(
-        Arg $arguments,
         User $viewer
     ) {
+        $arguments = new Arg();
         $values = [
             'customCode' => 'abc',
             'startAt' => '2019-04-09T22:00:23.000',
@@ -228,18 +216,14 @@ class AddEventMutationSpec extends ObjectBehavior
             ],
         ];
 
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
-
         $viewer->getId()->willReturn('iMTheAuthor');
         $viewer->getUsername()->willReturn('My username is toto');
         $viewer->isAdmin()->willReturn(false);
         $viewer->isSuperAdmin()->willReturn(false);
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOnlyUser()->willReturn(true);
-
-        $arguments->getArrayCopy()->willReturn($values);
+        $arguments->exchangeArray(array: $values);
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
         $payload['userErrors']->shouldBe([
@@ -251,13 +235,13 @@ class AddEventMutationSpec extends ObjectBehavior
     public function it_try_to_persists_new_event_with_customCode_as_admin(
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
-        Arg $arguments,
         User $viewer,
         Form $form,
         Indexer $indexer,
         SettableOwnerResolver $settableOwnerResolver,
         Event $event
     ) {
+        $arguments = new Arg();
         $values = [
             'customCode' => 'abc',
             'startAt' => '2019-04-09T22:00:23.000',
@@ -268,10 +252,6 @@ class AddEventMutationSpec extends ObjectBehavior
                 ],
             ],
         ];
-
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $event->getBody()->willReturn('My body');
         $viewer->getId()->willReturn('iMTheAuthor');
@@ -295,12 +275,8 @@ class AddEventMutationSpec extends ObjectBehavior
         $form->isValid()->willReturn(true);
 
         $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
-        $arguments->getArrayCopy()->willReturn($values);
-        $arguments
-            ->offsetGet(offset: 'owner')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
+        $arguments->exchangeArray(array: $values);
+        $arguments->offsetSet(offset: 'owner', value: null);
 
         $em->persist(Argument::type(type: Event::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
@@ -314,6 +290,7 @@ class AddEventMutationSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -324,7 +301,6 @@ class AddEventMutationSpec extends ObjectBehavior
     }
 
     public function it_throws_error_on_invalid_form(
-        Arg $arguments,
         FormFactory $formFactory,
         FormInterface $form,
         FormError $error,
@@ -332,6 +308,7 @@ class AddEventMutationSpec extends ObjectBehavior
         SettableOwnerResolver $settableOwnerResolver,
         Event $event
     ) {
+        $arguments = new Arg();
         $values = [
             'startAt' => '2019-04-09T22:00:23.000',
             'translations' => [
@@ -341,17 +318,8 @@ class AddEventMutationSpec extends ObjectBehavior
                 ],
             ],
         ];
-
-        $rawInput['input'] = $values;
-
-        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
-
-        $arguments->getArrayCopy()->willReturn($values);
-        $arguments
-            ->offsetGet(offset: 'owner')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
+        $arguments->exchangeArray(array: $values);
+        $arguments->offsetSet(offset: 'owner', value: null);
 
         $viewer->getId()->willReturn('iMTheAuthor');
         $viewer->getUsername()->willReturn('My username is toto');
@@ -379,7 +347,8 @@ class AddEventMutationSpec extends ObjectBehavior
         $form->getExtraData()->willReturn([]);
 
         $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
-        $this->shouldThrow(GraphQLException::fromString(message: 'Invalid data.'))->during(method: '__invoke', arguments: [
+        $arguments->exchangeArray(array: ['input' => $arguments->getArrayCopy()]);
+        $this->shouldThrow(UserErrors::class)->during(method: '__invoke', arguments: [
             $arguments,
             $viewer,
         ]);
@@ -449,12 +418,8 @@ class AddEventMutationSpec extends ObjectBehavior
         $form->isValid()->willReturn(true);
 
         $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
-        $arguments->getArrayCopy()->willReturn($values);
-        $arguments
-            ->offsetGet(offset: 'owner')
-            ->shouldBeCalled()
-            ->willReturn(null)
-        ;
+        $arguments->exchangeArray(array: array_replace($arguments->getArrayCopy(), $values));
+        $arguments->offsetSet(offset: 'owner', value: null);
 
         $em->persist(Argument::type(type: Event::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();

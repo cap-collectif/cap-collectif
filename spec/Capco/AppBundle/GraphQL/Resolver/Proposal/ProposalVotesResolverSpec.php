@@ -27,20 +27,19 @@ class ProposalVotesResolverSpec extends ObjectBehavior
 
     public function it_should_return_empty_connection(
         Proposal $proposal,
-        Argument $args,
         \ArrayObject $context,
         GlobalIdResolver $globalIdResolver,
         User $viewer,
         AbstractStep $step
     ) {
+        $args = new Argument();
         $viewer->isAdmin()->willReturn(false);
-        $args->offsetGet(offset: 'includeNotAccounted')->willReturn(false);
-        $args->offsetGet(offset: 'includeUnpublished')->willReturn(false);
+        $args->offsetSet(offset: 'includeNotAccounted', value: false);
+        $args->offsetSet(offset: 'includeUnpublished', value: false);
         $context->offsetExists(key: 'disable_acl')->willReturn(false);
         $context->offsetGet(key: 'disable_acl')->willReturn(false);
-        $args->offsetExists(offset: 'stepId')->willReturn(true);
-        $args->offsetGet(offset: 'stepId')->willReturn('stepWithSecretBallot');
-        $args->offsetGet(offset: 'includeSecretBallot')->willReturn(false);
+        $args->offsetSet(offset: 'stepId', value: 'stepWithSecretBallot');
+        $args->offsetSet(offset: 'includeSecretBallot', value: false);
 
         $step->canResolverDisplayBallot(viewer: $viewer)->willReturn(false);
         $globalIdResolver->resolve(uuidOrGlobalId: 'stepWithSecretBallot', userOrAnon: $viewer, context: $context)->willReturn($step);
