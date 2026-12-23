@@ -16,11 +16,15 @@ export default new (class AdminQuestionnaireStepPage {
   }
 
   save() {
-    cy.interceptGraphQLOperation({ operationName: 'UpdateQuestionnaireStepMutation' })
-    cy.interceptGraphQLOperation({ operationName: 'UpdateQuestionnaireMutation' })
+    const waitForMutation = (alias: `@${string}`) =>
+      cy.wait(alias).should(({ response }) => {
+        assert.strictEqual(response?.statusCode, 200)
+        assert.notExists(response?.body.errors)
+      })
+
     this.getSaveButton().click()
-    cy.wait('@UpdateQuestionnaireStepMutation')
-    return cy.wait('@UpdateQuestionnaireMutation')
+    waitForMutation('@UpdateQuestionnaireStepMutation')
+    return waitForMutation('@UpdateQuestionnaireMutation')
   }
 
   fillLabel(text: string) {
@@ -90,15 +94,13 @@ export default new (class AdminQuestionnaireStepPage {
     cy.getByDataCy(`edit-question-${index}`).click()
   }
 
-  addARedirection() {
+  addARedirection(origin: string, destination: string) {
     this.openAddJumpModal(true)
-    const questionId = '#temporaryJump\\.id'
-    cy.openDSSelect(questionId)
-    this.cy.selectDSSelectFirstOption()
-    const destinationId = '#temporaryJump\\.alwaysJumpDestinationQuestion\\.id'
-    cy.openDSSelect(destinationId)
-    this.cy.selectDSSelectFirstOption()
-    cy.get('#confirm-form-create').click()
+    cy.openDSSelect('#temporaryJump\\.id')
+    cy.contains('.cap-select__option', origin).should('be.visible').click()
+    cy.openDSSelect('#temporaryJump\\.alwaysJumpDestinationQuestion\\.id')
+    cy.contains('.cap-select__option', destination).should('be.visible').click()
+    cy.get('#confirm-form-create').should('be.enabled').click()
   }
 
   openOptionnalSettingsAccordion() {

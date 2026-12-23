@@ -265,7 +265,14 @@ export default new (class AdminCollectStepPage {
 
   loginWithCredentials({ email, password }: { email: string; password: string }) {
     cy.intercept('POST', '/login_check').as('WorkflowLogin')
-    cy.interceptGraphQLOperation({ operationName: 'ParticipationWorkflowModalQuery', alias: 'WorkflowAfterLogin' })
+    cy.intercept({ method: 'POST', pathname: '/graphql/internal' }, req => {
+      if (
+        req.body?.operationName === 'ParticipationWorkflowModalQuery' &&
+        req.body.variables?.isAuthenticated === true
+      ) {
+        req.alias = 'WorkflowAfterLogin'
+      }
+    })
 
     this.activeDialog().contains('button', 'log-on-to').should('be.visible').click()
     cy.get('#email').clear().type(email)

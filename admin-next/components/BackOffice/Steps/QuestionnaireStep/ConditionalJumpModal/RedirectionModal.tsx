@@ -101,7 +101,7 @@ export const RedirectionModal: React.FC<Props> = ({ onClose, onSuccess, isNewJum
             {intl.formatMessage({ id: 'cancel' })}
           </Button>
           <Button
-            type="submit"
+            type="button"
             variantSize="big"
             variant="primary"
             variantColor="primary"

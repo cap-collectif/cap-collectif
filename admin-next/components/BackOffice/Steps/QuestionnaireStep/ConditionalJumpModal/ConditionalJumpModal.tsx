@@ -129,7 +129,7 @@ export const ConditionalJumpModal: React.FC<Props> = ({ onClose, onSuccess, isNe
             {intl.formatMessage({ id: 'cancel' })}
           </Button>
           <Button
-            type="submit"
+            type="button"
             variantSize="big"
             variant="primary"
             variantColor="primary"

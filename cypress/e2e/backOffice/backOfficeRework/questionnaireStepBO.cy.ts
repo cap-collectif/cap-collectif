@@ -7,6 +7,8 @@ describe('Questionnaire Step back office', () => {
   beforeEach(() => {
     cy.task('db:restore')
     cy.directLoginAs('super_admin')
+    cy.interceptGraphQLOperation({ operationName: 'UpdateQuestionnaireStepMutation' })
+    cy.interceptGraphQLOperation({ operationName: 'UpdateQuestionnaireMutation' })
   })
 
   it('should update the questionnaire title and description', () => {
@@ -26,21 +28,40 @@ describe('Questionnaire Step back office', () => {
     cy.get('#label').should('have.value', 'Updated questionnaire title')
     cy.get('#questionnaire\\.description').should('have.value', 'Updated questionnaire description')
   })
-  it('should be possible to add a conditional jump and a redirection on a big questionnaire', () => {
-    AdminQuestionnaireStepPage.visitQuestionnaireStepPageWithJumps()
-    cy.getByDataCy('questionnaire-conditional-jump').then($conditionalJumps => {
-      const initialConditionalJumpCount = $conditionalJumps.length
-      cy.get('body').then($body => {
-        const initialRedirectionCount = $body.find('[data-cy="questionnaire-redirection"]').length
-        AdminQuestionnaireStepPage.addAJump()
-        AdminQuestionnaireStepPage.addARedirection()
-        AdminQuestionnaireStepPage.save()
 
-        AdminQuestionnaireStepPage.visitQuestionnaireStepPageWithJumps()
-        cy.getByDataCy('questionnaire-conditional-jump').should('have.length', initialConditionalJumpCount + 1)
-        cy.getByDataCy('questionnaire-redirection').should('have.length', initialRedirectionCount + 1)
-      })
-    })
+  /**
+   * @cypress-status compliant
+   * @cypress-reason Checks local changes, explicit save and persistence across a fresh page load.
+   */
+  it('saves the conditional jump and redirection only when the step is saved', () => {
+    const origin = "C'est la fin mais j'affiche quand même des choix"
+    const destination = 'Hap ou Noel ?'
+    const assertRedirection = () => {
+      cy.getByDataCy('questionnaire-redirection').should('have.length', 12).contains(`${origin} -> ${destination}`)
+    }
+
+    const assertSaveCount = (count: number) => {
+      cy.get('@UpdateQuestionnaireStepMutation.all').should('have.length', count)
+      cy.get('@UpdateQuestionnaireMutation.all').should('have.length', count)
+    }
+
+    AdminQuestionnaireStepPage.visitQuestionnaireStepPageWithJumps()
+    cy.getByDataCy('questionnaire-conditional-jump').should('have.length', 3)
+    cy.getByDataCy('questionnaire-redirection').should('have.length', 11)
+
+    AdminQuestionnaireStepPage.addAJump()
+    cy.getByDataCy('questionnaire-conditional-jump').should('have.length', 4)
+    assertSaveCount(0)
+
+    AdminQuestionnaireStepPage.addARedirection(origin, destination)
+    assertRedirection()
+    assertSaveCount(0)
+
+    AdminQuestionnaireStepPage.save()
+    AdminQuestionnaireStepPage.visitQuestionnaireStepPageWithJumps()
+    cy.getByDataCy('questionnaire-conditional-jump').should('have.length', 4)
+    assertRedirection()
+    assertSaveCount(1)
   })
 
   it('should include VOTING questionnaire in model list', () => {
