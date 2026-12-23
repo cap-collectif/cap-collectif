@@ -78,8 +78,6 @@ dump.rdb
 app/test.db
 app/test.db-journal
 /report/
-mails.txt
-dump.txt
 /features/graphql-api/reports/junit/*
 
 

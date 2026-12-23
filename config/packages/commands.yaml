@@ -36,10 +36,6 @@ services:
         arguments:
             $name: 'capco:compute:diff'
 
-    Capco\AppBundle\Command\CreateAccountsFromEmailsCommand:
-        arguments:
-            $name: 'capco:import:user-acounts-from-emails'
-
     Capco\AppBundle\Command\CreateUsersFromCsvCommand:
         arguments:
             $name: 'capco:import:users'
@@ -47,10 +43,6 @@ services:
     Capco\AppBundle\Command\DeleteUserArchiveCommand:
         arguments:
             $name: 'capco:user_archives:delete'
-
-    Capco\AppBundle\Command\RenameUnivLilleCasUsersCommand:
-        arguments:
-            $instanceName: '%env(SYMFONY_INSTANCE_NAME)%'
 
     Capco\AppBundle\Command\FeatureFlagFixIssue17714Command:
 

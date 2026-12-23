@@ -86,37 +86,6 @@ class ProposalRepository extends EntityRepository
     }
 
     /**
-     * @param array<int, list<int>> $referencesByForm
-     *
-     * @return list<Proposal>
-     */
-    public function findByFormAndReferences(array $referencesByForm): array
-    {
-        if ([] === $referencesByForm) {
-            return [];
-        }
-
-        $queryBuilder = $this->createQueryBuilder(alias: 'proposal')
-            ->addSelect('proposalForm', 'author')
-            ->innerJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
-            ->leftJoin(join: 'proposal.author', alias: 'author')
-        ;
-        $conditions = $queryBuilder->expr()->orX();
-        foreach ($referencesByForm as $formReference => $proposalReferences) {
-            $conditions->add(arg: $queryBuilder->expr()->andX(
-                "proposalForm.reference = :formReference{$formReference}",
-                "proposal.reference IN (:proposalReferences{$formReference})"
-            ));
-            $queryBuilder
-                ->setParameter(key: "formReference{$formReference}", value: $formReference)
-                ->setParameter(key: "proposalReferences{$formReference}", value: array_values(array: array_unique(array: $proposalReferences)))
-            ;
-        }
-
-        return $queryBuilder->andWhere($conditions)->getQuery()->getResult();
-    }
-
-    /**
      * @return string
      */
     public static function getOneBySlugCacheKey(string $id)

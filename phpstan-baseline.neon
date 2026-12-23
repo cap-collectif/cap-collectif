@@ -716,11 +716,6 @@ parameters:
 			path: src/Capco/AppBundle/Command/ComputeDiffCommand.php
 
 		-
-			message: "#^Method Capco\\\\AppBundle\\\\Command\\\\CreateAccountsFromEmailsCommand\\:\\:configure\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Command/CreateAccountsFromEmailsCommand.php
-
-		-
 			message: "#^Method Capco\\\\AppBundle\\\\Command\\\\CreateCsvFromConsultationStepCommand\\:\\:addContributionArgumentRow\\(\\) has parameter \\$argument with no type specified\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/CreateCsvFromConsultationStepCommand.php
@@ -1276,11 +1271,6 @@ parameters:
 			path: src/Capco/AppBundle/Command/CreateIDFUsersFromCsvCommand.php
 
 		-
-			message: "#^Method Capco\\\\AppBundle\\\\Command\\\\CreateResponsesFromCsvCommand\\:\\:configure\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Command/CreateResponsesFromCsvCommand.php
-
-		-
 			message: "#^Negated boolean expression is always false\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/CreateStepContributorsCommand.php
@@ -1734,21 +1724,6 @@ parameters:
 			message: "#^Property Capco\\\\AppBundle\\\\Command\\\\GenerateMagicLinksFromCSVCommand\\:\\:\\$users type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/GenerateMagicLinksFromCSVCommand.php
-
-		-
-			message: "#^Method Capco\\\\AppBundle\\\\Command\\\\ImportConsultationModalsCommand\\:\\:configure\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Command/ImportConsultationModalsCommand.php
-
-		-
-			message: "#^Method Capco\\\\AppBundle\\\\Command\\\\ImportConsultationModalsCommand\\:\\:getModals\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Command/ImportConsultationModalsCommand.php
-
-		-
-			message: "#^Method Capco\\\\AppBundle\\\\Command\\\\ImportConsultationModalsCommand\\:\\:import\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Capco/AppBundle/Command/ImportConsultationModalsCommand.php
 
 		-
 			message: "#^Property Capco\\\\AppBundle\\\\Command\\\\ImportIDFProposalsFromCsvCommand\\:\\:\\$headers type has no value type specified in iterable type array\\.$#"

@@ -5,105 +5,10 @@ namespace Capco\AppBundle\Repository;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalEvaluation;
 use Capco\AppBundle\Entity\Reply;
-use Capco\AppBundle\Entity\Responses\ValueResponse;
 use Doctrine\ORM\EntityRepository;
 
 class AbstractResponseRepository extends EntityRepository
 {
-    /**
-     * @param list<Proposal>     $proposals
-     * @param array<int, string> $questionTitlesByFormReference
-     *
-     * @return array<string, ValueResponse>
-     */
-    public function findValueResponsesByProposalId(
-        array $proposals,
-        array $questionTitlesByFormReference
-    ): array {
-        if ([] === $proposals || [] === $questionTitlesByFormReference) {
-            return [];
-        }
-
-        $queryBuilder = $this->createQueryBuilder(alias: 'response')
-            ->addSelect('question', 'proposal', 'proposalForm')
-            ->innerJoin(join: 'response.question', alias: 'question')
-            ->innerJoin(join: 'response.proposal', alias: 'proposal')
-            ->innerJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
-            ->andWhere('proposal IN (:proposals)')
-            ->setParameter(key: 'proposals', value: $proposals)
-        ;
-        $conditions = $queryBuilder->expr()->orX();
-        foreach ($questionTitlesByFormReference as $formReference => $questionTitle) {
-            $conditions->add(arg: $queryBuilder->expr()->andX(
-                "proposalForm.reference = :formReference{$formReference}",
-                "question.title = :questionTitle{$formReference}"
-            ));
-            $queryBuilder
-                ->setParameter(key: "formReference{$formReference}", value: $formReference)
-                ->setParameter(key: "questionTitle{$formReference}", value: $questionTitle)
-            ;
-        }
-
-        $responsesByProposalId = [];
-        foreach ($queryBuilder->andWhere($conditions)->getQuery()->getResult() as $response) {
-            if (!$response instanceof ValueResponse || null === $response->getProposal()) {
-                continue;
-            }
-
-            $responsesByProposalId[$response->getProposal()->getId()] = $response;
-        }
-
-        return $responsesByProposalId;
-    }
-
-    /**
-     * @param list<Proposal>           $proposals
-     * @param array<int, list<string>> $questionTitlesByFormReference
-     *
-     * @return array<string, array<string, ValueResponse>>
-     */
-    public function findValueResponsesByProposalIdAndQuestionTitle(
-        array $proposals,
-        array $questionTitlesByFormReference
-    ): array {
-        if ([] === $proposals || [] === $questionTitlesByFormReference) {
-            return [];
-        }
-
-        $queryBuilder = $this->createQueryBuilder(alias: 'response')
-            ->addSelect('question', 'proposal', 'proposalForm')
-            ->innerJoin(join: 'response.question', alias: 'question')
-            ->innerJoin(join: 'response.proposal', alias: 'proposal')
-            ->innerJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
-            ->andWhere('proposal IN (:proposals)')
-            ->setParameter(key: 'proposals', value: $proposals)
-        ;
-        $conditions = $queryBuilder->expr()->orX();
-        foreach ($questionTitlesByFormReference as $formReference => $questionTitles) {
-            $conditions->add(arg: $queryBuilder->expr()->andX(
-                "proposalForm.reference = :structureFormReference{$formReference}",
-                "question.title IN (:structureQuestionTitles{$formReference})"
-            ));
-            $queryBuilder
-                ->setParameter(key: "structureFormReference{$formReference}", value: $formReference)
-                ->setParameter(key: "structureQuestionTitles{$formReference}", value: $questionTitles)
-            ;
-        }
-
-        $responsesByProposalIdAndQuestionTitle = [];
-        foreach ($queryBuilder->andWhere($conditions)->getQuery()->getResult() as $response) {
-            if (!$response instanceof ValueResponse || null === $response->getProposal()) {
-                continue;
-            }
-
-            $responsesByProposalIdAndQuestionTitle[$response->getProposal()->getId()][
-                $response->getQuestion()->getTitle()
-            ] = $response;
-        }
-
-        return $responsesByProposalIdAndQuestionTitle;
-    }
-
     public function getByReplyAsArray($replyId): iterable
     {
         $qb = $this->createQueryBuilder(alias: 'r')
