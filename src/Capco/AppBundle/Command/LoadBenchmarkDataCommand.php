@@ -56,11 +56,10 @@ class LoadBenchmarkDataCommand extends Command
 
     protected function loadFixtures(OutputInterface $output)
     {
-        $command = $this->getApplication()->find(name: 'hautelook:fixtures:load');
+        $command = $this->getApplication()->find(name: 'doctrine:fixtures:load');
         $input = new ArrayInput(parameters: [
-            '-e' => 'benchmark',
+            '--group' => ['benchmark'],
             '--append' => true,
-            '--no-bundles' => true,
         ]);
         $input->setInteractive(interactive: false);
         $command->run(input: $input, output: $output);

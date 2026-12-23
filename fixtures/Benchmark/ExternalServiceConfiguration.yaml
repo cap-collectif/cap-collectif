@@ -1,4 +1,0 @@
-Capco\AppBundle\Entity\ExternalServiceConfiguration:
-    Mailer:
-        type: 'mailer'
-        value: 'mandrill'

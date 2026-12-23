@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\Command;
 
+use Capco\AppBundle\DataFixtures\ORM\FixtureGroupSelection;
 use Capco\AppBundle\DataFixtures\Processor\ProgressBarProcessor;
 use Capco\AppBundle\Elasticsearch\ElasticsearchDoctrineListener;
 use Capco\AppBundle\Entity\AppendixType;
@@ -430,10 +431,9 @@ class ReinitCommand extends Command
 
         $this->runCommands(
             commands: [
-                'hautelook:fixtures:load' => [
-                    '-e' => $env,
+                'doctrine:fixtures:load' => [
+                    '--group' => [FixtureGroupSelection::forEnvironment(environment: $env)],
                     '--append' => true,
-                    '--no-bundles' => true,
                 ],
             ],
             output: $output

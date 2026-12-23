@@ -98,7 +98,7 @@ Cap Collectif is a civic participation SaaS platform built with:
 1. **New mutations**: Input/Payload YAML + PHP class + InternalMutation.types.yaml entry
 2. **New entities**: Implement IndexableInterface (if searchable), Ownerable (if owned), use appropriate traits
 3. **New async messages**: Use Symfony Messenger (Message + Handler classes)
-4. **New fixtures**: Update CustomOrderFilesLocator.php
+4. **New fixtures**: Register the PHP file in the corresponding fixtures/<environment>/fixtures.php index
 5. **New voters**: Register in voters.yaml
 6. **New DataLoaders**: Configure in graphql_dataloaders.yaml with cachePrefix
 
@@ -455,10 +455,10 @@ Using `qandidate_toggle` with Redis. Access via `window._capco_featureFlags` on 
 Located in `fixtures/` with folders:
 - **`Dev/`** - Active, used for development
 - **`Prod/`** - Active, production bootstrap
-- `Qa/` - Legacy (deprecated)
-- `Benchmark/` - Legacy (deprecated)
+- `Qa/` - Appended after Dev on QA instances
+- `Benchmark/` - Performance data
 
-> **Important**: Add new fixtures to `src/Capco/AppBundle/DataFixtures/ORM/CustomOrderFilesLocator.php` for correct loading order.
+> **Important**: Register new fixture files in the corresponding environment index. See [the fixture guide](doc/fixtures.md) for reference resolution and persistence order.
 
 ## Key Configuration Files
 

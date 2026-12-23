@@ -117,17 +117,7 @@ services:
         arguments:
             - '@webonyx_graphql.sync_promise_adapter'
 
-    Capco\AppBundle\DataFixtures\ORM\CustomOrderFilesLocator:
-        arguments:
-            - '@hautelook_alice.locator.environmentless'
-            - '%kernel.project_dir%/fixtures/'
-
     ZxcvbnPhp\Zxcvbn: null
-    hautelook_alice.locator: '@Capco\AppBundle\DataFixtures\ORM\CustomOrderFilesLocator'
-    capco.fidry_alice_data_fixtures.loader.simple:
-        class: Fidry\AliceDataFixtures\Loader\SimpleLoader
-        arguments:
-            - '@nelmio_alice.files_loader'
     Capco\AppBundle\EventListener\PriorAuthenticationHandler:
         tags:
             - {
@@ -136,10 +126,6 @@ services:
                   class: Capco\AppBundle\EventListener\PriorAuthenticationHandler,
                   priority: 14,
               }
-    fidry_alice_data_fixtures.loader.simple: '@Capco\AppBundle\DataFixtures\ORM\CustomOrderLoader'
-    Capco\AppBundle\DataFixtures\ORM\CustomOrderLoader:
-        arguments:
-            - '@capco.fidry_alice_data_fixtures.loader.simple'
 
     #### USER
 
@@ -536,11 +522,6 @@ services:
                 'paths': []
             $name: 'facebook'
             $optionsModifier: '@Capco\UserBundle\Facebook\FacebookOptionsModifier'
-
-    Capco\AppBundle\Faker\AddressProvider:
-        arguments:
-            - '@Faker\Generator'
-        tags: [{ name: nelmio_alice.faker.provider }]
 
     Capco\AppBundle\Security\RateLimiter:
         autowire: true

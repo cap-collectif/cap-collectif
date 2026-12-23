@@ -2,14 +2,12 @@
 
 namespace Capco\AppBundle\Twig;
 
-use Capco\UserBundle\Entity\User;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Yaml\Yaml;
 use Twig\Extension\RuntimeExtensionInterface;
 
 class DevUsersRuntime implements RuntimeExtensionInterface
 {
-    private const FIXTURE_PATH = '/fixtures/Dev/User.yaml';
+    private const FIXTURE_PATH = '/fixtures/Dev/Accounts.php';
 
     public function __construct(
         private readonly string $projectDir,
@@ -44,31 +42,9 @@ class DevUsersRuntime implements RuntimeExtensionInterface
             return [];
         }
 
-        $content = file_get_contents(filename: $fixturesPath);
-        if (false === $content) {
-            return [];
-        }
-
-        $data = Yaml::parse(input: $content);
-
         $users = [];
-        $entityKey = User::class;
-
-        if (!isset($data[$entityKey])) {
-            return [];
-        }
-
-        foreach ($data[$entityKey] as $key => $userData) {
-            if (str_contains(haystack: (string) $key, needle: '{') && str_contains(haystack: (string) $key, needle: '}')) {
-                continue;
-            }
-
-            // Only include users with plainPassword defined
-            if (!isset($userData['plainPassword']) && !isset($userData['plainpassword'])) {
-                continue;
-            }
-
-            $password = $userData['plainPassword'] ?? $userData['plainpassword'] ?? null;
+        foreach (require $fixturesPath as $key => $userData) {
+            $password = $userData['plainPassword'];
             $email = $userData['email'] ?? null;
             $username = $userData['username'] ?? $key;
             $roles = $userData['roles'] ?? ['ROLE_USER'];

@@ -4,56 +4,40 @@ declare(strict_types=1);
 
 namespace Capco\AppBundle\DataFixtures\Processor;
 
-use Fidry\AliceDataFixtures\ProcessorInterface;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\OutputInterface;
 
-/**
- * This processor add a symfony ProgressBar to our fixtures loading.
- */
-class ProgressBarProcessor implements ProcessorInterface
+final class ProgressBarProcessor
 {
-    private const FIXTURES_COUNT = 4007;
-    /* ?OutputInterface */ private $output;
-    /* ?ProgressBar */ private $progressBar;
+    private ?OutputInterface $output = null;
+    private ?ProgressBar $progressBar = null;
 
-    public function setOutput(OutputInterface $output)
+    public function setOutput(OutputInterface $output): void
     {
         $this->output = $output;
     }
 
-    public function finish()
+    public function start(int $count): void
     {
-        $this->progressBar->finish();
+        if (null === $this->output) {
+            return;
+        }
+
+        $this->progressBar = new ProgressBar(output: $this->output, max: 2 * $count);
+        $this->progressBar->setFormat(format: ' %current%/%max% -- %message%');
+        $this->progressBar->setMessage(message: 'Loading fixtures');
+        $this->progressBar->start();
     }
 
-    public function preProcess(string $id, $object): void
+    public function advance(string $phase, object $object): void
     {
-        if ($this->output) {
-            if (!$this->progressBar) {
-                ProgressBar::setFormatDefinition(name: 'custom', format: ' %current%/%max% -- %message%');
-                $this->progressBar = new ProgressBar(output: $this->output, max: self::FIXTURES_COUNT);
-                $this->progressBar->setFormat(format: 'custom');
-                $this->progressBar->setMessage(message: 'Pre processing…');
-                $this->progressBar->start();
-            }
-            $this->progressBar->setMessage(
-                'Pre processing…<info>' . $object::class . '</info>' . \PHP_EOL
-            );
-            $this->progressBar->advance();
-        }
+        $this->progressBar?->setMessage(message: $phase . ' <info>' . $object::class . '</info>');
+        $this->progressBar?->advance();
     }
 
-    /**
-     * @param mixed $object
-     */
-    public function postProcess(string $id, $object): void
+    public function finish(): void
     {
-        if ($this->output) {
-            $this->progressBar->setMessage(
-                'Post processing…<info>' . $object::class . '</info>' . \PHP_EOL
-            );
-            $this->progressBar->advance();
-        }
+        $this->progressBar?->finish();
+        $this->progressBar = null;
     }
 }

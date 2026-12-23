@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+return (static function (): Generator {
+    yield from require __DIR__ . '/PostAuthor.php';
+    yield from require __DIR__ . '/SenderEmail.php';
+    yield from require __DIR__ . '/SenderEmailDomain.php';
+    yield from require __DIR__ . '/FacebookSSOConfiguration.php';
+    yield from require __DIR__ . '/FranceConnectSSOConfiguration.php';
+    yield from require __DIR__ . '/HighlightedContent.php';
+    yield from require __DIR__ . '/EventTranslation.php';
+    yield from require __DIR__ . '/Event.php';
+    yield from require __DIR__ . '/PostTranslation.php';
+    yield from require __DIR__ . '/Post.php';
+    yield from require __DIR__ . '/ProjectAuthor.php';
+    yield from require __DIR__ . '/Project.php';
+    yield from require __DIR__ . '/ProjectType.php';
+    yield from require __DIR__ . '/ProjectAbstractStep.php';
+    yield from require __DIR__ . '/OtherStep.php';
+    yield from require __DIR__ . '/PresentationStep.php';
+    yield from require __DIR__ . '/SectionTranslation.php';
+    yield from require __DIR__ . '/Section.php';
+    yield from require __DIR__ . '/SiteColor.php';
+    yield from require __DIR__ . '/SiteImage.php';
+    yield from require __DIR__ . '/SourceCategoryTranslation.php';
+    yield from require __DIR__ . '/SourceCategory.php';
+    yield from require __DIR__ . '/PageTranslation.php';
+    yield from require __DIR__ . '/Page.php';
+    yield from require __DIR__ . '/FooterSocialNetwork.php';
+    yield from require __DIR__ . '/SocialNetwork.php';
+    yield from require __DIR__ . '/ExternalServiceConfiguration.php';
+    yield from require __DIR__ . '/SiteParameterTranslation.php';
+    yield from require __DIR__ . '/SiteParameter.php';
+    yield from require __DIR__ . '/MenuItemTranslation.php';
+    yield from require __DIR__ . '/MenuItem.php';
+    yield from require __DIR__ . '/User.php';
+    yield from require __DIR__ . '/UserTypeTranslation.php';
+    yield from require __DIR__ . '/UserType.php';
+    yield from require __DIR__ . '/CategoryImage.php';
+    yield from require __DIR__ . '/Media.php';
+    yield from require __DIR__ . '/RegistrationFormTranslation.php';
+    yield from require __DIR__ . '/RegistrationForm.php';
+    yield from require __DIR__ . '/ContactFormTranslation.php';
+    yield from require __DIR__ . '/ContactForm.php';
+    yield from require __DIR__ . '/Locale.php';
+    yield from require __DIR__ . '/MediaCategory.php';
+    yield from require __DIR__ . '/MediaContext.php';
+    yield from require __DIR__ . '/Font.php';
+})();

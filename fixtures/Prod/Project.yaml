@@ -1,9 +1,0 @@
-Capco\AppBundle\Entity\Project:
-    p1:
-        title: Projet participatif
-        cover: '@MediaProject1'
-        publishedAt: <dateTimeBetween('-50 days', 'now')>
-        opinionsRankingThreshold: 60
-        versionsRankingThreshold: 20
-        visibility: 2
-        opinionCanBeFollowed: false

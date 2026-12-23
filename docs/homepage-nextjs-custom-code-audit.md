@@ -4,7 +4,7 @@
 
 - The Twig homepage loads jQuery 3.5.1 through the shared layout and Bootstrap 3.4.1 through the homepage template. Built-in jQuery behavior includes equal-height cards and the Fancybox video lightbox. The public carousel used by the homepage is already a React component. [Shared layout](../src/Capco/AppBundle/Resources/views/layout.html.twig) · [Homepage template](../src/Capco/AppBundle/Resources/views/Homepage/homepage.html.twig) · [React carousel](../admin-next/shared/sections/carrousel/Carrousel.tsx)
 - The local Twig HTML contained both scripts, card and video elements, and no `.carousel-sidenav li` elements or Bootstrap carousel data attributes. The legacy `App.carousel()` helper only adds or removes an active class on that selector. [Legacy helpers](../frontend/js/legacyApp.ts)
-- Development, production bootstrap, and benchmark fixtures have no configured homepage-specific or site-wide custom code. The development analytics and advertising fixtures provide consent test scripts. These fixtures establish the repository baseline. [Development fixtures](../fixtures/Dev/SiteParameter.yaml) · [Production bootstrap fixtures](../fixtures/Prod/SiteParameter.yaml) · [Benchmark fixtures](../fixtures/Benchmark/SiteParameter.yaml)
+- Development, production bootstrap, and benchmark fixtures have no configured homepage-specific or site-wide custom code. The development analytics and advertising fixtures provide consent test scripts. These fixtures establish the repository baseline. [Development fixtures](../fixtures/Dev/SiteParameter.php) · [Production bootstrap fixtures](../fixtures/Prod/SiteParameter.php) · [Benchmark fixtures](../fixtures/Benchmark/SiteParameter.php)
 
 ## Next.js compatibility
 

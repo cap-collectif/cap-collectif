@@ -1,5 +1,0 @@
-Capco\AppBundle\Entity\SSO\FacebookSSOConfiguration:
-    facebook:
-        id: 'facebook'
-        name: 'Facebook'
-        enabled: false

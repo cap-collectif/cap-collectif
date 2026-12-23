@@ -334,7 +334,7 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
       modifier/supprimer ensuite — ça ajoute une étape et une action qui ne font que dupliquer ce que le test
       `it('creates ...')` vérifie déjà. Exemple concret sur cette page : les tests `updates`/`deletes` de
       `footerSocialNetwork.cy.ts` éditent/suppriment directement une ligne de fixture existante (`'Linkedin'`,
-      `'Facebook'`, seedées par `fixtures/Dev/FooterSocialNetwork.yaml`) au lieu d'en créer une au préalable ;
+      `'Facebook'`, seedées par `fixtures/Dev/FooterSocialNetwork.php`) au lieu d'en créer une au préalable ;
       seul `it('creates ...')` crée réellement une ligne, via le formulaire de l'UI (pas de `run:sql`). Ordre
       de préférence pour poser une précondition : 1) une ligne de fixture déjà là après `db:restore`, 2) créer
       via le formulaire de l'UI si le scénario a vraiment besoin d'une ligne fraîche/spécifique qu'aucune

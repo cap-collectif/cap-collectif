@@ -7,7 +7,6 @@ namespace Capco\AppBundle\DataFixtures\Processor;
 use Capco\AppBundle\Entity\Media;
 use Capco\AppBundle\Provider\MediaProvider;
 use Doctrine\ORM\EntityManagerInterface;
-use Fidry\AliceDataFixtures\ProcessorInterface;
 use Liip\ImagineBundle\Service\FilterService;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Process\Process;
@@ -16,10 +15,9 @@ use Symfony\Component\Process\Process;
  * This processor generate our medias with liip, to display in development
  * images on the first page load and not the second.
  */
-class MediaProcessor implements ProcessorInterface
+class MediaProcessor
 {
-    // TODO: Please investigate why this is slow since SF4.
-    final public const ENABLE_PROCESSOR = true;
+    /** @var array<string, null|string> */
     private array $referenceMap = [];
 
     public function __construct(
@@ -29,7 +27,7 @@ class MediaProcessor implements ProcessorInterface
         private readonly string $projectDir
     ) {}
 
-    public function preProcess(string $id, $object): void
+    public function preProcess(string $id, object $object): void
     {
         if ($object instanceof Media) {
             $this->referenceMap[$id] = $object->getProviderReference();
@@ -57,14 +55,8 @@ class MediaProcessor implements ProcessorInterface
         }
     }
 
-    /**
-     * @param mixed $object
-     */
-    public function postProcess(string $id, $object): void
+    public function postProcess(string $id, object $object): void
     {
-        if (!self::ENABLE_PROCESSOR) {
-            return;
-        }
         if ($object instanceof Media) {
             $newProviderReference = $this->referenceMap[$id];
             if (

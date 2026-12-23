@@ -1,4 +1,0 @@
-Capco\AppBundle\Entity\ContactForm\ContactForm:
-    ContactForm1:
-        interlocutor: Assistance de Cap Collectif
-        email: assistance@cap-collectif.com

@@ -1,7 +1,7 @@
 /* eslint-env jest */
 import '../../../_setupDB'
 
-// Fixture "page1" (fixtures/Dev/Page.yaml): "FAQ FR" / "FAQ EN", linked to the "FAQ" menu item.
+// Fixture "page1" (fixtures/Dev/Page.php): "FAQ FR" / "FAQ EN", linked to the "FAQ" menu item.
 const FAQ_PAGE_ID = toGlobalId('Page', 'page1')
 
 const CustomPageQuery = /* GraphQL */ `

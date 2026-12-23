@@ -19,4 +19,18 @@ services:
             $filterService: '@Liip\ImagineBundle\Service\FilterService'
             $projectDir: '%kernel.project_dir%'
 
-    Capco\AppBundle\DataFixtures\Processor\UserProcessor: ~
+    Faker\Generator:
+        factory: ['Faker\Factory', 'create']
+
+    Capco\AppBundle\Faker\AddressProvider: ~
+
+    Capco\AppBundle\DataFixtures\ORM\ProdFixtures: ~
+    Capco\AppBundle\DataFixtures\ORM\DevFixtures: ~
+    Capco\AppBundle\DataFixtures\ORM\QaFixtures: ~
+    Capco\AppBundle\DataFixtures\ORM\BenchmarkFixtures: ~
+
+    Capco\AppBundle\DataFixtures\ORM\FixtureGroupSelection:
+        arguments:
+            $environment: '%kernel.environment%'
+        tags:
+            - { name: kernel.event_listener, event: console.command }

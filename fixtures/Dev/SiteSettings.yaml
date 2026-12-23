@@ -1,4 +1,0 @@
-Capco\AppBundle\Entity\SiteSettings:
-    siteSetting:
-        id: 'siteSetting'
-        status: 'IDLE'

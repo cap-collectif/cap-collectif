@@ -1,9 +1,0 @@
-Capco\AppBundle\Entity\UserNotificationsConfiguration:
-    allDisabledUserNotifications:
-        onProposalCommentMail: false
-        unsubscribeToken: user-unsubscribe-token
-        id: allDisabledUserNotifications
-    adminNotificationConfiguration:
-        onProposalCommentMail: true
-        unsubscribeToken: admin-unsubscribe-token
-        id: adminNotificationConfiguration

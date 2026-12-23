@@ -89,19 +89,6 @@
             "config/packages/google_recaptcha.yaml"
         ]
     },
-    "hautelook/alice-bundle": {
-        "version": "2.9",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "2.2",
-            "ref": "c84e4f2b9d7f436d7d52e8369230b393367607ec"
-        },
-        "files": [
-            "config/packages/hautelook_alice.yaml",
-            "fixtures/.gitignore"
-        ]
-    },
     "hwi/oauth-bundle": {
         "version": "1.4",
         "recipe": {
@@ -166,18 +153,6 @@
     },
     "limenius/react-bundle": {
         "version": "v5.1.0"
-    },
-    "nelmio/alice": {
-        "version": "3.12",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "3.3",
-            "ref": "42b52d2065dc3fde27912d502c18ca1926e35ae2"
-        },
-        "files": [
-            "config/packages/nelmio_alice.yaml"
-        ]
     },
     "odolbeau/phone-number-bundle": {
         "version": "3.9",
@@ -634,15 +609,6 @@
         "files": [
             "config/packages/workflow.yaml"
         ]
-    },
-    "theofidry/alice-data-fixtures": {
-        "version": "1.6",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "1.0",
-            "ref": "fe5a50faf580eb58f08ada2abe8afbd2d4941e05"
-        }
     },
     "twig/extensions": {
         "version": "1.5",

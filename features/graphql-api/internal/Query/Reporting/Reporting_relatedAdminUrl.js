@@ -26,7 +26,7 @@ const CommentReportingsRelatedAdminUrlQuery = /* GraphQL */ `
   }
 `
 
-// Reportings of fixtures/Dev/Reporting.yaml, by reported contribution
+// Reportings of fixtures/Dev/Reporting.php, by reported contribution
 const PROPOSAL_REPORTING_ID = '2'
 const EVENT_COMMENT_REPORTING_ID = '6'
 const DEBATE_ARGUMENT_REPORTING_ID = '7'

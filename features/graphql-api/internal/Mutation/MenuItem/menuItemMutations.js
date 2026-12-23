@@ -1,7 +1,7 @@
 /* eslint-env jest */
 import '../../../_setupDB'
 
-// Fixtures used (fixtures/Dev/MenuItem.yaml): "Contact" is a mandatory item (neither deletable nor fully
+// Fixtures used (fixtures/Dev/MenuItem.php): "Contact" is a mandatory item (neither deletable nor fully
 // modifiable, link "contact"), "Lien externe" is a deletable item, "FAQ" links to the custom page "page1".
 const MenuItemsQuery = /* GraphQL */ `
   query {
