@@ -1728,9 +1728,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cap-collectif/ui@npm:7.1.1":
-  version: 7.1.1
-  resolution: "@cap-collectif/ui@npm:7.1.1"
+"@cap-collectif/ui@npm:8.0.0":
+  version: 8.0.0
+  resolution: "@cap-collectif/ui@npm:8.0.0"
   dependencies:
     "@ariakit/react": "npm:^0.4.17"
     "@atlaskit/pragmatic-drag-and-drop": "npm:^1.7.7"
@@ -1740,7 +1740,6 @@ __metadata:
     "@styled-system/theme-get": "npm:^5.1.2"
     classnames: "npm:^2.5.1"
     deepmerge: "npm:^4.3.1"
-    framer-motion: "npm:^4.1.17"
     input-otp: "npm:^1.2.4"
     react-color: "npm:^2.19.3"
     react-dates: "npm:^21.8.0"
@@ -1750,11 +1749,11 @@ __metadata:
     react-with-direction: "npm:^1.3.1"
   peerDependencies:
     "@styled-system/css": ^5.0.0
-    framer-motion: ">=4.0.0"
+    framer-motion: ^11.5.0
     moment: ^2.29.1
     react: ">=18"
     styled-components: ^6.1.8
-  checksum: 10c0/e4267ccfc39bc5b0215a64863a82a8b245453255d67639e6bb4040f744cba97ceb7713e9693684fc8aa19de63bb801fd317dfbeec14129d39daa9762e1db96b6
+  checksum: 10c0/61520ef949fa419f3c2a3732db08e424142f474743983eb142b9b5c87565b5e6515ba240e77333e6850abd22a1bb3b1535d8d9fd93a12b14b872b012d80c4b23
   languageName: node
   linkType: hard
 
@@ -1910,7 +1909,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emotion/is-prop-valid@npm:^0.8.1, @emotion/is-prop-valid@npm:^0.8.2":
+"@emotion/is-prop-valid@npm:^0.8.1":
   version: 0.8.8
   resolution: "@emotion/is-prop-valid@npm:0.8.8"
   dependencies:
@@ -5980,7 +5979,6 @@ __metadata:
     eslint-config-next: "npm:^11.0.1"
     eslint-plugin-import: "npm:^2.22.1"
     eslint-plugin-relay: "npm:^1.8.3"
-    framer-motion: "npm:^11.0.10"
     graphql-tag: "npm:^2.12.6"
     jest: "npm:^29.7.0"
     local-ssl-proxy: "npm:1.3.0"
@@ -7574,7 +7572,7 @@ __metadata:
     "@babel/preset-react": "npm:^7.0.0"
     "@babel/preset-typescript": "npm:^7.23.0"
     "@babel/runtime-corejs3": "npm:^7.28.4"
-    "@cap-collectif/ui": "npm:7.1.1"
+    "@cap-collectif/ui": "npm:8.0.0"
     "@cfaester/enzyme-adapter-react-18": "npm:0.7.1"
     "@emotion/babel-preset-css-prop": "npm:^11.11.0"
     "@emotion/react": "npm:^11.4.0"
@@ -7661,7 +7659,7 @@ __metadata:
     fetch-cookie: "npm:^0.7.3"
     file-loader: "npm:^6.2.0"
     font-color-contrast: "npm:^1.0.3"
-    framer-motion: "npm:^4.1.13"
+    framer-motion: "npm:^11.18.2"
     geojson-geometries-lookup: "npm:^0.5.0"
     graphql: "npm:^15.0.0"
     graphql-request: "npm:^1.8.2"
@@ -11072,53 +11070,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"framer-motion@npm:^11.0.10":
-  version: 11.0.10
-  resolution: "framer-motion@npm:11.0.10"
+"framer-motion@npm:^11.18.2":
+  version: 11.18.2
+  resolution: "framer-motion@npm:11.18.2"
   dependencies:
-    "@emotion/is-prop-valid": "npm:^0.8.2"
+    motion-dom: "npm:^11.18.1"
+    motion-utils: "npm:^11.18.1"
     tslib: "npm:^2.4.0"
   peerDependencies:
-    react: ^18.0.0
-    react-dom: ^18.0.0
-  dependenciesMeta:
+    "@emotion/is-prop-valid": "*"
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
     "@emotion/is-prop-valid":
       optional: true
-  peerDependenciesMeta:
     react:
       optional: true
     react-dom:
       optional: true
-  checksum: 10c0/27497b44e3ff49077f8aa55163815c7a276ea92ef21a235cd7fb67543717315d3402e2294d4cdc91114a18e3fefd3a267d8ea1fd80e712507db6918d8817ad48
-  languageName: node
-  linkType: hard
-
-"framer-motion@npm:^4.1.13, framer-motion@npm:^4.1.17":
-  version: 4.1.17
-  resolution: "framer-motion@npm:4.1.17"
-  dependencies:
-    "@emotion/is-prop-valid": "npm:^0.8.2"
-    framesync: "npm:5.3.0"
-    hey-listen: "npm:^1.0.8"
-    popmotion: "npm:9.3.6"
-    style-value-types: "npm:4.1.4"
-    tslib: "npm:^2.1.0"
-  peerDependencies:
-    react: ">=16.8 || ^17.0.0"
-    react-dom: ">=16.8 || ^17.0.0"
-  dependenciesMeta:
-    "@emotion/is-prop-valid":
-      optional: true
-  checksum: 10c0/37a3e05f70c370703465f68964cfe795a1fcc6a8cca28813e11be853fff0324891676be4bf514c85ce6a63a78cb1a123b54847f2563325880e0878c8942249f1
-  languageName: node
-  linkType: hard
-
-"framesync@npm:5.3.0":
-  version: 5.3.0
-  resolution: "framesync@npm:5.3.0"
-  dependencies:
-    tslib: "npm:^2.1.0"
-  checksum: 10c0/c11771528171354b508c3b367b76deb2be542d4214946f2db46fc4db92eceb89eb9aa97c9386c3062536d7068e4d63689d58a35f8e5b0c456a6e86c23a2f35bc
+  checksum: 10c0/41b1ef1b4e54ea13adaf01d61812a8783d2352f74641c91b50519775704bc6274db6b6863ff494a1f705fa6c6ed8f4df3497292327c906d53ea0129cef3ec361
   languageName: node
   linkType: hard
 
@@ -11848,13 +11818,6 @@ __metadata:
   version: 1.1.0
   resolution: "hex-color-regex@npm:1.1.0"
   checksum: 10c0/43f0b8bbeb3906b6b2ddfb5ce6cbc28fb4f1e7b5129d0485e006ea20f92dc65f97b3b12591dd6a993de2ca10cb64a16a6a380a37481fc09432e7be0037be8f9c
-  languageName: node
-  linkType: hard
-
-"hey-listen@npm:^1.0.8":
-  version: 1.0.8
-  resolution: "hey-listen@npm:1.0.8"
-  checksum: 10c0/38db3028b4756f3d536c0f6a92da53bad577ab649b06dddfd0a4d953f9a46bbc6a7f693c8c5b466a538d6d23dbc469260c848427f0de14198a2bbecbac37b39e
   languageName: node
   linkType: hard
 
@@ -15071,6 +15034,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"motion-dom@npm:^11.18.1":
+  version: 11.18.1
+  resolution: "motion-dom@npm:11.18.1"
+  dependencies:
+    motion-utils: "npm:^11.18.1"
+  checksum: 10c0/98378bdf9d77870829cdf3624c5eff02e48cfa820dfc74450364d7421884700048d60e277bfbf477df33270fbae4c1980e5914586f5b6dff28d4921fdca8ac47
+  languageName: node
+  linkType: hard
+
+"motion-utils@npm:^11.18.1":
+  version: 11.18.1
+  resolution: "motion-utils@npm:11.18.1"
+  checksum: 10c0/dac083bdeb6e433a277ac4362211b0fdce59ff09d6f7897f0f49d1e3561209c6481f676876daf99a33485054bc7e4b1d1b8d1de16f7b1e5c6f117fe76358ca00
+  languageName: node
+  linkType: hard
+
 "ms@npm:2.0.0":
   version: 2.0.0
   resolution: "ms@npm:2.0.0"
@@ -16100,18 +16079,6 @@ __metadata:
   version: 3.4.0
   resolution: "pngjs@npm:3.4.0"
   checksum: 10c0/88ee73e2ad3f736e0b2573722309eb80bd2aa28916f0862379b4fd0f904751b4f61bb6bd1ecd7d4242d331f2b5c28c13309dd4b7d89a9b78306e35122fdc5011
-  languageName: node
-  linkType: hard
-
-"popmotion@npm:9.3.6":
-  version: 9.3.6
-  resolution: "popmotion@npm:9.3.6"
-  dependencies:
-    framesync: "npm:5.3.0"
-    hey-listen: "npm:^1.0.8"
-    style-value-types: "npm:4.1.4"
-    tslib: "npm:^2.1.0"
-  checksum: 10c0/c0936cbd00006f2872eaa4716e176399f11622369a216f397ac6bc690d9211b993f94a8336586fd4ab9f67a53d6dc9098ec485874542e559a357be2050605f7a
   languageName: node
   linkType: hard
 
@@ -19707,16 +19674,6 @@ __metadata:
   peerDependencies:
     webpack: ^4.0.0 || ^5.0.0
   checksum: 10c0/21137d63623690af0c8b135f94e01af724bc0dea560c65ff553aa06c560fac69c068ec19ae7893b3667e50e79a660e051783803c949bcd559a8fc2f839397056
-  languageName: node
-  linkType: hard
-
-"style-value-types@npm:4.1.4":
-  version: 4.1.4
-  resolution: "style-value-types@npm:4.1.4"
-  dependencies:
-    hey-listen: "npm:^1.0.8"
-    tslib: "npm:^2.1.0"
-  checksum: 10c0/96415a82217890e11bf8b9c278a0870fc343508c1e8fd614ef0b17a1a75d387ae0220d53dbe8acf60226cfdb7dd898678b4fa3d90d23d778bd606ccb069cdc7f
   languageName: node
   linkType: hard
 

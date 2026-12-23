@@ -21,7 +21,7 @@ exports[`<MediaModal /> should render correctly 1`] = `
     data-open="true"
     id=":r0:"
     role="dialog"
-    style="opacity: 0; transition: all 0.2s; position: relative; z-index: 1300; --dialog-viewport-height: 768px;"
+    style="opacity: 0; transition: all 0.2s; position: fixed; top: 0px; left: 0px; right: 0px; bottom: 0px; z-index: 1300; --dialog-viewport-height: 768px;"
     tabindex="-1"
   >
     <button
@@ -35,7 +35,7 @@ exports[`<MediaModal /> should render correctly 1`] = `
       class="sc-bcXGCL cHpjye cap-modal__overlay"
     >
       <div
-        class="sc-bcXGCL fmVFgD sc-jRwapC hfJPOF cap-modal"
+        class="sc-bcXGCL igNeTf sc-jRwapC hfJPOF cap-modal"
       >
         <div
           class="sc-bcXGCL fKKqjA cap-modal__header"

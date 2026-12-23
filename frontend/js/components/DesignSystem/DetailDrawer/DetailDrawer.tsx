@@ -29,7 +29,7 @@ if (config.canUseDOM && document) {
   }
 }
 
-const DetailDrawerInner = styled(motion(Box)).attrs({
+const DetailDrawerInner = styled(motion.create(Box)).attrs({
   position: 'fixed',
   left: 0,
   right: 0,

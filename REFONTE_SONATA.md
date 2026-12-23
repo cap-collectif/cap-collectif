@@ -2037,15 +2037,6 @@ prop-drillé entre la liste et un ancêtre.
   reproduire au moins `hideOnClickOutside={false}` sur tout `Modal` qui contient un `Jodit`/`TextEditor`.
   Repéré en testant `LoginSettingModal.tsx` (refonte de `pages.login`) : cliquer dans le corps de l'éditeur
   pour positionner le curseur fermait la modale.
-- **`Modal` ouverte par un `disclosure` placé dans un `ButtonGroup` (ou un `Flex` avec `spacing`) : passer
-  `alwaysOpenInPortal`.** Par défaut, `Modal` (`@cap-collectif/ui`) ne rend pas son dialogue dans un portail : à
-  l'ouverture, le `div.cap-modal-dialog` (et le backdrop) s'insère juste à côté du bouton déclencheur, donc dans le
-  groupe de boutons. `spacing` y pose une marge (`margin-left: 16px` pour `ButtonGroup`) sur chaque enfant après le
-  premier : le dialogue, bien que de largeur nulle, reçoit cette marge et décale les boutons tant que la modale est
-  ouverte (vers la gauche dans une `ListCard.Item`, où le groupe est aligné à droite). `alwaysOpenInPortal` monte le
-  dialogue à la fin du `<body>` et la ligne ne bouge plus. Il se combine avec `forceModalDialogToFalse` (modale
-  contenant un `TextEditor`) : les popups Jodit restent utilisables. Exemples : `ContactSettings/ContactFormModal.tsx`,
-  `ContactSettings/DeleteContactFormModal.tsx`.
 - **Warning React "Maximum update depth exceeded" sur une liste `Table` (`@cap-collectif/ui`) — la cause
   réelle est le prop `rowId` sur `Table.Tr`, pas `TextEditor`/Jodit.** Une précédente version de cette entrée
   attribuait ce warning à la prop `selectedLanguage` de `TextEditor` variant avec la langue affichée dans une

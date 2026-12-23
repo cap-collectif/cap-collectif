@@ -31,7 +31,7 @@ type Props = ToastProps & {
 const MIN_TIMEOUT = 1500
 // styled-component is wrongly type for styled-system,
 // then we have an error when we use it with this one
-const ToastInner = styled(motion(AppBox)).attrs({
+const ToastInner = styled(motion.create(AppBox)).attrs({
   m: 2,
   p: 4,
   pr: 5,

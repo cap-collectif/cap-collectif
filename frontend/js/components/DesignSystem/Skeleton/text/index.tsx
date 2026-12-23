@@ -11,7 +11,7 @@ export type SkeletonTextProps = AppBoxProps & {
   animate?: boolean
   size?: 'sm' | 'md' | 'lg'
 }
-const SkeletonTextInner = styled(motion(AppBox))(
+const SkeletonTextInner = styled(motion.create(AppBox))(
   variant({
     variants: {
       sm: {

@@ -24,7 +24,7 @@ type SubComponents = {
   Item: typeof SideBarItem
 }
 
-const SideBarMenuAnimated = motion(Flex)
+const SideBarMenuAnimated = motion.create(Flex)
 
 export const SideBarMenu: FC<SideBarMenuProps> & SubComponents = ({ id, children, title, icon }) => {
   const { menuOpen, setMenuOpen, fold, toggleFold } = useSideBarContext()

@@ -6,24 +6,24 @@ Array [
     className="sc-bcXGCL gHoLKQ toasts-container toasts-container--top"
   />,
   <div
-    className="sc-fcCDYY Flex___StyledAppBox-SiGEY jiCmkW crLbTm"
+    className="sc-fvEvfv Flex___StyledAppBox-SiGEY kRZpVT crLbTm"
   >
     <div
-      className="sc-fcCDYY Flex___StyledAppBox-SiGEY cceytZ gqpUzc"
+      className="sc-fvEvfv Flex___StyledAppBox-SiGEY kQTMgg gqpUzc"
     >
       <p
-        className="sc-fcCDYY bPoEKG"
+        className="sc-fvEvfv TlKZf"
       >
         notification-email
       </p>
       <p
-        className="sc-fcCDYY gmqglV"
+        className="sc-fvEvfv sanjw"
       >
         notification-email-explanation
       </p>
     </div>
     <div
-      className="sc-fcCDYY Flex___StyledAppBox-SiGEY hUuyFQ SectionEmailNotification__FieldContainer-gFowVC exZAvD"
+      className="sc-fvEvfv Flex___StyledAppBox-SiGEY gzayex SectionEmailNotification__FieldContainer-gFowVC exZAvD"
     >
       <div
         className="form-group"
@@ -56,7 +56,7 @@ Array [
         />
       </div>
       <div
-        className="sc-fcCDYY Flex___StyledAppBox-SiGEY cFBdVw crLbTm"
+        className="sc-fvEvfv Flex___StyledAppBox-SiGEY fATWrp crLbTm"
       >
         <div
           className="form-group"
@@ -229,7 +229,7 @@ Array [
         aria-controls="id-1"
         aria-expanded={false}
         aria-haspopup="dialog"
-        className="sc-fcCDYY Button__ButtonInner-dXfNcJ kbbwRe egpGUm"
+        className="sc-fvEvfv Button__ButtonInner-dXfNcJ kemqnn egpGUm"
         onClick={[Function]}
         onClickCapture={[Function]}
         onKeyDown={[Function]}

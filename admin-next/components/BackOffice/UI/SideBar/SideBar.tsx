@@ -16,7 +16,7 @@ type SubComponents = {
   Version: typeof SideBarVersion
 }
 
-const SideBarAnimated = motion(Flex)
+const SideBarAnimated = motion.create(Flex)
 
 export const SideBar: React.FC<SideBarProps> & SubComponents = ({ children }) => {
   const { fold } = useSideBarContext()

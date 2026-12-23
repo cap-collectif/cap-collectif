@@ -293,7 +293,6 @@ export const ProposalsList = ({ stepId, showImages }: Props) => {
 
   return (
     <List hasNext={hasNext} loadNext={loadNext} id="proposals-list" loadCount={LOAD_PROPOSAL_COUNT}>
-      {/** @ts-ignore MAJ framer-motion */}
       <AnimatePresence initial={false}>
         {proposals.map(proposal => (
           <motion.li

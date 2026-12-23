@@ -12,14 +12,14 @@ exports[`<LoginModal /> render correctly 1`] = `
     data-open="true"
     id=":r0:"
     role="dialog"
-    style="opacity: 0; transition: all 0.2s; position: relative; z-index: 1300; --dialog-viewport-height: 768px;"
+    style="opacity: 0; transition: all 0.2s; position: fixed; top: 0px; left: 0px; right: 0px; bottom: 0px; z-index: 1300; --dialog-viewport-height: 768px;"
     tabindex="-1"
   >
     <div
       class="sc-bcXGCL cHpjye cap-modal__overlay"
     >
       <div
-        class="sc-bcXGCL irSPMx sc-jRwapC giLDgr cap-modal"
+        class="sc-bcXGCL fUMJXp sc-jRwapC giLDgr cap-modal"
         style="z-index: 9000;"
       >
         <div

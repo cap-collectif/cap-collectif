@@ -335,11 +335,15 @@ jest.doMock('framer-motion', () => {
   const componentCache = new Map()
   const motion = new Proxy(custom, {
     get: (_target, key) => {
+      if (key === 'create') {
+        return custom
+      }
+
       if (!componentCache.has(key)) {
         componentCache.set(key, custom(key))
       }
 
-      return componentCache.get(key) !== null
+      return componentCache.get(key)
     },
   })
   return {

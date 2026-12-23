@@ -4,7 +4,7 @@ import { m as motion } from 'framer-motion'
 import AppBox from '~ui/Primitives/AppBox'
 import type { AppBoxProps } from '~ui/Primitives/AppBox.type'
 
-const SkeletonCircleInner = motion(AppBox)
+const SkeletonCircleInner = motion.create(AppBox)
 export type SkeletonCircleProps = AppBoxProps & {
   animate?: boolean
   size: number | string

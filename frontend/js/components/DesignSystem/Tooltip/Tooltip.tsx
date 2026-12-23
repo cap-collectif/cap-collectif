@@ -18,7 +18,7 @@ type TooltipProps = AppBoxProps &
     readonly baseId?: string
     readonly zIndex?: number
   }
-const ContainerAnimate = motion(AppBox)
+const ContainerAnimate = motion.create(AppBox)
 const Arrow = styled(TooltipArrow)`
   svg {
     transform: rotateZ(180deg) scale(1.1) !important;

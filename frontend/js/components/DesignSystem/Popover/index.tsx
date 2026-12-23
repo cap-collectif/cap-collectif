@@ -25,7 +25,7 @@ type Props = AppBoxProps &
     children?: any
     isDisabled?: boolean
   }
-const PopoverInner = styled(motion(AppBox))`
+const PopoverInner = styled(motion.create(AppBox))`
   &[data-placement^='top'] > #arrow {
     bottom: -4px;
   }

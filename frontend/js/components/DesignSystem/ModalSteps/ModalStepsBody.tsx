@@ -24,7 +24,7 @@ const variants = {
     opacity: 0,
   }),
 }
-const Content = motion(AppBox)
+const Content = motion.create(AppBox)
 
 const ModalStepsBody = ({ children, ...rest }: Props) => {
   const { currentStep, steps, registerSteps } = useModalSteps()
@@ -46,7 +46,7 @@ const ModalStepsBody = ({ children, ...rest }: Props) => {
   const direction: Direction = previousModalIndex.current > currentStep ? 'LEFT' : 'RIGHT'
   return (
     <ModalBody overflowX="hidden" {...rest}>
-      <AnimatePresence exitBeforeEnter initial={false} custom={direction}>
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
         <Content
           key={steps[currentStep]?.id}
           variants={variants}

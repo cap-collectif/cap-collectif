@@ -41,7 +41,7 @@ exports[`<ProposalEditModal /> should render correctly with DELETED status 1`] =
       }
       resetModalState={[Function]}
     />
-    <ForwardRef(MotionComponent)
+    <ForwardRef(motion.div)
       animate={
         Object {
           "display": "block",
@@ -151,7 +151,7 @@ exports[`<ProposalEditModal /> should render correctly with DELETED status 1`] =
           </Button>
         </ButtonGroup>
       </Component>
-    </ForwardRef(MotionComponent)>
+    </ForwardRef(motion.div)>
   </AnimatePresence>
 </ProposalEditModal__ModalProposalEditContainer>
 `;
@@ -197,7 +197,7 @@ exports[`<ProposalEditModal /> should render correctly with DRAFT status 1`] = `
       }
       resetModalState={[Function]}
     />
-    <ForwardRef(MotionComponent)
+    <ForwardRef(motion.div)
       animate={
         Object {
           "display": "block",
@@ -309,7 +309,7 @@ exports[`<ProposalEditModal /> should render correctly with DRAFT status 1`] = `
           </Button>
         </ButtonGroup>
       </Component>
-    </ForwardRef(MotionComponent)>
+    </ForwardRef(motion.div)>
   </AnimatePresence>
 </ProposalEditModal__ModalProposalEditContainer>
 `;
@@ -355,7 +355,7 @@ exports[`<ProposalEditModal /> should render correctly with PUBLISHED status 1`]
       }
       resetModalState={[Function]}
     />
-    <ForwardRef(MotionComponent)
+    <ForwardRef(motion.div)
       animate={
         Object {
           "display": "block",
@@ -465,7 +465,7 @@ exports[`<ProposalEditModal /> should render correctly with PUBLISHED status 1`]
           </Button>
         </ButtonGroup>
       </Component>
-    </ForwardRef(MotionComponent)>
+    </ForwardRef(motion.div)>
   </AnimatePresence>
 </ProposalEditModal__ModalProposalEditContainer>
 `;
@@ -511,7 +511,7 @@ exports[`<ProposalEditModal /> should render correctly with TRASHED status 1`] =
       }
       resetModalState={[Function]}
     />
-    <ForwardRef(MotionComponent)
+    <ForwardRef(motion.div)
       animate={
         Object {
           "display": "block",
@@ -621,7 +621,7 @@ exports[`<ProposalEditModal /> should render correctly with TRASHED status 1`] =
           </Button>
         </ButtonGroup>
       </Component>
-    </ForwardRef(MotionComponent)>
+    </ForwardRef(motion.div)>
   </AnimatePresence>
 </ProposalEditModal__ModalProposalEditContainer>
 `;
@@ -667,7 +667,7 @@ exports[`<ProposalEditModal /> should render correctly with TRASHED_NOT_VISIBLE 
       }
       resetModalState={[Function]}
     />
-    <ForwardRef(MotionComponent)
+    <ForwardRef(motion.div)
       animate={
         Object {
           "display": "block",
@@ -777,7 +777,7 @@ exports[`<ProposalEditModal /> should render correctly with TRASHED_NOT_VISIBLE 
           </Button>
         </ButtonGroup>
       </Component>
-    </ForwardRef(MotionComponent)>
+    </ForwardRef(motion.div)>
   </AnimatePresence>
 </ProposalEditModal__ModalProposalEditContainer>
 `;
@@ -823,7 +823,7 @@ exports[`<ProposalEditModal /> should render correctly with UNPUBLISHED status 1
       }
       resetModalState={[Function]}
     />
-    <ForwardRef(MotionComponent)
+    <ForwardRef(motion.div)
       animate={
         Object {
           "display": "block",
@@ -933,7 +933,7 @@ exports[`<ProposalEditModal /> should render correctly with UNPUBLISHED status 1
           </Button>
         </ButtonGroup>
       </Component>
-    </ForwardRef(MotionComponent)>
+    </ForwardRef(motion.div)>
   </AnimatePresence>
 </ProposalEditModal__ModalProposalEditContainer>
 `;

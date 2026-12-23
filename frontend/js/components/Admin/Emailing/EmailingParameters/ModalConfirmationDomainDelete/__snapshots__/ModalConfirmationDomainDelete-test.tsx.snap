@@ -10,7 +10,7 @@ Array [
     aria-describedby="id-2"
     aria-expanded={false}
     aria-haspopup="dialog"
-    className="sc-fcCDYY Button__ButtonInner-dXfNcJ fgaYlh iWxcUO ButtonQuickAction___StyledButton-fmafsA etoUvh"
+    className="sc-fvEvfv Button__ButtonInner-dXfNcJ kJSwTo iWxcUO ButtonQuickAction___StyledButton-fmafsA etoUvh"
     onBlur={[Function]}
     onClick={[Function]}
     onClickCapture={[Function]}
@@ -26,7 +26,7 @@ Array [
     type="button"
   >
     <IconMock
-      className="sc-fcCDYY Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ fvigv dpibyo AjyOr icon"
+      className="sc-fvEvfv Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ lfNzUu dpibyo AjyOr icon"
     />
   </button>,
   <div
@@ -78,7 +78,7 @@ Array [
     aria-describedby="id-2"
     aria-expanded={true}
     aria-haspopup="dialog"
-    className="sc-fcCDYY Button__ButtonInner-dXfNcJ fgaYlh iWxcUO ButtonQuickAction___StyledButton-fmafsA etoUvh"
+    className="sc-fvEvfv Button__ButtonInner-dXfNcJ kJSwTo iWxcUO ButtonQuickAction___StyledButton-fmafsA etoUvh"
     onBlur={[Function]}
     onClick={[Function]}
     onClickCapture={[Function]}
@@ -94,7 +94,7 @@ Array [
     type="button"
   >
     <IconMock
-      className="sc-fcCDYY Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ fvigv dpibyo AjyOr icon"
+      className="sc-fvEvfv Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ lfNzUu dpibyo AjyOr icon"
     />
   </button>,
   <div
@@ -132,7 +132,7 @@ Array [
       data-testid="AnimatePresence"
     >
       <div
-        className="sc-fcCDYY jHNaXG Modal__ModalContainerInner-gRvBLO"
+        className="sc-fvEvfv jzUTCf Modal__ModalContainerInner-gRvBLO"
         onClick={[Function]}
         style={
           Object {
@@ -141,61 +141,61 @@ Array [
         }
       >
         <div
-          className="sc-fcCDYY efbWLh Modal__ModalInner-fNGFsd"
+          className="sc-fvEvfv kpxVE Modal__ModalInner-fNGFsd"
           style={
             Object {
               "opacity": 0,
-              "transform": "translateY(-20px) translateZ(0)",
+              "transform": "translateY(-20px)",
             }
           }
         >
           <div
-            className="sc-fcCDYY Flex___StyledAppBox-SiGEY jQzfsQ"
+            className="sc-fvEvfv Flex___StyledAppBox-SiGEY hEfIfV"
           >
             <div
-              className="sc-fcCDYY Flex___StyledAppBox-SiGEY kxgMmz ModalHeader___StyledFlex-hKIJSk YmlkP"
+              className="sc-fvEvfv Flex___StyledAppBox-SiGEY bjnsVS ModalHeader___StyledFlex-hKIJSk YmlkP"
             >
               <h2
-                className="sc-fcCDYY kOXRjs"
+                className="sc-fvEvfv euQWKx"
               >
                 delete-confirmation
               </h2>
             </div>
             <button
-              className="sc-fcCDYY Button__ButtonInner-dXfNcJ jpkwXS iWxcUO"
+              className="sc-fvEvfv Button__ButtonInner-dXfNcJ kEeKvT iWxcUO"
               onClick={[Function]}
               type="button"
             >
               <IconMock
-                className="sc-fcCDYY Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ bKlEMB dpibyo AjyOr icon"
+                className="sc-fvEvfv Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ diarys dpibyo AjyOr icon"
               />
             </button>
           </div>
           <main
-            className="sc-fcCDYY Flex___StyledAppBox-SiGEY kbwrte"
+            className="sc-fvEvfv Flex___StyledAppBox-SiGEY hTEQnD"
             role="main"
           >
             <p
-              className="sc-fcCDYY XePuI"
+              className="sc-fvEvfv epouNN"
             >
               are-you-sure-to-delete-something
             </p>
           </main>
           <footer
-            className="sc-fcCDYY Flex___StyledAppBox-SiGEY bJCsKO frpAOM"
+            className="sc-fvEvfv Flex___StyledAppBox-SiGEY hWLitT frpAOM"
           >
             <div
-              className="sc-fcCDYY Flex___StyledAppBox-SiGEY cFBdVw crLbTm"
+              className="sc-fvEvfv Flex___StyledAppBox-SiGEY fATWrp crLbTm"
             >
               <button
-                className="sc-fcCDYY Button__ButtonInner-dXfNcJ cwAPzC jjQrje"
+                className="sc-fvEvfv Button__ButtonInner-dXfNcJ byrNBL jjQrje"
                 onClick={[Function]}
                 type="button"
               >
                 cancel
               </button>
               <button
-                className="sc-fcCDYY Button__ButtonInner-dXfNcJ cwAPzC gdbOgx"
+                className="sc-fvEvfv Button__ButtonInner-dXfNcJ byrNBL gdbOgx"
                 onClick={[Function]}
                 type="button"
               >

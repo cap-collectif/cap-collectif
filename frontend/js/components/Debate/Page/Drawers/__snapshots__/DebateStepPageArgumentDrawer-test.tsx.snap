@@ -13,7 +13,7 @@ Array [
       style={
         Object {
           "opacity": 0,
-          "transform": "translateX(100vw) translateZ(0)",
+          "transform": "translateX(100vw)",
         }
       }
     >
@@ -134,7 +134,7 @@ Array [
       style={
         Object {
           "opacity": 0,
-          "transform": "translateX(100vw) translateZ(0)",
+          "transform": "translateX(100vw)",
         }
       }
     >
@@ -255,7 +255,7 @@ Array [
       style={
         Object {
           "opacity": 0,
-          "transform": "translateX(100vw) translateZ(0)",
+          "transform": "translateX(100vw)",
         }
       }
     >

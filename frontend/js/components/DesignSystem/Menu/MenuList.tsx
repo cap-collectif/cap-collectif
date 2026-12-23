@@ -10,7 +10,7 @@ import { LAYOUT_TRANSITION_SPRING } from '~/utils/motion'
 import Flex from '~ui/Primitives/Layout/Flex'
 
 type Props = AppBoxProps & { children?: JSX.Element | JSX.Element[] }
-const MenuItems = styled(motion(Flex)).attrs(props => ({
+const MenuItems = styled(motion.create(Flex)).attrs(props => ({
   direction: 'column',
   minWidth: '200px',
   bg: 'white',

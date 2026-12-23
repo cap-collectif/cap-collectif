@@ -9,7 +9,7 @@ Array [
     aria-controls="id-1"
     aria-expanded={false}
     aria-haspopup="dialog"
-    className="sc-fcCDYY Button__ButtonInner-dXfNcJ kbbwRe egpGUm"
+    className="sc-fvEvfv Button__ButtonInner-dXfNcJ kemqnn egpGUm"
     onClick={[Function]}
     onClickCapture={[Function]}
     onKeyDown={[Function]}
@@ -51,7 +51,7 @@ Array [
     aria-controls="id-1"
     aria-expanded={true}
     aria-haspopup="dialog"
-    className="sc-fcCDYY Button__ButtonInner-dXfNcJ kbbwRe egpGUm"
+    className="sc-fvEvfv Button__ButtonInner-dXfNcJ kemqnn egpGUm"
     onClick={[Function]}
     onClickCapture={[Function]}
     onKeyDown={[Function]}
@@ -80,7 +80,7 @@ Array [
       data-testid="AnimatePresence"
     >
       <div
-        className="sc-fcCDYY jHNaXG Modal__ModalContainerInner-gRvBLO"
+        className="sc-fvEvfv jzUTCf Modal__ModalContainerInner-gRvBLO"
         onClick={[Function]}
         style={
           Object {
@@ -89,47 +89,47 @@ Array [
         }
       >
         <div
-          className="sc-fcCDYY efbWLh Modal__ModalInner-fNGFsd"
+          className="sc-fvEvfv kpxVE Modal__ModalInner-fNGFsd"
           style={
             Object {
               "opacity": 0,
-              "transform": "translateY(-20px) translateZ(0)",
+              "transform": "translateY(-20px)",
             }
           }
         >
           <div
-            className="sc-fcCDYY Flex___StyledAppBox-SiGEY jQzfsQ"
+            className="sc-fvEvfv Flex___StyledAppBox-SiGEY hEfIfV"
           >
             <div
-              className="sc-fcCDYY Flex___StyledAppBox-SiGEY kxgMmz ModalHeader___StyledFlex-hKIJSk YmlkP"
+              className="sc-fvEvfv Flex___StyledAppBox-SiGEY bjnsVS ModalHeader___StyledFlex-hKIJSk YmlkP"
             >
               <p
-                className="sc-fcCDYY ibFjUg"
+                className="sc-fvEvfv cDChAN"
               >
                 notification-email
               </p>
               <h2
-                className="sc-fcCDYY kOXRjs"
+                className="sc-fvEvfv euQWKx"
               >
                 add-sender-email-address
               </h2>
             </div>
             <button
-              className="sc-fcCDYY Button__ButtonInner-dXfNcJ jpkwXS iWxcUO"
+              className="sc-fvEvfv Button__ButtonInner-dXfNcJ kEeKvT iWxcUO"
               onClick={[Function]}
               type="button"
             >
               <IconMock
-                className="sc-fcCDYY Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ bKlEMB dpibyo AjyOr icon"
+                className="sc-fvEvfv Icon__IconInner-dszKAZ Icon___StyledIconInner-cDUvPZ diarys dpibyo AjyOr icon"
               />
             </button>
           </div>
           <main
-            className="sc-fcCDYY Flex___StyledAppBox-SiGEY kbwrte"
+            className="sc-fvEvfv Flex___StyledAppBox-SiGEY hTEQnD"
             role="main"
           >
             <div
-              className="sc-fcCDYY Flex___StyledAppBox-SiGEY iIvNsO ModalAddEmailSender__FieldContainer-dCTGYL jjVKV"
+              className="sc-fvEvfv Flex___StyledAppBox-SiGEY cXdjtL ModalAddEmailSender__FieldContainer-dCTGYL jjVKV"
             >
               <div
                 className="form-group"
@@ -291,20 +291,20 @@ Array [
             </div>
           </main>
           <footer
-            className="sc-fcCDYY Flex___StyledAppBox-SiGEY bJCsKO"
+            className="sc-fvEvfv Flex___StyledAppBox-SiGEY hWLitT"
           >
             <div
-              className="sc-fcCDYY Flex___StyledAppBox-SiGEY cFBdVw crLbTm"
+              className="sc-fvEvfv Flex___StyledAppBox-SiGEY fATWrp crLbTm"
             >
               <button
-                className="sc-fcCDYY Button__ButtonInner-dXfNcJ kbbwRe jzOsGm"
+                className="sc-fvEvfv Button__ButtonInner-dXfNcJ kemqnn jzOsGm"
                 onClick={[Function]}
                 type="button"
               >
                 cancel
               </button>
               <button
-                className="sc-fcCDYY Button__ButtonInner-dXfNcJ NdZyq hJJwIM"
+                className="sc-fvEvfv Button__ButtonInner-dXfNcJ iTLXZf hJJwIM"
                 onClick={[Function]}
                 type="button"
               >

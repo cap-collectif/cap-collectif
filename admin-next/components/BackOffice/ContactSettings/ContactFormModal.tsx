@@ -302,7 +302,6 @@ const ContactFormModal: React.FC<Props> = ({
       ariaLabel={heading}
       // Jodit renders its popups outside of the dialog
       forceModalDialogToFalse
-      alwaysOpenInPortal
       hideOnClickOutside={false}
       disclosure={
         contactForm ? (

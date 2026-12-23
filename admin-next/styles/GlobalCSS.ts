@@ -8,12 +8,6 @@ const GlobalCSS = createGlobalStyle`
   html {
     font-size: 14px;
   }
-  
-  /* Transformed modal ancestors would anchor the fullscreen editor to the modal. */
-  html .cap-modal-dialog .cap-modal.jodit_fullsize-box_true {
-    transform: none !important;
-    transition: none;
-  }
 
   .beamer_defaultBeamerSelector {
       display: none;

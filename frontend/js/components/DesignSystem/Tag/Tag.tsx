@@ -146,7 +146,7 @@ const TagInner = styled(AppBox).attrs({
     },
   }),
 )
-const IconContainer = motion(AppBox)
+const IconContainer = motion.create(AppBox)
 const Tag = React.forwardRef<HTMLSpanElement, Props>(
   ({ children, icon, onRemove, avatar, variantType = 'tag', interactive = true, ...props }: Props, ref) => {
     const [state, set] = useState<'idle' | 'hovering'>('idle')

@@ -21,7 +21,7 @@ exports[`<DeleteCustomDomainModal /> <TestDeleteCustomDomainModal /> should rend
     data-open="true"
     id=":r0:"
     role="dialog"
-    style="opacity: 0; transition: all 0.2s; position: relative; z-index: 1300; --dialog-viewport-height: 768px;"
+    style="opacity: 0; transition: all 0.2s; position: fixed; top: 0px; left: 0px; right: 0px; bottom: 0px; z-index: 1300; --dialog-viewport-height: 768px;"
     tabindex="-1"
   >
     <button
@@ -35,7 +35,7 @@ exports[`<DeleteCustomDomainModal /> <TestDeleteCustomDomainModal /> should rend
       class="sc-bcXGCL cHpjye cap-modal__overlay"
     >
       <div
-        class="sc-bcXGCL fivkIW sc-jRwapC eGogrA cap-modal"
+        class="sc-bcXGCL gBfnBO sc-jRwapC eGogrA cap-modal"
       >
         <div
           class="sc-bcXGCL fKKqjA cap-modal__header"
@@ -97,7 +97,7 @@ exports[`<DeleteCustomDomainModal /> <TestDeleteCustomDomainModal /> should rend
                 type="checkbox"
               />
               <span
-                class="sc-bcXGCL bpHPpy cap-checkbox__box"
+                class="sc-bcXGCL isIvOu cap-checkbox__box"
               />
             </span>
             <span

@@ -235,7 +235,7 @@ exports[`<RegistrationForm /> renders a form with inputs and a captcha 1`] = `
           type="checkbox"
         />
         <span
-          class="sc-bcXGCL bpHPpy cap-checkbox__box"
+          class="sc-bcXGCL isIvOu cap-checkbox__box"
         />
       </span>
       <span
@@ -589,7 +589,7 @@ exports[`<RegistrationForm /> renders a form with user_type enabled 1`] = `
           type="checkbox"
         />
         <span
-          class="sc-bcXGCL bpHPpy cap-checkbox__box"
+          class="sc-bcXGCL isIvOu cap-checkbox__box"
         />
       </span>
       <span
@@ -869,7 +869,7 @@ exports[`<RegistrationForm /> renders a form with zipcode enabled 1`] = `
           type="checkbox"
         />
         <span
-          class="sc-bcXGCL bpHPpy cap-checkbox__box"
+          class="sc-bcXGCL isIvOu cap-checkbox__box"
         />
       </span>
       <span

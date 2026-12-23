@@ -24,7 +24,8 @@ import LoginOverlay from '~/components/Utils/LoginOverlay'
 import type { DebateStepPageVote_step } from '~relay/DebateStepPageVote_step.graphql'
 import type { GlobalState } from '~/types'
 import { useDebateStepPage } from '~/components/Debate/Page/DebateStepPage.context'
-type Props = AppBoxProps & {
+// The legacy AppBox `style` type conflicts with framer-motion's MotionStyle
+type Props = Omit<AppBoxProps, 'style'> & {
   readonly step: DebateStepPageVote_step
   readonly top?: boolean
 }
@@ -113,7 +114,7 @@ const buttonColor = (styleColor: string, disabled: boolean) => ({
   },
 })
 
-const Container = motion(Flex)
+const Container = motion.create(Flex)
 export const DebateStepPageVote = ({ step, top, ...props }: Props): Node => {
   const isEmailConfirmed: boolean = useSelector((state: GlobalState) => state.user?.user?.isEmailConfirmed || false)
   const isAuthenticated = useSelector((state: GlobalState) => !!state.user.user)

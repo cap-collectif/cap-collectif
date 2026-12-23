@@ -155,14 +155,6 @@ const ProjectConfigFormSteps: React.FC = () => {
                 }
                 size={CapUIModalSize.Lg}
                 ariaLabel={intl.formatMessage({ id: 'back.project-step.display-configuration' })}
-                position="absolute"
-                top="50%"
-                left="50%"
-                mt="0!important"
-                maxHeight="none!important"
-                sx={{
-                  transform: 'translate(-50%, -50%)!important',
-                }}
               >
                 {({ hide }) => (
                   <>

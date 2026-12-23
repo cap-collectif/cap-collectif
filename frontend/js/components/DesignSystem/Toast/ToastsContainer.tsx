@@ -9,7 +9,7 @@ import { Emitter } from '~/config'
 import { UIEvents } from '~/dispatchers/enums'
 import AppBox from '~ui/Primitives/AppBox'
 import { LAYOUT_TRANSITION_SPRING } from '~/utils/motion'
-const ToastWrapper = styled(motion(AppBox)).attrs({
+const ToastWrapper = styled(motion.create(AppBox)).attrs({
   width: ['100%', 'auto'],
 })``
 const common = css`

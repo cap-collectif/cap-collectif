@@ -211,7 +211,6 @@ export const ProposalEditModal = ({
               </Heading>
             </Modal.Header>
           </ResetCss>
-          {/** @ts-ignore TODO Maj framer */}
           <AnimatePresence>
             <ProposalOtherPanelsModal
               proposalForm={proposal.form}

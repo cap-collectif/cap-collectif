@@ -395,7 +395,6 @@ export const VoteStepMap = ({
       </MapContainer>
       {isMobile && !markers.length ? <EmptyList isMapMobileView /> : null}
       {selectedProposal ? (
-        // @ts-ignore upgrade framer-motion
         <AnimatePresence initial={false} onExitComplete={() => setSelectedProposal(null)}>
           {selectedProposal && proposal ? (
             <motion.div

@@ -13,7 +13,7 @@ export type SkeletonProps = AppBoxProps & {
   readonly placeholder: JSX.Element | JSX.Element[] | string
   readonly animate?: boolean
 }
-const SkeletonInner = styled(motion(AppBox))``
+const SkeletonInner = styled(motion.create(AppBox))``
 
 const Skeleton = ({ isLoaded = false, children, placeholder, ...rest }: SkeletonProps): JSX.Element => (
   <AnimatePresence>

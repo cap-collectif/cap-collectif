@@ -12,14 +12,14 @@ exports[`<ChartModal /> renders correctly 1`] = `
     data-open="true"
     id=":r0:"
     role="dialog"
-    style="opacity: 0; transition: all 0.2s; position: relative; z-index: 9999; --dialog-viewport-height: 768px;"
+    style="opacity: 0; transition: all 0.2s; position: fixed; top: 0px; left: 0px; right: 0px; bottom: 0px; z-index: 9999; --dialog-viewport-height: 768px;"
     tabindex="-1"
   >
     <div
       class="sc-bcXGCL kKhLBk cap-modal__overlay"
     >
       <div
-        class="sc-bcXGCL fivkIW sc-jRwapC eGogrA cap-modal"
+        class="sc-bcXGCL gBfnBO sc-jRwapC eGogrA cap-modal"
       >
         <div
           class="sc-bcXGCL fKKqjA cap-modal__header"

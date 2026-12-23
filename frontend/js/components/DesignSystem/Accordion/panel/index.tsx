@@ -8,12 +8,12 @@ import { AccordionItemContext } from '~ds/Accordion/item/context'
 type Props = FlexProps & {
   children: JSX.Element | JSX.Element[] | string
 }
-const Container = motion(Flex)
+const Container = motion.create(Flex)
 
 const AccordionPanel = ({ children, ...props }: Props) => {
   const { open } = React.useContext(AccordionItemContext)
   return (
-    <AnimatePresence exitBeforeEnter>
+    <AnimatePresence mode="wait">
       {open && (
         <Container
           direction="column"

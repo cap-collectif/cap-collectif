@@ -32,7 +32,7 @@ export type ModalProps = AppBoxProps & {
   readonly fullSizeOnMobile?: boolean
   readonly fullPageScrollable?: boolean
 }
-const ModalContainerInner = styled(motion(AppBox)).attrs(({ zIndex }) => ({
+const ModalContainerInner = styled(motion.create(AppBox)).attrs(({ zIndex }) => ({
   position: 'fixed',
   left: 0,
   right: 0,
@@ -45,7 +45,7 @@ const ModalContainerInner = styled(motion(AppBox)).attrs(({ zIndex }) => ({
   flexDirection: 'column',
   alignItems: 'center',
 }))``
-const ModalInner = styled(motion(AppBox)).attrs(({ fullSizeOnMobile, fullPageScrollable, ...rest }) => ({
+const ModalInner = styled(motion.create(AppBox)).attrs(({ fullSizeOnMobile, fullPageScrollable, ...rest }) => ({
   display: 'flex',
   bg: 'white',
   flexDirection: 'column',

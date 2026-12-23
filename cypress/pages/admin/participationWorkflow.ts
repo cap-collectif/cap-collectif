@@ -275,6 +275,8 @@ export default new (class AdminCollectStepPage {
     })
 
     this.activeDialog().contains('button', 'log-on-to').should('be.visible').click()
+    // The previous step also has an #email field and stays mounted until its exit animation ends.
+    cy.get('#password').should('be.visible')
     cy.get('#email').clear().type(email)
     cy.get('#password').clear().type(password)
     this.activeDialog().contains('button', 'global.login_me').should('be.visible').click()
@@ -295,6 +297,8 @@ export default new (class AdminCollectStepPage {
 
     this.activeDialog().contains('button', 'log-on-to').should('be.visible').click()
     this.activeDialog().contains('button', 'get-connection-link').should('be.visible').click()
+    // The account login step also has an #email field and stays mounted until its exit animation ends.
+    cy.get('#password').should('not.exist')
     this.fillEmail({ email })
     cy.contains('participation-workflow.verification').should('be.visible')
     this.confirmMockedTurnstile()
