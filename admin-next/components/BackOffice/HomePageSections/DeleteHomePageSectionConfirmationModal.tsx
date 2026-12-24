@@ -10,7 +10,7 @@ import {
   Text,
 } from '@cap-collectif/ui'
 import DeleteHomePageSectionMutation from '@mutations/DeleteHomePageSectionMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
 import { refreshHomePageSectionList } from './HomePageSectionListRefresh'
@@ -36,7 +36,7 @@ const deleteSection = async (
       connections: [connectionId],
     })
     if (response.deleteHomePageSection?.errorCode) return mutationErrorToast(intl)
-    dangerToast(intl.formatMessage({ id: 'your-section-has-been-deleted' }))
+    successToast(intl.formatMessage({ id: 'your-section-has-been-deleted' }))
   } catch {
     return mutationErrorToast(intl)
   }

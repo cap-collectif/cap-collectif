@@ -1,4 +1,5 @@
-import { Box, Button, CapUIFontSize, CapUIFontWeight, Flex, Heading, Tag, Text, Tooltip } from '@cap-collectif/ui'
+import { Box, Button, CapUIFontSize, CapUIFontWeight, Flex, Tag, Text, Tooltip } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FC } from 'react'
 import { useIntl } from 'react-intl'
 import { Version } from './customCodeVersioning.types'
@@ -30,9 +31,9 @@ export const CustomCodeHistory: FC<CustomCodeHistoryProps> = ({
     <Box bg="white" borderRadius="accordion" p="lg">
       <Flex justify="space-between" align="center" mb={4}>
         <Box>
-          <Heading as="h4" color="blue.800" fontWeight={600} mb={1}>
+          <Section.Title id="custom-code-history-title" mb={1}>
             {intl.formatMessage({ id: 'admin.custom-code.history-title' })}
-          </Heading>
+          </Section.Title>
         </Box>
         <Tag variantColor="infoGray">
           <Tag.Label>

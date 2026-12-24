@@ -1,16 +1,5 @@
 import { FC, ChangeEvent, Fragment } from 'react'
-import {
-  CapUIFontWeight,
-  CapUIIcon,
-  CapUIIconSize,
-  Flex,
-  headingStyles,
-  Switch,
-  Tag,
-  Text,
-  Checkbox,
-  ListCard,
-} from '@cap-collectif/ui'
+import { CapUIFontWeight, CapUIIcon, CapUIIconSize, Flex, Switch, Tag, Checkbox, ListCard } from '@cap-collectif/ui'
 import { Section } from '@ui/Section'
 import { FeatureFlagType } from '@relay/useFeatureFlagQuery.graphql'
 import { useIntl } from 'react-intl'
@@ -56,9 +45,9 @@ const SSOToggleList: FC = () => {
   return (
     <Flex direction="column" mt={9}>
       <Flex direction="row" mb={2} spacing={2}>
-        <Text color="gray.900" {...headingStyles.h4}>
+        <Section.Title id="sso-toggle-list-title">
           {intl.formatMessage({ id: 'activate-custom-authentication-method' })}
-        </Text>
+        </Section.Title>
 
         <Tag variantColor="infoGray">
           <Tag.LeftIcon name={CapUIIcon.LockOpen} size={CapUIIconSize.Sm} mr={0} />

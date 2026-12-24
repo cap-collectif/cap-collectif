@@ -1,4 +1,5 @@
-import { Box, Flex, Grid, Heading, Text } from '@cap-collectif/ui'
+import { Box, Flex, Grid, Text } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { CustomCodeVersioningPageQuery } from '@relay/CustomCodeVersioningPageQuery.graphql'
 import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import { FC, Suspense, useEffect, useRef, useState, useTransition } from 'react'
@@ -33,9 +34,9 @@ const CustomCodeVersioningPage: FC = () => {
   if (!viewerSession.isAdmin && !viewerSession.isSuperAdmin) {
     return (
       <Box bg="white" borderRadius="accordion" p="lg">
-        <Heading as="h3" color="blue.800" fontWeight={600} mb={2}>
+        <Section.Title id="custom-code-restricted-title" mb={2}>
           {intl.formatMessage({ id: 'admin.custom-code.restricted-title' })}
-        </Heading>
+        </Section.Title>
         <Text color="gray.700">{intl.formatMessage({ id: 'admin.custom-code.restricted-description' })}</Text>
       </Box>
     )
@@ -95,9 +96,9 @@ const CustomCodeVersioningContent: FC = () => {
       <Box bg="white" borderRadius="accordion" p="lg">
         <Flex justify="space-between" align="flex-start" gap={6}>
           <Box maxWidth="760px">
-            <Heading as="h3" color="blue.800" fontWeight={600} mb={2}>
+            <Section.Title id="custom-code-title" mb={2}>
               {intl.formatMessage({ id: 'admin.custom-code.title' })}
-            </Heading>
+            </Section.Title>
             <Text color="gray.700">{intl.formatMessage({ id: 'admin.custom-code.description' })}</Text>
           </Box>
         </Flex>
@@ -105,9 +106,9 @@ const CustomCodeVersioningContent: FC = () => {
 
       {customCode.isEmpty || !customCode.selectedItem ? (
         <Box bg="white" borderRadius="accordion" p="lg">
-          <Heading as="h4" color="blue.800" fontWeight={600} mb={2}>
+          <Section.Title id="custom-code-empty-title" mb={2}>
             {intl.formatMessage({ id: 'admin.custom-code.empty-title' })}
-          </Heading>
+          </Section.Title>
           <Text color="gray.700">{intl.formatMessage({ id: 'admin.custom-code.empty-description' })}</Text>
         </Box>
       ) : (

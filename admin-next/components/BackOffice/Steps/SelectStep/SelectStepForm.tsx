@@ -1,6 +1,7 @@
 import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Accordion, Box, Button, CapUIAccordionColor, CapUIFontSize, Flex, FormLabel, Text } from '@cap-collectif/ui'
+import { Accordion, Box, Button, CapUIAccordionColor, Flex, FormLabel } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
 import ProposalStepRequirementsTabs from '@components/BackOffice/Requirements/ProposalStepRequirementsTabs'
@@ -451,9 +452,9 @@ const SelectStepForm: React.FC<SelectStepFormProps> = ({ stepId, setHelpMessage 
 
   return (
     <Box bg="white" width="70%" p="lg" borderRadius="accordion" flex="none">
-      <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
+      <Section.Title id="select-step-form-title">
         {intl.formatMessage({ id: 'customize-your-select-step' })}
-      </Text>
+      </Section.Title>
       <FormProvider {...formMethods}>
         <Box as="form" mt={4} onSubmit={handleSubmit(onSubmit)} gap={6}>
           <Flex spacing={6} alignItems="flex-start">

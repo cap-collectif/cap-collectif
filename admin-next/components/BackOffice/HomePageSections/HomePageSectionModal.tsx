@@ -239,7 +239,7 @@ const HomePageSectionForm = ({ section, onClose, search }: FormProps): JSX.Eleme
       <Modal.Body>
         <Flex as="form" id={formId} direction="column" noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
           {multilangue && availableLocales.length > 1 ? (
-            <Flex direction="column" spacing="xxs" mb="md" width={pxToRem(240)}>
+            <Flex id="home-page-section-modal-locale" direction="column" spacing="xxs" mb="md" width={pxToRem(180)}>
               <FormLabel label={intl.formatMessage({ id: 'global.current-content-language' })} />
               {/* Display state of the modal, not a submitted value: driven by hand, outside react-hook-form */}
               <Select

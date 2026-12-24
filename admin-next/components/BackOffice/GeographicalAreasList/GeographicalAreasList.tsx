@@ -1,24 +1,14 @@
+import { Box, Button, ButtonGroup, ButtonQuickAction, CapUIIcon, Flex, ListCard, Menu, Text } from '@cap-collectif/ui'
+import { useDisclosure } from '@liinkiing/react-hooks'
+import { GeographicalAreasListQuery } from '@relay/GeographicalAreasListQuery.graphql'
+import useFeatureFlag from '@shared/hooks/useFeatureFlag'
+import { Section } from '@ui/Section'
+import { formatCodeToLocale } from '@utils/locale-helper'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { GeographicalAreasListQuery } from '@relay/GeographicalAreasListQuery.graphql'
-import {
-  Box,
-  Heading,
-  Flex,
-  Text,
-  Button,
-  ButtonGroup,
-  ButtonQuickAction,
-  CapUIIcon,
-  Menu,
-  ListCard,
-} from '@cap-collectif/ui'
-import { useDisclosure } from '@liinkiing/react-hooks'
 import GeographicalAreaDeleteModal from './GeographicalAreaDeleteModal'
-import { useState } from 'react'
 import GeographicalAreasEmptyPage from './GeographicalAreasEmptyPage'
-import useFeatureFlag from '@shared/hooks/useFeatureFlag'
-import { formatCodeToLocale } from '@utils/locale-helper'
 
 export const QUERY = graphql`
   query GeographicalAreasListQuery {
@@ -59,9 +49,9 @@ const GeographicalAreasList = () => {
   return globalDistricts?.edges?.length ? (
     <Box bg="white" p="lg" borderRadius="accordion">
       <Flex justify="space-between" alignItems="flex-start">
-        <Heading as="h4" color="blue.800" fontWeight={600} mb={4}>
+        <Section.Title id="geographical-areas-list-title" mb={4}>
           {intl.formatMessage({ id: 'areas-list' })}
-        </Heading>
+        </Section.Title>
         {multilangue && (
           <Menu
             disclosure={

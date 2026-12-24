@@ -7,11 +7,11 @@ import {
   CapUIIconSize,
   Flex,
   FormLabel,
-  Heading,
   Icon,
   Link,
   Text,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { BreadCrumbItemType } from '@components/BackOffice/BreadCrumb/BreadCrumbItem'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
@@ -192,15 +192,9 @@ const ProjectsSectionForm: React.FC = () => {
             direction="column"
             aria-labelledby="projects-section-general-title"
           >
-            <Heading
-              id="projects-section-general-title"
-              as="h2"
-              fontSize={CapUIFontSize.Headline}
-              color="blue.900"
-              mb="lg"
-            >
+            <Section.Title id="projects-section-general-title" mb="lg">
               {intl.formatMessage({ id: 'global.general' })}
-            </Heading>
+            </Section.Title>
             {/* The key remounts the field on locale change */}
             <FormControl
               name={titleField}
@@ -243,14 +237,9 @@ const ProjectsSectionForm: React.FC = () => {
             aria-labelledby="projects-section-display-settings-title"
           >
             <Flex justify="space-between" align="center" mb="lg">
-              <Heading
-                id="projects-section-display-settings-title"
-                as="h2"
-                fontSize={CapUIFontSize.Headline}
-                color="blue.900"
-              >
+              <Section.Title id="projects-section-display-settings-title">
                 {intl.formatMessage({ id: 'section-admin-display-settings' })}
-              </Heading>
+              </Section.Title>
               <Flex id="projects-section-preview-link" align="center" gap="xxs" color="blue.600">
                 <Icon name={CapUIIcon.Preview} size={CapUIIconSize.Sm} />
                 <Link href="/" target="_blank" fontWeight={CapUIFontWeight.Semibold}>

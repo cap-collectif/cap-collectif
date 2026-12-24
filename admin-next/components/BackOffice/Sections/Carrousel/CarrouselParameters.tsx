@@ -1,5 +1,6 @@
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Button, Flex, FormLabel, Heading } from '@cap-collectif/ui'
+import { Button, Flex, FormLabel } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FC } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useIntl } from 'react-intl'
@@ -39,9 +40,9 @@ export const CarrouselParameters: FC<{ type: SectionType; query: CarrouselParame
             {intl.formatMessage({ id: 'global.preview' })}
           </Button>
         </Flex>
-        <Heading as="h4" color="blue.800" fontWeight="600">
+        <Section.Title id="carrousel-parameters-title">
           {intl.formatMessage({ id: 'global-customization' })}
-        </Heading>
+        </Section.Title>
         <div>
           {type === 'carrouselHighlighted' ? (
             <FormControl name="title" control={control} isRequired>

@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
-import { CapUIFontSize, CapUIIcon, Flex, FormLabel, Heading, Icon, Link, Text, UPLOADER_SIZE } from '@cap-collectif/ui'
+import { CapUIFontSize, CapUIIcon, Flex, FormLabel, Icon, Link, Text, UPLOADER_SIZE } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
@@ -58,9 +59,7 @@ const ProjectConfigFormGeneral: React.FC<ProjectConfigFormGeneralProps> = ({
   return (
     <Flex p="lg" direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
       <Flex alignItems="center" justifyContent="space-between">
-        <Heading as="h4" fontWeight="semibold" color="blue.800">
-          {intl.formatMessage({ id: 'global.general' })}
-        </Heading>
+        <Section.Title id="project-config-general-title">{intl.formatMessage({ id: 'global.general' })}</Section.Title>
         {isNewProjectPage && project?.url ? (
           <Flex fontSize={CapUIFontSize.BodyRegular} color="blue.500">
             <Icon name={CapUIIcon.Eye} />

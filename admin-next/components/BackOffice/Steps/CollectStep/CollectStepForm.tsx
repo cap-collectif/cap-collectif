@@ -1,5 +1,6 @@
 import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
-import { Accordion, Box, Button, CapUIAccordionColor, CapUIFontSize, Flex, Text } from '@cap-collectif/ui'
+import { Accordion, Box, Button, CapUIAccordionColor, Flex } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
 import ProposalStepRequirementsTabs from '@components/BackOffice/Requirements/ProposalStepRequirementsTabs'
 import { RequirementsFormValues } from '@components/BackOffice/Requirements/Requirements'
@@ -649,9 +650,9 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
         show={null !== pendingModerationDisableValues}
       />
       <Box bg="white" width="70%" p="lg" borderRadius="accordion" flex="none">
-        <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
+        <Section.Title id="collect-step-form-title">
           {intl.formatMessage({ id: 'customize-your-collect-step' })}
-        </Text>
+        </Section.Title>
         <Box as="form" mt={4} onSubmit={handleSubmit(onSubmit)} gap={6}>
           <Flex spacing={6} alignItems="flex-start">
             <Box flex="1">

@@ -13,6 +13,7 @@ import {
   Text,
   Tooltip,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import InviteOrganizationMemberMutation from '@mutations/InviteOrganizationMember'
 import {
   OrganizationConfigFormMembers_organization$key,
@@ -154,9 +155,9 @@ const OrganizationConfigFormMembers: React.FC<OrganizationConfigFormMembersProps
         border: 'none',
       }}
     >
-      <Heading as="h4" fontWeight="semibold" color="blue.800">
+      <Section.Title id="organization-config-members-title">
         {intl.formatMessage({ id: 'organisation.members' })}
-      </Heading>
+      </Section.Title>
       <Flex direction="column" alignItems="center" justifyContent="center" spacing={1}>
         {!hasInvitations && (
           <>

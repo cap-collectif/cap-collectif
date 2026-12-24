@@ -3,6 +3,7 @@ import { Box, Button, ButtonGroup, Flex, FormLabel, Modal } from '@cap-collectif
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import UpdateLoginSettingMutation from '@mutations/UpdateLoginSettingMutation'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
+import { pxToRem } from '@shared/utils/pxToRem'
 import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import { formatCodeToLocale } from '@utils/locale-helper'
 import * as React from 'react'
@@ -83,7 +84,7 @@ const LoginSettingForm: React.FC<Props> = ({ siteParameter, availableLocales, hi
       <Modal.Body direction="column">
         <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
           {multilangue && (
-            <Flex mb={4}>
+            <Box id="login-setting-locale" width={pxToRem(180)} mb={4}>
               <Select
                 options={editableLocales.map(locale => ({ label: locale.label, value: locale.key }))}
                 value={currentLocale}
@@ -93,7 +94,7 @@ const LoginSettingForm: React.FC<Props> = ({ siteParameter, availableLocales, hi
                   }
                 }}
               />
-            </Flex>
+            </Box>
           )}
           {/* The `key` remounts the editor on locale change: Jodit only re-renders its content when its
               own language prop changes, so simply pointing it to another field would not be displayed. */}

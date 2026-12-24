@@ -6,6 +6,7 @@ import { CONNECTION_NODES_PER_PAGE, EXPORT_URL } from '@components/BackOffice/Op
 import { useUrlToast } from '@hooks/useUrlToast'
 import { opinions_Query } from '@relay/opinions_Query.graphql'
 import debounce from '@shared/utils/debounce-promise'
+import { Section } from '@ui/Section'
 import TablePlaceholder from '@ui/Table/TablePlaceholder'
 import downloadCSV from '@utils/download-csv'
 import { withFeatureFlagRequired } from '@utils/withPageAuthRequired'
@@ -43,6 +44,7 @@ const OpinionsTab: React.FC = () => {
     <Flex direction="column" width="100%" spacing="lg" bg="white" borderRadius="accordion" p="lg" justify="flex-start">
       <Flex alignItems="center" justify="space-between" spacing="lg">
         <Flex alignItems="center" spacing="lg">
+          <Section.Title id="opinions-list-title">{intl.formatMessage({ id: 'admin.label.opinion' })}</Section.Title>
           <CreateOpinionModal />
           <Search
             onChange={onTermChange}

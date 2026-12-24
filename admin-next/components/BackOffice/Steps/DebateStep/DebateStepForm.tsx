@@ -14,6 +14,7 @@ import {
   Tabs,
   Text,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
 import DebateWidgetIntegrationForm from '@components/BackOffice/Steps/DebateStep/DebateWidgetIntegrationForm'
 import { LogActionTypeEnum } from '@components/BackOffice/Steps/Shared/Enum/LogActionTypeEnum'
@@ -269,9 +270,9 @@ const DebateStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
 
   return (
     <Box bg="white" width="70%" p="lg" borderRadius="accordion" flex="none">
-      <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
+      <Section.Title id="debate-step-form-title">
         {intl.formatMessage({ id: 'customize-your-debate-step' })}
-      </Text>
+      </Section.Title>
       <FormProvider {...formMethods}>
         <Box as="form" mt={4} onSubmit={handleSubmit(onSubmit)}>
           <Flex spacing={6} alignItems="flex-start">

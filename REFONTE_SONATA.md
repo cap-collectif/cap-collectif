@@ -336,8 +336,7 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
     dans chaque modale ou drawer ouvert. Le layout admin-next ne rend aucun titre : le `navTitle` est un simple
     texte. Corriger avant de rendre la main tout ce qui ne va pas :
     - aucun niveau sauté (un `h3` suit un `h2`, pas un `h4`), et pas de titre sans titre de niveau supérieur
-      dans la page. Les titres de blocs du conteneur à 70 % sont des `Text` (voir « Pas de `Heading` » dans
-      « Patterns de référence ») ;
+      dans la page. Les titres de blocs du conteneur à 70 % sont des `Section.Title` (voir « Patterns de référence ») ;
     - la taille visuelle suit la hiérarchie : un sous-titre n'est jamais plus petit que le texte qu'il introduit.
       Le style de `Heading` dépend de sa balise (`h5` = `Caption`) : pour un autre rendu, fixer `fontSize`
       explicitement plutôt que changer de niveau ;
@@ -481,15 +480,14 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
 - **Choisir le pattern d'après la forme de la donnée, pas d'après l'ancien écran.** Un seul objet de réglage
   (ex: `siteFavicon`) devient un formulaire rendu directement dans la page (`Box bg="white"`), sur le modèle de
   `SiteFavicon/SiteFaviconForm.tsx` ; une liste suit les patterns `Table`/modale de la section « Patterns de référence ». Le bouton
-  « Enregistrer » se place **à gauche**, sous le dernier champ (`<Flex mt={6}>` sans `justify`), comme demandé sur
-  la refonte de l'icône du site : ne pas reprendre l'alignement à droite de `PrivacySettingsForm.tsx`. Aligné à
-  gauche, il n'est pas masqué par le beacon Help Scout, donc pas de marge de 69 px. Les boutons d'un formulaire
+  « Enregistrer » se place **à gauche**, sous le dernier champ (`<Flex mt={6}>` sans `justify`), comme demandé sur la refonte de l'icône du site. Aligné à gauche, il n'est pas masqué par le beacon Help Scout. Les boutons d'un formulaire
   rendu dans la page prennent `variantSize="small"` (taille retenue sur la refonte de l'édition d'un utilisateur ; ne
   pas reprendre le `"medium"` de `SiteFaviconForm.tsx`) et le libellé `global.save` (« Enregistrer »), même si le
   legacy affichait « Enregistrer les modifications ». Pour une page d'édition atteinte depuis une liste, ajouter à
   droite de « Enregistrer » un bouton « Retour » (`global.back`, `variant="tertiary"`, `variantColor="hierarchy"`) qui
-  ramène à la liste, comme `PostForm.tsx`. Un uploader seul (ex: photo de profil) reste en haut du formulaire, dans la
-  colonne des champs : la mise en page 70 % / 30 % de `/post` n'a pas été retenue pour ce cas.
+  ramène à la liste, comme `PostForm.tsx` ; une page de réglages ouverte depuis le menu n'en a pas. Un uploader
+  seul (ex: photo de profil) reste en haut du formulaire, dans la colonne des champs : la mise en page 70 % / 30 %
+  de `/post` n'a pas été retenue pour ce cas.
 - **Relay** : `admin-next/` a son propre compilateur et ses propres artefacts (`admin-next/__generated__/`). Les
   fragments legacy (`createFragmentContainer`, `QueryRenderer`) deviennent une query `useLazyLoadQuery` dans le
   composant, ou des fragments `useFragment` si la page est découpée. Les mutations sont réécrites dans
@@ -1084,6 +1082,11 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   L'état vide d'une liste garde son padding (`py="96px" px="111px"`) mais prend le même rayon, sans marge.
   `UI/Section/Section.tsx` applique ces valeurs. Exemples : `pages/admin-next/proposals.tsx`,
   `pages/admin-next/domain-url.tsx` (deux conteneurs empilés), `Events/EventListNoResult.tsx` (état vide).
+- **Titre d'un conteneur blanc ou d'un bloc qu'il contient : `Section.Title` (`@ui/Section`) avec un `id`, sans
+  surcharger son style**, y compris hors d'un `Section`. Sauf états vides avec illustration, modales, tuiles
+  `CountSection` et libellés de champs. Exemple : `Domain/Domain.tsx`.
+- **Sélecteur de langue d'une page ou d'une modale : aligné à gauche, au-dessus des champs, `width={pxToRem(180)}`.**
+  Dans un panneau latéral à 30 %, il prend la largeur de la colonne. Exemple : `CharterSettings/CharterSettingsForm.tsx`.
 - **Liste paginée (Relay connection) avec recherche / infinite scroll** : `ProjectList.tsx` / `PostList.tsx`
   (`usePaginationFragment` + `Table.Tbody useInfiniteScroll`) ou `UserGroupsList.tsx`.
 - **Lisibilité du JSX** : nommer une condition composée ou réutilisée avant le rendu. Lorsqu'une ligne
@@ -1150,15 +1153,13 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     Un bloc qui ne contiendrait plus que du code personnalisé ne devient pas un accordéon (étape 2 de la méthodologie).
     **Pas de `Heading` (`h4`…) pour titrer les blocs du conteneur à 70 %** : la page n'a aucun titre de niveau
     supérieur, donc ces titres cassent l'ordre des titres (accessibilité) et divergent du reste du BO. Le titre de la
-    carte est un `Text` `blue.800` en `Semibold`, comme « Personnaliser votre étape de consultation »
-    (`ConsultationStepForm.tsx`), mais **en `CapUIFontSize.BodyLarge`, jamais en `Headline`** : c'est la taille par
-    défaut de tous les titres de blocs d'une refonte (titre de la carte, titre d'une liste dans la carte). Les blocs
-    suivants sont des accordéons au style des formulaires d'étape (mêmes props, pour le même espacement) :
+    carte est un `Section.Title`. Les blocs suivants sont des accordéons au style des formulaires d'étape (mêmes
+    props, pour le même espacement) :
 
     ```tsx
-    <Text color="blue.800" fontWeight={CapUIFontWeight.Semibold} fontSize={CapUIFontSize.BodyLarge} mb="md">
+    <Section.Title id="registration-settings-communication" mb="md">
       {intl.formatMessage({ id: 'communication' })}
-    </Text>
+    </Section.Title>
     {/* champs du premier bloc */}
     <Accordion
       color={CapUIAccordionColor.white}

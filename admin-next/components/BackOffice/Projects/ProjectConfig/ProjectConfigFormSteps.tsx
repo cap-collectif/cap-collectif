@@ -20,6 +20,7 @@ import {
   Radio,
   Text,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useIntl } from 'react-intl'
 import DeleteModal from './DeleteModal'
 import { useDisclosure } from '@liinkiing/react-hooks'
@@ -310,9 +311,9 @@ const ProjectConfigFormSteps: React.FC = () => {
         </Box>
       ) : (
         <Flex p="lg" direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
-          <Heading as="h4" fontWeight="semibold" color="blue.800">
+          <Section.Title id="project-config-steps-title">
             {intl.formatMessage({ id: 'project-header-step-modal-title' })}
-          </Heading>
+          </Section.Title>
           <Flex direction="column" spacing={3}>
             {stepsContent}
           </Flex>

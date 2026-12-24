@@ -10,7 +10,7 @@ import {
   Text,
 } from '@cap-collectif/ui'
 import RemoveContactFormMutation from '@mutations/RemoveContactFormMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 
@@ -27,7 +27,7 @@ const DeleteContactFormModal: React.FC<Props> = ({ contactFormId, title }) => {
     setIsDeleting(true)
     try {
       await RemoveContactFormMutation.commit({ input: { id: contactFormId } })
-      dangerToast(intl.formatMessage({ id: 'your-form-has-been-deleted' }))
+      successToast(intl.formatMessage({ id: 'your-form-has-been-deleted' }))
       hide()
     } catch {
       mutationErrorToast(intl)

@@ -1,5 +1,5 @@
 import { FieldInput, FormControl, Select } from '@cap-collectif/form'
-import { Box, Button, ButtonGroup, Flex, FormLabel } from '@cap-collectif/ui'
+import { Box, Button, Flex, FormLabel } from '@cap-collectif/ui'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import type { PrivacySettingsFormQuery, PrivacySettingsFormQuery$data } from '@relay/PrivacySettingsFormQuery.graphql'
 import UpdatePrivacySettingMutation from '@mutations/UpdatePrivacySettingMutation'
@@ -115,7 +115,7 @@ const PrivacySettingsForm: React.FC = () => {
       <Box bg="white" p="lg" borderRadius="accordion">
         <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
           {multilangue && (
-            <Flex mb={4}>
+            <Box id="privacy-settings-locale" width={pxToRem(180)} mb={4}>
               <Select
                 aria-label={intl.formatMessage({ id: 'global-languages' })}
                 options={editableLocales.map(locale => ({ label: locale.label, value: locale.key }))}
@@ -126,7 +126,7 @@ const PrivacySettingsForm: React.FC = () => {
                   }
                 }}
               />
-            </Flex>
+            </Box>
           )}
           {/* Jodit only re-renders its content when `selectedLanguage` changes; the `key` also remounts the
               editor on locale change so that no state of the previous locale leaks into the new one. */}
@@ -143,19 +143,18 @@ const PrivacySettingsForm: React.FC = () => {
             <FormLabel htmlFor="isEnabled" label={intl.formatMessage({ id: 'global.published' })} />
             <FieldInput type="switch" control={control} name="isEnabled" id="isEnabled" />
           </FormControl>
-          <Flex justify="flex-end" mt={6}>
-            <ButtonGroup mr={pxToRem(69)}>
-              <Button
-                type="submit"
-                form={formId}
-                variant="primary"
-                variantColor="primary"
-                variantSize="medium"
-                isLoading={formState.isSubmitting}
-              >
-                {intl.formatMessage({ id: 'global.save' })}
-              </Button>
-            </ButtonGroup>
+          <Flex mt={6}>
+            <Button
+              id="privacy-settings-save-button"
+              type="submit"
+              form={formId}
+              variant="primary"
+              variantColor="primary"
+              variantSize="small"
+              isLoading={formState.isSubmitting}
+            >
+              {intl.formatMessage({ id: 'global.save' })}
+            </Button>
           </Flex>
         </Flex>
       </Box>

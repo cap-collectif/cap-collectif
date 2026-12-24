@@ -1,5 +1,5 @@
 import { FieldInput, FormControl, Select } from '@cap-collectif/form'
-import { Box, Button, ButtonGroup, Flex, FormLabel } from '@cap-collectif/ui'
+import { Box, Button, Flex, FormLabel } from '@cap-collectif/ui'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import type { LegalSettingsFormQuery, LegalSettingsFormQuery$data } from '@relay/LegalSettingsFormQuery.graphql'
 import UpdateLegalSettingMutation from '@mutations/UpdateLegalSettingMutation'
@@ -111,7 +111,7 @@ const LegalSettingsForm: React.FC = () => {
       <Box bg="white" p="lg" borderRadius="accordion">
         <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
           {multilangue && (
-            <Flex mb={4}>
+            <Box id="legal-settings-locale" width={pxToRem(180)} mb={4}>
               <Select
                 options={editableLocales.map(locale => ({ label: locale.label, value: locale.key }))}
                 value={currentLocale}
@@ -121,7 +121,7 @@ const LegalSettingsForm: React.FC = () => {
                   }
                 }}
               />
-            </Flex>
+            </Box>
           )}
           {/* The key remounts the editor on locale change: Jodit only re-renders its content when its
               own language prop changes, so simply pointing it to another field would not be displayed. */}
@@ -138,19 +138,18 @@ const LegalSettingsForm: React.FC = () => {
             <FormLabel htmlFor="isEnabled" label={intl.formatMessage({ id: 'global.published' })} />
             <FieldInput type="switch" control={control} name="isEnabled" id="isEnabled" />
           </FormControl>
-          <Flex justify="flex-end" mt={6}>
-            <ButtonGroup mr={pxToRem(69)}>
-              <Button
-                type="submit"
-                form={formId}
-                variant="primary"
-                variantColor="primary"
-                variantSize="medium"
-                isLoading={formState.isSubmitting}
-              >
-                {intl.formatMessage({ id: 'global.save' })}
-              </Button>
-            </ButtonGroup>
+          <Flex mt={6}>
+            <Button
+              id="legal-settings-save-button"
+              type="submit"
+              form={formId}
+              variant="primary"
+              variantColor="primary"
+              variantSize="small"
+              isLoading={formState.isSubmitting}
+            >
+              {intl.formatMessage({ id: 'global.save' })}
+            </Button>
           </Flex>
         </Flex>
       </Box>

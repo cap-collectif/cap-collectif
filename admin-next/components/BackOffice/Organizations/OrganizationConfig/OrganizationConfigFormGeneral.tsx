@@ -1,5 +1,6 @@
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { AbstractCard, CapUIIcon, Flex, FormLabel, Heading, Icon, Link } from '@cap-collectif/ui'
+import { AbstractCard, CapUIIcon, Flex, FormLabel, Icon, Link } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import UpdateOrganizationMutation from '@mutations/UpdateOrganizationMutation'
 import { OrganizationConfigFormGeneral_organization$key } from '@relay/OrganizationConfigFormGeneral_organization.graphql'
@@ -70,9 +71,9 @@ const OrganizationConfigFormGeneral: React.FC<OrganizationConfigFormGeneralProps
       backgroundColor="white"
     >
       <Flex justifyContent="space-between">
-        <Heading as="h4" fontWeight="semibold" color="blue.800">
+        <Section.Title id="organization-config-general-title">
           {intl.formatMessage({ id: 'global.general' })}
-        </Heading>
+        </Section.Title>
         <Flex color="blue.500">
           <Icon name={CapUIIcon.Eye} />
           <Link

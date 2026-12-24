@@ -155,8 +155,8 @@ const BlogSettingModal = ({
               >
                 <FormControl name="value" control={control}>
                   {siteParameter.isTranslatable && multilangue && (
-                    <Flex justify="flex-end" mb={4}>
-                      <Box width="180px">
+                    <Flex mb={4}>
+                      <Box id="blog-setting-locale" width="180px">
                         <Select
                           options={availableLocales.map(locale => ({
                             label: intl.formatMessage({ id: locale.traductionKey }),

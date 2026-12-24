@@ -1,5 +1,6 @@
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Button, CapUIFontSize, Flex, FormLabel, Heading, Text } from '@cap-collectif/ui'
+import { Button, CapUIFontSize, Flex, FormLabel, Text } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import { UserListField } from '@components/BackOffice/Form/UserListField'
 import * as React from 'react'
@@ -113,9 +114,9 @@ const OpinionForm = ({
 
       {appendixTypes.length > 0 ? (
         <Flex direction="column" spacing="md">
-          <Heading as="h4" color="blue.800" fontWeight={600}>
+          <Section.Title id="opinion-form-appendices-title">
             {intl.formatMessage({ id: 'admin.fields.opinion.group_appendices' })}
-          </Heading>
+          </Section.Title>
           {appendixTypes.map(appendixType => {
             const fieldName = getAppendixFieldName(appendixType.appendixTypeId ?? '')
 
@@ -138,9 +139,9 @@ const OpinionForm = ({
       ) : null}
 
       <Flex direction="column" spacing="md">
-        <Heading as="h4" color="blue.800" fontWeight={600}>
+        <Section.Title id="opinion-form-answer-title">
           {intl.formatMessage({ id: 'admin.fields.opinion.group_answer' })}
-        </Heading>
+        </Section.Title>
 
         <FormControl name="answerTitle" control={control}>
           <FormLabel htmlFor="answerTitle" label={intl.formatMessage({ id: 'global.title' })}>

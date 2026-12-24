@@ -9,12 +9,12 @@ import {
   CapUIIconSize,
   Flex,
   FormLabel,
-  Heading,
   Icon,
   Select,
   Text,
   Tooltip,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import MembersModal, { Recipient } from '../Members/MembersModal'
 import type { EmailingCampaignFormValues, RecipientOption, RecipientOptionGroup } from './EmailingCampaign.type'
@@ -49,9 +49,9 @@ const EmailingCampaignParameters: React.FC<Props> = ({
 
   return (
     <Flex direction="column" spacing={4} bg="white" borderRadius="accordion" p="lg">
-      <Heading as="h4" color="blue.800" fontWeight={600}>
+      <Section.Title id="emailing-campaign-parameters-title">
         {intl.formatMessage({ id: 'admin-title-parameter-mailing-list' })}
-      </Heading>
+      </Section.Title>
 
       <FormControl name="name" control={control} isRequired isDisabled={disabled}>
         <FormLabel htmlFor="name" label={intl.formatMessage({ id: 'campaign-title' })} />

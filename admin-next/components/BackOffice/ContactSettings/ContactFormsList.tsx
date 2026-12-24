@@ -1,4 +1,5 @@
-import { ButtonGroup, CapUIFontSize, CapUIFontWeight, Flex, ListCard, Text } from '@cap-collectif/ui'
+import { ButtonGroup, Flex, ListCard, Text } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import type { ContactFormsList_query$key } from '@relay/ContactFormsList_query.graphql'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
@@ -41,14 +42,7 @@ const ContactFormsList: React.FC<Props> = ({
   return (
     <Flex as="section" direction="column" gap="sm" aria-labelledby="contact-forms-list-title">
       <Flex direction="column" gap="xxs">
-        <Text
-          id="contact-forms-list-title"
-          color="blue.800"
-          fontWeight={CapUIFontWeight.Semibold}
-          fontSize={CapUIFontSize.BodyLarge}
-        >
-          {intl.formatMessage({ id: 'proposal_form_list' })}
-        </Text>
+        <Section.Title id="contact-forms-list-title">{intl.formatMessage({ id: 'proposal_form_list' })}</Section.Title>
         <Text color="gray.600">{intl.formatMessage({ id: 'forms-list-helptext' })}</Text>
       </Flex>
       {contactForms.length > 0 ? (

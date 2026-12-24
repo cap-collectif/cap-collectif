@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { useFormContext } from 'react-hook-form'
-import { Box, Flex, FormLabel, Heading, Text } from '@cap-collectif/ui'
+import { Box, Flex, FormLabel, Text } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import type { EmailingCampaignFormValues } from './EmailingCampaign.type'
@@ -22,9 +23,9 @@ const EmailingCampaignContent: React.FC<Props> = ({ emailingCampaignId, disabled
   return (
     <Flex direction="column" spacing={4} bg="white" borderRadius="accordion" p="lg">
       <Flex direction="row" justify="space-between" align="center">
-        <Heading as="h4" color="blue.800" fontWeight={600}>
+        <Section.Title id="emailing-campaign-content-title">
           {intl.formatMessage({ id: 'global.contenu' })}
-        </Heading>
+        </Section.Title>
         <SendTestEmailModal emailingCampaignId={emailingCampaignId} disabled={disabled} saveDraft={saveDraft} />
       </Flex>
 

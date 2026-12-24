@@ -1,4 +1,5 @@
-import { Box, Button, CapUIIcon, Flex, Heading, Tag, Text, Tooltip } from '@cap-collectif/ui'
+import { Box, Button, CapUIIcon, Flex, Tag, Text, Tooltip } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FC } from 'react'
 import { useIntl } from 'react-intl'
 import { CustomCodeEditor } from './CustomCodeEditor'
@@ -34,9 +35,9 @@ export const CustomCodeEditorPanel: FC<CustomCodeEditorPanelProps> = ({
     <Box bg="white" borderRadius="accordion" p="lg">
       <Flex justify="space-between" align="flex-start" gap={4} mb={5}>
         <Box>
-          <Heading as="h4" color="blue.800" fontWeight={600} mb={1}>
+          <Section.Title id="custom-code-editor-panel-title" mb={1}>
             {selectedItem.label}
-          </Heading>
+          </Section.Title>
           <Text color="gray.700">{selectedItem.description}</Text>
         </Box>
         <Flex gap={2} flexShrink={0}>

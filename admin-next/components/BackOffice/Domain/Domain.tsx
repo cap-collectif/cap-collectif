@@ -6,12 +6,12 @@ import {
   Flex,
   FormGuideline,
   FormLabel,
-  Heading,
   InputGroup,
   Tag,
   Text,
   Tooltip,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useDisclosure } from '@liinkiing/react-hooks'
 import { DomainQuery } from '@relay/DomainQuery.graphql'
 import { mutationErrorToast, successToast } from '@shared/utils/toasts'
@@ -112,9 +112,9 @@ const Domain: FC = () => {
 
   return (
     <Box bg="white" p="lg" borderRadius="accordion" as="form" id={formName} onSubmit={handleSubmit(onSubmit)}>
-      <Heading as="h4" color="blue.800" fontWeight={600} mb={4}>
+      <Section.Title id="domain-title" mb={4}>
         {intl.formatMessage({ id: 'domain.name' })}
-      </Heading>
+      </Section.Title>
       <Flex mb={4} justifyContent="space-between">
         <Box flex={0.5}>
           <Box width="560px">

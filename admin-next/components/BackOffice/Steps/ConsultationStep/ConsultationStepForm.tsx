@@ -1,17 +1,8 @@
 import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import {
-  Accordion,
-  Box,
-  Button,
-  CapUIAccordionColor,
-  CapUIFontSize,
-  CapUIIconSize,
-  Flex,
-  FormLabel,
-  Spinner,
-  Text,
-} from '@cap-collectif/ui'
+import { Accordion, Box, Button, CapUIAccordionColor, CapUIIconSize, Flex, FormLabel, Spinner } from '@cap-collectif/ui'
+// Aliased: this file already declares a `Section` type for the consultation sections
+import { Section as UISection } from '@ui/Section'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
 import ConsultationStepRequirementsTabs from '@components/BackOffice/Requirements/ConsultationStepRequirementsTabs'
@@ -385,9 +376,9 @@ const ConsultationStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
 
   return (
     <Box bg="white" width="70%" p="lg" borderRadius="accordion" flex="none">
-      <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
+      <UISection.Title id="consultation-step-form-title">
         {intl.formatMessage({ id: 'customize-your-consultation-step' })}
-      </Text>
+      </UISection.Title>
       <Box as="form" mt={4} onSubmit={handleSubmit(onSubmit)}>
         <FormProvider {...formMethods}>
           <Flex spacing={6} alignItems="flex-start">

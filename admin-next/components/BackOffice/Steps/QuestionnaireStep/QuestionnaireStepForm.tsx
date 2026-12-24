@@ -1,6 +1,7 @@
 import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Accordion, Box, Button, CapUIAccordionColor, CapUIFontSize, Flex, FormLabel, Text } from '@cap-collectif/ui'
+import { Accordion, Box, Button, CapUIAccordionColor, Flex, FormLabel } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
 import QuestionnaireStepRequirementsTabs from '@components/BackOffice/Requirements/QuestionnaireStepRequirementsTabs'
 import { getRequirementsInput, RequirementsFormValues } from '@components/BackOffice/Requirements/Requirements'
@@ -308,9 +309,9 @@ const QuestionnaireStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
 
   return (
     <Box bg="white" p="lg" borderRadius="accordion" width="70%" flex="none">
-      <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
+      <Section.Title id="questionnaire-step-form-title">
         {intl.formatMessage({ id: 'customize-your-questionnaire-step' })}
-      </Text>
+      </Section.Title>
       <Box as="form" mt={4} onSubmit={handleSubmit(onSubmit)}>
         <FormProvider {...formMethods}>
           <Flex spacing={6} alignItems="flex-start">

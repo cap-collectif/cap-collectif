@@ -221,7 +221,7 @@ const ContactFormModalForm: React.FC<FormProps> = ({
       <Modal.Body>
         <Flex as="form" id={formId} direction="column" noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
           {multilangue && (
-            <Flex mb="md">
+            <Flex direction="column" mb="md" width={pxToRem(180)}>
               <ContactLocaleSelect
                 id="contact-form-locale"
                 editableLocales={editableLocales}

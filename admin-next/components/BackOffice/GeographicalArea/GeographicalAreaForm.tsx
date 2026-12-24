@@ -8,7 +8,6 @@ import {
   Flex,
   FormGuideline,
   FormLabel,
-  Heading,
   Icon,
   Link,
   Menu,
@@ -17,6 +16,7 @@ import {
   Text,
   UPLOADER_SIZE,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useDisclosure } from '@liinkiing/react-hooks'
 import CreateGlobalDistrictMutation from '@mutations/CreateGlobalDistrictMutation'
 import UpdateGlobalDistrictMutation from '@mutations/UpdateGlobalDistrictMutation'
@@ -211,9 +211,9 @@ const GeographicalAreaForm: React.FC<Props> = ({ queryValues, translations }) =>
       <form id="geographicalAreaForm">
         <Flex direction="column" bg="white" borderRadius="accordion" p="lg">
           <Flex justify="space-between" alignItems="flex-start">
-            <Heading as="h4" color="blue.800" fontWeight={600} mb={4}>
+            <Section.Title id="geographical-area-form-general-title" mb={4}>
               {intl.formatMessage({ id: 'global.general' })}
-            </Heading>
+            </Section.Title>
             {multilangue && (
               <Menu
                 disclosure={
@@ -322,9 +322,9 @@ const GeographicalAreaForm: React.FC<Props> = ({ queryValues, translations }) =>
         </Flex>
         <Flex direction="column" bg="white" borderRadius="accordion" p="lg" mt={6}>
           <Flex justify="space-between" alignItems="flex-start">
-            <Heading as="h4" color="blue.800" fontWeight={600} mb={displayedOnMap ? 4 : 0}>
+            <Section.Title id="geographical-area-form-map-title" mb={displayedOnMap ? 4 : 0}>
               {intl.formatMessage({ id: 'display-area-on-map' })}
-            </Heading>
+            </Section.Title>
             <Switch
               id="display-on-map"
               checked={displayedOnMap}

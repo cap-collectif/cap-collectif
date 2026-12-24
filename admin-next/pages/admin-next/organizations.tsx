@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { NextPage } from 'next'
-import { Flex, Spinner, CapUIIconSize, Heading, Text, Box, Search } from '@cap-collectif/ui'
+import { Flex, Spinner, CapUIIconSize, Text, Box, Search } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { PageProps } from 'types'
 import Layout from '@components/BackOffice/Layout/Layout'
 import { useIntl } from 'react-intl'
@@ -48,9 +49,9 @@ const OrganizationPage: React.FC<OrganizationPageProps> = () => {
         <Flex direction="column">
           <Flex justifyContent="space-between" alignItems="center">
             <Box>
-              <Heading as="h4" fontWeight="bold" color="blue.800">
+              <Section.Title id="organizations-list-title">
                 {intl.formatMessage({ id: 'global.general' })}
-              </Heading>
+              </Section.Title>
               <Text color="gray.700">{intl.formatMessage({ id: 'admin.organizations.subtitle' })}</Text>
             </Box>
             <Search

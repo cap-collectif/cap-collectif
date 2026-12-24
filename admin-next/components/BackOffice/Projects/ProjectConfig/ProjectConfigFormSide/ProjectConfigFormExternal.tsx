@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { useFormContext } from 'react-hook-form'
-import { Flex, Heading, FormLabel, Text, Switch, CapUIFontSize } from '@cap-collectif/ui'
+import { Flex, FormLabel, Text, Switch, CapUIFontSize } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import { useIntl } from 'react-intl'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
@@ -20,9 +21,9 @@ const ProjectConfigFormExternal: React.FC = () => {
   return (
     <Flex direction="column" bg="white" borderRadius="accordion" p="lg" mt={6}>
       <Flex justify="space-between" alignItems="center" mb={isExternal ? 4 : 0}>
-        <Heading as="h4" color="blue.800" fontWeight={600}>
+        <Section.Title id="project-config-external-title">
           {intl.formatMessage({ id: 'admin.fields.project.group_external' })}
-        </Heading>
+        </Section.Title>
         <Switch id="isExternal" checked={isExternal} onChange={() => setValue('isExternal', !isExternal)} />
       </Flex>
       {isExternal ? (

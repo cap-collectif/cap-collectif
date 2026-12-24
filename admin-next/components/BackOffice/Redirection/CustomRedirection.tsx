@@ -8,11 +8,11 @@ import {
   CapUIIcon,
   CapUIIconSize,
   Flex,
-  Heading,
   Table,
   Tag,
   Text,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useIntl } from 'react-intl'
 import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay'
 import type { CustomRedirectionQuery } from '@relay/CustomRedirectionQuery.graphql'
@@ -104,9 +104,9 @@ const CustomRedirection: React.FC = () => {
   return (
     <Box bg="white" p="lg" borderRadius="accordion">
       <Flex align="center" justify="space-between" mb={4}>
-        <Heading as="h4" color="blue.800" fontWeight={600}>
+        <Section.Title id="custom-redirection-title">
           {intl.formatMessage({ id: 'admin.domain-url.url-management.title' })}
-        </Heading>
+        </Section.Title>
         <ButtonGroup spacing={2}>
           <ShortenUrlModal
             connectionId={connectionId}

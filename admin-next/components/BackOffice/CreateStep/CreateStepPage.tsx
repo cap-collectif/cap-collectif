@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import withPageAuthRequired from '@utils/withPageAuthRequired'
 import { Flex, Box, Text, SpotIcon, CapUISpotIcon, Button, CapUIFontSize } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import { useIntl } from 'react-intl'
 import HelpMessage from '@ui/HelpMessage/HelpMessage'
 import { graphql, useLazyLoadQuery } from 'react-relay'
@@ -118,9 +119,7 @@ const CreateStepPage: React.FC<Props> = ({ projectId }) => {
   return (
     <Flex>
       <Box bg="white" width="70%" p="lg" height="100%" borderRadius="accordion">
-        <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
-          {intl.formatMessage({ id: 'select-step-type' })}
-        </Text>
+        <Section.Title id="create-step-page-title">{intl.formatMessage({ id: 'select-step-type' })}</Section.Title>
         <Flex justifyContent="space-between" mt={6} flexWrap="wrap" mb={4}>
           {stepsConfig.map((step, index) => {
             return (

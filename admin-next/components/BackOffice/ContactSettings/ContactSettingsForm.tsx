@@ -5,13 +5,12 @@ import {
   Button,
   CapInputSize,
   CapUIAccordionSize,
-  CapUIFontSize,
   CapUIFontWeight,
   Flex,
   FormLabel,
-  Text,
   UPLOADER_SIZE,
 } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import { yupResolver } from '@hookform/resolvers/yup'
 import UpdateContactPageMutation from '@mutations/UpdateContactPageMutation'
@@ -247,15 +246,9 @@ const ContactSettingsForm: React.FC<Props> = ({ confidentialityTexts }) => {
           borderRadius="accordion"
           aria-labelledby="contact-settings-content"
         >
-          <Text
-            id="contact-settings-content"
-            color="blue.800"
-            fontWeight={CapUIFontWeight.Semibold}
-            fontSize={CapUIFontSize.BodyLarge}
-            mb="md"
-          >
+          <Section.Title id="contact-settings-content" mb="md">
             {intl.formatMessage({ id: 'admin.group.content' })}
-          </Text>
+          </Section.Title>
           {/* The key remounts the fields on locale change, so that they show the values of the new locale */}
           <FormControl name={titleName} key={titleName} control={control} maxWidth={FIELD_MAX_WIDTH}>
             <FormLabel

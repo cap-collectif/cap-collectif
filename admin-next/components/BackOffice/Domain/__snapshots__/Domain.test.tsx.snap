@@ -9,11 +9,12 @@ exports[`<Domain /> <TestDomain /> should render correctly with ACTIVE status 1`
     class="sc-bcXGCL BCyEN"
     id="custom-domain-form"
   >
-    <h4
-      class="sc-bcXGCL kffmQt cap-heading"
+    <p
+      class="sc-bcXGCL gJyIme cap-text"
+      id="domain-title"
     >
       domain.name
-    </h4>
+    </p>
     <div
       class="sc-bcXGCL iVJsrM"
     >
@@ -171,11 +172,12 @@ exports[`<Domain /> <TestDomain /> should render correctly with IDLE status 1`] 
     class="sc-bcXGCL BCyEN"
     id="custom-domain-form"
   >
-    <h4
-      class="sc-bcXGCL kffmQt cap-heading"
+    <p
+      class="sc-bcXGCL gJyIme cap-text"
+      id="domain-title"
     >
       domain.name
-    </h4>
+    </p>
     <div
       class="sc-bcXGCL iVJsrM"
     >

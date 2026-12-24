@@ -1,5 +1,6 @@
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Box, CapUIFontSize, CapUIFontWeight, Text } from '@cap-collectif/ui'
+import { Box } from '@cap-collectif/ui'
+import { Section } from '@ui/Section'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import * as React from 'react'
 import { useFormContext } from 'react-hook-form'
@@ -61,15 +62,9 @@ const RegistrationCommunication: React.FC<Props> = ({ currentLocaleKey, defaultL
 
   return (
     <Box as="section" aria-labelledby="registration-settings-communication">
-      <Text
-        id="registration-settings-communication"
-        color="blue.800"
-        fontWeight={CapUIFontWeight.Semibold}
-        fontSize={CapUIFontSize.Headline}
-        mb="md"
-      >
+      <Section.Title id="registration-settings-communication" mb="md">
         {intl.formatMessage({ id: 'communication' })}
-      </Text>
+      </Section.Title>
       <RegistrationCommunicationMessage
         field="topText"
         checkboxId="display-message-above-form"

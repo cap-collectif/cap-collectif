@@ -1,5 +1,5 @@
 import { FieldInput, FormControl, Select } from '@cap-collectif/form'
-import { Box, Button, ButtonGroup, Flex, FormLabel } from '@cap-collectif/ui'
+import { Box, Button, Flex, FormLabel } from '@cap-collectif/ui'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import type { CharterSettingsFormQuery, CharterSettingsFormQuery$data } from '@relay/CharterSettingsFormQuery.graphql'
 import UpdateCharterSettingMutation from '@mutations/UpdateCharterSettingMutation'
@@ -110,7 +110,7 @@ const CharterSettingsForm: React.FC = () => {
       <Box bg="white" p="lg" borderRadius="accordion">
         <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
           {multilangue && (
-            <Flex mb={4}>
+            <Box id="charter-settings-locale" width={pxToRem(180)} mb={4}>
               <Select
                 options={editableLocales.map(locale => ({ label: locale.label, value: locale.key }))}
                 value={currentLocale}
@@ -120,7 +120,7 @@ const CharterSettingsForm: React.FC = () => {
                   }
                 }}
               />
-            </Flex>
+            </Box>
           )}
           <FormControl name={`translations.${currentLocale}`} key={currentLocale} control={control}>
             <TextEditor
@@ -135,19 +135,18 @@ const CharterSettingsForm: React.FC = () => {
             <FormLabel htmlFor="isEnabled" label={intl.formatMessage({ id: 'global.published' })} />
             <FieldInput type="switch" control={control} name="isEnabled" id="isEnabled" />
           </FormControl>
-          <Flex justify="flex-end" mt={6}>
-            <ButtonGroup mr={pxToRem(69)}>
-              <Button
-                type="submit"
-                form={formId}
-                variant="primary"
-                variantColor="primary"
-                variantSize="medium"
-                isLoading={formState.isSubmitting}
-              >
-                {intl.formatMessage({ id: 'global.save' })}
-              </Button>
-            </ButtonGroup>
+          <Flex mt={6}>
+            <Button
+              id="charter-settings-save-button"
+              type="submit"
+              form={formId}
+              variant="primary"
+              variantColor="primary"
+              variantSize="small"
+              isLoading={formState.isSubmitting}
+            >
+              {intl.formatMessage({ id: 'global.save' })}
+            </Button>
           </Flex>
         </Flex>
       </Box>
