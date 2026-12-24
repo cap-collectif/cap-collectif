@@ -268,7 +268,7 @@ const DebateStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
   }
 
   return (
-    <Box bg="white" width="70%" p={6} borderRadius={2} flex="none">
+    <Box bg="white" width="70%" p="lg" borderRadius="accordion" flex="none">
       <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
         {intl.formatMessage({ id: 'customize-your-debate-step' })}
       </Text>

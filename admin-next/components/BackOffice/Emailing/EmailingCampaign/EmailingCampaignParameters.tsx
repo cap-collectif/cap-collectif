@@ -48,7 +48,7 @@ const EmailingCampaignParameters: React.FC<Props> = ({
   const flatRecipientOptions = recipientOptions.flatMap(option => (isGroup(option) ? option.options : [option]))
 
   return (
-    <Flex direction="column" spacing={4} bg="white" borderRadius="accordion" p={6}>
+    <Flex direction="column" spacing={4} bg="white" borderRadius="accordion" p="lg">
       <Heading as="h4" color="blue.800" fontWeight={600}>
         {intl.formatMessage({ id: 'admin-title-parameter-mailing-list' })}
       </Heading>

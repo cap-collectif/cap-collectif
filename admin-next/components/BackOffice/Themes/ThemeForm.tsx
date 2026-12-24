@@ -67,15 +67,7 @@ const ThemeForm = ({
   }
 
   return (
-    <Flex
-      direction="column"
-      marginTop="48px"
-      spacing={6}
-      bg="white"
-      borderRadius="accordion"
-      p={6}
-      justify="space-between"
-    >
+    <Flex direction="column" spacing={6} bg="white" borderRadius="accordion" p="lg" justify="space-between">
       <Flex direction="row" alignItems="flex-start" spacing={6} justify="space-between">
         <Flex direction="column" width="70%">
           <FormControl

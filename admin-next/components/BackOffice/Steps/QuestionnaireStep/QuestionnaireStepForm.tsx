@@ -307,7 +307,7 @@ const QuestionnaireStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
   }
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" width="70%" flex="none">
+    <Box bg="white" p="lg" borderRadius="accordion" width="70%" flex="none">
       <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
         {intl.formatMessage({ id: 'customize-your-questionnaire-step' })}
       </Text>

@@ -1,5 +1,5 @@
 import { GetServerSideProps } from 'next'
-import { withFeatureFlagRequired } from '@utils/withPageAuthRequired'
+import { NOT_FOUND_PAGE_URL, withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import type { EmailingCampaignStatus } from '@relay/EmailingCampaignItem_emailingCampaign.graphql'
 
 export const CONNECTION_NODES_PER_PAGE = 30
@@ -37,4 +37,4 @@ export const DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = {
 }
 
 // The emailing pages are only reachable when the `emailing` feature is enabled
-export const withEmailingPageRequired: GetServerSideProps = withFeatureFlagRequired('emailing', '/')
+export const withEmailingPageRequired: GetServerSideProps = withFeatureFlagRequired('emailing', NOT_FOUND_PAGE_URL)

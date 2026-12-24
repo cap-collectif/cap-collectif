@@ -123,7 +123,7 @@ const Layout: React.FC<LayoutProps> = ({ children, navTitle, navData, title, hid
             </React.Suspense>
             <LayoutProvider contentRef={contentRef}>
               <Box
-                p={6}
+                p="lg"
                 className="container-content"
                 overflowY="scroll"
                 ref={contentRef}

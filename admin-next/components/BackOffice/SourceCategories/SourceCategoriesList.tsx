@@ -71,7 +71,7 @@ export const SourceCategoriesList: React.FC<Props> = ({ queryReference }) => {
               </Tag>
             </Table.Td>
             <Table.Td>
-              <Flex justify="flex-end">
+              <Flex className="cap-source-categories-list-actions" justify="center">
                 <ButtonGroup>
                   <SourceCategoryModal context="edit" sourceCategory={sourceCategory} />
                   <DeleteSourceCategoryModal

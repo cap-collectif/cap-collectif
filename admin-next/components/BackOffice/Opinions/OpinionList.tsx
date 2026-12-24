@@ -68,7 +68,7 @@ const OpinionList: React.FC<Props> = ({ queryReference, resetFilters }) => {
       <Table.Thead>
         <Table.Tr>
           {COLUMNS.map(({ label, width }) => (
-            <Table.Th key={label} lineHeight="sm" width={width}>
+            <Table.Th key={label} width={width}>
               {intl.formatMessage({ id: label })}
             </Table.Th>
           ))}

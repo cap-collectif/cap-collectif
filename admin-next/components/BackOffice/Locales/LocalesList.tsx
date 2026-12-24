@@ -60,7 +60,7 @@ export default function LocalesList() {
   }
   const onClose = () => setModal(null)
   return (
-    <Box bg="white" p="lg" borderRadius={pxToRem(8)}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Button variantSize="small" leftIcon={CapUIIcon.Add} mb="md" onClick={() => setModal({ type: 'add' })}>
         {intl.formatMessage({ id: 'add-a-language' })}
       </Button>

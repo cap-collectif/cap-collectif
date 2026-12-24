@@ -13,7 +13,6 @@ import { getEditableLocales, getInitialLocaleKey } from '@components/BackOffice/
 import { yupResolver } from '@hookform/resolvers/yup'
 import type { RegistrationSettingsFormQuery } from '@relay/RegistrationSettingsFormQuery.graphql'
 import { useAllFeatureFlags } from '@shared/hooks/useFeatureFlag'
-import { pxToRem } from '@shared/utils/pxToRem'
 import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import { formatCodeToLocale } from '@utils/locale-helper'
 import * as React from 'react'
@@ -118,7 +117,7 @@ const RegistrationSettingsForm: React.FC = () => {
     <FormProvider {...form}>
       {/* Not a <form>: the question modal has its own fields, whose submit event would bubble up here */}
       <Flex direction="row" align="flex-start" gap="lg">
-        <Box width="70%" bg="white" p="lg" borderRadius={pxToRem(8)}>
+        <Box width="70%" bg="white" p="lg" borderRadius="accordion">
           <RegistrationCommunication currentLocaleKey={currentLocaleKey} defaultLocaleKey={defaultLocaleKey} />
           <Accordion
             color={CapUIAccordionColor.white}

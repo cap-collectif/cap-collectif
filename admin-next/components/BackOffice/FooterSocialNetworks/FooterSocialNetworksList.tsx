@@ -38,7 +38,7 @@ const FooterSocialNetworksList: React.FC = () => {
   )
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" mb={8}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Flex mb={4}>
         <FooterSocialNetworkModal connectionId={connectionId} />
       </Flex>
@@ -72,7 +72,7 @@ const FooterSocialNetworksList: React.FC = () => {
                 </Tag>
               </Table.Td>
               <Table.Td>
-                <Flex justify="flex-end">
+                <Flex className="cap-footer-social-networks-list-actions" justify="center">
                   <FooterSocialNetworkModal connectionId={connectionId} footerSocialNetwork={node} />
                 </Flex>
               </Table.Td>

@@ -1,7 +1,7 @@
 import Layout from '@components/BackOffice/Layout/Layout'
 import MemberSettingsList from '@components/BackOffice/MemberSettings/MemberSettingsList'
 import { Spinner } from '@cap-collectif/ui'
-import withPageAuthRequired from '@utils/withPageAuthRequired'
+import { NOT_FOUND_PAGE_URL, withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import { Suspense } from 'react'
 import { useIntl } from 'react-intl'
 
@@ -17,6 +17,6 @@ const MemberSettings = () => {
   )
 }
 
-export const getServerSideProps = withPageAuthRequired
+export const getServerSideProps = withFeatureFlagRequired('members_list', NOT_FOUND_PAGE_URL)
 
 export default MemberSettings

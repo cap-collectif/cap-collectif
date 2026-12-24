@@ -57,7 +57,7 @@ const GeographicalAreasList = () => {
   })
 
   return globalDistricts?.edges?.length ? (
-    <Box bg="white" p={6} borderRadius="8px" mb={8}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Flex justify="space-between" alignItems="flex-start">
         <Heading as="h4" color="blue.800" fontWeight={600} mb={4}>
           {intl.formatMessage({ id: 'areas-list' })}

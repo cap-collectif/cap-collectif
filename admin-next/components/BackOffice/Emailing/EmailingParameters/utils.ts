@@ -1,5 +1,5 @@
 import type { GetServerSideProps } from 'next'
-import { withFeatureFlagRequired } from '@utils/withPageAuthRequired'
+import { NOT_FOUND_PAGE_URL, withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import type { SenderEmailDomainService } from '@relay/CreateSenderEmailDomainMutation.graphql'
 
 // Sonata route retained during the Admin Next migration rollout: see "URL Sonata pendant le rollout" in REFONTE_SONATA.md.
@@ -17,7 +17,7 @@ export const withEmailingParametersPageRequired: GetServerSideProps = async cont
     'featureFlags' in result.props &&
     (!result.props.featureFlags.emailing || !result.props.featureFlags.emailing_parameters)
   ) {
-    return { redirect: { destination: '/', permanent: false } }
+    return { redirect: { destination: NOT_FOUND_PAGE_URL, permanent: false } }
   }
 
   return result

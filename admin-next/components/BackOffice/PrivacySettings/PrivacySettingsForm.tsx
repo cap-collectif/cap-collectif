@@ -112,7 +112,7 @@ const PrivacySettingsForm: React.FC = () => {
 
   return (
     <FormProvider {...form}>
-      <Box bg="white" p={6} borderRadius="8px">
+      <Box bg="white" p="lg" borderRadius="accordion">
         <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
           {multilangue && (
             <Flex mb={4}>

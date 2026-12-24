@@ -12,7 +12,7 @@ const NumberRange: React.FC = () => {
   const rangeMin = watch(`temporaryQuestion.rangeMin`)
 
   return (
-    <Flex direction="column" bg="white" borderRadius="normal" p={6} mt={6}>
+    <Flex direction="column" bg="white" borderRadius="normal" p="lg" mt={6}>
       <Flex justify="space-between" alignItems="flex-start">
         <Heading as="h5" color="blue.900" fontWeight={600} fontSize={CapUIFontSize.BodyRegular}>
           {intl.formatMessage({ id: 'define-range' })}

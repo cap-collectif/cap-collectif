@@ -63,7 +63,7 @@ const MediatorView = ({ mediatorId, stepId }: { mediatorId: string; stepId: stri
         </React.Suspense>
       ) : null}
       <Flex direction="column" spacing={6}>
-        <Flex direction="column" p={8} spacing={4} m={6} bg="white" borderRadius="normal" overflow="hidden">
+        <Flex direction="column" p="lg" spacing={4} bg="white" borderRadius="accordion" overflow="hidden">
           <Flex>
             <Button
               id="create-participant-button"

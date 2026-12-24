@@ -79,7 +79,7 @@ run `node --test .circleci/cache-keys.test.cjs`. See the cache contract in
 | `001-custom_code.md` | Custom code guidelines |
 | `001-translation_keys_naming_convention.md` | Translation key naming conventions |
 | `001-map_stack_maplibre_openstreetmap.md` | Migration from Mapbox to MapLibre/OpenStreetMap |
-| `001-admin_next_authorization_errors.md` | admin-next 403/access-denied handling for auth/role failures |
+| `001-admin_next_authorization_errors.md` | admin-next 403/404/access-denied handling for auth, role and feature flag failures |
 
 Each ADR contains: Context, Decision, Alternatives considered, and Consequences. Templates in `ADR/adr-docs/`.
 For test implementation instructions, use `docs/tests/README.md` to select the relevant topic guides.

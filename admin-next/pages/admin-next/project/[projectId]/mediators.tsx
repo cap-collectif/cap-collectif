@@ -102,8 +102,8 @@ const Mediators = ({ projectId }: { projectId: string }) => {
   if (!projectId) return null
 
   return (
-    <Flex direction="column" spacing={6} mt={10}>
-      <Flex direction="column" p={8} m={6} bg="white" borderRadius="normal" overflow="hidden">
+    <Flex direction="column" spacing={6} mt="xxl">
+      <Flex direction="column" p="lg" bg="white" borderRadius="accordion" overflow="hidden">
         <Flex direction="row" justifyContent="space-between" mb={6}>
           <Flex>
             <Button

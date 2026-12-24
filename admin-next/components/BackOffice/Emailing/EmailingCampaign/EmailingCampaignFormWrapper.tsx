@@ -531,7 +531,7 @@ const EmailingCampaignFormWrapper: React.FC<WrapperProps> = ({ emailingCampaignI
   // Unknown id, or a campaign the viewer is not allowed to see (the node is then null)
   if (!emailingCampaign) {
     return (
-      <Flex direction="column" alignItems="flex-start" spacing={4} m={6} bg="white" borderRadius="accordion" p={6}>
+      <Flex direction="column" alignItems="flex-start" spacing={4} bg="white" borderRadius="accordion" p="lg">
         <Text>{intl.formatMessage({ id: 'the-page-you-are-looking-for-cant-be-found' })}</Text>
         <Button
           variant="secondary"

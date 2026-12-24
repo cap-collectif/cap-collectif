@@ -48,19 +48,28 @@ const NewsletterSubscriptionsTab: React.FC = () => {
   }
 
   return (
-    <Flex direction="column" width="100%" spacing={6} bg="white" borderRadius="accordion" p={8} justify="flex-start">
-      <Flex alignItems="center" spacing={6}>
-        <NewsletterSubscriptionModal
-          connectionId={getConnectionId(search)}
-          refetch={refetch}
-          search={search}
-          disclosure={
-            <Button variant="primary" variantColor="primary" variantSize="small" leftIcon={CapUIIcon.Add}>
-              {intl.formatMessage({ id: 'admin.newsletter-subscriptions.create' })}
-            </Button>
-          }
-        />
+    <Flex direction="column" width="100%" spacing={6} bg="white" borderRadius="accordion" p="lg" justify="flex-start">
+      <Flex alignItems="center" justify="space-between" spacing={6}>
+        <Flex alignItems="center" spacing={6}>
+          <NewsletterSubscriptionModal
+            connectionId={getConnectionId(search)}
+            refetch={refetch}
+            search={search}
+            disclosure={
+              <Button variant="primary" variantColor="primary" variantSize="small" leftIcon={CapUIIcon.Add}>
+                {intl.formatMessage({ id: 'admin.newsletter-subscriptions.create' })}
+              </Button>
+            }
+          />
+          <Search
+            onChange={onTermChange}
+            value={term}
+            placeholder={intl.formatMessage({ id: 'admin.newsletter-subscriptions.search' })}
+            aria-label={intl.formatMessage({ id: 'admin.newsletter-subscriptions.search' })}
+          />
+        </Flex>
         <Button
+          id="newsletter-subscriptions-export-button"
           variant="secondary"
           variantColor="primary"
           variantSize="small"
@@ -70,12 +79,6 @@ const NewsletterSubscriptionsTab: React.FC = () => {
         >
           {intl.formatMessage({ id: 'admin.newsletter-subscriptions.export' })}
         </Button>
-        <Search
-          onChange={onTermChange}
-          value={term}
-          placeholder={intl.formatMessage({ id: 'admin.newsletter-subscriptions.search' })}
-          aria-label={intl.formatMessage({ id: 'admin.newsletter-subscriptions.search' })}
-        />
       </Flex>
 
       <React.Suspense fallback={<TablePlaceholder rowsCount={20} columnsCount={4} />}>

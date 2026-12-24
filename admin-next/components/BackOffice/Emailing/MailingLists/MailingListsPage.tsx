@@ -32,7 +32,7 @@ const MailingListsNoResult: React.FC = () => {
   const intl = useIntl()
 
   return (
-    <Flex direction="row" spacing={8} bg="white" py="96px" px="111px" borderRadius="normal">
+    <Flex direction="row" spacing={8} bg="white" py="96px" px="111px" borderRadius="accordion">
       <SpotIcon name={CapUISpotIcon.EMAIL_SEND} size={CapUISpotIconSize.Lg} />
       <Flex direction="column" color="blue.900" align="flex-start" width="300px">
         <Heading as="h3" mb={2}>
@@ -63,7 +63,7 @@ const MailingListsPage: React.FC = () => {
     <Flex direction="column" spacing={6}>
       <MailjetSandboxMessage />
       {hasMailingLists ? (
-        <Flex direction="column" p={8} spacing={4} bg="white" borderRadius="normal" overflow="hidden">
+        <Flex direction="column" p="lg" spacing={4} bg="white" borderRadius="accordion" overflow="hidden">
           <Flex direction="row" spacing={6} align="center">
             <Search
               id="search-mailing-list"

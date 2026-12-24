@@ -67,9 +67,7 @@ const ThemeList: React.FC<Props> = ({ queryReference, term, resetFilters }) => {
           </Table.Th>
           <Table.Th lineHeight="sm">{intl.formatMessage({ id: 'global.published' })}</Table.Th>
           <Table.Th lineHeight="sm">{intl.formatMessage({ id: 'global.maj' })}</Table.Th>
-          <Table.Th lineHeight="sm" display="flex" justifyContent="center">
-            {intl.formatMessage({ id: 'admin.settings.header.action' })}
-          </Table.Th>
+          <Table.Th id="theme-list-actions-header" />
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody

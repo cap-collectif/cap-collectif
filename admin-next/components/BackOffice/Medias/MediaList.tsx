@@ -193,33 +193,35 @@ const MediaList: React.FC<MediaListProps> = ({ query: queryRef, onReset, view, t
                     <Table.Td>{convertFileSize(media.size)}</Table.Td>
                     <Table.Td>{moment(media.createdAt).format('DD/MM/YYYY')}</Table.Td>
                     <Table.Td onMouseLeave={() => setIsCopied(false)}>
-                      <ButtonGroup>
-                        <ButtonQuickAction
-                          onClick={() => {
-                            copy(media.url)
-                            setIsCopied(true)
-                          }}
-                          variantColor="primary"
-                          icon={CapUIIcon.Link}
-                          label={intl.formatMessage({ id: isCopied ? 'copied-link' : 'copy-link' })}
-                        />
-                        {!isImage(media.providerReference) ? (
+                      <Flex className="cap-media-list-actions" justifyContent="center">
+                        <ButtonGroup>
                           <ButtonQuickAction
-                            onClick={() => downloadMedia(media)}
+                            onClick={() => {
+                              copy(media.url)
+                              setIsCopied(true)
+                            }}
                             variantColor="primary"
-                            icon={CapUIIcon.Download}
-                            label={intl.formatMessage({ id: 'global.download' })}
+                            icon={CapUIIcon.Link}
+                            label={intl.formatMessage({ id: isCopied ? 'copied-link' : 'copy-link' })}
                           />
-                        ) : null}
-                        <ButtonQuickAction
-                          onClick={() => {
-                            setSelectedMediasToDelete([media.id])
-                          }}
-                          variantColor="danger"
-                          icon={CapUIIcon.Trash}
-                          label={intl.formatMessage({ id: 'global.delete' })}
-                        />
-                      </ButtonGroup>
+                          {!isImage(media.providerReference) ? (
+                            <ButtonQuickAction
+                              onClick={() => downloadMedia(media)}
+                              variantColor="primary"
+                              icon={CapUIIcon.Download}
+                              label={intl.formatMessage({ id: 'global.download' })}
+                            />
+                          ) : null}
+                          <ButtonQuickAction
+                            onClick={() => {
+                              setSelectedMediasToDelete([media.id])
+                            }}
+                            variantColor="danger"
+                            icon={CapUIIcon.Trash}
+                            label={intl.formatMessage({ id: 'global.delete' })}
+                          />
+                        </ButtonGroup>
+                      </Flex>
                     </Table.Td>
                   </Table.Tr>
                 )

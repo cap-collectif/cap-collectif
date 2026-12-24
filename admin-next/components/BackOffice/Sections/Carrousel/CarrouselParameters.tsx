@@ -33,7 +33,7 @@ export const CarrouselParameters: FC<{ type: SectionType; query: CarrouselParame
 
   return (
     <Flex direction="column" spacing={6} width="30%">
-      <Flex p={6} direction="column" spacing={6} backgroundColor="white" borderRadius="accordion" position="relative">
+      <Flex p="lg" direction="column" spacing={6} backgroundColor="white" borderRadius="accordion" position="relative">
         <Flex color="blue.500" position="absolute" right={6} top={6}>
           <Button href="/" target="_blank" ml={1} fontWeight={600} as="a">
             {intl.formatMessage({ id: 'global.preview' })}

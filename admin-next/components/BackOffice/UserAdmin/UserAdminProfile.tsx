@@ -206,7 +206,7 @@ const UserAdminProfile: React.FC<Props> = ({ user: userRef, query: queryRef, met
   )
 
   return (
-    <Box bg="white" p={6} borderRadius="0 0 8px 8px" width="100%">
+    <Box bg="white" p="lg" borderRadius="0 0 8px 8px" width="100%">
       <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
         <Flex gap={6} mb={4}>
           <Flex direction="column" flex={1}>

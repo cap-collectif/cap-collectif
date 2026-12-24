@@ -18,7 +18,7 @@ const ProjectConfigFormExternal: React.FC = () => {
   if (!external_project) return null
 
   return (
-    <Flex direction="column" bg="white" borderRadius="accordion" p={6} mt={6}>
+    <Flex direction="column" bg="white" borderRadius="accordion" p="lg" mt={6}>
       <Flex justify="space-between" alignItems="center" mb={isExternal ? 4 : 0}>
         <Heading as="h4" color="blue.800" fontWeight={600}>
           {intl.formatMessage({ id: 'admin.fields.project.group_external' })}

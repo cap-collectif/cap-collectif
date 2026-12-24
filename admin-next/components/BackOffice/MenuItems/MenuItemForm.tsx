@@ -65,7 +65,7 @@ const MenuItemForm = ({
       spacing={6}
       bg="white"
       borderRadius="accordion"
-      p={6}
+      p="lg"
       width="100%"
       // Let yup display the translated validation messages instead of the browser ones
       noValidate

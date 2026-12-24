@@ -111,7 +111,7 @@ export const UserAdminNotFound: React.FC = () => {
   const intl = useIntl()
 
   return (
-    <Flex direction="column" alignItems="flex-start" spacing={4} bg="white" borderRadius="accordion" p={6}>
+    <Flex direction="column" alignItems="flex-start" spacing={4} bg="white" borderRadius="accordion" p="lg">
       <Text>{intl.formatMessage({ id: 'the-page-you-are-looking-for-cant-be-found' })}</Text>
       <Button variant="secondary" variantColor="primary" onClick={() => (window.location.href = SONATA_USER_LIST_URL)}>
         {intl.formatMessage({ id: 'global.back' })}

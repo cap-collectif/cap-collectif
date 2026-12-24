@@ -31,15 +31,7 @@ const VideoForm = ({ isNewVideo, videoId, onSubmit, isLoading, availableLocales 
   const currentLocale = watch('currentLocale')
 
   return (
-    <Flex
-      direction="column"
-      marginTop="48px"
-      spacing={6}
-      bg="white"
-      borderRadius="accordion"
-      p={6}
-      justify="space-between"
-    >
+    <Flex direction="column" spacing={6} bg="white" borderRadius="accordion" p="lg" justify="space-between">
       {multilangue && (
         <Flex direction="column" width="30%">
           <FormControl name="currentLocale" control={control} key="currentLocale">

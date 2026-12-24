@@ -41,15 +41,7 @@ const CustomPageForm = ({ pageId, pageUrl, currentLocale, defaultLocale, onSubmi
   }, [currentBody, currentLocale, trigger])
 
   return (
-    <Flex
-      direction="column"
-      marginTop="48px"
-      spacing={6}
-      bg="white"
-      borderRadius="accordion"
-      p={6}
-      justify="space-between"
-    >
+    <Flex direction="column" spacing={6} bg="white" borderRadius="accordion" p="lg" justify="space-between">
       <FormControl name={`${currentLocale}-title`} control={control} key={`${currentLocale}-title`} isRequired>
         <FormLabel htmlFor={`${currentLocale}-title`} label={intl.formatMessage({ id: 'global.title' })} />
         <FieldInput type="text" id={`${currentLocale}-title`} name={`${currentLocale}-title`} control={control} />

@@ -186,7 +186,7 @@ export const HomePageCarrouselSectionConfigurationPage: FC<{ type?: SectionType 
       <FormProvider {...methods}>
         <Flex direction="row" width="100%" spacing={6}>
           <Flex direction="column" spacing={6} width="70%">
-            <Flex p={8} direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
+            <Flex p="lg" direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
               <CarrouselContent
                 title={type === 'carrouselHighlighted' ? carrouselConfiguration.title : null}
                 type={type}

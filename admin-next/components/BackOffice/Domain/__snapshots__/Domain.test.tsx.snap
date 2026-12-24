@@ -6,7 +6,7 @@ exports[`<Domain /> <TestDomain /> should render correctly with ACTIVE status 1`
     class="sc-bcXGCL gHoLKQ toasts-container toasts-container--top"
   />
   <form
-    class="sc-bcXGCL cFMruc"
+    class="sc-bcXGCL BCyEN"
     id="custom-domain-form"
   >
     <h4
@@ -168,7 +168,7 @@ exports[`<Domain /> <TestDomain /> should render correctly with IDLE status 1`] 
     class="sc-bcXGCL gHoLKQ toasts-container toasts-container--top"
   />
   <form
-    class="sc-bcXGCL cFMruc"
+    class="sc-bcXGCL BCyEN"
     id="custom-domain-form"
   >
     <h4

@@ -47,7 +47,7 @@ const InvitePage = ({ queryReference }: Props): React.JSX.Element => {
         spacing={6}
         bg="white"
         borderRadius="accordion"
-        p={6}
+        p="lg"
         justify="flex-start"
         width={'100%'}
         height={'100%'}

@@ -145,7 +145,7 @@ const FormListPage: React.FC<Props> = ({ viewer: viewerRef, affiliations }) => {
 
   return (
     <Flex direction="column" spacing={6}>
-      <Flex direction="column" p={8} spacing={4} m={6} bg="white" borderRadius="normal" overflow="hidden">
+      <Flex direction="column" p="lg" spacing={4} bg="white" borderRadius="accordion" overflow="hidden">
         <Flex direction="row" justify="space-between">
           <Flex direction="row" spacing={8}>
             <CreateFormModal orderBy="DESC" viewer={viewer} term={term} initialValues={initialValues} />

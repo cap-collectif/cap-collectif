@@ -20,7 +20,7 @@ const EmailingCampaignContent: React.FC<Props> = ({ emailingCampaignId, disabled
   const { control } = useFormContext<EmailingCampaignFormValues>()
 
   return (
-    <Flex direction="column" spacing={4} bg="white" borderRadius="accordion" p={6}>
+    <Flex direction="column" spacing={4} bg="white" borderRadius="accordion" p="lg">
       <Flex direction="row" justify="space-between" align="center">
         <Heading as="h4" color="blue.800" fontWeight={600}>
           {intl.formatMessage({ id: 'global.contenu' })}

@@ -78,7 +78,7 @@ const EventListPage: React.FC<EventListPageProps> = ({ viewer: viewerFragment, e
   return (
     <Flex direction="column" spacing={6}>
       {eventsCount > 0 ? (
-        <Flex direction="column" p={8} spacing={4} m={6} bg="white" borderRadius="normal" overflow="hidden">
+        <Flex direction="column" p="lg" spacing={4} bg="white" borderRadius="accordion" overflow="hidden">
           <Flex direction="row" justify="space-between">
             <Flex direction="row">
               <Button

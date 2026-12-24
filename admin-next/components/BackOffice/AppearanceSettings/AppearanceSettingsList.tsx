@@ -268,16 +268,14 @@ const AppearanceSettingsList: React.FC = () => {
   const images = appearanceImages.filter(image => image.keyname !== 'image.votes_bar')
   return (
     <Flex direction="column" spacing={6}>
-      <Box bg="white" p={6} borderRadius="8px">
+      <Box bg="white" p="lg" borderRadius="accordion">
         <Table emptyMessage={<Box />} width="100%">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{intl.formatMessage({ id: 'admin.settings.header.name' })}</Table.Th>
               <Table.Th>{intl.formatMessage({ id: 'admin.settings.header.enabled' })}</Table.Th>
               <Table.Th>{intl.formatMessage({ id: 'global.value' })}</Table.Th>
-              <Table.Th width="10%" textAlign="center">
-                {intl.formatMessage({ id: 'admin.settings.header.action' })}
-              </Table.Th>
+              <Table.Th id="appearance-settings-list-actions-header" width="10%" />
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>

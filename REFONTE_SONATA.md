@@ -53,7 +53,22 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    (`fputcsv` écrit `1` ou une chaîne vide), séparateur `;`, sans BOM, nom `export_<entité>_Y_m_d_H_i_s.csv`. Le
    fichier suit les filtres de la liste (le bouton Sonata les transmet) et la restriction de `createQuery()` :
    passer la recherche en paramètre. Vérifier avec `cmp` contre `/admin/capco/app/<entité>/export?format=csv`
-   avec la même session. Voir `OpinionAdminExportController.php`.
+   avec la même session. Voir `OpinionAdminExportController.php`. Si la liste Admin Next ne trie pas comme Sonata
+   (ex: arguments par date de création, Sonata par date de modification), l'export suit le tri de la nouvelle liste :
+   comparer alors les deux fichiers triés (`sort`) plutôt qu'avec `cmp`. Tester aussi chaque format proposé par
+   Sonata avant de demander lesquels reprendre : sur les arguments, `json` et `xml` répondaient 500 et seul le CSV
+   a été repris.
+   Cette règle concerne l'exporteur générique. Si le contrôleur surcharge `exportAction()` pour servir un fichier
+   produit par une commande ou un cron, vérifier si la liste influence réellement son contenu. Réutiliser le
+   générateur et le périmètre existants. Si le fichier peut être en attente, la route dédiée peut répondre en
+   JSON avec un statut 202. `downloadCSV()` affiche alors le message d'attente au lieu de télécharger un fichier.
+   Réserver le statut 202 à une génération en attente. Vérifier le code de sortie de la commande synchrone
+   et renvoyer une erreur HTTP si la génération échoue.
+   Pour vérifier un seuil de bascule sans gonfler les fixtures, simuler le décompte dans un test HTTP
+   et utiliser un chemin d'export temporaire. Vérifier le statut 202 avant la génération et le
+   téléchargement du CSV une fois le fichier présent.
+   Vérifier aussi l'export après expiration de la session. Une redirection suivie par `fetch` peut renvoyer
+   l'accueil en HTML avec un statut 200. `downloadCSV()` traite cette réponse comme une erreur.
    Les champs d'une entité de traduction (`*Translation`, ex: le titre d'une section) ne figurent pas dans le fichier
    Sonata, qui ne lit que les champs mappés de l'entité elle-même : ne pas les ajouter pour un export « identique ». De
    même, un filtre Sonata déclaré sur un champ traduit (`->add('title')` dans `configureDatagridFilters`) répond 500 :
@@ -82,6 +97,18 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    historique. Retirer le champ de la page refondue, sans poser la question ; un bloc ou un accordéon qui ne
    contenait que lui (ex: « Avancée » de la page d'inscription, qui ne contenait que `registration.customcode`)
    disparaît avec lui. Le signaler dans le compte rendu final et dans le « Reste » de la page dans l'inventaire.
+   - **Valider les valeurs reçues avant de toucher à l'entité** quand un setter modifie une autre entité gérée
+     (ex: `Argument::setOpinion()` ajoute l'argument à la collection de la proposition, en `cascade persist`) :
+     `$validator->validatePropertyValue(objectOrClass: Argument::class, propertyName: 'body', value: $body)` pour
+     chaque champ, puis les setters. Sinon une entrée refusée reste dans l'unité de travail, et une autre mutation
+     de la même requête GraphQL l'enregistre à son `flush()`. Le test Jest API envoie deux mutations dans une
+     requête, une refusée et une acceptée, puis relit l'objet (voir `manageOpinionAdmin.js`).
+   - **Déplacer un enfant vers un autre parent** (ex: un argument vers une autre proposition) : ne pas le retirer
+     de la collection de l'ancien parent si elle a `orphanRemoval=true`, Doctrine le supprimerait au `flush()`.
+     Changer seulement le parent de l'enfant.
+   - **Un choix proposé par un select Sonata peut être refusé par l'entité** : le type « Avis »
+     (`Argument::TYPE_SIMPLE`) était proposé, mais `@Assert\Choice({0, 1})` le rejetait. Ne proposer que les
+     valeurs acceptées par les contraintes et par l'énum GraphQL (`ArgumentValue` : `FOR`, `AGAINST`).
 3. **Vérifier l'existant GraphQL** (`schema.internal.graphql` + `src/Capco/AppBundle/Resources/config/graphql/internal/`) :
    - Le type GraphQL existe-t-il déjà ? Est-il exposé en connection paginée (`XConnection`) ou en simple liste (`[X!]!`) ?
    - Les mutations `create`/`update`/`delete` existent-elles déjà ? Si non, il faudra les créer en suivant le
@@ -130,6 +157,13 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
          publique (`/`).
        Voir `ADR/001-admin_next_authorization_errors.md` pour le détail et la justification de cette
        distinction.
+   - **Page qui dépend d'un feature flag fonctionnel** (ex: `members_list` pour les réglages de la page
+     membres) : `featuresRequired` dans `SideBarItems.json` ne fait que masquer l'entrée du menu, l'URL reste
+     accessible. Si la page ne fonctionne pas sans le flag (ses queries ou mutations exigent
+     `hasFeatureFlag(...)`, ou la page Sonata répondait 404), la protéger avec
+     `withFeatureFlagRequired('<flag>', NOT_FOUND_PAGE_URL)` : un accès direct affiche alors la page introuvable
+     du back-office (`/admin-next/404`, avec le menu). Si la page fonctionne sans le flag, ne pas ajouter de
+     garde. Voir `pages/admin-next/member-settings.tsx` et l'ADR 001.
    - **Contrôle d'accès par objet fait dans le contrôleur Sonata** : certaines pages (ex: édition d'une campagne
      d'emailing, ancien `EmailingCampaignController`) vérifient un voter sur l'objet (`EmailingCampaignVoter::VIEW`) avant
      de rendre un composant React. Ce contrôle disparaît avec le contrôleur : vérifier que la query utilisée par la
@@ -139,6 +173,10 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
      publique et l'appeler dans `viewerCanSee` (voir `EmailingCampaignVoter::viewerCanView`) plutôt que de la
      dupliquer, puis couvrir le refus par un test Jest API (`node` à `null` pour un viewer non autorisé). La page
      affiche alors son message « page introuvable » pour un objet inconnu comme pour un objet interdit.
+     Si l'objet est public par ailleurs (ex: un questionnaire, que le front-office affiche à tout visiteur), ne pas
+     restreindre `viewerCanSee` : exposer un champ `viewerCanEdit: Boolean!` résolu par le voter
+     (`QuestionnaireViewerCanEditResolver`), et afficher « page introuvable » quand il vaut `false`. Le test Jest API
+     couvre les deux réponses, par viewer (`Questionnaire_viewerCanEdit.js`).
    - **Liste Sonata filtrée par `createQuery()`** dans la classe Admin (ex: `OpinionAdmin` : un super admin voit
      tout, un autre admin seulement les contributions des projets visibles par les administrateurs ou de ses projets
      privés) : reproduire ce filtre dans le repository de la query de liste et de l'export, et le vérifier avec deux
@@ -147,6 +185,12 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
      actions `edit`/`delete` du contrôleur peuvent être moins restreintes que la liste (ex: `canDisplay()` vrai pour
      tout admin) : reproduire chaque règle telle quelle, sans aligner l'une sur l'autre. Voir
      `OpinionRepository::getAdminQueryBuilder()`.
+     Exception, confirmée par le produit : si l'entité peut être rattachée à plusieurs parents (ex: un argument ou
+     une source, sur une proposition ou sur un amendement) et que `createQuery()` ne joint que l'un d'eux (`innerJoin`
+     après `->leftJoin('….opinion', …)`), les contributions des autres parents ne sont visibles que des super admins.
+     Ne pas reproduire cette exclusion : appliquer la règle de visibilité au projet de chaque parent (une condition
+     par chemin de jointure, réunies par un `orX`), la couvrir par un test Jest API (un admin auteur du projet privé,
+     un autre admin) et la signaler dans la PR. Voir `ArgumentRepository::getAdminQueryBuilder()`.
    - L'endroit naturel pour une vraie restriction **côté GraphQL** (utile si la query/mutation n'est pas déjà
      couverte par le point précédent, ou si on veut protéger l'API elle-même) est le champ concerné
      (`access:` dans les yaml, ex: `access: "@=hasRole('ROLE_ADMIN')"` sur une mutation). **Mais avant
@@ -191,9 +235,10 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
    - protéger également l'accès direct à la route Admin Next avec ce feature flag : masquer ou rediriger un
      lien de menu seul ne protège pas une URL saisie manuellement ;
    - si la page dépend aussi d'un feature flag fonctionnel (ex: `emailing`), le vérifier côté serveur en plus du
-     flag de migration : `featuresRequired` dans `SideBarItems.json` ne fait que masquer l'entrée du menu.
-     `withFeatureFlagRequired` ne gère qu'un flag ; composer les deux dans un `getServerSideProps` dédié à la
-     feature, comme l'ont fait les pages d'emailing pendant leur rollout :
+     flag de migration (voir « Page qui dépend d'un feature flag fonctionnel » à l'étape 4) : `featuresRequired`
+     dans `SideBarItems.json` ne fait que masquer l'entrée du menu. `withFeatureFlagRequired` ne gère qu'un flag ;
+     composer les deux dans un `getServerSideProps` dédié à la feature, comme l'ont fait les pages d'emailing
+     pendant leur rollout :
      ```typescript
      export const withEmailingPageRequired = (sonataUrl: string): GetServerSideProps => {
        const withMigrationFlag = withFeatureFlagRequired('unstable__sonata_migration_to_admin_next', sonataUrl)
@@ -202,16 +247,16 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
          const result = await withMigrationFlag(context)
 
          if ('props' in result && 'featureFlags' in result.props && !result.props.featureFlags.emailing) {
-           return { redirect: { destination: '/', permanent: false } }
+           return { redirect: { destination: NOT_FOUND_PAGE_URL, permanent: false } }
          }
 
          return result
        }
      }
      ```
-     Au nettoyage, il ne reste que le flag fonctionnel : `withFeatureFlagRequired('emailing', '/')` (voir
-     `withEmailingPageRequired` dans `components/BackOffice/Emailing/utils.ts`, ou
-     `withFeatureFlagRequired('multilangue', '/')` dans `pages/admin-next/locales.tsx`).
+     Au nettoyage, il ne reste que le flag fonctionnel : `withFeatureFlagRequired('emailing', NOT_FOUND_PAGE_URL)`
+     (voir `withEmailingPageRequired` dans `components/BackOffice/Emailing/utils.ts`, ou
+     `withFeatureFlagRequired('multilangue', NOT_FOUND_PAGE_URL)` dans `pages/admin-next/locales.tsx`).
    - utiliser le même feature flag pour toutes les pages déjà migrées, afin d'activer progressivement la
      refonte sans multiplier les règles d'accès temporaires. Les pages non encore migrées restent naturellement
      sur Sonata.
@@ -318,6 +363,10 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
       `ADR/001-frontend_tests.md`).
     - Si des tests **Cypress** existent déjà pour cette page, **vérifier qu'ils passent toujours** après la
       migration (les sélecteurs, les URLs, la structure du DOM ont pu changer) et les réparer si besoin.
+    - **Avec feature flag, un spec legacy de la page reste en place** : le preset de test laisse
+      `unstable__sonata_migration_to_admin_next` désactivé, donc il teste toujours la page legacy. Porter son scénario
+      dans un nouveau spec (`adminNext<Page>.cy.ts`, `setupFeatureFlags({ unstable__sonata_migration_to_admin_next:
+      true })`) et noter dans le « Reste » de la page les specs legacy à supprimer ou à porter au nettoyage.
     - Ne pas ajouter de scénarios Cypress superflus : beaucoup de pages admin sont peu utilisées, inutile
       d'alourdir la CI. Si un scénario semble réellement manquant/critique (ex: cas d'erreur non couvert,
       accès non testé), l'ajouter avec parcimonie — et **demander à l'utilisateurice confirmation** avant
@@ -898,7 +947,12 @@ Pour chaque page qui sort :
      - les composants montés sur la liste par `standard_layout.html.twig` (ex: `ProposalCreateFusionButtonApp`,
        sous la condition `admin.hasSubject == false`), puis le code legacy devenu orphelin ;
      - garder le préfixe Sonata dans `URL_MAP` et le cas particulier de `SidebarLink.tsx` qui rattachent la page
-       restante à l'entrée de menu Admin Next, en remplaçant le commentaire de rollout par la règle.
+       restante à l'entrée de menu Admin Next, en remplaçant le commentaire de rollout par la règle ;
+     - les autres routes de l'Admin qui n'ont plus d'appelant (ex: `delete`, `duplicate`) et leurs actions de
+       contrôleur. Le handler de sécurité Sonata est `noop` : une route n'est protégée que par `security.yaml`, qui
+       peut ouvrir le préfixe à `ROLE_USER`, et par un voter appelé dans le contrôleur ;
+     - pour que l'ancienne URL de la liste mène à Admin Next (ex: `ProposalFormAdmin`), garder la route `list` et
+       faire rediriger `listAction`. Retirer seulement le template `list` réafficherait la liste Sonata par défaut.
    - **Page Twig rendue par un contrôleur Symfony dédié** (ex: `/admin/reporting`, ancien `RecentReportingController`,
      souvent en plus d'une Admin d'entité qui sert la fiche `show` et les actions) :
      - supprimer le contrôleur (ou seulement son action), son template et les services qui ne servaient qu'à lui
@@ -994,6 +1048,11 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   colonne. Un `Tag` prend `maxWidth="100%"` et son texte dans `Tag.Label` (ellipsis, texte complet au survol) ; la
   colonne des `ButtonQuickAction` un `Flex wrap="wrap"`. Calibrer les pourcentages sur un écran de 1 440 px (zone
   utile de 1 104 px) : en-têtes d'un seul mot et dates sans coupure. Voir `Opinions/OpinionList.tsx`.
+- **Extrait d'un contenu qui peut contenir du HTML dans une cellule** (ex: contenu d'un argument, texte brut sur le
+  site public mais `<p>…</p>` dans les fixtures) : `htmlDecode` (`@shared/utils/htmlDecode`, qui passe par
+  `DOMParser` dans un document inerte), puis tronquer. Pas `stripHTML` (`@shared/utils/stripHTML`) : il affecte
+  `innerHTML` d'une `div` du document, où les images se chargent et un attribut `onerror` s'exécute. Voir
+  `getExcerpt` dans `Arguments/utils.ts`.
 - **Texte d'aide en gris** (ex: texte explicatif au-dessus d'une liste, comme `multi-language-help-text` dans
   `Locales/LocalesList.tsx`) : `<Text color="gray.600">`. `gray.500` (couleur de la mention « Facultatif » de
   beaucoup de formulaires existants) n'a pas un contraste suffisant sur fond blanc : ne pas la reprendre pour du
@@ -1004,14 +1063,32 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   `LEGACY_SPACING` de CapUI, encore très présente dans le code existant, à ne pas reprendre. Pour une valeur hors
   tokens (largeur, hauteur, rayon…), utiliser `pxToRem` (`@shared/utils/pxToRem`), ex. `maxWidth={pxToRem(300)}`,
   jamais `"300px"`. Avant de rendre la main, vérifier tout le diff de la PR. Exemple : `Locales/LocalesList.tsx`.
+  Un rayon sur certains coins seulement prend les props de coin avec un token, pas une chaîne en px
+  (`borderBottomLeftRadius="normal"`…). Voir les mentions de
+  `QuestionnaireAdmin/Results/QuestionnaireAdminResultsMajority.tsx`.
+- **Page à onglets** (ex: édition d'un questionnaire) : la barre d'onglets occupe toute la largeur en haut de la
+  page, juste sous la barre de navigation, sans coins arrondis. Le contenu de chaque onglet vient en dessous, dans
+  un conteneur blanc arrondi sur ses quatre coins (`borderRadius="accordion"`, `p="lg"`), entouré de la marge de la
+  page. Le `TabBar` de CapUI rend la barre et les panneaux côte à côte : ses props ne s'appliquent qu'à la barre.
+  Lui passer `position="absolute" top={0} left={0} width="100%" height={pxToRem(48)}` (la barre se place alors en
+  haut du conteneur de `Layout`, qui est en `position: relative`), et décaler le contenu de la même hauteur avec
+  `pt={pxToRem(48)}` sur le parent du `TabBar`. Voir `QuestionnaireAdmin/QuestionnaireAdminPage.tsx` et
+  `pages/admin-next/project/[projectId].tsx`.
 - **`InfoMessage` posé dans la colonne de la page** (au-dessus des blocs blancs, ex: message « Mailjet Sandbox » des
   pages d'emailing) : `alignSelf="flex-start"`, pour qu'il prenne la largeur de son texte et non toute la largeur de
   la page. Voir `Emailing/MailjetSandboxMessage.tsx`.
-- **Conteneur blanc d'une page liste : `p="lg"` (24 px).** C'est la valeur retenue pour harmoniser les pages
-  refondues du BO (ex: `pages/admin-next/proposals.tsx`). Certaines de pages existantes ont encore `p={8}` (32 px,
-  ex: `themes.tsx`) : ne pas les recopier, et les aligner sur `p="lg"` quand on les retouche.
+- **Conteneur blanc d'une page (liste, formulaire, paramètres) : `p="lg"` (24 px) et `borderRadius="accordion"`
+  (8 px), sans marge propre.** Le contenu de `Layout` a déjà une marge de 24 px autour du fond gris : un `m`,
+  `mt` ou `mb` sur le conteneur s'y ajoute et décale la page par rapport aux autres. Plusieurs conteneurs
+  empilés sont espacés par leur parent (`Flex direction="column" spacing="lg"`), pas par un `mb` sur chacun.
+  L'état vide d'une liste garde son padding (`py="96px" px="111px"`) mais prend le même rayon, sans marge.
+  `UI/Section/Section.tsx` applique ces valeurs. Exemples : `pages/admin-next/proposals.tsx`,
+  `pages/admin-next/domain-url.tsx` (deux conteneurs empilés), `Events/EventListNoResult.tsx` (état vide).
 - **Liste paginée (Relay connection) avec recherche / infinite scroll** : `ProjectList.tsx` / `PostList.tsx`
   (`usePaginationFragment` + `Table.Tbody useInfiniteScroll`) ou `UserGroupsList.tsx`.
+- **Lisibilité du JSX** : nommer une condition composée ou réutilisée avant le rendu. Lorsqu'une ligne
+  transforme plusieurs données ou porte des actions, lui donner un composant et un fragment Relay dédiés,
+  comme dans `Opinions/OpinionItem.tsx`.
 - **Entité avec traductions multi-langues + media** : `UserTypesList.tsx` / `UserTypeModal.tsx` (Types de profil).
 - **Formulaire de champ couleur** : utiliser `FieldInput type="colorPicker"` (du package `@cap-collectif/form`,
   wrapper autour de `ColorPicker` de `@cap-collectif/ui`) — voir l'exemple dans
@@ -1025,10 +1102,22 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   prend une URL fixe, donc envelopper le garde dans un `getServerSideProps` qui décode l'id (`fromGlobalId`) pour
   construire l'URL Sonata de repli (voir `withUserAdminPageRequired` dans `components/BackOffice/UserAdmin/utils.ts`).
   Ajouter la page dans `relatedHrefs` de l'entrée de la liste, même si celle-ci pointe encore vers Sonata.
+  Quand la liste rejoint le rollout, vérifier aussi les liens depuis la fiche vers la liste, notamment le fil
+  d'Ariane, les boutons Retour, la page introuvable et la redirection après suppression.
 - **Page d'édition d'un objet unique, sans id dans l'URL** (ex: section « projets » de la page d'accueil,
   `/admin-next/section/projects`, que la query trouve par son type) : la route Sonata contient l'id, que le garde ne
   connaît pas. Le garde renvoie alors vers la liste Sonata (`withFeatureFlagRequired(flag, <URL de la liste>)`),
   avec le marqueur de rollout, plutôt que de charger l'objet côté serveur pour construire l'URL d'édition.
+  Les pages des sections de la page d'accueil partagent l'encart à 30 % (`Sections/SectionFormSide.tsx` :
+  accordéons « Publication » et « Multilingue ») et la validation du titre et du sous-titre de chaque langue
+  (`Sections/translationsSchema.ts`) : les réutiliser pour une autre section plutôt que de les recopier.
+- **Carte qui règle une position enregistrée (centre et zoom saisis dans des champs)** (ex: section « carte des
+  projets », `/admin-next/section/projects-map`) : la carte affiche les valeurs des champs, c'est-à-dire la vue qui
+  sera enregistrée. Un `useEffect` appelle `map.setView` quand la latitude, la longitude ou le zoom changent. Un
+  clic sur la carte écrit le centre (`setValue` avec `shouldDirty` et `shouldValidate`). `zoomend` n'écrit le zoom
+  que s'il diffère du champ, pour ne pas boucler avec `setView`. La recherche d'adresse posée sur la carte n'est pas
+  enregistrée : son champ a son propre `useForm`, pour ne pas rendre le formulaire de la page « modifié ». Voir
+  `Sections/ProjectsMap/ProjectsMapSectionMap.tsx` et `ProjectsMapSectionForm.tsx`.
 - **Liste + fiche Sonata (`show`) migrées en une liste avec modale de détail** (ex: signalements, `/admin/reporting` et
   `/admin/capco/app/reporting/{id}/show` → `/admin-next/reporting`) : la page lit `?id=` au montage pour ouvrir la
   modale directement. Pendant le rollout, l'action `show` du contrôleur Sonata redirige vers
@@ -1110,7 +1199,10 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   rollout, son garde calcule l'URL Sonata de repli d'après ce paramètre (édition, création ou liste) : voir
   `withOpinionAdminPageRequired` dans `components/BackOffice/Opinions/utils.ts`. Une liste d'au plus quelques
   centaines d'éléments sans pagination côté API (ex: consultations) se charge avec un `first` élevé, nommé en
-  constante.
+  constante. Quand le choix porte sur une liste longue (ex: la proposition d'une source, parmi toutes les
+  propositions), la modale contient un select asynchrone avec recherche (`OpinionListField`), validé par un schéma
+  yup, et un bouton « Continuer » qui ouvre la page de création avec le paramètre : voir `CreateSourceModal.tsx`.
+  Le parent reste modifiable sur la page, avec le même select prérempli.
 - **Flèches « Réordonner » d'une liste Sonata (`PositionableController` : sections de la page d'accueil, contenus mis
   en avant)** : deux `ButtonQuickAction` (`CapUIIcon.ArrowUp`/`ArrowDown`, `variantColor="hierarchy"`) dans une
   première colonne sans libellé, et une mutation `move` (`direction: UP | DOWN`) qui reproduit
@@ -1127,6 +1219,10 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
   template ou redirige) gardent un lien vers cette page au lieu de la modale.
 - **Recherche remplaçant le bouton « Filtres » de Sonata** : le ou les champs recherchés dépendent du ticket
   (titre, email, nom…). Ne pas supposer : demander lequel s'applique si le ticket ne le dit pas.
+- **Retrait des actions groupées et de la pagination visible** : vérifier si le pied de tableau Sonata
+  affichait aussi le nombre total de résultats. Si le compteur reste utile, le reprendre séparément avec
+  le `totalCount` de la connexion, y compris après une recherche. Adapter le message de liste vide aux
+  contrôles présents sur la page.
 - **Page "wrapper" standard** : toute page admin-next suit le même squelette —
   `Layout navTitle={...}` + `Suspense fallback={<Spinner .../>}` + `export const getServerSideProps = withPageAuthRequired`.
   Le rôle requis (le cas échéant) se règle dans `rolesRequired` de `SideBarItems.json`, pas dans le code de
@@ -1161,18 +1257,33 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
 - **Bouton de création au-dessus d'une liste/`Table`** : le laisser aligné à gauche (comportement par défaut d'un `Flex`) et lui donner `variantSize="small"` — c'est la taille
   standard pour ce type de bouton d'action au-dessus d'une liste admin-next, pas `"big"` (réservé aux boutons
   de `Modal.Footer`).
+- **Barre d'outils d'une liste avec un export** : comme sur `/admin-next/events` (`Events/EventListPage.tsx`), le
+  bouton de création à gauche, le champ de recherche juste après, et le bouton d'export **tout à droite**
+  (`variant="secondary"`, `variantColor="primary"`, `variantSize="small"`). Ne pas le placer entre la création et
+  la recherche.
+  ```tsx
+  <Flex alignItems="center" justify="space-between" spacing="lg">
+    <Flex alignItems="center" spacing="lg">
+      {/* Create button, then Search */}
+    </Flex>
+    {/* Export button */}
+  </Flex>
+  ```
+  Voir `pages/admin-next/arguments.tsx`.
 - **Colonne d'action contenant un ou plusieurs boutons dans une `Table`** (ex: `ButtonQuickAction`, `Button`,
-  `SettingModal`/`ImageModal`...) : centrer à la fois le libellé de la colonne et son contenu, plutôt que de
-  les laisser ferrés à gauche (comportement par défaut) :
-  - Sur le `Table.Th` de la colonne : `display="flex" justifyContent="center"`.
+  `SettingModal`/`ImageModal`...) : centrer les boutons dans leur colonne, ni ferrés à gauche (comportement par
+  défaut) ni à droite (`justify="flex-end"`) :
   - Sur chaque `Table.Td` de cette colonne : wrapper le(s) bouton(s) dans un `<Flex justifyContent="center">`.
-  Voir `ProjectSettingsList.tsx` (colonne "Action" : le `Table.Th` et les deux `Table.Td` concernés, celui de
+  - Si la colonne a un libellé, le centrer aussi : `display="flex" justifyContent="center"` sur son `Table.Th`.
+  - Sur un tableau de peu de colonnes (pages de réglages, `NewsletterSubscriptionList.tsx`), donner
+    `width="10%"` au `Table.Th` de la colonne : sans largeur, la table répartit l'espace libre entre toutes les
+    colonnes et celle des boutons devient très large.
+  - **Si la colonne ne contient que des `ButtonQuickAction`**, y compris quand ils servent de `disclosure` à une
+    modale (`SettingModal`, `ImageModal`…), ne pas lui donner de libellé : `<Table.Th />` vide, comme dans
+    `PostList.tsx`, `ProjectList.tsx` ou `VideoList.tsx`. Chaque `ButtonQuickAction` porte déjà son intitulé dans
+    `label` (infobulle et nom accessible).
+  Voir `ProjectSettingsList.tsx` (le `Table.Th` vide et les deux `Table.Td` de la colonne, celui de
   `ProjectFeatureRow` et celui de `settings.map(...)`).
-  - **Si la colonne ne contient que des `ButtonQuickAction`**, ne pas lui donner de libellé : `<Table.Th />`
-    vide, comme dans `PostList.tsx`, `ProjectList.tsx` ou `VideoList.tsx`. Chaque `ButtonQuickAction` porte
-    déjà son intitulé dans `label` (infobulle et nom accessible). Les pages de réglages (`ProjectSettingsList.tsx`,
-    `ThemeSettingsList.tsx`…) qui affichent encore « Action » au-dessus de leurs `ButtonQuickAction` ne sont pas
-    à reproduire sur ce point.
 - **Élément cliquable d'une ligne de `Table` (titre, auteur…) : texte simple, souligné au survol de la ligne, en
   `primary.base` au survol de l'élément.** Pas de couleur ni de gras au repos : le texte garde la couleur et la
   graisse de la cellule. `@cap-collectif/ui` le fait nativement pour les liens : au survol d'une ligne, `Table.Tr`
@@ -1321,67 +1432,30 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     de la méthodologie). Sur une catégorie `SiteParameter`, l'exclure de la query et le refuser dans la mutation avec
     `X_PARAMETER_NOT_FOUND`, comme sur `settings.global`.
   - **Snapshots e2e GraphQL, Cypress et dump `var/db.backup`** : `jest-setup-global.e2e.js` (tests e2e
-    GraphQL, hors `CI_SHARED_TEST_DATA=1`) commence par `mysqldump … > var/db.backup` et par une sauvegarde du
-    snapshot Elasticsearch de test, c'est-à-dire qu'il **écrase les références locales avec l'état courant de la
-    base**, puis `_setupDB.js` restaure ce dump avant chaque test. Cypress, lui, n'écrase plus ces références au
-    démarrage (`cy.task('db:restore')` les restaure seulement). Si la base locale a été modifiée à la main
-    (traductions ajoutées depuis l'UI pendant des tests manuels) ou par un run précédent, les snapshots générés avec
-    `-u` embarquent ces données et ne correspondent plus aux fixtures, et un spec Cypress qui suppose l'état des
-    fixtures échoue dès son premier `should` — le symptôme est un snapshot ou un test qui change alors que le code
-    testé n'a pas bougé. Avant de (re)générer des snapshots ou d'enchaîner des runs Cypress : `castor database:reset`
-    pour repartir des fixtures. Pour lancer en local un seul fichier de tests API sans toucher aux références
-    (base de la développeuse non issue des fixtures), passer un setup global vide
+    GraphQL, même lancés sur un seul fichier, hors `CI_SHARED_TEST_DATA=1`) commence par `mysqldump … > var/db.backup`
+    et par une sauvegarde du snapshot Elasticsearch de test (`scripts/qa/elasticsearch-snapshot.php save`),
+    c'est-à-dire qu'il **écrase les références locales avec l'état courant de la base**, puis `_setupDB.js` restaure
+    ce dump avant chaque test. Cypress, lui, n'écrase plus ces références au démarrage (`cy.task('db:restore')` les
+    restaure seulement). Si la base locale a été modifiée à la main (traductions ajoutées depuis l'UI pendant des
+    tests manuels) ou par un run précédent, les snapshots générés avec `-u` embarquent ces données et ne
+    correspondent plus aux fixtures, et un spec Cypress qui suppose l'état des fixtures échoue dès son premier
+    `should` — le symptôme est un snapshot ou un test qui change alors que le code testé n'a pas bougé. Un dump trop
+    ancien casse tous les specs : sur la refonte des arguments, un `var/db.backup` de trois semaines faisait répondre
+    401 « Bad credentials » à `cy.directLoginAs('admin')` après `db:restore`, spec des propositions de consultation
+    compris. Avant de (re)générer des snapshots ou de lancer Cypress : `castor qa:regenerate-test-data --confirm`
+    pour repartir des fixtures. La base locale (`symfony`) est la même pour `capco.dev` et `capco.test` : la
+    sauvegarder (`mysqldump`) avant, et la restaurer après. Pour lancer en local un seul fichier de tests API sans
+    toucher aux références (base de la développeuse non issue des fixtures), passer un setup global vide
     (`--globalSetup=<fichier exportant async () => {}>`, rangé hors du dépôt) : `_setupDB.js` restaure alors le
     `var/db.backup` existant. Sauvegarder la base avant (`mysqldump`) et la restaurer après, car le dernier test y
     laisse ses écritures. Le champ `translations` est renvoyé dans l'ordre de la base, non déterministe pour
     des lignes fraîchement insérées : trier par `locale` dans le test avant `toMatchSnapshot()`.
-  - **Cypress en local + feature flag Redis (`unstable__sonata_migration_to_admin_next`, `multilangue`...) —
-    deux bugs distincts corrigés lors de la refonte `pages.cookies`, tous deux causés par la même racine :
-    `capco.dev` et `capco.test` sont deux hostnames proxifiés vers le(s) même(s) process (PHP-FPM d'un côté,
-    l'unique `next dev` de l'autre), donc aucune variable d'environnement statique fixée une fois au démarrage
-    du process ne peut à elle seule distinguer une requête `capco.dev` d'une requête `capco.test` — il faut
-    une résolution dynamique, par requête.**
-    - **Symptôme 1 (mutation GraphQL, backend PHP)** : une mutation `updateXSetting` (Cypress ou `curl`) avec
-      plusieurs locales dans `translations` n'en enregistre qu'une seule (celle de la locale par défaut), comme
-      si `multilangue` était inactif, alors que `bin/console capco:toggle:list` dans `capco_application_1`
-      affiche bien `Yes`. Cause : `nginx.conf` (`infrastructure/services/local/nginx/nginx.conf`) fixe
-      `$symfonyEnv` **par host** — `capco.dev` → `dev`, `capco.test` → `test` (charge donc
-      `config/packages/test/quandidate_toggle.yaml`, qui bascule le namespace Redis sur `testfeature_toggle`,
-      en ignorant `%redis_prefix%`). Cypress vise `capco.test` (`cypress.config.ts` → `baseUrl`), donc toute
-      requête HTTP qu'il déclenche s'exécute réellement en env **test** côté PHP — mais `toggleEnvironment`
-      dans `cypress/plugins/index.ts` valait `env === 'ci' ? 'test' : 'dev'`, donc `enable:feature`/
-      `disable:feature` écrivaient en local dans le namespace **dev**, jamais lu par une requête `capco.test`.
-      Un `bin/console capco:toggle:list` via `docker exec` (qui hérite de l'env par défaut du conteneur, `dev`)
-      vérifie donc le mauvais namespace pour diagnostiquer ce symptôme précis. **Fix appliqué** :
-      `toggleEnvironment` vaut désormais toujours `'test'` dans `cypress/plugins/index.ts`, puisque `capco.test`
-      — la seule `baseUrl` que Cypress vise, local comme CI — résout systématiquement en env PHP `test`.
-    - **Symptôme 2 (SSR Next.js, `withFeatureFlagRequired`)** : une page migrée derrière
-      `unstable__sonata_migration_to_admin_next` redirige vers sa route Sonata (307) même juste après
-      `cy.task('enable:feature', 'unstable__sonata_migration_to_admin_next')` réussi. Cause :
-      `feature-flags-resolver.ts` (`getRedisFeatureFlagKey`) construisait la clé Redis à partir du seul
-      `process.env.SYMFONY_REDIS_PREFIX` — or `admin-next/package.json` **fixe ce script en dur**
-      (`"dev": "SYMFONY_REDIS_PREFIX=dev next dev -p 3000"`), donc cette variable vaut toujours `dev` pour
-      l'unique process Next.js local, quel que soit le hostname de la requête entrante, et **rien dans
-      `admin-next/.env.local` ne peut jamais la faire passer à `test`** (un export shell dans le script npm
-      passe avant tout chargement de `.env.local` par `@next/env`, qui ne réécrit jamais une variable déjà
-      présente dans `process.env`) — modifier `.env.local` pour ce cas précis est donc un correctif sans
-      aucun effet, à ne pas retenter. `session-resolver.ts` avait déjà résolu ce même problème pour les clés de
-      session, en combinant `SYMFONY_REDIS_PREFIX` avec `getEnv()` (`admin-next/config.ts`, dérivé de
-      `NEXT_PUBLIC_SYMFONY_ENV` — **cette variable-là, elle, est bien lue depuis `.env.local`**, voir la
-      précondition Cypress d'AGENTS.md) ; `feature-flags-resolver.ts` ne le faisait pas. **Fix appliqué** :
-      `getRedisFeatureFlagKey` calcule maintenant le namespace comme
-      `getEnv() === 'test' ? 'testfeature_toggle' : \`${process.env.SYMFONY_REDIS_PREFIX}feature_toggle\`` —
-      même logique que PHP (`config/packages/test/quandidate_toggle.yaml` bascule sur ce namespace littéral,
-      en ignorant `%redis_prefix%`), et cohérent avec le pattern déjà validé de `session-resolver.ts`.
-    - **Vérifiés ensemble** sur la refonte `pages.cookies` : `cookieSettings.cy.ts` et **`loginSettings.cy.ts`
-      déjà mergé** échouaient tous les deux en local avant ces deux fixes (le premier sur le symptôme 2 dès le
-      chargement de la page, le second sur la dernière assertion une fois le symptôme 2 contourné en activant
-      aussi le flag en `dev` — ce qui recréait alors le symptôme 1) ; les deux passent après. **Ce n'était pas
-      un bug du code migré** : la mutation/le resolver GraphQL étaient corrects (le test Jest e2e
-      `features/graphql-api/.../updateXSetting.js` passait déjà), prouvé aussi en rejouant la mutation en
-      `curl` (recette du piège « Vérifier une query/mutation GraphQL directement en `curl` ») avec le toggle activé une fois en `--environment=dev` (échec, une
-      seule locale enregistrée) puis en `--environment=test` (succès, les deux locales enregistrées) — utile
-      pour isoler ce genre de symptôme entre un vrai bug applicatif et un problème d'environnement Cypress.
+  - **Cypress en local et flags Redis** : Symfony et Next.js déterminent l'environnement applicatif à
+    partir du nom d'hôte. `capco.test` utilise `test` et `capco.dev` utilise `dev`. Côté SSR,
+    `getEnv(host)` sélectionne le namespace des sessions et des flags. Le namespace des flags pour
+    `capco.test` est `testfeature_toggle`. Pour reproduire une bascule dans Cypress, déclarer les
+    overrides avec `setupFeatureFlags` dans la suite ou utiliser `cy.setFeatureFlags` pendant le scénario.
+    Pour un diagnostic via la console Symfony, interroger l'environnement correspondant au nom d'hôte.
 
 ## Recette : catégorie `SiteParameter` traduisible (multilangue)
 
@@ -1818,7 +1892,7 @@ fiable dans une modale) ; `isWYSIWYGContentEmpty` vient de `@shared/utils/isWYSI
 `cypress/e2e/backOffice/<feature>Settings/<feature>Settings.cy.ts`, `cy.task('db:restore')` en `beforeEach`.
 Le champ a pour id `<TranslationLocale>-value` (`FR_FR-value`, `EN_GB-value`…) : cibler
 `cy.get('[id$="-value"]').filter(':visible')`, jamais `#value`. Si un scénario doit exercer le sélecteur de
-langue : `cy.task('enable:feature', 'multilangue')` avant `cy.visit()` (cf. `event/eventAdminPage.cy.ts`).
+langue, déclarer `setupFeatureFlags({ multilangue: true })` dans sa suite.
 Scénarios suffisants : édition d'un paramètre simple puis vérification de la ligne ; `errorCode` sur une meta
 description > 160 (`cy.interceptGraphQLOperation` + `its('response.body.data.updateEventSetting.errorCode')`).
 
@@ -1970,6 +2044,8 @@ prop-drillé entre la liste et un ancêtre.
   - L'URL doit être **absolue** (`/admin-next/<entity>?id=…`, pas `<entity>?id=…`) : `buildToastUrl` la
     résout depuis la racine du site, pas depuis la page courante.
   - Appeler `useUrlToast()` dans **chaque page d'arrivée possible** (liste et page d'édition).
+  - Le hook retire uniquement son paramètre et conserve l'état de navigation de Next.js. Un paramètre
+    invalide est ignoré et retiré de l'URL.
   - Sans redirection (suppression depuis la liste, mise à jour), garder le toast immédiat.
 
   Exemples : `CustomPages/DeleteCustomPageConfirmationModal.tsx`, `CustomPages/CustomPageFormWrapper.tsx`,
@@ -2001,11 +2077,12 @@ prop-drillé entre la liste et un ancêtre.
   bien dans le bundle utilisé par `admin-next` avant de supposer qu'elle s'affichera correctement — dans le
   doute, `grep` la clé dans `translations/fr-FR.json` (le fichier réellement importé par
   `admin-next/utils/withPageAuthRequired.ts` via l'alias `@translations/*`) pour confirmer sa présence.
-- **`redirectOnError` (dans `admin-next/utils/withPageAuthRequired.ts`) lève une exception au lieu de
-  rediriger tant que `__isDev__` est vrai** — un 500 obtenu en testant manuellement l'accès refusé d'un
-  compte non autorisé (page ou garde-fou de rôle ajouté à l'étape 4 de la méthodologie) est le comportement
-  **attendu** en environnement dev, pas un bug : seule la prod fait un vrai redirect 302 vers `/`. Ne pas
-  perdre de temps à "corriger" ce 500.
+- **Accès refusé à une page Admin Next** : vérifier la destination de la redirection, y compris en
+  développement. Un compte ayant accès au back-office mais sans le rôle de la page est redirigé vers
+  `/admin-next/403`. Une page gardée par un flag fonctionnel désactivé
+  (`withFeatureFlagRequired('<flag>', NOT_FOUND_PAGE_URL)`) redirige vers `/admin-next/404`. Sans accès au
+  back-office, la redirection cible `/`. Voir
+  [ADR 001](ADR/001-admin_next_authorization_errors.md).
 - **Vérifier une query/mutation GraphQL directement en `curl`** quand un navigateur ou Cypress n'est pas
   disponible dans l'environnement : se logger via `POST /login_check` avec un body JSON
   `{"username":"...","password":"..."}` (récupère un cookie `PHPSESSID` valide), puis appeler
@@ -2156,17 +2233,9 @@ prop-drillé entre la liste et un ancêtre.
   `page.screenshot({ fullPage: true })` pour voir l'état réel rendu. Beaucoup plus fiable qu'un aller-retour de
   correctifs à l'aveugle basés sur la seule lecture du bundle compilé (`ui.cjs.development.js`) quand un
   symptôme resiste à plusieurs hypothèses.
-- **Session de dev créée via `curl`/`POST /login_check` non reconnue par `admin-next` (redirection vers `/`
-  malgré des identifiants valides)** : `admin-next/utils/session-resolver.ts` va chercher la session dans Redis
-  sous une clé préfixée par `getEnv()` (dérivé de `NEXT_PUBLIC_SYMFONY_ENV`), qui doit correspondre à
-  l'environnement Symfony ayant réellement créé la session (`SYMFONY_ENV` du conteneur `capco_application_1`,
-  généralement `dev` en local). Si `admin-next/.env.local` contient `NEXT_PUBLIC_SYMFONY_ENV=test`, une
-  connexion `curl` classique (donc `dev`) ne sera jamais retrouvée par Next.js, qui redirige silencieusement
-  vers `/` comme si la session n'existait pas — **ne pas modifier `admin-next/.env.local` pour contourner ça
-  sans demander** : demander à la développeuse de
-  confirmer/ajuster la variable. Un
-  changement de cette variable nécessite un `docker restart capco_nextjs_1` pour être pris en compte (les
-  variables `NEXT_PUBLIC_*` sont lues au démarrage du process Next.js).
+- **Session créée par `POST /login_check` pour tester Admin Next** : utiliser le même nom d'hôte pour
+  l'authentification et la navigation. Les domaines `capco.dev` et `capco.test` ont leurs propres sessions.
+  Après la connexion, charger une page Symfony sur ce domaine pour que le viewer soit écrit dans Redis.
 - **L'énum GraphQL `TranslationLocale` sérialise ses valeurs en SCREAMING_SNAKE_CASE (`FR_FR`, `EN_GB`...),
   pas au format code-langue brut (`fr-FR`, `en-GB`...)** utilisé par l'entité `Locale`/les fixtures/les
   colonnes `locale` en base. Concrètement : une query `availableLocales { code }` renvoie `code: "FR_FR"`
@@ -2236,17 +2305,16 @@ prop-drillé entre la liste et un ancêtre.
   les logs Symfony (`var/log/{env}.log`, canal `app.CRITICAL`). Toujours vérifier la nullabilité réelle de la
   colonne (pas seulement la nullabilité du champ GraphQL/du type d'input) et défaulter à `''` plutôt qu'à
   `null` pour les colonnes texte `NOT NULL` sans défaut.
-- **`cy.task('db:restore')`/`db:save'` (plugin Cypress local) opèrent sur la même base de données locale
-  "dev" partagée, pas sur un snapshot isolé par exécution.** Le tout premier `db:save` d'un `cypress run`
-  capture l'état **courant** de la base au moment du lancement, et chaque `db:restore` ultérieur (dans
-  `beforeEach`) restaure **ce même instantané** — donc si un test précédent (un run cypress antérieur, ou un
-  test manuel) a réellement supprimé une ligne de fixture via une mutation `delete`, cette suppression est
-  définitive dans la base "dev" locale et se retrouve comme nouvel état de référence dans **tous les runs
-  cypress suivants**, y compris pour des tests qui n'ont rien à voir avec la suppression. Symptôme observé :
+- **`cy.task('db:restore')` (plugin Cypress local) opère sur la même base de données locale "dev" partagée,
+  pas sur une base isolée par exécution.** Il restaure `var/db.backup`, que remplacent
+  `castor qa:regenerate-test-data` et le démarrage d'une suite Jest e2e GraphQL locale (voir « Snapshots e2e
+  GraphQL, Cypress et dump `var/db.backup` ») — donc si une ligne de fixture a été réellement supprimée (test
+  manuel, run précédent) au moment où le dump est remplacé, cette suppression devient l'état de référence de
+  **tous les runs cypress suivants**, y compris pour des tests qui n'ont rien à voir avec la suppression. Symptôme observé :
   un test de suppression passait une fois puis se mettait à échouer de façon apparemment aléatoire sur un
   tout autre test qui `cy.contains()` une ligne de fixture désormais absente. Si des tests Cypress locaux
   échouent de façon incohérente en réutilisant des lignes de fixtures normalement présentes, relancer
-  `castor database:reset` pour repartir d'un état propre avant de chercher un bug côté
+  `castor qa:regenerate-test-data --confirm` pour repartir d'un état propre avant de chercher un bug côté
   code.
 - **`GlobalIdResolver::resolve()` ne sait pas résoudre un id de `Media`** : `Media.id` est exposé **brut** (pas
   de `Relay::GlobalId`, ex: `media4`, ou l'uuid renvoyé par l'uploader), or `resolve()` ne gère que les global
@@ -2283,10 +2351,6 @@ prop-drillé entre la liste et un ancêtre.
   seul** : Next.js lit la session dans Redis via `SessionWithJsonHandler`, qui n'est écrite avec le `viewer`
   qu'au premier rendu d'une page PHP — la sonde répond alors `302 /` (« session not found in redis ») même
   si tout va bien. Le curl reste valable pour `POST /graphql/internal` (côté PHP).
-- **Si tous les tests Cypress redirigent vers `/` avec « This session key ... could not be found in redis »
-  dans les logs de `capco_nextjs_1`** : vérifier en premier `NEXT_PUBLIC_SYMFONY_ENV=test` dans
-  `admin-next/.env.local` (précondition d'AGENTS.md). Next recharge ce fichier à chaud (`Reload env`) — le
-  recommenter pour tester à la main sur `capco.dev` casse immédiatement Cypress, qui tourne sur `capco.test`.
 - **Après un changement de signature d'une méthode publique d'un repository** (ex: `getPaginated(): array`
   → `: Paginator`), le conteneur compilé de l'env `test` garde un proxy lazy avec l'ancienne signature et
   **toute** requête `capco.test` répond 500 (`Compile Error: Declaration of ... must be compatible`) — l'env
@@ -2324,7 +2388,8 @@ prop-drillé entre la liste et un ancêtre.
   le champ a été touché (`getTouchedState`) : soumettre un formulaire de création sans toucher au titre requis ne
   montre alors aucun message, et rien ne se passe. Garder le mode par défaut (`onSubmit`, puis revalidation à la
   saisie) ; `VideoFormWrapper.tsx` contourne le problème en désactivant le bouton (`disabled={!isValid}`), sans
-  expliquer pourquoi. Vu sur la page des rubriques de navigation.
+  expliquer pourquoi. Si ce mode est conservé, déplacer le focus après la saisie invalide dans le test Cypress
+  avant de vérifier le message. Vu sur la page des rubriques de navigation.
 - **Navigateur headless : « The Json session is empty ! » dans les logs de `capco_nextjs_1` malgré une visite de
   `/`** : la partie JSON de la session (le `viewer`) n'est pas écrite. Cause observée sur la refonte de
   `settings.global` : `SessionWithJsonHandler::write()` n'ajoute le JSON que si la requête a un utilisateur, PHP
@@ -2435,6 +2500,49 @@ prop-drillé entre la liste et un ancêtre.
 - **Cypress : un select asynchrone avec `defaultOptions` lance sa query dès son montage**, pas au clic. Déclarer
   `cy.interceptGraphQLOperation` avant l'action qui le monte (ouverture de la modale, choix d'un champ dont il
   dépend), sinon le `cy.wait` expire avec « No request ever occurred ».
+- **Un même champ demandé avec des arguments différents par deux fragments de la page** (ex: `responses(first: 1)`
+  dans le fragment de l'éditeur de questions, `responses(first: $count, after: $cursor)` dans une liste paginée des
+  réponses) : Relay fusionne les fragments d'un même objet et refuse la query. Aliaser le champ de la liste
+  (`answers: responses(first: $count, after: $cursor) @connection(key: "...", filters: [])`). Voir
+  `QuestionnaireAdmin/Results/QuestionnaireAdminResultsText.tsx`.
+- **Export PDF avec `@react-pdf/renderer` (2.x)** : ses composants sont typés sans `children` sous React 18. Les
+  reprendre sous des alias typés `React.ComponentType<React.PropsWithChildren<P>>`, et importer `Image` sous un autre
+  nom (`PdfImage`) : sinon `jsx-a11y/alt-text` le prend pour une balise `<img>`. Charger le document avec
+  `next/dynamic` (`ssr: false`), et `html2canvas` par un `import()` au moment de la capture. Voir
+  `QuestionnaireAdmin/Results/Pdf/`.
+- **Cypress : `Uploader` (`@cap-collectif/ui`) ne pose pas son `id` sur l'`<input type="file">`** (il le passe à
+  `useDropzone`). Cibler `.cap-uploader input[type="file"]` avec `selectFile(<fichier>, { force: true })`.
+- **Lint d'un spec Cypress** : `cd cypress && node_modules/.bin/eslint --rulesdir eslint-rules <spec>`, sans quoi les
+  règles maison (`valid-status`, `feature-flags-setup`…) sont inconnues. Les règles `jest/valid-expect*` refusent un
+  `expect(...).to...` de chai dans un `.then` : écrire l'assertion en chaîne Cypress, ex:
+  `cy.get('@XMutation').its('request.body.variables.input.questions').invoke('find', predicate).its('question.choices').should('have.length', n)`.
+- **Cypress en local écrase la base de développement** : `db:restore` charge `var/db.backup` dans la base `symfony`,
+  commune à `capco.dev` et `capco.test`, et restaure `snap_qa` dans l'index de l'alias `capco`. Pour rendre la base
+  après un run : avant, `mysqldump --single-transaction symfony` dans un fichier hors du dépôt et un snapshot ES à part
+  (`PUT /_snapshot/repository_qa/snap_<nom>?wait_for_completion=true` sur l'index de l'alias `capco`, sans toucher à
+  `snap_qa`) ; après, réimporter le dump, puis `_close` de l'index, `_restore` du snapshot (`include_aliases: false`),
+  `_open`, et supprimer le snapshot.
+- **Cypress en local : `cy.wait('@<Query>')` après une navigation pleine page** (redirection `window.location` d'une
+  page admin-next vers une page Symfony, ou l'inverse) peut expirer avec « No request ever occurred » alors que la page
+  s'affiche : les requêtes de la nouvelle page partent sans `?operation=`. Observé sur des specs dont les jobs CI
+  sont verts : ne pas modifier le spec pour le contourner. Une page ouverte par `cy.visit` n'est pas concernée.
+- **Pas de `transform` yup sur un champ dont la valeur soumise devient la nouvelle valeur par défaut** (ex: latitude
+  optionnelle en `FieldInput type="number"`, qui vaut un nombre ou `''` une fois vidé). Avec un resolver, `onSubmit`
+  reçoit la sortie de yup : un `transform` qui change `''` en `null` fait de `null` la valeur par défaut après le
+  double `reset`, alors que le champ vaut toujours `''`. Le formulaire reste « modifié » après l'enregistrement, et
+  le bouton « Enregistrer » actif. Valider la valeur telle quelle (`yup.mixed().test(...)`), et ne la convertir
+  (nombre ou `null`) qu'en construisant l'input de la mutation. Voir `Sections/ProjectsMap/schema.ts`.
+- **Icône CapUI d'un marqueur Leaflet (`L.divIcon` + `renderToString`) en back-office : sa taille ne s'applique
+  pas.** `renderToString` rend l'icône hors du thème : sa taille retombe sur un `max-width` de 10 px qui écrase le
+  `style` passé à `Icon`, et le marqueur est à peine visible. Le front-office corrige ces marqueurs par une CSS
+  globale (`src/app/styles.tsx`) que le back-office ne charge pas. Dimensionner le SVG depuis le conteneur de la
+  carte, avec la classe du `divIcon` : `sx={{ '& .<classe> svg': { width: '100%', height: '100%', maxWidth: 'none',
+  maxHeight: 'none', padding: 0 } }}`. Voir `Sections/ProjectsMap/ProjectsMapSectionMap.tsx`.
+- **Warnings « validateDOMNesting… `<div>` cannot appear as a descendant of `<p>` » et « `<p>` cannot appear as a
+  descendant of `<p>` »** : ils viennent de la barre de navigation, dont le titre (`NavBarTitle`, un `<p>`) contient
+  le fil d'Ariane (`BreadCrumbItems`). Toute page qui pose un fil d'Ariane (`setBreadCrumbItems`) les affiche (ex:
+  `/admin-next/section/projects`). Ils ne sont pas causés par la page migrée : ne pas chercher à les corriger dans
+  la refonte.
 
 ## Validation yup : toujours un schéma, et un champ texte requis n'est pas juste `.required()`
 

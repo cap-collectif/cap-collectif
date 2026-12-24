@@ -56,7 +56,7 @@ const ProjectConfigFormGeneral: React.FC<ProjectConfigFormGeneralProps> = ({
   const isNewProjectPage = useFeatureFlag('new_project_page')
 
   return (
-    <Flex p={6} direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
+    <Flex p="lg" direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
       <Flex alignItems="center" justifyContent="space-between">
         <Heading as="h4" fontWeight="semibold" color="blue.800">
           {intl.formatMessage({ id: 'global.general' })}

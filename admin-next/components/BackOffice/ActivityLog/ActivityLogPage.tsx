@@ -75,7 +75,7 @@ export const ActivityLogPage: React.FC = () => {
       spacing={6}
       bg="white"
       borderRadius="accordion"
-      p={6}
+      p="lg"
       justify="flex-start"
       overflow="scroll"
       sx={{ scrollbarWidth: 'none' }}

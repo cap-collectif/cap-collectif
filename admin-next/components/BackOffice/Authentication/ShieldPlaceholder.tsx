@@ -1,7 +1,7 @@
 import { Skeleton, Flex } from '@cap-collectif/ui'
 
 const ShieldPlaceholder = () => (
-  <Flex direction="column" p={6} spacing={6} bg="white" borderRadius="8px" width="30%">
+  <Flex direction="column" p="lg" spacing={6} bg="white" borderRadius="accordion" width="30%">
     <Skeleton.Text width="25%" size="lg" />
 
     <Flex direction="row" justify="space-between">

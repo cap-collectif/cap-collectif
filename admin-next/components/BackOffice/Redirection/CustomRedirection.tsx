@@ -102,7 +102,7 @@ const CustomRedirection: React.FC = () => {
   )
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" mb={8}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Flex align="center" justify="space-between" mb={4}>
         <Heading as="h4" color="blue.800" fontWeight={600}>
           {intl.formatMessage({ id: 'admin.domain-url.url-management.title' })}
@@ -145,7 +145,7 @@ const CustomRedirection: React.FC = () => {
             <Table.Th width="15%">
               {intl.formatMessage({ id: 'admin.domain-url.url-management.redirect-duration' })}
             </Table.Th>
-            <Table.Th width="10%">{intl.formatMessage({ id: 'admin.domain-url.url-management.actions' })}</Table.Th>
+            <Table.Th id="custom-redirection-actions-header" width="10%" />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -170,7 +170,7 @@ const CustomRedirection: React.FC = () => {
                 </Flex>
               </Table.Td>
               <Table.Td>
-                <Flex justify="flex-end" spacing={2}>
+                <Flex className="cap-custom-redirection-actions" justify="center" spacing="xs">
                   <ButtonQuickAction
                     icon={CapUIIcon.Eye}
                     size={CapUIIconSize.Md}

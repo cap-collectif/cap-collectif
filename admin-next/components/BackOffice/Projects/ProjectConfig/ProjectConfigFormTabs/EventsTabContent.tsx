@@ -99,7 +99,7 @@ const EventsTabContent: React.FC<EventsTabContentProps> = ({ tab: tabRef }) => {
   }
 
   return (
-    <Flex p={8} direction="column" gap="md" bg="white" borderRadius="normal">
+    <Flex p="lg" direction="column" gap="md" bg="white" borderRadius="accordion">
       {localItems.length === 0 && (
         <Flex align="center" gap="md">
           <SpotIcon name={CapUISpotIcon.CALENDAR} size={CapUISpotIconSize.Lg} />

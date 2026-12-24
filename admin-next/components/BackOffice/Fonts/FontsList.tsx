@@ -96,7 +96,7 @@ export default function FontsList() {
   const headingLabel = intl.formatMessage({ id: 'admin.fields.group.title' })
   const bodyLabel = intl.formatMessage({ id: 'text.body' })
   return (
-    <Box bg="white" p={6} borderRadius="8px">
+    <Box bg="white" p="lg" borderRadius="accordion">
       <style>
         {variants
           .filter(font => font.file?.url)

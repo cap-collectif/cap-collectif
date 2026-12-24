@@ -169,42 +169,45 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
           })}
       </Table.Td>
       <Table.Td>
-        <Menu
-          disclosure={
-            <ButtonQuickAction
-              icon={CapUIIcon.More}
-              size={CapUIIconSize.Md}
-              variantColor="primary"
-              label={intl.formatMessage({ id: 'global.plus' })}
-            />
-          }
-        >
-          <Menu.List>
-            <Menu.Item onClick={() => window.open(project.url, '_self')}>
-              <Text> {intl.formatMessage({ id: 'action_show' })} </Text>
-            </Menu.Item>
-            {(!!project.exportContributorsUrl || (!!project.exportableSteps && project.exportableSteps.length > 0)) && (
-              <ExportModal
-                project={project}
-                disclosure={
-                  <Menu.Item closeOnSelect={false}>
-                    <Text> {intl.formatMessage({ id: 'project.download.button' })} </Text>
-                  </Menu.Item>
-                }
+        <Flex className="cap-project-item-actions" justifyContent="center">
+          <Menu
+            disclosure={
+              <ButtonQuickAction
+                icon={CapUIIcon.More}
+                size={CapUIIconSize.Md}
+                variantColor="primary"
+                label={intl.formatMessage({ id: 'global.plus' })}
               />
-            )}
-            {canDuplicate && (
-              <Menu.Item
-                onClick={() => {
-                  onDuplicate(intl, project, connectionName)
-                }}
-              >
-                <Text> {intl.formatMessage({ id: 'duplicate' })} </Text>
+            }
+          >
+            <Menu.List>
+              <Menu.Item onClick={() => window.open(project.url, '_self')}>
+                <Text> {intl.formatMessage({ id: 'action_show' })} </Text>
               </Menu.Item>
-            )}
-            {canDelete && <ProjectModalConfirmationDelete project={project} connectionName={connectionName} />}
-          </Menu.List>
-        </Menu>
+              {(!!project.exportContributorsUrl ||
+                (!!project.exportableSteps && project.exportableSteps.length > 0)) && (
+                <ExportModal
+                  project={project}
+                  disclosure={
+                    <Menu.Item closeOnSelect={false}>
+                      <Text> {intl.formatMessage({ id: 'project.download.button' })} </Text>
+                    </Menu.Item>
+                  }
+                />
+              )}
+              {canDuplicate && (
+                <Menu.Item
+                  onClick={() => {
+                    onDuplicate(intl, project, connectionName)
+                  }}
+                >
+                  <Text> {intl.formatMessage({ id: 'duplicate' })} </Text>
+                </Menu.Item>
+              )}
+              {canDelete && <ProjectModalConfirmationDelete project={project} connectionName={connectionName} />}
+            </Menu.List>
+          </Menu>
+        </Flex>
       </Table.Td>
     </React.Fragment>
   )

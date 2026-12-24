@@ -11,7 +11,7 @@ type SubComponents = {
 }
 
 export const Section: FC<SectionProps> & SubComponents = ({ children, ...rest }) => (
-  <Flex p={6} direction="column" bg="white" borderRadius="8px" {...rest}>
+  <Flex p="lg" direction="column" bg="white" borderRadius="accordion" {...rest}>
     {children}
   </Flex>
 )

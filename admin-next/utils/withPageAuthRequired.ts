@@ -198,6 +198,11 @@ const withPageAuthRequired: GetServerSideProps = async ({ req, res }) => {
 
 export default withPageAuthRequired
 
+// Destination of a page whose feature is disabled: the back-office "not found" page
+export const NOT_FOUND_PAGE_URL = '/admin-next/404'
+
+// Redirects to `redirectTo` while `featureFlag` is disabled: `NOT_FOUND_PAGE_URL` for a functional flag, the
+// Sonata page for the migration rollout flag
 export const withFeatureFlagRequired = (
   featureFlag: keyof PageProps['featureFlags'],
   redirectTo: string,

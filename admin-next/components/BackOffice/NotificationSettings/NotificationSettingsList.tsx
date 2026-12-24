@@ -21,14 +21,14 @@ const NotificationSettingsList: React.FC = () => {
   const { notificationSettings } = useLazyLoadQuery<NotificationSettingsListQuery>(QUERY, {})
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" mb={8}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Table emptyMessage={<Box />} width="100%">
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{intl.formatMessage({ id: 'admin.settings.header.name' })}</Table.Th>
             <Table.Th>{intl.formatMessage({ id: 'admin.settings.header.enabled' })}</Table.Th>
             <Table.Th>{intl.formatMessage({ id: 'global.value' })}</Table.Th>
-            <Table.Th width="10%">{intl.formatMessage({ id: 'admin.settings.header.action' })}</Table.Th>
+            <Table.Th id="notification-settings-list-actions-header" width="10%" />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -42,7 +42,7 @@ const NotificationSettingsList: React.FC = () => {
               </Table.Td>
               <Table.Td>{siteParameter.value}</Table.Td>
               <Table.Td>
-                <Flex justify="flex-end">
+                <Flex className="cap-notification-settings-list-actions" justify="center">
                   <NotificationSettingModal
                     siteParameter={siteParameter}
                     disclosure={

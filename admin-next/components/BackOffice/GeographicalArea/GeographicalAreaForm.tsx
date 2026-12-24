@@ -209,7 +209,7 @@ const GeographicalAreaForm: React.FC<Props> = ({ queryValues, translations }) =>
   return (
     <Flex direction="column">
       <form id="geographicalAreaForm">
-        <Flex direction="column" bg="white" borderRadius="normal" p={6}>
+        <Flex direction="column" bg="white" borderRadius="accordion" p="lg">
           <Flex justify="space-between" alignItems="flex-start">
             <Heading as="h4" color="blue.800" fontWeight={600} mb={4}>
               {intl.formatMessage({ id: 'global.general' })}
@@ -320,7 +320,7 @@ const GeographicalAreaForm: React.FC<Props> = ({ queryValues, translations }) =>
             </FormControl>
           </Flex>
         </Flex>
-        <Flex direction="column" bg="white" borderRadius="normal" p={6} mt={6}>
+        <Flex direction="column" bg="white" borderRadius="accordion" p="lg" mt={6}>
           <Flex justify="space-between" alignItems="flex-start">
             <Heading as="h4" color="blue.800" fontWeight={600} mb={displayedOnMap ? 4 : 0}>
               {intl.formatMessage({ id: 'display-area-on-map' })}

@@ -20,7 +20,7 @@ const ProjectTypesList: React.FC = () => {
   const { projectTypes } = useLazyLoadQuery<ProjectTypesListQuery>(QUERY, {})
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" mb={8}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Table emptyMessage={<Box />} width="100%">
         <Table.Thead>
           <Table.Tr>
@@ -49,7 +49,7 @@ const ProjectTypesList: React.FC = () => {
                 </Flex>
               </Table.Td>
               <Table.Td>
-                <Flex justify="flex-end">
+                <Flex className="cap-project-types-list-actions" justify="center">
                   <ProjectTypeModal projectType={projectType} />
                 </Flex>
               </Table.Td>

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import Layout from '@components/BackOffice/Layout/Layout'
-import { Flex, Spinner, CapUIIconSize, CapUIBorder } from '@cap-collectif/ui'
+import { Flex, Spinner, CapUIIconSize } from '@cap-collectif/ui'
 import withPageAuthRequired from '@utils/withPageAuthRequired'
 import { NextPage } from 'next'
 import { useIntl } from 'react-intl'
@@ -30,8 +30,8 @@ const UserTypes: React.FC = () => {
         direction="column"
         spacing={6}
         bg="white"
-        borderRadius={CapUIBorder.Card}
-        p={6}
+        borderRadius="accordion"
+        p="lg"
         justify="flex-start"
         height="100%"
         overflow="scroll"

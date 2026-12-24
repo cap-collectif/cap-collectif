@@ -178,16 +178,18 @@ export const UserInviteList = ({ query: queryFragment, status, setStatus, term, 
               <StatusTag status={userInvite?.status} />
             </Table.Td>
             <Table.Td>
-              <ButtonGroup>
-                <ButtonQuickAction
-                  icon={CapUIIcon.Trash}
-                  label={intl.formatMessage({
-                    id: 'global.delete',
-                  })}
-                  variantColor="danger"
-                  onClick={() => cancelInvite([userInvite?.email])}
-                />
-              </ButtonGroup>
+              <Flex className="cap-user-invite-list-actions" justifyContent="center">
+                <ButtonGroup>
+                  <ButtonQuickAction
+                    icon={CapUIIcon.Trash}
+                    label={intl.formatMessage({
+                      id: 'global.delete',
+                    })}
+                    variantColor="danger"
+                    onClick={() => cancelInvite([userInvite?.email])}
+                  />
+                </ButtonGroup>
+              </Flex>
             </Table.Td>
           </Table.Tr>
         ))}

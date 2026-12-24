@@ -63,7 +63,7 @@ const SocialNetworkList: React.FC = () => {
   const connectionId = query.socialNetworks?.__id
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" mb={8}>
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Flex align="center" justify="flex-start" mb={4}>
         <SocialNetworkModal
           connectionId={connectionId}
@@ -122,7 +122,7 @@ const SocialNetworkList: React.FC = () => {
                 })}
               </Table.Td>
               <Table.Td>
-                <Flex justify="flex-end" spacing={2}>
+                <Flex className="cap-social-network-list-actions" justify="center" spacing="xs">
                   <SocialNetworkModal
                     connectionId={connectionId}
                     editingSocialNetwork={row}

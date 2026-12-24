@@ -309,7 +309,7 @@ const ProjectConfigFormSteps: React.FC = () => {
           <Box mt="lg">{stepsContent}</Box>
         </Box>
       ) : (
-        <Flex p={6} direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
+        <Flex p="lg" direction="column" spacing={6} backgroundColor="white" borderRadius="accordion">
           <Heading as="h4" fontWeight="semibold" color="blue.800">
             {intl.formatMessage({ id: 'project-header-step-modal-title' })}
           </Heading>

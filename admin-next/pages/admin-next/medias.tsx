@@ -90,7 +90,7 @@ const MediaListPage: React.FC<{ queryReference: PreloadedQuery<mediasQueryType> 
       onDropRejected={onError}
       onDropAccepted={onDrop}
     >
-      <Flex direction="column" p={8} spacing={4} bg="white" borderRadius="normal" overflow="hidden">
+      <Flex direction="column" p="lg" spacing={4} bg="white" borderRadius="accordion" overflow="hidden">
         <Flex direction="row" spacing={6}>
           <DropzoneWrapper
             accept={ALLOWED_MIMETYPES}

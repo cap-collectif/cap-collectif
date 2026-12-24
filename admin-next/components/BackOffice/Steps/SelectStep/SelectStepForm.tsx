@@ -450,7 +450,7 @@ const SelectStepForm: React.FC<SelectStepFormProps> = ({ stepId, setHelpMessage 
   ]
 
   return (
-    <Box bg="white" width="70%" p={6} borderRadius="8px" flex="none">
+    <Box bg="white" width="70%" p="lg" borderRadius="accordion" flex="none">
       <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
         {intl.formatMessage({ id: 'customize-your-select-step' })}
       </Text>

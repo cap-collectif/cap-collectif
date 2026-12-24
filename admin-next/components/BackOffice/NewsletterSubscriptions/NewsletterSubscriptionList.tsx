@@ -63,9 +63,7 @@ const NewsletterSubscriptionList: React.FC<Props> = ({ queryReference, resetFilt
           <Table.Th lineHeight="sm">
             {intl.formatMessage({ id: 'admin.fields.newsletter_subscription.created_at' })}
           </Table.Th>
-          <Table.Th lineHeight="sm" display="flex" justifyContent="center">
-            {intl.formatMessage({ id: 'admin.settings.header.action' })}
-          </Table.Th>
+          <Table.Th id="newsletter-subscription-list-actions-header" width="10%" />
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody

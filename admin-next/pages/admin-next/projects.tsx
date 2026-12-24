@@ -59,7 +59,7 @@ const ProjectListPage: React.FC<ProjectListPageProps> = ({ queryReference }) => 
   return (
     <Flex direction="column" spacing={6}>
       {hasProjects ? (
-        <Flex direction="column" p={8} spacing={4} m={6} bg="white" borderRadius="normal" overflow="hidden">
+        <Flex direction="column" p="lg" spacing={4} bg="white" borderRadius="accordion" overflow="hidden">
           <Flex direction="row">
             <Button
               as="a"

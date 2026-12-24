@@ -6,7 +6,7 @@ const PostListNoResult: React.FC = () => {
   const intl = useIntl()
 
   return (
-    <Flex direction="row" spacing={8} bg="white" py="96px" px="111px" mt={6} mx={6} borderRadius="normal">
+    <Flex direction="row" spacing={8} bg="white" py="96px" px="111px" borderRadius="accordion">
       <SpotIcon name={CapUISpotIcon.NEWSPAPER} size={CapUISpotIconSize.Lg} />
 
       <Flex direction="column" color="blue.900" align="flex-start" width="300px">

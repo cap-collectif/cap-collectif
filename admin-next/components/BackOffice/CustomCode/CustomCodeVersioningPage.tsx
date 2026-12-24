@@ -32,7 +32,7 @@ const CustomCodeVersioningPage: FC = () => {
 
   if (!viewerSession.isAdmin && !viewerSession.isSuperAdmin) {
     return (
-      <Box bg="white" borderRadius="8px" p={6}>
+      <Box bg="white" borderRadius="accordion" p="lg">
         <Heading as="h3" color="blue.800" fontWeight={600} mb={2}>
           {intl.formatMessage({ id: 'admin.custom-code.restricted-title' })}
         </Heading>
@@ -92,7 +92,7 @@ const CustomCodeVersioningContent: FC = () => {
 
   return (
     <Flex direction="column" spacing={6}>
-      <Box bg="white" borderRadius="8px" p={6}>
+      <Box bg="white" borderRadius="accordion" p="lg">
         <Flex justify="space-between" align="flex-start" gap={6}>
           <Box maxWidth="760px">
             <Heading as="h3" color="blue.800" fontWeight={600} mb={2}>
@@ -104,7 +104,7 @@ const CustomCodeVersioningContent: FC = () => {
       </Box>
 
       {customCode.isEmpty || !customCode.selectedItem ? (
-        <Box bg="white" borderRadius="8px" p={6}>
+        <Box bg="white" borderRadius="accordion" p="lg">
           <Heading as="h4" color="blue.800" fontWeight={600} mb={2}>
             {intl.formatMessage({ id: 'admin.custom-code.empty-title' })}
           </Heading>

@@ -19,8 +19,10 @@ const DomainUrl: FC = () => {
           </Flex>
         }
       >
-        <Domain />
-        <CustomRedirection />
+        <Flex direction="column" spacing="lg">
+          <Domain />
+          <CustomRedirection />
+        </Flex>
       </Suspense>
     </Layout>
   )

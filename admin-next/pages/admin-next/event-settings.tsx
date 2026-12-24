@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { CapUIIconSize, Flex, Spinner } from '@cap-collectif/ui'
 import EventSettingsList from '@components/BackOffice/EventSettings/EventSettingsList'
 import Layout from '@components/BackOffice/Layout/Layout'
-import withPageAuthRequired from '@utils/withPageAuthRequired'
+import { NOT_FOUND_PAGE_URL, withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import { useIntl } from 'react-intl'
 
 const EventSettings = () => {
@@ -23,6 +23,6 @@ const EventSettings = () => {
   )
 }
 
-export const getServerSideProps = withPageAuthRequired
+export const getServerSideProps = withFeatureFlagRequired('calendar', NOT_FOUND_PAGE_URL)
 
 export default EventSettings

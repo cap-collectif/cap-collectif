@@ -16,8 +16,8 @@ import { useForm, UseFormReturn } from 'react-hook-form'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
 import * as yup from 'yup'
-import { emptyToNull, formatDate, getOptionalTextSchema } from './utils'
 import BackToUserListButton from './BackToUserListButton'
+import { emptyToNull, formatDate, getOptionalTextSchema } from './utils'
 
 export type UserAdminPersonalDataFormValues = {
   email: string
@@ -205,7 +205,7 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
   )
 
   return (
-    <Box bg="white" p={6} borderRadius="0 0 8px 8px" width="100%">
+    <Box bg="white" p="lg" borderRadius="0 0 8px 8px" width="100%">
       <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Flex gap={6}>
           {renderTextField(
@@ -300,7 +300,7 @@ const UserAdminPersonalData: React.FC<Props> = ({ user: userRef, methods }) => {
         {/* Only the user can change their own subscriptions */}
         {/* TODO: switch both checkboxes from isDisabled to isReadonly once the CapUI Checkbox supports it
             (https://github.com/cap-collectif/platform/issues/21071) */}
-        <FormControl name="newsletter" control={control} isDisabled mb={0}>
+        <FormControl name="newsletter" control={control} isReadonly mb={0}>
           <FieldInput type="checkbox" name="newsletter" id="newsletter" control={control}>
             {user.subscribedToNewsLetterAt
               ? `${intl.formatMessage({ id: 'newsletter' })} (${formatDate(intl, user.subscribedToNewsLetterAt)})`

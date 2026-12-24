@@ -46,11 +46,26 @@ const SectionsTab: React.FC = () => {
 
   return (
     <Flex direction="column" width="100%" spacing="lg" bg="white" borderRadius="accordion" p="lg" justify="flex-start">
-      <Flex alignItems="center" spacing="lg">
-        <Button variant="primary" variantColor="primary" variantSize="small" leftIcon={CapUIIcon.Add} onClick={onOpen}>
-          {intl.formatMessage({ id: 'create-section' })}
-        </Button>
+      <Flex alignItems="center" justify="space-between" spacing="lg">
+        <Flex alignItems="center" spacing="lg">
+          <Button
+            variant="primary"
+            variantColor="primary"
+            variantSize="small"
+            leftIcon={CapUIIcon.Add}
+            onClick={onOpen}
+          >
+            {intl.formatMessage({ id: 'create-section' })}
+          </Button>
+          <Search
+            onChange={onTermChange}
+            value={term}
+            placeholder={intl.formatMessage({ id: 'admin.sections.search' })}
+            aria-label={intl.formatMessage({ id: 'admin.sections.search' })}
+          />
+        </Flex>
         <Button
+          id="sections-export-button"
           variant="secondary"
           variantColor="primary"
           variantSize="small"
@@ -60,12 +75,6 @@ const SectionsTab: React.FC = () => {
         >
           {intl.formatMessage({ id: 'admin.sections.export' })}
         </Button>
-        <Search
-          onChange={onTermChange}
-          value={term}
-          placeholder={intl.formatMessage({ id: 'admin.sections.search' })}
-          aria-label={intl.formatMessage({ id: 'admin.sections.search' })}
-        />
       </Flex>
 
       <React.Suspense fallback={<TablePlaceholder rowsCount={CONNECTION_NODES_PER_PAGE} columnsCount={6} />}>

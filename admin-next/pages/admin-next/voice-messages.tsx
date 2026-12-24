@@ -5,7 +5,7 @@ import VoiceMessageList from '@components/BackOffice/VoiceMessages/VoiceMessageL
 import { voiceMessages_Query } from '@relay/voiceMessages_Query.graphql'
 import TablePlaceholder from '@ui/Table/TablePlaceholder'
 import downloadCSV from '@utils/download-csv'
-import { withFeatureFlagRequired } from '@utils/withPageAuthRequired'
+import { NOT_FOUND_PAGE_URL, withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useLazyLoadQuery } from 'react-relay'
@@ -28,7 +28,7 @@ const VoiceMessagesTab: React.FC = () => {
   }
 
   return (
-    <Flex direction="column" width="100%" spacing={6} bg="white" borderRadius="accordion" p={8} justify="flex-start">
+    <Flex direction="column" width="100%" spacing={6} bg="white" borderRadius="accordion" p="lg" justify="flex-start">
       <Flex alignItems="center" justify="space-between" spacing={6}>
         <Text color="gray.700">{intl.formatMessage({ id: 'admin.voice-messages.description' })}</Text>
         <Button
@@ -50,7 +50,7 @@ const VoiceMessagesTab: React.FC = () => {
   )
 }
 
-export const getServerSideProps = withFeatureFlagRequired('vocal_contribution', '/admin-next/dashboard')
+export const getServerSideProps = withFeatureFlagRequired('vocal_contribution', NOT_FOUND_PAGE_URL)
 
 const VoiceMessagesPage: React.FC = () => {
   const intl = useIntl()

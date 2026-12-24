@@ -259,15 +259,7 @@ export const ThemeFormWrapperWithData = ({ themeId }: ThemeFormWrapperWithDataPr
   // An unknown or deleted theme would otherwise open an empty form whose save always fails
   if (!data.theme) {
     return (
-      <Flex
-        direction="column"
-        alignItems="flex-start"
-        spacing={4}
-        marginTop="48px"
-        bg="white"
-        borderRadius="accordion"
-        p={6}
-      >
+      <Flex direction="column" alignItems="flex-start" spacing={4} bg="white" borderRadius="accordion" p="lg">
         <Text>{intl.formatMessage({ id: 'the-page-you-are-looking-for-cant-be-found' })}</Text>
         <Button variant="secondary" variantColor="primary" onClick={() => (window.location.href = 'themes')}>
           {intl.formatMessage({ id: 'global.back' })}

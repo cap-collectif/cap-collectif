@@ -40,10 +40,19 @@ const OpinionsTab: React.FC = () => {
   }
 
   return (
-    <Flex direction="column" width="100%" spacing="lg" bg="white" borderRadius="accordion" p="xl" justify="flex-start">
-      <Flex alignItems="center" spacing="lg">
-        <CreateOpinionModal />
+    <Flex direction="column" width="100%" spacing="lg" bg="white" borderRadius="accordion" p="lg" justify="flex-start">
+      <Flex alignItems="center" justify="space-between" spacing="lg">
+        <Flex alignItems="center" spacing="lg">
+          <CreateOpinionModal />
+          <Search
+            onChange={onTermChange}
+            value={term}
+            placeholder={intl.formatMessage({ id: 'admin.proposals.search' })}
+            aria-label={intl.formatMessage({ id: 'admin.proposals.search' })}
+          />
+        </Flex>
         <Button
+          id="opinions-export-button"
           variant="secondary"
           variantColor="primary"
           variantSize="small"
@@ -53,15 +62,9 @@ const OpinionsTab: React.FC = () => {
         >
           {intl.formatMessage({ id: 'admin.opinions.export' })}
         </Button>
-        <Search
-          onChange={onTermChange}
-          value={term}
-          placeholder={intl.formatMessage({ id: 'admin.proposals.search' })}
-          aria-label={intl.formatMessage({ id: 'admin.proposals.search' })}
-        />
       </Flex>
 
-      <React.Suspense fallback={<TablePlaceholder rowsCount={20} columnsCount={12} />}>
+      <React.Suspense fallback={<TablePlaceholder rowsCount={20} columnsCount={11} />}>
         <OpinionList queryReference={queryReference} resetFilters={() => setTerm('')} />
       </React.Suspense>
     </Flex>

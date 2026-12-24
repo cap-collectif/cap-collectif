@@ -122,7 +122,7 @@ const UserAdminAccount: React.FC<Props> = ({ user: userRef, methods }) => {
   }
 
   return (
-    <Box bg="white" p={6} borderRadius="0 0 8px 8px" width="100%">
+    <Box bg="white" p="lg" borderRadius="0 0 8px 8px" width="100%">
       <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
         <FormLabel label={intl.formatMessage({ id: 'admin.fields.step.group_statuses' })} mb={2} />
         <Flex direction="column" spacing={1}>

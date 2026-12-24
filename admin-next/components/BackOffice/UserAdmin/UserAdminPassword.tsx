@@ -91,7 +91,7 @@ const UserAdminPassword: React.FC<Props> = ({ user: userRef, methods }) => {
   }
 
   return (
-    <Box bg="white" p={6} borderRadius="0 0 8px 8px" width="100%">
+    <Box bg="white" p="lg" borderRadius="0 0 8px 8px" width="100%">
       <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
         <FormControl name="current_password" control={control} isDisabled={isDisabled} isRequired maxWidth="400px">
           <FormLabel htmlFor="password-form-current" label={intl.formatMessage({ id: 'form.current_password' })} />

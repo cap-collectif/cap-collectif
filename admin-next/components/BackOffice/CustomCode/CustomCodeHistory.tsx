@@ -27,7 +27,7 @@ export const CustomCodeHistory: FC<CustomCodeHistoryProps> = ({
   const intl = useIntl()
 
   return (
-    <Box bg="white" borderRadius="8px" p={6}>
+    <Box bg="white" borderRadius="accordion" p="lg">
       <Flex justify="space-between" align="center" mb={4}>
         <Box>
           <Heading as="h4" color="blue.800" fontWeight={600} mb={1}>

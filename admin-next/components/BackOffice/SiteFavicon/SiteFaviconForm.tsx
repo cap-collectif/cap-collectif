@@ -63,7 +63,7 @@ const SiteFaviconForm: React.FC = () => {
   }
 
   return (
-    <Box bg="white" p={6} borderRadius="8px">
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Flex as="form" id={formId} direction="column" onSubmit={handleSubmit(onSubmit)}>
         <FormControl name="media" control={control}>
           <FormLabel htmlFor="media" label={intl.formatMessage({ id: 'global.image' })} />

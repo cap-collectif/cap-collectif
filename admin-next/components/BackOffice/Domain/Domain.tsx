@@ -111,7 +111,7 @@ const Domain: FC = () => {
   const customDomainFieldValue = watch('customDomain')
 
   return (
-    <Box bg="white" p={6} borderRadius="8px" mb={8} as="form" id={formName} onSubmit={handleSubmit(onSubmit)}>
+    <Box bg="white" p="lg" borderRadius="accordion" as="form" id={formName} onSubmit={handleSubmit(onSubmit)}>
       <Heading as="h4" color="blue.800" fontWeight={600} mb={4}>
         {intl.formatMessage({ id: 'domain.name' })}
       </Heading>

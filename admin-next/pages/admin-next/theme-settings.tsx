@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { CapUIIconSize, Flex, Spinner } from '@cap-collectif/ui'
 import ThemeSettingsList from '@components/BackOffice/ThemeSettings/ThemeSettingsList'
 import Layout from '@components/BackOffice/Layout/Layout'
-import withPageAuthRequired from '@utils/withPageAuthRequired'
+import { NOT_FOUND_PAGE_URL, withFeatureFlagRequired } from '@utils/withPageAuthRequired'
 import { useIntl } from 'react-intl'
 
 const ThemeSettings = () => {
@@ -24,6 +24,6 @@ const ThemeSettings = () => {
   )
 }
 
-export const getServerSideProps = withPageAuthRequired
+export const getServerSideProps = withFeatureFlagRequired('themes', NOT_FOUND_PAGE_URL)
 
 export default ThemeSettings

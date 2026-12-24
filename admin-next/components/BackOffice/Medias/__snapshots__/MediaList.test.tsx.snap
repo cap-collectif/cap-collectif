@@ -730,161 +730,165 @@ exports[`<MediaList /> should render correctly in list view 1`] = `
               style="white-space: initial;"
             >
               <div
-                class="sc-bcXGCL jWSPbb cap-buttonGroup"
+                class="sc-bcXGCL dlhevE cap-media-list-actions"
               >
-                <button
-                  aria-describedby=":r0:"
-                  aria-label="copy-link"
-                  class="sc-bcXGCL hFteaJ cap-buttonQuickAction"
-                  style="margin-left: 0px; margin-top: 0px;"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
-                    fill="none"
-                    height="1em"
-                    viewBox="0 0 12 12"
-                    width="1em"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="m3.666 8.333 4.665-4.665M4.103 6.01a1.99 1.99 0 0 0-1.518.578l-1 1a2 2 0 0 0 2.828 2.827l1-1a1.99 1.99 0 0 0 .577-1.518M7.892 5.99a1.99 1.99 0 0 0 1.518-.577l1-1a2 2 0 0 0-2.827-2.827l-1 1a1.99 1.99 0 0 0-.575 1.517"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="0.8"
-                    />
-                  </svg>
-                </button>
                 <div
-                  style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
+                  class="sc-bcXGCL jWSPbb cap-buttonGroup"
                 >
+                  <button
+                    aria-describedby=":r0:"
+                    aria-label="copy-link"
+                    class="sc-bcXGCL hFteaJ cap-buttonQuickAction"
+                    style="margin-left: 0px; margin-top: 0px;"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
+                      fill="none"
+                      height="1em"
+                      viewBox="0 0 12 12"
+                      width="1em"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m3.666 8.333 4.665-4.665M4.103 6.01a1.99 1.99 0 0 0-1.518.578l-1 1a2 2 0 0 0 2.828 2.827l1-1a1.99 1.99 0 0 0 .577-1.518M7.892 5.99a1.99 1.99 0 0 0 1.518-.577l1-1a2 2 0 0 0-2.827-2.827l-1 1a1.99 1.99 0 0 0-.575 1.517"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="0.8"
+                      />
+                    </svg>
+                  </button>
                   <div
-                    class="cap-tooltip"
-                    data-dialog=""
-                    data-placing="true"
-                    hidden=""
-                    id=":r0:"
-                    role="tooltip"
-                    style="position: relative; z-index: 1800; display: none;"
-                    tabindex="-1"
+                    style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
                   >
                     <div
-                      aria-hidden="true"
-                      style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
+                      class="cap-tooltip"
+                      data-dialog=""
+                      data-placing="true"
+                      hidden=""
+                      id=":r0:"
+                      role="tooltip"
+                      style="position: relative; z-index: 1800; display: none;"
+                      tabindex="-1"
                     >
-                      <svg
-                        display="block"
-                        viewBox="0 0 30 30"
+                      <div
+                        aria-hidden="true"
+                        style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
                       >
-                        <g
-                          transform="rotate(180 15 15)"
+                        <svg
+                          display="block"
+                          viewBox="0 0 30 30"
                         >
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            fill="none"
-                            mask="url(#:rc:)"
-                          />
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            stroke="none"
-                          />
-                          <mask
-                            id=":rc:"
-                            maskUnits="userSpaceOnUse"
+                          <g
+                            transform="rotate(180 15 15)"
                           >
-                            <rect
-                              fill="white"
-                              height="30"
-                              stroke="black"
-                              width="60"
-                              x="-15"
-                              y="0"
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              fill="none"
+                              mask="url(#:rc:)"
                             />
-                          </mask>
-                        </g>
-                      </svg>
-                    </div>
-                    <div
-                      class="sc-bcXGCL cHeekz"
-                    >
-                      copy-link
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              stroke="none"
+                            />
+                            <mask
+                              id=":rc:"
+                              maskUnits="userSpaceOnUse"
+                            >
+                              <rect
+                                fill="white"
+                                height="30"
+                                stroke="black"
+                                width="60"
+                                x="-15"
+                                y="0"
+                              />
+                            </mask>
+                          </g>
+                        </svg>
+                      </div>
+                      <div
+                        class="sc-bcXGCL cHeekz"
+                      >
+                        copy-link
+                      </div>
                     </div>
                   </div>
-                </div>
-                <button
-                  aria-describedby=":r3:"
-                  aria-label="global.delete"
-                  class="sc-bcXGCL dodkqw cap-buttonQuickAction"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
-                    fill="none"
-                    height="1em"
-                    viewBox="0 0 12 12"
-                    width="1em"
-                    xmlns="http://www.w3.org/2000/svg"
+                  <button
+                    aria-describedby=":r3:"
+                    aria-label="global.delete"
+                    class="sc-bcXGCL dodkqw cap-buttonQuickAction"
                   >
-                    <path
-                      d="M10.091 3.75H1.909a.3.3 0 0 0-.193.073.24.24 0 0 0-.08.177v7c0 .265.115.52.32.707.205.188.482.293.771.293h6.546c.29 0 .567-.105.771-.293a.96.96 0 0 0 .32-.707V4a.24.24 0 0 0-.08-.177.3.3 0 0 0-.193-.073m-5.045 6.5a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.043-.195.12-.265s.181-.11.29-.11.212.04.289.11a.36.36 0 0 1 .12.265zm2.727 0a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.044-.195.12-.265.077-.07.181-.11.29-.11s.212.04.289.11a.36.36 0 0 1 .12.265zM11.455 2H8.863a.14.14 0 0 1-.097-.037.12.12 0 0 1-.04-.088V1.25a1.2 1.2 0 0 0-.4-.884A1.43 1.43 0 0 0 7.365 0H4.636c-.361 0-.708.132-.964.366a1.2 1.2 0 0 0-.4.884v.625a.12.12 0 0 1-.04.088.14.14 0 0 1-.096.037H.546a.57.57 0 0 0-.386.146A.48.48 0 0 0 0 2.5c0 .133.057.26.16.354A.57.57 0 0 0 .545 3h10.91a.57.57 0 0 0 .385-.146A.48.48 0 0 0 12 2.5a.48.48 0 0 0-.16-.354.57.57 0 0 0-.386-.146m-7.091-.125V1.25a.24.24 0 0 1 .08-.177A.3.3 0 0 1 4.636 1h2.728c.072 0 .141.026.192.073a.24.24 0 0 1 .08.177v.625a.12.12 0 0 1-.04.088A.14.14 0 0 1 7.5 2h-3a.14.14 0 0 1-.096-.037.12.12 0 0 1-.04-.088"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </button>
-                <div
-                  style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
-                >
-                  <div
-                    class="cap-tooltip"
-                    data-dialog=""
-                    data-placing="true"
-                    hidden=""
-                    id=":r3:"
-                    role="tooltip"
-                    style="position: relative; z-index: 1800; display: none;"
-                    tabindex="-1"
-                  >
-                    <div
+                    <svg
                       aria-hidden="true"
-                      style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
+                      class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
+                      fill="none"
+                      height="1em"
+                      viewBox="0 0 12 12"
+                      width="1em"
+                      xmlns="http://www.w3.org/2000/svg"
                     >
-                      <svg
-                        display="block"
-                        viewBox="0 0 30 30"
-                      >
-                        <g
-                          transform="rotate(180 15 15)"
-                        >
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            fill="none"
-                            mask="url(#:rd:)"
-                          />
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            stroke="none"
-                          />
-                          <mask
-                            id=":rd:"
-                            maskUnits="userSpaceOnUse"
-                          >
-                            <rect
-                              fill="white"
-                              height="30"
-                              stroke="black"
-                              width="60"
-                              x="-15"
-                              y="0"
-                            />
-                          </mask>
-                        </g>
-                      </svg>
-                    </div>
+                      <path
+                        d="M10.091 3.75H1.909a.3.3 0 0 0-.193.073.24.24 0 0 0-.08.177v7c0 .265.115.52.32.707.205.188.482.293.771.293h6.546c.29 0 .567-.105.771-.293a.96.96 0 0 0 .32-.707V4a.24.24 0 0 0-.08-.177.3.3 0 0 0-.193-.073m-5.045 6.5a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.043-.195.12-.265s.181-.11.29-.11.212.04.289.11a.36.36 0 0 1 .12.265zm2.727 0a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.044-.195.12-.265.077-.07.181-.11.29-.11s.212.04.289.11a.36.36 0 0 1 .12.265zM11.455 2H8.863a.14.14 0 0 1-.097-.037.12.12 0 0 1-.04-.088V1.25a1.2 1.2 0 0 0-.4-.884A1.43 1.43 0 0 0 7.365 0H4.636c-.361 0-.708.132-.964.366a1.2 1.2 0 0 0-.4.884v.625a.12.12 0 0 1-.04.088.14.14 0 0 1-.096.037H.546a.57.57 0 0 0-.386.146A.48.48 0 0 0 0 2.5c0 .133.057.26.16.354A.57.57 0 0 0 .545 3h10.91a.57.57 0 0 0 .385-.146A.48.48 0 0 0 12 2.5a.48.48 0 0 0-.16-.354.57.57 0 0 0-.386-.146m-7.091-.125V1.25a.24.24 0 0 1 .08-.177A.3.3 0 0 1 4.636 1h2.728c.072 0 .141.026.192.073a.24.24 0 0 1 .08.177v.625a.12.12 0 0 1-.04.088A.14.14 0 0 1 7.5 2h-3a.14.14 0 0 1-.096-.037.12.12 0 0 1-.04-.088"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </button>
+                  <div
+                    style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
+                  >
                     <div
-                      class="sc-bcXGCL cHeekz"
+                      class="cap-tooltip"
+                      data-dialog=""
+                      data-placing="true"
+                      hidden=""
+                      id=":r3:"
+                      role="tooltip"
+                      style="position: relative; z-index: 1800; display: none;"
+                      tabindex="-1"
                     >
-                      global.delete
+                      <div
+                        aria-hidden="true"
+                        style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
+                      >
+                        <svg
+                          display="block"
+                          viewBox="0 0 30 30"
+                        >
+                          <g
+                            transform="rotate(180 15 15)"
+                          >
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              fill="none"
+                              mask="url(#:rd:)"
+                            />
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              stroke="none"
+                            />
+                            <mask
+                              id=":rd:"
+                              maskUnits="userSpaceOnUse"
+                            >
+                              <rect
+                                fill="white"
+                                height="30"
+                                stroke="black"
+                                width="60"
+                                x="-15"
+                                y="0"
+                              />
+                            </mask>
+                          </g>
+                        </svg>
+                      </div>
+                      <div
+                        class="sc-bcXGCL cHeekz"
+                      >
+                        global.delete
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -968,161 +972,165 @@ exports[`<MediaList /> should render correctly in list view 1`] = `
               style="white-space: initial;"
             >
               <div
-                class="sc-bcXGCL jWSPbb cap-buttonGroup"
+                class="sc-bcXGCL dlhevE cap-media-list-actions"
               >
-                <button
-                  aria-describedby=":r6:"
-                  aria-label="copy-link"
-                  class="sc-bcXGCL hFteaJ cap-buttonQuickAction"
-                  style="margin-left: 0px; margin-top: 0px;"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
-                    fill="none"
-                    height="1em"
-                    viewBox="0 0 12 12"
-                    width="1em"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="m3.666 8.333 4.665-4.665M4.103 6.01a1.99 1.99 0 0 0-1.518.578l-1 1a2 2 0 0 0 2.828 2.827l1-1a1.99 1.99 0 0 0 .577-1.518M7.892 5.99a1.99 1.99 0 0 0 1.518-.577l1-1a2 2 0 0 0-2.827-2.827l-1 1a1.99 1.99 0 0 0-.575 1.517"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="0.8"
-                    />
-                  </svg>
-                </button>
                 <div
-                  style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
+                  class="sc-bcXGCL jWSPbb cap-buttonGroup"
                 >
+                  <button
+                    aria-describedby=":r6:"
+                    aria-label="copy-link"
+                    class="sc-bcXGCL hFteaJ cap-buttonQuickAction"
+                    style="margin-left: 0px; margin-top: 0px;"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
+                      fill="none"
+                      height="1em"
+                      viewBox="0 0 12 12"
+                      width="1em"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m3.666 8.333 4.665-4.665M4.103 6.01a1.99 1.99 0 0 0-1.518.578l-1 1a2 2 0 0 0 2.828 2.827l1-1a1.99 1.99 0 0 0 .577-1.518M7.892 5.99a1.99 1.99 0 0 0 1.518-.577l1-1a2 2 0 0 0-2.827-2.827l-1 1a1.99 1.99 0 0 0-.575 1.517"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="0.8"
+                      />
+                    </svg>
+                  </button>
                   <div
-                    class="cap-tooltip"
-                    data-dialog=""
-                    data-placing="true"
-                    hidden=""
-                    id=":r6:"
-                    role="tooltip"
-                    style="position: relative; z-index: 1800; display: none;"
-                    tabindex="-1"
+                    style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
                   >
                     <div
-                      aria-hidden="true"
-                      style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
+                      class="cap-tooltip"
+                      data-dialog=""
+                      data-placing="true"
+                      hidden=""
+                      id=":r6:"
+                      role="tooltip"
+                      style="position: relative; z-index: 1800; display: none;"
+                      tabindex="-1"
                     >
-                      <svg
-                        display="block"
-                        viewBox="0 0 30 30"
+                      <div
+                        aria-hidden="true"
+                        style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
                       >
-                        <g
-                          transform="rotate(180 15 15)"
+                        <svg
+                          display="block"
+                          viewBox="0 0 30 30"
                         >
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            fill="none"
-                            mask="url(#:re:)"
-                          />
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            stroke="none"
-                          />
-                          <mask
-                            id=":re:"
-                            maskUnits="userSpaceOnUse"
+                          <g
+                            transform="rotate(180 15 15)"
                           >
-                            <rect
-                              fill="white"
-                              height="30"
-                              stroke="black"
-                              width="60"
-                              x="-15"
-                              y="0"
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              fill="none"
+                              mask="url(#:re:)"
                             />
-                          </mask>
-                        </g>
-                      </svg>
-                    </div>
-                    <div
-                      class="sc-bcXGCL cHeekz"
-                    >
-                      copy-link
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              stroke="none"
+                            />
+                            <mask
+                              id=":re:"
+                              maskUnits="userSpaceOnUse"
+                            >
+                              <rect
+                                fill="white"
+                                height="30"
+                                stroke="black"
+                                width="60"
+                                x="-15"
+                                y="0"
+                              />
+                            </mask>
+                          </g>
+                        </svg>
+                      </div>
+                      <div
+                        class="sc-bcXGCL cHeekz"
+                      >
+                        copy-link
+                      </div>
                     </div>
                   </div>
-                </div>
-                <button
-                  aria-describedby=":r9:"
-                  aria-label="global.delete"
-                  class="sc-bcXGCL dodkqw cap-buttonQuickAction"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
-                    fill="none"
-                    height="1em"
-                    viewBox="0 0 12 12"
-                    width="1em"
-                    xmlns="http://www.w3.org/2000/svg"
+                  <button
+                    aria-describedby=":r9:"
+                    aria-label="global.delete"
+                    class="sc-bcXGCL dodkqw cap-buttonQuickAction"
                   >
-                    <path
-                      d="M10.091 3.75H1.909a.3.3 0 0 0-.193.073.24.24 0 0 0-.08.177v7c0 .265.115.52.32.707.205.188.482.293.771.293h6.546c.29 0 .567-.105.771-.293a.96.96 0 0 0 .32-.707V4a.24.24 0 0 0-.08-.177.3.3 0 0 0-.193-.073m-5.045 6.5a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.043-.195.12-.265s.181-.11.29-.11.212.04.289.11a.36.36 0 0 1 .12.265zm2.727 0a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.044-.195.12-.265.077-.07.181-.11.29-.11s.212.04.289.11a.36.36 0 0 1 .12.265zM11.455 2H8.863a.14.14 0 0 1-.097-.037.12.12 0 0 1-.04-.088V1.25a1.2 1.2 0 0 0-.4-.884A1.43 1.43 0 0 0 7.365 0H4.636c-.361 0-.708.132-.964.366a1.2 1.2 0 0 0-.4.884v.625a.12.12 0 0 1-.04.088.14.14 0 0 1-.096.037H.546a.57.57 0 0 0-.386.146A.48.48 0 0 0 0 2.5c0 .133.057.26.16.354A.57.57 0 0 0 .545 3h10.91a.57.57 0 0 0 .385-.146A.48.48 0 0 0 12 2.5a.48.48 0 0 0-.16-.354.57.57 0 0 0-.386-.146m-7.091-.125V1.25a.24.24 0 0 1 .08-.177A.3.3 0 0 1 4.636 1h2.728c.072 0 .141.026.192.073a.24.24 0 0 1 .08.177v.625a.12.12 0 0 1-.04.088A.14.14 0 0 1 7.5 2h-3a.14.14 0 0 1-.096-.037.12.12 0 0 1-.04-.088"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </button>
-                <div
-                  style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
-                >
-                  <div
-                    class="cap-tooltip"
-                    data-dialog=""
-                    data-placing="true"
-                    hidden=""
-                    id=":r9:"
-                    role="tooltip"
-                    style="position: relative; z-index: 1800; display: none;"
-                    tabindex="-1"
-                  >
-                    <div
+                    <svg
                       aria-hidden="true"
-                      style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
+                      class="sc-bcXGCL sc-oZHua JBVPO cCzERh cap-icon cap-buttonQuickAction-icon"
+                      fill="none"
+                      height="1em"
+                      viewBox="0 0 12 12"
+                      width="1em"
+                      xmlns="http://www.w3.org/2000/svg"
                     >
-                      <svg
-                        display="block"
-                        viewBox="0 0 30 30"
-                      >
-                        <g
-                          transform="rotate(180 15 15)"
-                        >
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            fill="none"
-                            mask="url(#:rf:)"
-                          />
-                          <path
-                            d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
-                            stroke="none"
-                          />
-                          <mask
-                            id=":rf:"
-                            maskUnits="userSpaceOnUse"
-                          >
-                            <rect
-                              fill="white"
-                              height="30"
-                              stroke="black"
-                              width="60"
-                              x="-15"
-                              y="0"
-                            />
-                          </mask>
-                        </g>
-                      </svg>
-                    </div>
+                      <path
+                        d="M10.091 3.75H1.909a.3.3 0 0 0-.193.073.24.24 0 0 0-.08.177v7c0 .265.115.52.32.707.205.188.482.293.771.293h6.546c.29 0 .567-.105.771-.293a.96.96 0 0 0 .32-.707V4a.24.24 0 0 0-.08-.177.3.3 0 0 0-.193-.073m-5.045 6.5a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.043-.195.12-.265s.181-.11.29-.11.212.04.289.11a.36.36 0 0 1 .12.265zm2.727 0a.36.36 0 0 1-.12.265.43.43 0 0 1-.29.11.43.43 0 0 1-.289-.11.36.36 0 0 1-.12-.265v-4.5c0-.1.044-.195.12-.265.077-.07.181-.11.29-.11s.212.04.289.11a.36.36 0 0 1 .12.265zM11.455 2H8.863a.14.14 0 0 1-.097-.037.12.12 0 0 1-.04-.088V1.25a1.2 1.2 0 0 0-.4-.884A1.43 1.43 0 0 0 7.365 0H4.636c-.361 0-.708.132-.964.366a1.2 1.2 0 0 0-.4.884v.625a.12.12 0 0 1-.04.088.14.14 0 0 1-.096.037H.546a.57.57 0 0 0-.386.146A.48.48 0 0 0 0 2.5c0 .133.057.26.16.354A.57.57 0 0 0 .545 3h10.91a.57.57 0 0 0 .385-.146A.48.48 0 0 0 12 2.5a.48.48 0 0 0-.16-.354.57.57 0 0 0-.386-.146m-7.091-.125V1.25a.24.24 0 0 1 .08-.177A.3.3 0 0 1 4.636 1h2.728c.072 0 .141.026.192.073a.24.24 0 0 1 .08.177v.625a.12.12 0 0 1-.04.088A.14.14 0 0 1 7.5 2h-3a.14.14 0 0 1-.096-.037.12.12 0 0 1-.04-.088"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </button>
+                  <div
+                    style="position: absolute; top: 0px; left: 0px; --popover-overflow-padding: 8px;"
+                  >
                     <div
-                      class="sc-bcXGCL cHeekz"
+                      class="cap-tooltip"
+                      data-dialog=""
+                      data-placing="true"
+                      hidden=""
+                      id=":r9:"
+                      role="tooltip"
+                      style="position: relative; z-index: 1800; display: none;"
+                      tabindex="-1"
                     >
-                      global.delete
+                      <div
+                        aria-hidden="true"
+                        style="position: absolute; font-size: 16px; width: 1em; height: 1em; pointer-events: none; fill: #3D454C; stroke: var(--ak-layer-border, none); stroke-width: 0;"
+                      >
+                        <svg
+                          display="block"
+                          viewBox="0 0 30 30"
+                        >
+                          <g
+                            transform="rotate(180 15 15)"
+                          >
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              fill="none"
+                              mask="url(#:rf:)"
+                            />
+                            <path
+                              d="M23 27.8C24.1 29 26.4 30 28 30H30H0H2C3.7 30 5.9 29 7 27.8L14 20.6C14.7 19.8 15.3 19.8 16 20.6L23 27.8Z"
+                              stroke="none"
+                            />
+                            <mask
+                              id=":rf:"
+                              maskUnits="userSpaceOnUse"
+                            >
+                              <rect
+                                fill="white"
+                                height="30"
+                                stroke="black"
+                                width="60"
+                                x="-15"
+                                y="0"
+                              />
+                            </mask>
+                          </g>
+                        </svg>
+                      </div>
+                      <div
+                        class="sc-bcXGCL cHeekz"
+                      >
+                        global.delete
+                      </div>
                     </div>
                   </div>
                 </div>

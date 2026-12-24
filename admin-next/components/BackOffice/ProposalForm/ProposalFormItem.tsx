@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonQuickAction, CapUIIcon, Link, Table } from '@cap-collectif/ui'
+import { ButtonGroup, ButtonQuickAction, CapUIIcon, Flex, Link, Table } from '@cap-collectif/ui'
 import type {
   ProposalFormItem_proposalForm$data,
   ProposalFormItem_proposalForm$key,
@@ -130,18 +130,20 @@ const ProposalFormItem: React.FC<ProposalFormItemProps> = ({
         })}
       </Table.Td>
       <Table.Td visibleOnHover>
-        <ButtonGroup>
-          <ButtonQuickAction
-            icon={CapUIIcon.Duplicate}
-            label={intl.formatMessage({ id: 'duplicate' })}
-            variantColor="primary"
-            onClick={() =>
-              duplicateProposalForm(proposalForm, intl, proposalForm.owner, proposalForm.creator, connectionName)
-            }
-            className="btn-duplicate"
-          />
-          {canDelete && <ModalConfirmationDelete proposalForm={proposalForm} connectionName={connectionName} />}
-        </ButtonGroup>
+        <Flex className="cap-proposal-form-item-actions" justifyContent="center">
+          <ButtonGroup>
+            <ButtonQuickAction
+              icon={CapUIIcon.Duplicate}
+              label={intl.formatMessage({ id: 'duplicate' })}
+              variantColor="primary"
+              onClick={() =>
+                duplicateProposalForm(proposalForm, intl, proposalForm.owner, proposalForm.creator, connectionName)
+              }
+              className="btn-duplicate"
+            />
+            {canDelete && <ModalConfirmationDelete proposalForm={proposalForm} connectionName={connectionName} />}
+          </ButtonGroup>
+        </Flex>
       </Table.Td>
     </>
   )

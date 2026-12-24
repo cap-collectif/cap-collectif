@@ -49,7 +49,14 @@ const ConsultationForm: React.FC<Props> = ({
       {hasMultipleConsultations && (
         <Box ml={4} mb={4}>
           <Text mb={4}>{intl.formatMessage({ id: 'general-infos' })}</Text>
-          <Flex bg="white" p={6} justifyContent="space-between" borderRadius="4px" alignItems="center" spacing={4}>
+          <Flex
+            bg="white"
+            p="lg"
+            justifyContent="space-between"
+            borderRadius="accordion"
+            alignItems="center"
+            spacing={4}
+          >
             <Flex width="100%" direction="column">
               <FormControl name={`${consultationFormKey}.title`} control={control} isRequired={true} mb={6}>
                 <FormLabel

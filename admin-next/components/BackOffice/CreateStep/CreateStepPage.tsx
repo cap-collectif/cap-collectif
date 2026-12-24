@@ -117,7 +117,7 @@ const CreateStepPage: React.FC<Props> = ({ projectId }) => {
 
   return (
     <Flex>
-      <Box bg="white" width="70%" p={6} height="100%" borderRadius="8px">
+      <Box bg="white" width="70%" p="lg" height="100%" borderRadius="accordion">
         <Text fontWeight={600} color="blue.800" fontSize={CapUIFontSize.Headline}>
           {intl.formatMessage({ id: 'select-step-type' })}
         </Text>

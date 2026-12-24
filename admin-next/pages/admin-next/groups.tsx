@@ -29,10 +29,19 @@ const UserGroupsTab: React.FC = () => {
   const queryReference = useLazyLoadQuery<groups_Query>(QUERY, { term, first: CONNECTION_NODES_PER_PAGE })
 
   return (
-    <Flex direction="column" width="100%" spacing={6} bg="white" borderRadius="accordion" p={6} justify="flex-start">
-      <Flex alignItems="center" spacing={6}>
-        <CreateGroupModal connectionId={connectionId} />
+    <Flex direction="column" width="100%" spacing={6} bg="white" borderRadius="accordion" p="lg" justify="flex-start">
+      <Flex alignItems="center" justify="space-between" spacing={6}>
+        <Flex alignItems="center" spacing={6}>
+          <CreateGroupModal connectionId={connectionId} />
+          <Search
+            width={pxToRem(270)}
+            onChange={onTermChange}
+            value={term}
+            placeholder={intl.formatMessage({ id: 'global.search' })}
+          />
+        </Flex>
         <Button
+          id="groups-export-button"
           variant="secondary"
           variantColor="primary"
           leftIcon={CapUIIcon.Download}
@@ -41,12 +50,6 @@ const UserGroupsTab: React.FC = () => {
         >
           {intl.formatMessage({ id: 'global.export' })}
         </Button>
-        <Search
-          width={pxToRem(270)}
-          onChange={onTermChange}
-          value={term}
-          placeholder={intl.formatMessage({ id: 'global.search' })}
-        />
       </Flex>
 
       <React.Suspense fallback={<TablePlaceholder rowsCount={20} columnsCount={4} />}>

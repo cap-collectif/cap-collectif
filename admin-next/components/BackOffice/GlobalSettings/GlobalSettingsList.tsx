@@ -1,7 +1,6 @@
 import { Box, Flex, Table, Tag, Text } from '@cap-collectif/ui'
 import type { GlobalSettingsListQuery } from '@relay/GlobalSettingsListQuery.graphql'
 import { useFeatureFlag } from '@shared/hooks/useFeatureFlag'
-import { pxToRem } from '@shared/utils/pxToRem'
 import { formatCodeToLocale } from '@utils/locale-helper'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
@@ -48,7 +47,7 @@ const GlobalSettingsList: React.FC = () => {
   const displayedLocaleKey = formatCodeToLocale(getDisplayedLocale(availableLocales, intl.locale, multilangue).code)
 
   return (
-    <Box id="global-settings-list" bg="white" p="lg" borderRadius={pxToRem(8)}>
+    <Box id="global-settings-list" bg="white" p="lg" borderRadius="accordion">
       <Table emptyMessage={<Box />} width="100%">
         <Table.Thead>
           <Table.Tr>

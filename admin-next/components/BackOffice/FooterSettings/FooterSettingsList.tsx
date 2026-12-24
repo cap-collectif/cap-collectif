@@ -276,16 +276,14 @@ const FooterSettingsList = () => {
   const locale = formatCodeToLocale(displayedLocale(availableLocales, intl.locale, multilangue).code)
   const rows = [...footerSettings, ...footerColors.filter(color => COLORS.includes(color.keyname))]
   return (
-    <Box bg="white" p={6} borderRadius="8px">
+    <Box bg="white" p="lg" borderRadius="accordion">
       <Table emptyMessage={<Box />} width="100%">
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{intl.formatMessage({ id: 'admin.settings.header.name' })}</Table.Th>
             <Table.Th>{intl.formatMessage({ id: 'admin.settings.header.enabled' })}</Table.Th>
             <Table.Th>{intl.formatMessage({ id: 'global.value' })}</Table.Th>
-            <Table.Th width="10%" textAlign="center">
-              {intl.formatMessage({ id: 'admin.settings.header.action' })}
-            </Table.Th>
+            <Table.Th id="footer-settings-list-actions-header" width="10%" />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>

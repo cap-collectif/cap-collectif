@@ -244,7 +244,7 @@ const ContactSettingsForm: React.FC<Props> = ({ confidentialityTexts }) => {
           width="70%"
           bg="white"
           p="lg"
-          borderRadius={pxToRem(8)}
+          borderRadius="accordion"
           aria-labelledby="contact-settings-content"
         >
           <Text
