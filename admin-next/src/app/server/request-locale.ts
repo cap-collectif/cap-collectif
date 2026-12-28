@@ -1,23 +1,27 @@
 import { cookies, headers } from 'next/headers'
+import { cache } from 'react'
+import { graphql } from 'relay-runtime'
 import { Locale } from 'types'
+import type { requestLocaleDefaultQuery$data } from '@relay/requestLocaleDefaultQuery.graphql'
+import { ssrGraphql } from './ssr-graphql'
 
-const SUPPORTED_LOCALES = new Set<string>(Object.values(Locale))
-
-export const resolveRequestLocale = (headerLocale?: string | null, cookieLocale?: string | null): Locale => {
-  if (headerLocale && SUPPORTED_LOCALES.has(headerLocale)) {
-    return headerLocale as Locale
+const DEFAULT_LOCALE_QUERY = graphql`
+  query requestLocaleDefaultQuery {
+    defaultLocale {
+      codeFormatted
+    }
   }
+`
 
-  if (cookieLocale && SUPPORTED_LOCALES.has(cookieLocale)) {
-    return cookieLocale as Locale
-  }
+const supportedLocale = (code?: string | null) => Object.values(Locale).find(locale => locale === code)
 
-  return Locale.frFR
-}
+export const resolveRequestLocale = (headerLocale?: string | null, cookieLocale?: string | null) =>
+  supportedLocale(headerLocale) ?? supportedLocale(cookieLocale)
 
-export const getRequestLocale = (): Locale => {
-  const headerStore = headers()
-  const cookieStore = cookies()
+export const getRequestLocale = cache(async (): Promise<Locale> => {
+  const locale = resolveRequestLocale(headers().get('x-capco-locale'), cookies().get('locale')?.value)
+  if (locale) return locale
 
-  return resolveRequestLocale(headerStore.get('x-capco-locale'), cookieStore.get('locale')?.value)
-}
+  const data = await ssrGraphql<requestLocaleDefaultQuery$data>(DEFAULT_LOCALE_QUERY)
+  return supportedLocale(data?.defaultLocale?.codeFormatted) ?? Locale.frFR
+})

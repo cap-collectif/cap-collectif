@@ -104,7 +104,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   // Do not expose a private project's title and description to a viewer who cannot see it,
   // but keep a page title that tells the viewer why the page is empty.
   if (!viewerCanSeeStep) {
-    const unauthorizedAccess = messages[getRequestLocale()]?.['unauthorized-access'] ?? 'unauthorized-access'
+    const unauthorizedAccess = messages[await getRequestLocale()]?.['unauthorized-access'] ?? 'unauthorized-access'
 
     return {
       title: `${baseTitle} - ${unauthorizedAccess}`,

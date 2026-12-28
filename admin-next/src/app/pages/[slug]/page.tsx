@@ -84,7 +84,7 @@ const getPageTranslationForLocale = (
 type Params = { params: { slug: string } }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const requestLocale = getRequestLocale()
+  const requestLocale = await getRequestLocale()
   const initialSlug = (await params).slug
   const slug = removeAccents(decodeURI(initialSlug))
 
@@ -143,7 +143,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Params) {
-  const requestLocale = getRequestLocale()
+  const requestLocale = await getRequestLocale()
   const { slug: initialSlug } = params
   const charterSlugs = getCharterSlugs()
 

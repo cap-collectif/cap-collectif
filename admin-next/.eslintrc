@@ -25,7 +25,7 @@
     },
     {
       "files": ["src/app/**/*.{ts,tsx}"],
-      "excludedFiles": ["src/app/server/ssr-graphql-with-locale.ts"],
+      "excludedFiles": ["src/app/server/ssr-graphql.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",

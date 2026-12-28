@@ -7,8 +7,8 @@ import Sitemap from './Sitemap'
 
 export const dynamic = 'force-dynamic'
 
-export function generateMetadata() {
-  const locale = getRequestLocale()
+export async function generateMetadata() {
+  const locale = await getRequestLocale()
   const translations = getEnv(headers().get('host')) === 'test' ? {} : messages[locale] || messages[Locale.frFR]
   return { title: translations['sitemap.title'] || 'sitemap.title' }
 }

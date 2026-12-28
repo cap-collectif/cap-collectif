@@ -234,4 +234,32 @@ return (static function (): Generator {
         $menuItemTranslation->setTitle(title: 'Besoin d\'aide ?');
         $menuItemTranslation->setLink(link: 'https://aide-utilisateurs.helpscoutdocs.com');
     };
+
+    $englishTitles = [
+        'MenuItem1' => 'Home',
+        'MenuItem2' => 'Themes',
+        'MenuItem3' => 'Participatory projects',
+        'MenuItem5' => 'About',
+        'MenuItem6' => 'Contact',
+        'MenuItem8' => 'Participation rules',
+        'MenuItem11' => 'News',
+        'MenuItem12' => 'Events',
+        'MenuItem13' => 'Articles',
+        'MenuItem14' => 'Members list',
+        'MenuItem16' => 'Developers',
+        'MenuItem17' => 'Need help?',
+    ];
+
+    foreach ($englishTitles as $name => $title) {
+        yield "{$name}en" => static function (PlatformFixtures $fixtures) use ($name, $title): Generator {
+            $translation = new MenuItemTranslation();
+
+            yield $translation;
+            $french = $fixtures->getReference(name: "{$name}fr", class: MenuItemTranslation::class);
+            $translation->setTranslatable(translatable: $french->getTranslatable());
+            $translation->setLocale(locale: 'en-GB');
+            $translation->setTitle(title: $title);
+            $translation->setLink(link: $french->getLink());
+        };
+    }
 })();

@@ -143,7 +143,7 @@ export default async function RootLayout({
   }
 
   const [featureFlags, homepage] = await Promise.all([getFeatureFlags(host), getHomepageIdentity()])
-  const locale = homepage?.locale ?? getRequestLocale()
+  const locale = homepage?.locale ?? (await getRequestLocale())
 
   const intl: IntlType = {
     locale,

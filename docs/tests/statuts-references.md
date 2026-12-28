@@ -68,7 +68,7 @@ suites actuelles.
 ### Jest
 
 - [`csvToArray-test.ts`](../../frontend/js/utils/csvToArray-test.ts) : conversion pure avec entrées et lignes attendues explicites.
-- [`request-locale.test.ts`](../../admin-next/src/app/server/request-locale.test.ts) : priorité du header sur le cookie et locale de repli.
+- [`request-locale.test.ts`](../../admin-next/src/app/server/request-locale.test.ts) : priorité de l’en-tête sur le cookie et absence de préférence valide.
 - [`proposalStepObjectType.test.ts`](../../admin-next/shared/constants/proposalStepObjectType.test.ts) : règle publique avec cas positifs et négatifs paramétrés.
 
 Les références Jest couvrent la logique locale ; aucun modèle canonique de

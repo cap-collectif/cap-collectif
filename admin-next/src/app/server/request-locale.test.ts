@@ -1,9 +1,11 @@
 import { Locale } from 'types'
 import { resolveRequestLocale } from './request-locale'
 
+jest.mock('react', () => ({ ...jest.requireActual('react'), cache: fn => fn }))
+
 /**
  * @jest-status reference
- * @jest-reason Checks header and cookie precedence and invalid-locale fallback with isolated inputs and
+ * @jest-reason Checks header and cookie precedence and invalid-locale handling with isolated inputs and
  * explicit results.
  */
 describe('resolveRequestLocale', () => {
@@ -15,7 +17,7 @@ describe('resolveRequestLocale', () => {
     expect(resolveRequestLocale('jp-JP', Locale.deDE)).toBe(Locale.deDE)
   })
 
-  it('falls back to default locale when header and cookie are invalid', () => {
-    expect(resolveRequestLocale('jp-JP', 'it-IT')).toBe(Locale.frFR)
+  it('leaves the locale unspecified when header and cookie are invalid', () => {
+    expect(resolveRequestLocale('jp-JP', 'it-IT')).toBeUndefined()
   })
 })
