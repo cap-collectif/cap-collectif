@@ -6,6 +6,16 @@ use Capco\AppBundle\DataFixtures\ORM\PlatformFixtures;
 use Capco\AppBundle\Entity\Locale;
 
 return (static function (): Generator {
+    yield 'locale_francais' => static function (PlatformFixtures $fixtures): Generator {
+        $locale = new Locale(code: 'fr-FR', traductionKey: 'french');
+
+        yield $locale;
+        $locale->setId(id: 'locale-fr-FR');
+        $locale->enable();
+        $locale->publish();
+        $locale->setDefault();
+    };
+
     yield 'locale_anglais' => static function (PlatformFixtures $fixtures): Generator {
         $locale = new Locale(code: 'en-GB', traductionKey: 'english');
 

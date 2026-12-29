@@ -343,7 +343,9 @@ class ReinitCommand extends Command
     {
         $this->stopwatch->start(name: 'loadFixtures');
 
-        $this->setDefaultLocale(output: $output);
+        if ('prod' !== $env) {
+            $this->setDefaultLocale(output: $output);
+        }
 
         $classesDev = [
             Media::class,
