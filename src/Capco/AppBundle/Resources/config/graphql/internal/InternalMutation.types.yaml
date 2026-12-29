@@ -1340,7 +1340,7 @@ InternalMutation:
                     payloadType: CancelEmailingCampaignPayload
                     mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\Mailing\\CancelEmailingCampaignMutation", args, getUser())'
             updateOfficialResponse:
-                access: '@=service("Capco\\AppBundle\\GraphQL\\Mutation\\UpdateOfficialResponseMutation").isGranted(args["input"]["proposal"], getUser())'
+                access: '@=service("Capco\\AppBundle\\GraphQL\\Mutation\\UpdateOfficialResponseMutation").isGranted(args["input"], getUser())'
                 builder: 'Relay::Mutation'
                 builderConfig:
                     inputType: UpdateOfficialResponseInput

@@ -2,7 +2,7 @@
 import '../../../_setupDB'
 
 const UpdateOfficialResponseMutation = /* GraphQL*/ `
-  mutation ($input: UpdateOfficialResponseInput!) {
+  mutation UpdateOfficialResponse($input: UpdateOfficialResponseInput!) {
       updateOfficialResponse(input: $input) {
         error
         officialResponse {
@@ -19,7 +19,35 @@ const UpdateOfficialResponseMutation = /* GraphQL*/ `
     }
 `
 
+const ProposalOfficialResponseQuery = /* GraphQL */ `
+  query ProposalOfficialResponse($id: ID!) {
+    node(id: $id) {
+      ... on Proposal {
+        officialResponse {
+          id
+          body
+          isPublished
+          authors {
+            id
+          }
+          proposal {
+            id
+          }
+        }
+      }
+    }
+  }
+`
+
+const readOfficialResponse = async id => {
+  const { node } = await graphql(ProposalOfficialResponseQuery, { id }, 'internal_admin')
+  return node.officialResponse
+}
+
 describe('mutations.updateOfficialResponse', () => {
+  const sourceProposalId = global.toGlobalId('Proposal', 'proposal1')
+  const officialResponseId = global.toGlobalId('OfficialResponse', 'officialResponse11')
+
   /**
    * @jest-status non-compliant
    * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
@@ -41,24 +69,61 @@ describe('mutations.updateOfficialResponse', () => {
   })
 
   /**
-   * @jest-status non-compliant
-   * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
+   * @jest-status compliant
+   * @jest-reason Checks the refusal and the persisted state of both proposals through the real API.
    */
-  it('GraphQL admin unpublish an officialResponse', async () => {
-    const response = await graphql(
-      UpdateOfficialResponseMutation,
-      {
-        input: {
-          id: 'T2ZmaWNpYWxSZXNwb25zZTpvZmZpY2lhbFJlc3BvbnNlMTE=',
-          body: '<h3>Non.</h3><p>Cordialement</p>',
-          isPublished: false,
-          authors: ['VXNlcjp1c2VyU3B5bA=='],
-          proposal: 'UHJvcG9zYWw6cHJvcG9zYWwxNw==',
-        },
-      },
-      'internal_admin',
+  it.each([
+    ['from another project', 'internal_project_admin', 'proposalProjectWithOwner'],
+    ['between authorized forms', 'internal_admin', 'proposal17'],
+    ['within the same form', 'internal_admin', 'proposal2'],
+  ])('denies moving an official response %s', async (_, viewer, destination) => {
+    const proposal = global.toGlobalId('Proposal', destination)
+    const input = {
+      id: officialResponseId,
+      body: 'unauthorized update',
+      isPublished: false,
+      authors: [global.toGlobalId('User', 'userSpyl')],
+      proposal,
+    }
+
+    await expect(graphql(UpdateOfficialResponseMutation, { input }, viewer)).rejects.toThrow(
+      'Access denied to this field.',
     )
-    expect(response).toMatchSnapshot()
+
+    expect(await readOfficialResponse(sourceProposalId)).toEqual({
+      id: officialResponseId,
+      body: 'Très bien tout ça je valide',
+      isPublished: true,
+      authors: [{ id: global.toGlobalId('User', 'user3') }],
+      proposal: { id: sourceProposalId },
+    })
+    expect(await readOfficialResponse(proposal)).toBeNull()
+  })
+
+  /**
+   * @jest-status compliant
+   * @jest-reason Checks the mutation payload and reloads the unpublished response on its original proposal.
+   */
+  it('allows an admin to update and unpublish a response on its original proposal', async () => {
+    const authorId = global.toGlobalId('User', 'userSpyl')
+    const input = {
+      id: officialResponseId,
+      body: '<h3>Non.</h3><p>Cordialement</p>',
+      isPublished: false,
+      authors: [authorId],
+      proposal: sourceProposalId,
+    }
+    const expectedResponse = {
+      body: input.body,
+      isPublished: false,
+      authors: [{ id: authorId }],
+      proposal: { id: sourceProposalId },
+    }
+
+    const { updateOfficialResponse } = await graphql(UpdateOfficialResponseMutation, { input }, 'internal_admin')
+
+    expect(updateOfficialResponse).toEqual({ error: null, officialResponse: expectedResponse })
+    expect(await readOfficialResponse(sourceProposalId)).toEqual({ id: officialResponseId, ...expectedResponse })
   })
 
   /**
@@ -120,7 +185,7 @@ describe('mutations.updateOfficialResponse', () => {
         },
         'internal_admin',
       ),
-    ).rejects.toThrowError('Access denied to this field.')
+    ).rejects.toThrow('Access denied to this field.')
   })
 
   /**

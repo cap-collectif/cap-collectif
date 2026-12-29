@@ -41,21 +41,51 @@ class UpdateOfficialResponseMutation implements MutationInterface
         return compact(var_name: 'officialResponse');
     }
 
-    public function isGranted(string $proposalId, ?User $viewer = null): bool
+    /** @param array{id?: string, proposal: string} $input */
+    public function isGranted(array $input, ?User $viewer = null): bool
     {
         if (!$viewer) {
             return false;
         }
 
-        /** * @var Proposal $proposal  */
-        $proposal = $this->resolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
-        if (!$proposal) {
+        /** @var null|Proposal $proposal */
+        $proposal = $this->resolver->resolve(uuidOrGlobalId: $input['proposal'], userOrAnon: $viewer);
+        if (!$proposal || !$this->isGrantedOnProposal(proposal: $proposal)) {
             return false;
         }
 
-        $proposalForm = $proposal->getProposalForm();
+        $officialResponseId = $input['id'] ?? null;
+        if (!$officialResponseId) {
+            return true;
+        }
 
-        return $this->authorizationChecker->isGranted(ProposalFormVoter::EDIT, $proposalForm);
+        /** @var null|OfficialResponse $officialResponse */
+        $officialResponse = $this->resolver->resolve(uuidOrGlobalId: $officialResponseId, userOrAnon: $viewer);
+        if (!$officialResponse instanceof OfficialResponse) {
+            return true;
+        }
+
+        return $this->hasAccessToCurrentProposalAndMatchesInputProposal(
+            officialResponse: $officialResponse,
+            inputProposal: $proposal
+        );
+    }
+
+    private function isGrantedOnProposal(Proposal $proposal): bool
+    {
+        return $this->authorizationChecker->isGranted(ProposalFormVoter::EDIT, $proposal->getProposalForm());
+    }
+
+    private function hasAccessToCurrentProposalAndMatchesInputProposal(
+        OfficialResponse $officialResponse,
+        Proposal $inputProposal
+    ): bool {
+        $currentProposal = $officialResponse->getProposal();
+        if (!$currentProposal || !$this->isGrantedOnProposal(proposal: $currentProposal)) {
+            return false;
+        }
+
+        return $currentProposal->getId() === $inputProposal->getId();
     }
 
     private function updateOfficialResponse(
