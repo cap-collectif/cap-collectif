@@ -76,7 +76,7 @@ services:
     # Ephemeral local-only OpenID Connect provider. The realm is re-imported at
     # every stack start so the Cypress account remains deterministic.
     keycloak:
-        image: quay.io/keycloak/keycloak:26.8.2
+        image: quay.io/keycloak/keycloak:26.8.4
         entrypoint: ['/bin/bash', '/opt/capco/keycloak-start.sh']
         environment:
             KC_HEALTH_ENABLED: 'true'
