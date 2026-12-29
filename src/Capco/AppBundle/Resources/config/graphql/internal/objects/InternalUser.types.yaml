@@ -229,6 +229,7 @@ InternalUser:
                 description: 'Your localisation'
                 access: '@=service("Capco\\AppBundle\\GraphQL\\Resolver\\UserIsGrantedResolver").isGranted(getUser(),value,context)'
             proposalVotes:
+                access: '@=hasRole("ROLE_ADMIN") or service("Capco\\AppBundle\\GraphQL\\Resolver\\UserIsGrantedResolver").isViewer(getUser(), value)'
                 type: 'InternalProposalVoteConnection!'
                 argsBuilder: 'Relay::ForwardConnection'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\User\\ViewerProposalVotesResolver", value, args, context, getUser())'
