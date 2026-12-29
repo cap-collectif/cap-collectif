@@ -397,7 +397,7 @@ class CreateProposalMutation implements MutationInterface
     private function canContributeToStep(ContributorInterface $contributor, ProposalForm $proposalForm): bool
     {
         return match (true) {
-            $contributor instanceof Participant => $proposalForm->getStep()?->isOpen() ?? false,
+            $contributor instanceof Participant => $proposalForm->canContribute(),
             $contributor instanceof User => $proposalForm->canContribute(user: $contributor) || $contributor->isAdmin(),
             default => false,
         };

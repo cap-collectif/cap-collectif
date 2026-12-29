@@ -69,6 +69,21 @@ describe('Internal|create proposal', () => {
     expect(response).toMatchSnapshot()
   })
 
+  /**
+   * @jest-status compliant
+   * @jest-reason Verifies that anonymous submissions use the public contribution rules.
+   */
+  it.each([
+    ['the project is private', 'UPDATE project SET visibility = 0 WHERE id = "projectCafetier"'],
+    ['the collect step is disabled', 'UPDATE step SET is_enabled = 0 WHERE id = "collectStepCafetier"'],
+  ])('rejects anonymous proposal when %s', async (_label, query) => {
+    await runSql(query)
+
+    await expect(graphql(createProposal, { input }, 'internal')).rejects.toThrowError(
+      'You can no longer contribute to this collect step.',
+    )
+  })
+
   it('creates a draft proposal', async () => {
     const response = await graphql(
       `
