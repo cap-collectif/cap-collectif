@@ -3,10 +3,14 @@
 namespace Capco\Tests\Controller\Api;
 
 use Capco\AppBundle\Entity\Project;
+use Capco\AppBundle\Entity\ProposalAnalysis;
 use Capco\AppBundle\Entity\PublicApiToken;
+use Capco\AppBundle\Entity\QuestionChoice;
 use Capco\AppBundle\Entity\Questionnaire;
 use Capco\AppBundle\Entity\Reply;
+use Capco\AppBundle\Entity\Responses\ValueResponse;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
+use Capco\AppBundle\Enum\QuestionnaireType;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
@@ -44,6 +48,68 @@ class QuestionnaireResultsAccessTest extends WebTestCase
         $this->entityManager->getConnection()->rollBack();
         $this->entityManager->clear();
         parent::tearDown();
+    }
+
+    public function testRankingCountsOnlyCompletedPublishedNonDraftRepliesBeforeAndAfterViewerReplies(): void
+    {
+        $choice = $this->entityManager->find(className: QuestionChoice::class, id: 'ljQuestionChoiceIsARanking');
+        $question = $choice->getQuestion();
+        $author = $this->entityManager->find(className: User::class, id: 'user5');
+        $completed = (new Reply())->setCompletedStatus()->setPublishedAt(publishedAt: new \DateTime());
+        $incomplete = (new Reply())->setMissingRequirementsStatus()->setPublishedAt(publishedAt: new \DateTime());
+        $unpublished = (new Reply())->setCompletedStatus();
+        $draft = (new Reply())->setCompletedStatus()->setDraft(draft: true)->setPublishedAt(publishedAt: new \DateTime());
+
+        foreach ([$completed, $incomplete, $unpublished, $draft] as $reply) {
+            $reply->setAuthor(author: $author)->setQuestionnaire(questionnaire: $question->getQuestionnaire());
+            $this->entityManager->persist($reply);
+            $this->entityManager->persist((new ValueResponse())
+                ->setReply(reply: $reply)
+                ->setQuestion(question: $question)
+                ->setValue(value: ['labels' => [$choice->getTitle()]]));
+        }
+
+        // The publishable listener automatically publishes replies from confirmed authors.
+        $this->entityManager->flush();
+        $this->entityManager->getConnection()->update(
+            table: 'reply',
+            data: ['published' => 0, 'publishedAt' => null],
+            criteria: ['id' => $unpublished->getId()]
+        );
+
+        $query = 'query($choice: ID!, $questionnaire: ID!) {
+            before: node(id: $choice) { ...Ranking }
+            questionnaire: node(id: $questionnaire) {
+                ... on Questionnaire { viewerReplies(first: 1) { totalCount } }
+            }
+            after: node(id: $choice) { ...Ranking }
+        }
+        fragment Ranking on QuestionChoice {
+            ranking { position responses { totalCount } }
+        }';
+        $variables = [
+            'choice' => GlobalId::toGlobalId(type: 'QuestionChoice', id: $choice->getId()),
+            'questionnaire' => GlobalId::toGlobalId(type: 'Questionnaire', id: $question->getQuestionnaire()->getId()),
+        ];
+        $data = $this->request(viewerId: 'userAdmin', query: $query, variables: $variables);
+
+        $expected = [['position' => 1, 'responses' => ['totalCount' => 1]]];
+        self::assertSame($expected, $data['before']['ranking']);
+        self::assertSame($expected, $data['after']['ranking']);
+    }
+
+    public function testRankingIncludesAnalysisResponsesWithoutReply(): void
+    {
+        $choice = $this->entityManager->find(className: QuestionChoice::class, id: 'ljQuestionChoiceIsARanking');
+        $question = $choice->getQuestion();
+        $question->getQuestionnaire()->setType(type: QuestionnaireType::QUESTIONNAIRE_ANALYSIS);
+        $analysis = $this->entityManager->find(className: ProposalAnalysis::class, id: 'proposalAnalysis1');
+        $this->entityManager->persist((new ValueResponse())
+            ->setAnalysis(analysis: $analysis)
+            ->setQuestion(question: $question)
+            ->setValue(value: ['labels' => [$choice->getTitle()]]));
+
+        $this->assertSingleFirstPlaceRanking(choice: $choice);
     }
 
     public function testReadingOwnReplyCountDoesNotHydrateQuestionnairesOrProjects(): void
@@ -291,6 +357,16 @@ class QuestionnaireResultsAccessTest extends WebTestCase
                 self::assertNotInstanceOf(Project::class, $entity);
             }
         }
+    }
+
+    private function assertSingleFirstPlaceRanking(QuestionChoice $choice): void
+    {
+        $query = 'query($id: ID!) {
+            node(id: $id) { ... on QuestionChoice { ranking { position responses { totalCount } } } }
+        }';
+        $variables = ['id' => GlobalId::toGlobalId(type: 'QuestionChoice', id: $choice->getId())];
+        $data = $this->request(viewerId: 'userAdmin', query: $query, variables: $variables);
+        self::assertSame([['position' => 1, 'responses' => ['totalCount' => 1]]], $data['node']['ranking']);
     }
 
     /**

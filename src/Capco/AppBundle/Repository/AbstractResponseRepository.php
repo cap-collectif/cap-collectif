@@ -4,11 +4,35 @@ namespace Capco\AppBundle\Repository;
 
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalEvaluation;
+use Capco\AppBundle\Entity\Questionnaire;
+use Capco\AppBundle\Entity\Questions\AbstractQuestion;
 use Capco\AppBundle\Entity\Reply;
+use Capco\AppBundle\Entity\Responses\AbstractResponse;
+use Capco\AppBundle\Enum\ContributionCompletionStatus;
 use Doctrine\ORM\EntityRepository;
 
+/** @extends EntityRepository<AbstractResponse> */
 class AbstractResponseRepository extends EntityRepository
 {
+    /** @return AbstractResponse[] */
+    public function findReplyResponsesByQuestion(AbstractQuestion $question, Questionnaire $questionnaire): array
+    {
+        // Other resolvers can disable the completion status filter in the same GraphQL request.
+        return $this->createQueryBuilder(alias: 'response')
+            ->innerJoin(join: 'response.reply', alias: 'reply')
+            ->where(predicates: 'response.question = :question')
+            ->andWhere('reply.questionnaire = :questionnaire')
+            ->andWhere('reply.completionStatus = :completed')
+            ->andWhere('reply.draft = false')
+            ->andWhere('reply.published = true')
+            ->setParameter(key: 'question', value: $question)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'completed', value: ContributionCompletionStatus::COMPLETED)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
     public function getByReplyAsArray($replyId): iterable
     {
         $qb = $this->createQueryBuilder(alias: 'r')

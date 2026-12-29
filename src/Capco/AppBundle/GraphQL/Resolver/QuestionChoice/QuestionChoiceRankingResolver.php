@@ -3,6 +3,9 @@
 namespace Capco\AppBundle\GraphQL\Resolver\QuestionChoice;
 
 use Capco\AppBundle\Entity\QuestionChoice;
+use Capco\AppBundle\Entity\Questions\AbstractQuestion;
+use Capco\AppBundle\Entity\Responses\AbstractResponse;
+use Capco\AppBundle\Enum\QuestionnaireType;
 use Capco\AppBundle\GraphQL\Resolver\Questionnaire\QuestionnaireResultsAccessResolver;
 use Capco\AppBundle\Repository\AbstractResponseRepository;
 use Capco\UserBundle\Entity\User;
@@ -17,20 +20,16 @@ class QuestionChoiceRankingResolver implements QueryInterface
 
     public function __invoke(QuestionChoice $questionChoice, ?User $viewer = null, ?\ArrayObject $context = null): ?array
     {
-        if (!$this->resultsAccess->canViewQuestionResults(question: $questionChoice->getQuestion(), context: $context)) {
+        $question = $questionChoice->getQuestion();
+        if (!$this->resultsAccess->canViewQuestionResults(question: $question, context: $context)) {
             return [];
         }
 
-        if (
-            $questionChoice->getQuestion()
-            && 'ranking' !== $questionChoice->getQuestion()->getInputType()
-        ) {
+        if ('ranking' !== $question->getInputType()) {
             return null;
         }
 
-        $responses = $this->responseRepository->findBy(criteria: [
-            'question' => $questionChoice->getQuestion(),
-        ]);
+        $responses = $this->findRankingResponses(question: $question);
         $rankingArray = [];
 
         // Responses values are in an array so we can't directly request them. Maybe SQL request with JSON conditions ?
@@ -52,5 +51,20 @@ class QuestionChoiceRankingResolver implements QueryInterface
         usort(array: $rankingArray, callback: fn ($a, $b) => $a['position'] <=> $b['position']);
 
         return $rankingArray;
+    }
+
+    /** @return AbstractResponse[] */
+    private function findRankingResponses(AbstractQuestion $question): array
+    {
+        $questionnaire = $question->getQuestionnaire();
+        $canHaveResponsesWithoutReply = null === $questionnaire || QuestionnaireType::QUESTIONNAIRE_ANALYSIS === $questionnaire->getType();
+        if ($canHaveResponsesWithoutReply) {
+            return $this->responseRepository->findBy(criteria: ['question' => $question]);
+        }
+
+        return $this->responseRepository->findReplyResponsesByQuestion(
+            question: $question,
+            questionnaire: $questionnaire
+        );
     }
 }
