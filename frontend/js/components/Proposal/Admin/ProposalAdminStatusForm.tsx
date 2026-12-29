@@ -10,6 +10,7 @@ import AlertForm from '../../Alert/AlertForm'
 import component from '../../Form/Field'
 import ChangeProposalPublicationStatusMutation from '../../../mutations/ChangeProposalPublicationStatusMutation'
 import DeleteProposalMutation from '../../../mutations/DeleteProposalMutation'
+import { toast } from '~ds/Toast'
 import type {
   ProposalPublicationStatus,
   ProposalAdminStatusForm_proposal,
@@ -126,6 +127,7 @@ const onDelete = (proposalId: string) =>
   DeleteProposalMutation.commit({
     input: {
       proposalId,
+      asAdmin: true,
     },
   })
 
@@ -154,6 +156,7 @@ export class ProposalAdminStatusForm extends Component<Props> {
       (isInitialModerationDecision(proposal) || proposal.form?.step?.isProposalModerationEnabled) &&
       (publicationStatus === 'TRASHED' || publicationStatus === 'TRASHED_NOT_VISIBLE')
     const isPendingModeration = proposal.requiresPriorModeration && publicationStatus === 'MODERATED'
+    const canDelete = proposal.adminAccess?.canDelete && !proposal.deletedAt && !isInitialModerationDecision(proposal)
     return (
       <div className="box box-primary container-fluid">
         <div className="box-header">
@@ -286,7 +289,7 @@ export class ProposalAdminStatusForm extends Component<Props> {
               >
                 <FormattedMessage id={submitting ? 'global.loading' : 'global.save'} />
               </Button>
-              {(isSuperAdmin || isAuthor) && !proposal.deletedAt && !isPendingModeration && (
+              {canDelete && (
                 <Button
                   bsStyle="danger"
                   onClick={() => {
@@ -297,7 +300,9 @@ export class ProposalAdminStatusForm extends Component<Props> {
                         }),
                       )
                     ) {
-                      onDelete(proposal.id)
+                      onDelete(proposal.id).catch(() => {
+                        toast({ content: intl.formatMessage({ id: 'global.failure' }), variant: 'warning' })
+                      })
                     }
                   }}
                 >
@@ -350,6 +355,9 @@ export default createFragmentContainer(StatusFormWithIntl, {
   proposal: graphql`
     fragment ProposalAdminStatusForm_proposal on Proposal {
       id
+      adminAccess: access(asAdmin: true) {
+        canDelete
+      }
       publicationStatus
       trashedReason
       requiresPriorModeration

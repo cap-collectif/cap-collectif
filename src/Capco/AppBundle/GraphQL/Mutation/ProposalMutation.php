@@ -713,7 +713,8 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             'emailToken' => $emailToken,
         ]), viewer: $viewer);
 
-        if (!$canEdit) {
+        $publishClosedDraft = $publishRequested && $proposal->isDraft() && !$proposal->getStep()?->isOpen();
+        if (!$canEdit || ($publishClosedDraft && !$viewer?->isAdmin())) {
             throw new UserError(message: "Can't edit proposal");
         }
 
@@ -771,9 +772,8 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         $wasDraft = $proposal->isDraft();
         $previousContent = !$viewer && $proposalParticipant ? $this->proposalContent(proposal: $proposal) : null;
 
-        $proposalRevisionsEnabled = $this->toggleManager->isActive(name: Manager::proposal_revisions);
-        // catch all revisions with state pending or expired
-        $revisions = $proposalRevisionsEnabled
+        $wasInRevision = $this->toggleManager->isActive(name: Manager::proposal_revisions) && $proposal->isInRevision();
+        $revisions = $wasInRevision
             ? $proposal
                 ->getRevisions()
                 ->filter(
@@ -781,7 +781,6 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
                         !== $revision->getState()
                 )
             : [];
-        $wasInRevision = $proposalRevisionsEnabled && $proposal->isInRevision();
 
         $author = $proposalParticipant ?? $proposal->getAuthor();
 
@@ -790,7 +789,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         $draft = false;
         $now = new \DateTime();
 
-        $save = function () use ($proposal, $proposalForm, $proposalParticipant, $author, $viewer, $formType, $wasDraft, $publishRequested, $proposalRevisionsEnabled, $revisions, $now, $previousContent, &$shouldTriggerWorkflow, &$values, &$draft): void {
+        $save = function () use ($proposal, $proposalForm, $proposalParticipant, $author, $viewer, $formType, $wasDraft, $publishRequested, $revisions, $now, $previousContent, &$shouldTriggerWorkflow, &$values, &$draft): void {
             if ($wasDraft && $publishRequested && null === $proposal->getModeratedAt()) {
                 $step = $proposal->getStep();
                 if ($step) {
@@ -859,13 +858,9 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             if ($viewer === $author) {
                 $proposal->setUpdatedAt(updatedAt: $now);
 
-                if ($proposalRevisionsEnabled) {
-                    // set all revision (in pending or expired) with state revised
-                    /** @var ProposalRevision $revision */
-                    foreach ($revisions as $revision) {
-                        $revision->setRevisedAt(revisedAt: $now);
-                        $revision->setState(state: ProposalRevisionStateType::REVISED);
-                    }
+                foreach ($revisions as $revision) {
+                    $revision->setRevisedAt(revisedAt: $now);
+                    $revision->setState(state: ProposalRevisionStateType::REVISED);
                 }
             }
 

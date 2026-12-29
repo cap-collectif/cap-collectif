@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Resolver\Proposal;
 
 use Capco\AppBundle\Entity\Proposal;
+use Capco\AppBundle\Entity\ProposalRevision;
 use Capco\AppBundle\Enum\ProposalPublicationStatus;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\Service\ParticipantHelper;
@@ -19,6 +20,10 @@ class ProposalAccessResolver implements QueryInterface
      */
     public function __invoke(Proposal $proposal, Argument $args, ?User $viewer = null): array
     {
+        if ($proposal->isDeleted()) {
+            return ['canEdit' => false, 'canDelete' => false];
+        }
+
         // Check authenticated user access
         if ($viewer) {
             if ($viewer->isSuperAdmin()) {
@@ -28,10 +33,11 @@ class ProposalAccessResolver implements QueryInterface
                 ];
             }
 
-            if ($viewer->isAdmin() && $proposal->getAuthor() !== $viewer) {
+            $asAdmin = $args['asAdmin'] ?? false;
+            if ($viewer->isAdmin() && ($asAdmin || $proposal->getAuthor() !== $viewer)) {
                 return [
                     'canEdit' => true,
-                    'canDelete' => false,
+                    'canDelete' => $asAdmin && !$proposal->isWaitingForPriorModeration(),
                 ];
             }
 
@@ -45,7 +51,10 @@ class ProposalAccessResolver implements QueryInterface
 
             // Author access with step restrictions
             if ($proposal->getAuthor() === $viewer) {
-                return $this->resolveAuthorRestrictions(proposal: $proposal);
+                $access = $this->resolveAuthorRestrictions(proposal: $proposal);
+                $access['canEdit'] = $viewer->isAdmin() || $access['canEdit'];
+
+                return $access;
             }
         }
 
@@ -78,15 +87,24 @@ class ProposalAccessResolver implements QueryInterface
      */
     private function resolveAuthorRestrictions(Proposal $proposal): array
     {
+        $step = $proposal->getStep();
+
+        if ($step && !$step->isOpen()) {
+            return ['canEdit' => $proposal->isInRevision(), 'canDelete' => false];
+        }
+
+        $hasExpiredRevision = $proposal->getRevisions()->exists(
+            p: static fn (int $key, ProposalRevision $revision): bool => $revision->isExpired()
+        );
+        $canRespond = !$hasExpiredRevision || $proposal->isInRevision();
+
         if (
             $proposal->isWaitingForPriorModeration()
             && ProposalPublicationStatus::MODERATED === $proposal->getPublicationStatus()
             && !$proposal->isArchived()
         ) {
-            return ['canEdit' => true, 'canDelete' => !($proposal->getStep()?->getPreventProposalDelete() ?? true)];
+            return ['canEdit' => $canRespond, 'canDelete' => !($step?->getPreventProposalDelete() ?? true)];
         }
-
-        $step = $proposal->getStep();
 
         if (
             $proposal->requiresPriorModeration()
@@ -99,7 +117,7 @@ class ProposalAccessResolver implements QueryInterface
         }
 
         return [
-            'canEdit' => $proposal->isDraft() || !$step->getPreventProposalEdit(),
+            'canEdit' => $canRespond && ($proposal->isDraft() || !$step->getPreventProposalEdit()),
             'canDelete' => $proposal->isDraft() || !$step->getPreventProposalDelete(),
         ];
     }

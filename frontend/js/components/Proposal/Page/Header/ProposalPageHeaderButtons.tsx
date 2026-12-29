@@ -104,9 +104,17 @@ export const ProposalPageHeaderButtons = ({
   const canEditProposal = editable && canEdit
   const hasExpiredRevisions = proposal?.expiredRevisions ? proposal.expiredRevisions.totalCount > 0 : false
   const hasRevisionToRespondTo = hasPendingRevisions || hasExpiredRevisions
+  const revisionsExpired = hasExpiredRevisions && !hasPendingRevisions
 
   useEffect(() => {
     if (!window.location.href.includes(EDIT_MODAL_ANCHOR)) return
+
+    // The email link can show the expiry notice without granting edit access.
+    const participantLink = !viewer && new URLSearchParams(window.location.search).has('token')
+    if (revisionsExpired && (isAuthor || participantLink)) {
+      onOpen()
+      return
+    }
 
     // Responding to a revision request must work even when the step is closed
     // (editable/canEditProposal depends on the step being open), and for a
@@ -124,11 +132,13 @@ export const ProposalPageHeaderButtons = ({
         setTimeout(() => dispatchEvent(new Event(openLoginModal)), 200)
       })
     }
-  }, [hasRevisionToRespondTo, canEditProposal, canEdit, viewer, onOpen])
+  }, [hasRevisionToRespondTo, revisionsExpired, isAuthor, canEditProposal, canEdit, viewer, onOpen])
 
   return (
     <Buttons>
-      {isOpen && <ProposalEditModal proposal={proposal} show={isOpen} onClose={onClose} />}
+      {isOpen && (canEdit || revisionsExpired) && (
+        <ProposalEditModal proposal={proposal} show={isOpen} onClose={onClose} revisionsExpired={revisionsExpired} />
+      )}
       <ProposalDeleteModal proposal={proposal} />
       <>
         {((canShowVote && step?.open && !proposal.isArchived) ||

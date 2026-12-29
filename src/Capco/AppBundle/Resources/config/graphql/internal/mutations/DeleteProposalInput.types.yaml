@@ -6,6 +6,9 @@ DeleteProposalInput:
             proposalId:
                 type: 'ID!'
                 description: 'The proposal id'
+            asAdmin:
+                type: 'Boolean'
+                description: 'Request back-office deletion as an administrator.'
             participantToken:
                 type: 'String'
                 description: 'The participant token'

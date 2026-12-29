@@ -7,6 +7,7 @@ use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalForm;
+use Capco\AppBundle\Entity\ProposalRevision;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalAccessResolver;
@@ -99,6 +100,22 @@ class ProposalAccessResolverTest extends TestCase
         }
     }
 
+    public function testAdminAuthorCanStillEditAfterClosureWithoutGainingDeletion(): void
+    {
+        $admin = (new User())->addRole(role: 'ROLE_ADMIN');
+        $proposal = $this->proposalWithRestrictions(draft: false, preventEdit: false, preventDelete: false);
+        $proposal->setAuthor(author: $admin);
+        $resolver = new ProposalAccessResolver(participantHelper: $this->createStub(ParticipantHelper::class));
+        $args = new Argument(rawArguments: []);
+
+        self::assertSame(['canEdit' => true, 'canDelete' => true], $resolver(proposal: $proposal, args: $args, viewer: $admin));
+
+        $proposal->getStep()->setEndAt(endAt: new \DateTime(datetime: '-1 hour'));
+        $proposal->addRevision(revision: (new ProposalRevision())->setExpiresAt(expiresAt: new \DateTime(datetime: '-1 day')));
+
+        self::assertSame(['canEdit' => true, 'canDelete' => false], $resolver(proposal: $proposal, args: $args, viewer: $admin));
+    }
+
     /** @dataProvider provideAdministrativeAccess */
     public function testAdministrativeAccess(string $role, bool $expectedEdit, bool $expectedDelete): void
     {
@@ -129,7 +146,7 @@ class ProposalAccessResolverTest extends TestCase
 
         yield 'admin editing another author' => ['admin', true, false];
 
-        yield 'admin editing own proposal' => ['admin-author', false, false];
+        yield 'admin editing own proposal' => ['admin-author', true, false];
 
         yield 'organization owner' => ['organization-owner', true, false];
     }
@@ -233,9 +250,86 @@ class ProposalAccessResolverTest extends TestCase
         );
     }
 
+    /**
+     * @dataProvider provideAuthorIdentitiesAndDraftStatuses
+     */
+    public function testClosedStepDeniesAuthorAccess(string $identity, bool $draft): void
+    {
+        $author = new User();
+        $participant = new Participant();
+        $proposal = $this->proposalWithRestrictions(draft: $draft, preventEdit: false, preventDelete: false);
+        $proposal->getStep()->setStartAt(startAt: new \DateTime(datetime: '-2 days'));
+        $proposal->getStep()->setEndAt(endAt: new \DateTime(datetime: '-1 day'));
+        $proposal->setAuthor(author: $author);
+        $proposal->setParticipant(participant: $participant);
+        $proposal->setEmailToken(emailToken: 'email-token');
+
+        $helper = $this->createStub(ParticipantHelper::class);
+        $helper->method('getParticipantByToken')->willReturn($participant);
+        $args = match ($identity) {
+            'participant' => ['participantToken' => 'participant-token'],
+            'email' => ['emailToken' => 'email-token'],
+            default => [],
+        };
+
+        self::assertSame(
+            ['canEdit' => false, 'canDelete' => false],
+            (new ProposalAccessResolver(participantHelper: $helper))(
+                proposal: $proposal,
+                args: new Argument(rawArguments: $args),
+                viewer: 'user' === $identity ? $author : null,
+            )
+        );
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public function provideAuthorIdentitiesAndDraftStatuses(): iterable
+    {
+        foreach (['user', 'participant', 'email'] as $identity) {
+            yield $identity . ' published proposal' => [$identity, false];
+
+            yield $identity . ' draft proposal' => [$identity, true];
+        }
+    }
+
+    /**
+     * @dataProvider provideRevisionDeadlines
+     *
+     * @param list<string> $deadlines
+     */
+    public function testRevisionDeadlinesRespectAuthorPermissions(array $deadlines, bool $canEdit): void
+    {
+        $author = new User();
+        $proposal = $this->proposalWithRestrictions(draft: false, preventEdit: false, preventDelete: false);
+        $proposal->setAuthor(author: $author);
+        foreach ($deadlines as $deadline) {
+            $proposal->addRevision(revision: (new ProposalRevision())->setExpiresAt(expiresAt: new \DateTime(datetime: $deadline)));
+        }
+        $resolver = new ProposalAccessResolver(participantHelper: $this->createStub(ParticipantHelper::class));
+        $args = new Argument(rawArguments: []);
+
+        self::assertSame(['canEdit' => $canEdit, 'canDelete' => true], $resolver(proposal: $proposal, args: $args, viewer: $author));
+
+        $proposal->getStep()->setEndAt(endAt: new \DateTime(datetime: '-1 hour'));
+
+        self::assertSame(['canEdit' => $canEdit, 'canDelete' => false], $resolver(proposal: $proposal, args: $args, viewer: $author));
+    }
+
+    /** @return iterable<string, array{list<string>, bool}> */
+    public function provideRevisionDeadlines(): iterable
+    {
+        yield 'active revision' => [['+1 day'], true];
+
+        yield 'expired revision' => [['-1 day'], false];
+
+        yield 'active revision alongside an expired one' => [['-1 day', '+1 day'], true];
+    }
+
     private function proposalWithRestrictions(bool $draft, bool $preventEdit, bool $preventDelete): Proposal
     {
         $step = new CollectStep();
+        $step->setStartAt(startAt: new \DateTime(datetime: '-1 day'));
+        $step->setEndAt(endAt: new \DateTime(datetime: '+1 day'));
         $step->setPreventProposalEdit(preventProposalEdit: $preventEdit);
         $step->setPreventProposalDelete(preventProposalDelete: $preventDelete);
         $proposal = new Proposal();

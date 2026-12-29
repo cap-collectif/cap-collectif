@@ -164,6 +164,7 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $proposal->getId()->willReturn('proposal21');
         $proposal->isDraft()->willReturn(true);
+        $step->isOpen()->willReturn(true);
         $proposal->getModeratedAt()->willReturn(null);
         $proposal->isWaitingForPriorModeration()->willReturn(false);
         $proposal->requiresPriorModeration()->willReturn(false);
@@ -341,6 +342,7 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $proposal->getId()->willReturn('proposal10');
         $proposal->isDraft()->willReturn(true);
+        $step->isOpen()->willReturn(true);
         $proposal->getModeratedAt()->willReturn(null);
         $proposal->isWaitingForPriorModeration()->willReturn(false);
         $proposal->requiresPriorModeration()->willReturn(false);

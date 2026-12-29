@@ -956,6 +956,43 @@ describe('mutations.changeProposalContentMutation', () => {
 
   /**
    * @jest-status compliant
+   * @jest-reason Checks the closed-step API boundary for author edits, deletions and draft publication.
+   */
+  it('refuses email-token author edits, deletions and draft publication after the collect step closes', async () => {
+    await global.runSQL(
+      'UPDATE step SET end_at = "2018-01-01 00:00:00", prevent_proposal_edit = 0, prevent_proposal_delete = 0 WHERE id = "collectstep1"',
+    )
+    const proposalId = toGlobalId('Proposal', 'proposal1')
+    const emailToken = 'fakeEmailToken1'
+    const readProposalState = () =>
+      global.runSQL(
+        'SELECT JSON_OBJECT("title", title, "body", body, "draft", is_draft, "published", published, "deleted", deleted_at IS NOT NULL) AS proposal_state FROM proposal WHERE id = "proposal1"',
+      )
+    const before = await readProposalState()
+
+    await expect(
+      graphql(
+        ChangeProposalContentMutation,
+        { input: { id: proposalId, title: 'Forbidden closed edit', emailToken } },
+        'internal',
+      ),
+    ).rejects.toThrow("Can't edit proposal")
+    await expect(
+      graphql(DeleteRestrictedProposalMutation, { input: { proposalId, emailToken } }, 'internal'),
+    ).rejects.toThrow("Can't delete proposal")
+    expect(await readProposalState()).toEqual(before)
+
+    await global.runSQL('UPDATE proposal SET is_draft = 1, published = 0, publishedAt = NULL WHERE id = "proposal1"')
+    const draftBeforePublication = await readProposalState()
+
+    await expect(
+      graphql(ChangeProposalContentMutation, { input: { id: proposalId, draft: false, emailToken } }, 'internal'),
+    ).rejects.toThrow("Can't edit proposal")
+    expect(await readProposalState()).toEqual(draftBeforePublication)
+  })
+
+  /**
+   * @jest-status compliant
    * @jest-reason Checks real API permissions with explicit assertions and restores backend data and feature flags.
    */
   it('rejects a restricted author edit without changing the published proposal', async () => {

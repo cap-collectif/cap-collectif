@@ -198,6 +198,30 @@ exports[`<ProposalAdminPage /> render correctly 1`] = `
                         "storageKey": null,
                       },
                       Object {
+                        "alias": "adminAccess",
+                        "args": Array [
+                          Object {
+                            "kind": "Literal",
+                            "name": "asAdmin",
+                            "value": true,
+                          },
+                        ],
+                        "concreteType": "ProposalAccess",
+                        "kind": "LinkedField",
+                        "name": "access",
+                        "plural": false,
+                        "selections": Array [
+                          Object {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "canDelete",
+                            "storageKey": null,
+                          },
+                        ],
+                        "storageKey": "access(asAdmin:true)",
+                      },
+                      Object {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
@@ -2496,7 +2520,7 @@ exports[`<ProposalAdminPage /> render correctly 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "c430798d0db7abafc9d9d425c7101341",
+            "cacheID": "512373a30c51e5f6e8c82feaf06b8179",
             "id": null,
             "metadata": Object {},
             "name": "ProposalAdminPageQuery",
@@ -2886,6 +2910,9 @@ fragment ProposalAdminSelections_proposal on Proposal {
 
 fragment ProposalAdminStatusForm_proposal on Proposal {
   id
+  adminAccess: access(asAdmin: true) {
+    canDelete
+  }
   publicationStatus
   trashedReason
   requiresPriorModeration

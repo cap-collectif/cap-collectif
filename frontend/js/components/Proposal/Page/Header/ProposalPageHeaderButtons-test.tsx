@@ -16,8 +16,26 @@ import { openDeleteProposalModal } from '~/redux/modules/proposal'
 jest.mock('~/components/Proposal/Report/ProposalReportButton', () => () => null)
 jest.mock('~/components/Utils/ShareButtonDropdown', () => () => null)
 jest.mock('../../Delete/ProposalDeleteModal', () => () => null)
-jest.mock('../../Edit/ProposalEditModal', () => () => <div role="dialog" aria-label="Edit proposal" />)
-jest.mock('~/components/Proposal/Vote/ProposalVoteButtonWrapperFragment', () => () => <button id="proposal-vote-btn">Vote</button>)
+jest.mock('../../Edit/ProposalEditModal', () => {
+  const { ProposalEditModal } = jest.requireActual('../../Edit/ProposalEditModal')
+  const { intlMock } = jest.requireActual('~/mocks')
+  const { CapUIProvider } = jest.requireActual('@cap-collectif/ui')
+  return (props: React.ComponentProps<typeof ProposalEditModal>) => (
+    <CapUIProvider>
+      <ProposalEditModal {...props} intl={intlMock} />
+    </CapUIProvider>
+  )
+})
+jest.mock('../../Form/ProposalForm', () => ({
+  __esModule: true,
+  EDIT_MODAL_ANCHOR: '#edit-proposal',
+  default: () => <form aria-label="Edit proposal" />,
+}))
+jest.mock('../../Create/ProposalOtherPanelsModal', () => () => null)
+jest.mock('../ProposalDraftAlert', () => () => null)
+jest.mock('~/components/Proposal/Vote/ProposalVoteButtonWrapperFragment', () => () => (
+  <button id="proposal-vote-btn">Vote</button>
+))
 jest.mock('~/components/Proposal/Vote/ProposalVoteModal', () => () => null)
 
 const proposal = {
@@ -58,6 +76,7 @@ const authorViewer = {
 describe('<ProposalPageHeaderButtons /> author actions', () => {
   let container: HTMLDivElement
   let root: Root
+  const initialUrl = window.location.href
 
   beforeEach(() => {
     container = document.createElement('div')
@@ -68,6 +87,7 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
   afterEach(() => {
     act(() => root.unmount())
     container.remove()
+    window.history.replaceState(null, '', initialUrl)
   })
 
   const renderActions = (
@@ -77,6 +97,7 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
     open = true,
     publicationStatus: 'DRAFT' | 'MODERATED' | 'PUBLISHED' = 'DRAFT',
     votingStep = false,
+    revisions = { expired: 0, pending: 0 },
   ) => {
     const dispatch = jest.fn()
     const store = createStore(() => ({ user: { user: null } }))
@@ -87,7 +108,14 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
           { store },
           React.createElement(
             IntlProvider,
-            { locale: 'en', messages: { 'global.edit': 'Edit', 'global.delete': 'Delete' } },
+            {
+              locale: 'en',
+              messages: {
+                'global.edit': 'Edit',
+                'global.delete': 'Delete',
+                'expired.review.request': 'Revision expired',
+              },
+            },
             <ProposalPageHeaderButtons
               step={votingStep ? ({ open: true } as any) : null}
               proposal={{
@@ -97,6 +125,8 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
                 contribuable: open,
                 form: { ...proposal.form, contribuable: open },
                 access: { canEdit, canDelete },
+                expiredRevisions: { totalCount: revisions.expired },
+                pendingRevisions: { totalCount: revisions.pending },
               }}
               viewer={viewer}
               dispatch={dispatch}
@@ -147,12 +177,48 @@ describe('<ProposalPageHeaderButtons /> author actions', () => {
     expect(button('Delete')).toBeUndefined()
   })
 
+  it.each([
+    { viewer: authorViewer, link: '#edit-proposal' },
+    { viewer: null, link: '?token=participant#edit-proposal' },
+  ])('shows only the expiry notice from $link', ({ viewer, link }) => {
+    window.history.replaceState(null, '', link)
+    renderActions(false, false, viewer, false, 'PUBLISHED', false, { expired: 1, pending: 0 })
+
+    expect(document.body.textContent).toContain('Revision expired')
+    expect(document.querySelector('form')).toBeNull()
+    expect(container.querySelector('#proposal-edit-button')).toBeNull()
+    expect(container.querySelector('#proposal-delete-button')).toBeNull()
+  })
+
+  it('allows saving a draft under revision after closure without offering publication', () => {
+    window.history.replaceState(null, '', '#edit-proposal')
+    renderActions(true, false, authorViewer, false, 'DRAFT', false, { expired: 0, pending: 1 })
+
+    expect(document.querySelector('#confirm-proposal-create-as-draft')).not.toBeNull()
+    expect(document.querySelector('#confirm-proposal-edit')).toBeNull()
+  })
+
+  it('keeps the form available when another revision is still pending', () => {
+    window.history.replaceState(null, '', '#edit-proposal')
+    renderActions(true, false, authorViewer, false, 'PUBLISHED', false, { expired: 1, pending: 1 })
+
+    expect(document.querySelector('form[aria-label="Edit proposal"]')).not.toBeNull()
+  })
+
+  it('does not open a pending revision from a token link without edit permission', () => {
+    window.history.replaceState(null, '', '?token=invalid#edit-proposal')
+    renderActions(false, false, null, false, 'PUBLISHED', false, { expired: 1, pending: 1 })
+
+    expect(document.querySelector('form')).toBeNull()
+    expect(document.body.textContent).not.toContain('Revision expired')
+  })
+
   it('opens the edit dialog when the author clicks Edit', () => {
     renderActions(true, false)
     const editButton = button('Edit')
     expect(editButton).toBeDefined()
     act(() => editButton?.click())
-    expect(container.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Edit proposal')
+    expect(document.querySelector('form[aria-label="Edit proposal"]')).not.toBeNull()
   })
 
   it('requests deletion when the author clicks Delete', () => {

@@ -16,7 +16,11 @@ import {
   validateProposalAdminStatusForm,
 } from './ProposalAdminStatusForm'
 import ChangeProposalPublicationStatusMutation from '../../../mutations/ChangeProposalPublicationStatusMutation'
+import DeleteProposalMutation from '../../../mutations/DeleteProposalMutation'
 import { intlMock, $refType } from '../../../mocks'
+import { toast } from '~ds/Toast'
+
+jest.mock('~ds/Toast', () => ({ toast: jest.fn() }))
 
 /**
  * @jest-status legacy
@@ -24,6 +28,55 @@ import { intlMock, $refType } from '../../../mocks'
  * public DOM behavior.
  */
 describe('<ProposalAdminStatusForm />', () => {
+  /**
+   * @jest-status compliant
+   * @jest-reason Exercises the confirmed back-office deletion for both proposal ownerships.
+   */
+  it.each([
+    { isViewer: true, rejected: false },
+    { isViewer: false, rejected: false },
+    { isViewer: false, rejected: true },
+  ])('requests administrative deletion (author: $isViewer, rejected: $rejected)', async ({ isViewer, rejected }) => {
+    const container = document.createElement('div')
+    const root = createRoot(container)
+    const store = createStore(combineReducers({ form: formReducer, user: () => ({ user: { roles: ['ROLE_ADMIN'] } }) }))
+    const proposal = {
+      id: 'proposal1',
+      author: { isViewer, isEmailConfirmed: true },
+      adminAccess: { canDelete: true },
+      publicationStatus: 'PUBLISHED',
+    }
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true)
+    const commit = jest.spyOn(DeleteProposalMutation, 'commit').mockResolvedValue({ deleteProposal: null })
+    if (rejected) commit.mockRejectedValueOnce(new Error("Can't delete proposal"))
+    try {
+      act(() => {
+        root.render(
+          React.createElement(
+            Provider,
+            { store },
+            React.createElement(
+              IntlProvider,
+              { locale: 'fr', messages: { 'global.delete': 'Supprimer', 'global.failure': 'Échec' } },
+              <StatusFormWithIntl proposal={proposal as any} />,
+            ),
+          ),
+        )
+      })
+      const button = Array.from(container.querySelectorAll('button')).find(node => node.textContent === 'Supprimer')
+      await act(async () => button?.click())
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(commit).toHaveBeenCalledWith({ input: { proposalId: proposal.id, asAdmin: true } })
+      if (rejected) expect(toast).toHaveBeenCalledWith({ content: 'Échec', variant: 'warning' })
+      else expect(toast).not.toHaveBeenCalled()
+    } finally {
+      act(() => root.unmount())
+      confirm.mockRestore()
+      commit.mockRestore()
+      jest.clearAllMocks()
+    }
+  })
+
   it('injects Intl outside Redux Form so its submit callback receives the active locale', () => {
     expect(StatusFormWithConnect.displayName).toBe('Connect(ReduxForm)')
     expect(StatusFormWithIntl.displayName).toBe('injectIntl(Connect(ReduxForm))')
@@ -80,13 +133,13 @@ describe('<ProposalAdminStatusForm />', () => {
    * @jest-status compliant
    * @jest-reason Verifies the selected state in the rendered form.
    */
-  it('shows the unpublished status while the author confirms their email', () => {
+  it.each(['UNPUBLISHED', 'DRAFT'])('hides deletion while the author confirms their email (%s)', publicationStatus => {
     const container = document.createElement('div')
     const root = createRoot(container)
     const store = createStore(
       combineReducers({
         form: formReducer,
-        user: () => ({ user: { roles: ['ROLE_SUPER_ADMIN'] } }),
+        user: () => ({ user: { roles: ['ROLE_ADMIN'] } }),
       }),
     )
     const proposal = {
@@ -95,7 +148,8 @@ describe('<ProposalAdminStatusForm />', () => {
       moderatedAt: null,
       author: { id: 'author1', isViewer: false, isEmailConfirmed: false },
       authorEmail: 'author@example.com',
-      publicationStatus: 'UNPUBLISHED',
+      adminAccess: { canDelete: false },
+      publicationStatus,
       trashedReason: null,
       deletedAt: null,
     }
@@ -110,6 +164,8 @@ describe('<ProposalAdminStatusForm />', () => {
           </Provider>,
         )
       })
+      expect(container.querySelector('button.btn-danger')).toBeNull()
+      if (publicationStatus === 'DRAFT') return
       expect(container.querySelector<HTMLInputElement>('input[value="UNPUBLISHED"]')?.checked).toBe(true)
       act(() => {
         container.querySelector<HTMLInputElement>('input[value="PUBLISHED"]')?.click()
@@ -220,6 +276,7 @@ describe('<ProposalAdminStatusForm />', () => {
       form: { step: { isProposalModerationEnabled: true } },
       moderatedAt: null,
       publicationStatus: 'MODERATED',
+      adminAccess: { canDelete: false },
       trashedReason: null,
       deletedAt: null,
       author: { id: 'author1', isViewer: false, isEmailConfirmed: true },
@@ -244,8 +301,11 @@ describe('<ProposalAdminStatusForm />', () => {
       act(() => {
         hidden?.click()
       })
+      expect(container.querySelector('button.btn-danger')).toBeNull()
       expect(container.querySelector<HTMLButtonElement>('#proposal-change-state')?.disabled).toBe(true)
-      expect(container.textContent).toContain("Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur.")
+      expect(container.textContent).toContain(
+        "Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur.",
+      )
       expect(
         validateProposalAdminStatusForm({ publicationStatus: 'TRASHED_NOT_VISIBLE', trashedReason: ' ' }, {
           proposal,
@@ -263,11 +323,15 @@ describe('<ProposalAdminStatusForm />', () => {
           </Provider>,
         )
       })
-      expect(container.textContent).toContain("Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur.")
+      expect(container.textContent).toContain(
+        "Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur.",
+      )
       act(() => {
         container.querySelector<HTMLInputElement>('input[value="TRASHED"]')?.click()
       })
-      expect(container.textContent).toContain("Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur.")
+      expect(container.textContent).toContain(
+        "Obligatoire. Affiché publiquement dans la corbeille du projet et envoyé à l'auteur.",
+      )
     } finally {
       act(() => root.unmount())
       container.remove()
@@ -314,6 +378,7 @@ describe('<ProposalAdminStatusForm />', () => {
   it('render correctly if unpublished', () => {
     const proposalUnpulished = {
       id: 'proposal1',
+      adminAccess: { canDelete: true },
       ' $refType': $refType,
       trashedReason: null,
       author: {
@@ -346,6 +411,7 @@ describe('<ProposalAdminStatusForm />', () => {
   it('render correctly if published', () => {
     const proposalPubblished = {
       id: 'proposal1',
+      adminAccess: { canDelete: true },
       ' $refType': $refType,
       author: {
         id: 'author1',

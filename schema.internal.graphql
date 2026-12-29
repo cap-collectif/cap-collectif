@@ -1733,6 +1733,9 @@ type Proposal implements Node & Publishable & UniformResourceLocatable & Trashab
   completionStatus: ContributionCompletionStatus!
 
   access(
+    "Check back-office permissions as an administrator."
+    asAdmin: Boolean
+
     "Token of the participant"
     participantToken: String
 
@@ -17336,6 +17339,9 @@ enum ApplyProposalStatusErrorCode {
 input DeleteProposalInput {
   "The proposal id"
   proposalId: ID!
+
+  "Request back-office deletion as an administrator."
+  asAdmin: Boolean
 
   "The participant token"
   participantToken: String

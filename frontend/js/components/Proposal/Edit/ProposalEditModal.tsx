@@ -27,6 +27,7 @@ type Props = {
   readonly intl: IntlShape
   readonly proposal: ProposalEditModal_proposal$data
   readonly show: boolean
+  readonly revisionsExpired?: boolean
   readonly submitting: boolean
   readonly invalid: boolean
   readonly pristine: boolean
@@ -131,6 +132,7 @@ export const ProposalEditModal = ({
   invalid,
   proposal,
   show,
+  revisionsExpired,
   pristine,
   submitting,
   dispatch,
@@ -143,7 +145,7 @@ export const ProposalEditModal = ({
   const [valuesSaved, setValuesSaved] = React.useState<ChangeProposalContentInput | null | undefined>(null)
   if (!proposal || !show) return null
   const pendingRevisions = getProposalPendingRevisions(proposal)
-  const isRevisionExpired = isProposalRevisionsExpired(proposal)
+  const isRevisionExpired = revisionsExpired || isProposalRevisionsExpired(proposal)
   const hasPendingRevisions = pendingRevisions.length > 0
 
   const onSubmitFailed = () => {
@@ -332,27 +334,29 @@ export const ProposalEditModal = ({
                       })}
                     </Button>
                   )}
-                  <Button
-                    id="confirm-proposal-edit"
-                    variantSize="big"
-                    variant="primary"
-                    variantColor="primary"
-                    isLoading={submitting && !isDraft}
-                    disabled={(!isDraft && pristine) || invalid || (isDraft && submitting)}
-                    onClick={() => {
-                      dispatch(change(formName, 'draft', false))
-                      setIsDraft(false)
-                      setTimeout(() => {
-                        // TODO find a better way
-                        // We need to wait validation values to be updated with 'draft'
-                        dispatch(submit(formName))
-                      }, 200)
-                    }}
-                  >
-                    {intl.formatMessage({
-                      id: 'global.publish',
-                    })}
-                  </Button>
+                  {(proposal.publicationStatus !== 'DRAFT' || proposal.form.contribuable) && (
+                    <Button
+                      id="confirm-proposal-edit"
+                      variantSize="big"
+                      variant="primary"
+                      variantColor="primary"
+                      isLoading={submitting && !isDraft}
+                      disabled={(!isDraft && pristine) || invalid || (isDraft && submitting)}
+                      onClick={() => {
+                        dispatch(change(formName, 'draft', false))
+                        setIsDraft(false)
+                        setTimeout(() => {
+                          // TODO find a better way
+                          // We need to wait validation values to be updated with 'draft'
+                          dispatch(submit(formName))
+                        }, 200)
+                      }}
+                    >
+                      {intl.formatMessage({
+                        id: 'global.publish',
+                      })}
+                    </Button>
+                  )}
                 </ButtonGroup>
               </Modal.Footer>
             </motion.div>

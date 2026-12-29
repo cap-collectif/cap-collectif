@@ -294,6 +294,7 @@ export const proposalVoteWorkflowMatrix = (
             expectPublicTotals(min ? { D: 0, E: 0, F: 0 } : { D: 0, E: 1, F: 1 }, ranked)
             expectProjectTotals(min ? 3 : 5, min ? 1 : 2)
             if (!min) {
+              ProposalVoteListPage.closeParticipationBallot()
               removeVote('E', anonymous)
               removeVote('F', anonymous)
               visit()

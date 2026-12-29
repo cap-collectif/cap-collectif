@@ -47,6 +47,7 @@ class DeleteProposalMutation implements MutationInterface
         }
 
         ['canDelete' => $canDelete] = $this->proposalAccessResolver->__invoke(proposal: $proposal, args: new Argument(rawArguments: [
+            'asAdmin' => $arguments['asAdmin'] ?? false,
             'participantToken' => $participantToken,
             'emailToken' => $emailToken,
         ]), viewer: $user);

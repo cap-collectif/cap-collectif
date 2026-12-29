@@ -24,7 +24,7 @@ describe('Internal|delete proposal', () => {
         deleteProposalMutation,
         {
           input: {
-            proposalId: 'UHJvcG9zYWw6cHJvcG9zYWwxMg==',
+            proposalId: toGlobalId('Proposal', 'proposal2'),
           },
         },
         'internal_user',

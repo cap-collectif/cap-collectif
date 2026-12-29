@@ -341,6 +341,9 @@ InternalProposal:
                 type: 'ProposalAccess'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Proposal\\ProposalAccessResolver", value, args, getUser())'
                 args:
+                    asAdmin:
+                        type: 'Boolean'
+                        description: 'Check back-office permissions as an administrator.'
                     participantToken:
                         type: 'String'
                         description: 'Token of the participant'
