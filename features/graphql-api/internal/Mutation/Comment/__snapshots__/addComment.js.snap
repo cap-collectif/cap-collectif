@@ -8,8 +8,6 @@ Object {
         "author": Object {
           "_id": "userAdmin",
         },
-        "authorEmail": null,
-        "authorName": null,
         "body": "Ma super réponse",
         "id": Any<String>,
         "moderationStatus": "APPROVED",
@@ -29,8 +27,6 @@ Object {
     "commentEdge": Object {
       "node": Object {
         "author": null,
-        "authorEmail": "anonyme@cap-collectif.com",
-        "authorName": "Je suis anonyme",
         "body": "Je suis un super contenu",
         "id": Any<String>,
         "moderationStatus": "APPROVED",
@@ -48,8 +44,6 @@ Object {
     "commentEdge": Object {
       "node": Object {
         "author": null,
-        "authorEmail": "anonyme@cap-collectif.com",
-        "authorName": "Je suis anonyme",
         "body": "Je suis un super contenu",
         "id": Any<String>,
         "moderationStatus": "PENDING",
@@ -67,8 +61,6 @@ Object {
     "commentEdge": Object {
       "node": Object {
         "author": null,
-        "authorEmail": "vivele94@cap-collectif.com",
-        "authorName": "Kéké",
         "body": "Ma super réponse",
         "id": Any<String>,
         "moderationStatus": "APPROVED",
@@ -90,8 +82,6 @@ Object {
         "author": Object {
           "_id": "user5",
         },
-        "authorEmail": null,
-        "authorName": null,
         "body": "Tololo",
         "id": Any<String>,
         "moderationStatus": "APPROVED",
@@ -111,8 +101,6 @@ Object {
         "author": Object {
           "_id": "user5",
         },
-        "authorEmail": null,
-        "authorName": null,
         "body": "Ma super réponse",
         "id": Any<String>,
         "moderationStatus": "APPROVED",
@@ -134,8 +122,6 @@ Object {
         "author": Object {
           "_id": "user5",
         },
-        "authorEmail": null,
-        "authorName": null,
         "body": "Ma super réponse",
         "id": Any<String>,
         "moderationStatus": "PENDING",

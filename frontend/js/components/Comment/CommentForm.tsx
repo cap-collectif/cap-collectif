@@ -71,11 +71,9 @@ const onSubmit = (values: FormValues, dispatch: Dispatch, props: Props) => {
         throw new Error('Mutation "addComment" failed')
       }
 
-      const comment = response.addComment.commentEdge?.node
-      const isAuthorAnonymous = !comment?.author?.id && comment?.authorEmail
       reset()
 
-      if (isAuthorAnonymous && isModerationEnabled) {
+      if (!user && isModerationEnabled) {
         toast({ content: intl.formatMessage({ id: 'confirm-email-address' }), variant: 'success' })
         return
       }

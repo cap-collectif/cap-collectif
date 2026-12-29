@@ -16,11 +16,7 @@ const mutation = graphql`
         node {
           id
           ...Comment_comment @arguments(isAuthenticated: $isAuthenticated)
-          author {
-            id
-          }
           moderationStatus
-          authorEmail
           isEmailConfirmed
         }
       }
@@ -91,7 +87,7 @@ const commit = (variables: AddCommentMutationVariables): Promise<AddCommentMutat
       }
 
       const node = commentEdge?.getLinkedRecord('node')
-      const isAnonymousUser = node?.getValue('authorEmail')
+      const isAnonymousUser = !variables.isAuthenticated
       if (node?.getValue('moderationStatus') === 'PENDING' && isAnonymousUser) return
 
       if (node?.getValue('moderationStatus') === 'PENDING' && !isAnonymousUser) {

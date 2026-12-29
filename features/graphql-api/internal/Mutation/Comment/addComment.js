@@ -16,8 +16,6 @@ const AddCommentMutation = /* GraphQL*/ `
             author {
               _id
             }
-            authorName
-            authorEmail
           }
         }
       }

@@ -52,8 +52,10 @@ Comment:
                 type: 'String'
             authorEmail:
                 type: 'String'
+                access: "@=hasRole('ROLE_ADMIN')"
             authorIp:
                 type: 'IP'
+                access: "@=hasRole('ROLE_ADMIN')"
             publicationStatus:
                 type: 'CommentPublicationStatus!'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Comment\\CommentPublicationStatusResolver", value)'
