@@ -433,6 +433,8 @@ class VoteSearch extends Search
             $step = $key['step'] ?? null;
             if ($step) {
                 $boolQuery->addFilter(filter: new Term(term: ['step.id' => $step->getId()]));
+            } elseif (isset($key['visibleStepIds'])) {
+                $boolQuery->addFilter(filter: new QueryTerms(field: 'step.id', terms: $key['visibleStepIds']));
             }
 
             if (!$key['includeUnpublished']) {

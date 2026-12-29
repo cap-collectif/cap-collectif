@@ -419,23 +419,32 @@ describe('Internal|Query projects and proposals', () => {
     expect(adminResult).not.toEqual(userResult)
   })
 
+  const proposalVotesVariables = {
+    proposalId: toGlobalId('Proposal', 'proposal17'),
+    stepId: toGlobalId('SelectionStep', 'selectionstep8'),
+    first: 50,
+    includeUnpublished: true,
+  }
+
+  /**
+   * @jest-status compliant
+   * @jest-reason All four votes are accounted, so only the publication filter can hide the fourth vote.
+   */
+  it.each(['internal', 'internal_user', 'internal_admin'])('keeps only published votes for %s', async client => {
+    const { proposal } = await graphql(ProposalVotesQuery, proposalVotesVariables, client)
+    expect(proposal.votes.edges.map(({ node }) => node)).toEqual([
+      { id: '1055', published: true },
+      { id: '1054', published: true },
+      { id: '1053', published: true },
+    ])
+  })
+
   /**
    * @jest-status non-compliant
    * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
    */
   it('includes unpublished votes when requested', async () => {
-    await expect(
-      graphql(
-        ProposalVotesQuery,
-        {
-          proposalId: toGlobalId('Proposal', 'proposal17'),
-          stepId: toGlobalId('SelectionStep', 'selectionstep8'),
-          first: 50,
-          includeUnpublished: true,
-        },
-        'internal_user',
-      ),
-    ).resolves.toMatchSnapshot()
+    await expect(graphql(ProposalVotesQuery, proposalVotesVariables, 'internal_super_admin')).resolves.toMatchSnapshot()
   })
 
   /**

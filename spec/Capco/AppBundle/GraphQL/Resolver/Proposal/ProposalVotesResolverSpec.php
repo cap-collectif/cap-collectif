@@ -34,6 +34,7 @@ class ProposalVotesResolverSpec extends ObjectBehavior
     ) {
         $args = new Argument();
         $viewer->isAdmin()->willReturn(false);
+        $viewer->isSuperAdmin()->willReturn(false);
         $args->offsetSet(offset: 'includeNotAccounted', value: false);
         $args->offsetSet(offset: 'includeUnpublished', value: false);
         $context->offsetExists(key: 'disable_acl')->willReturn(false);

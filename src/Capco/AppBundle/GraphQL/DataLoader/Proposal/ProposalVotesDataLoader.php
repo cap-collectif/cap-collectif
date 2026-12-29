@@ -77,6 +77,7 @@ class ProposalVotesDataLoader extends BatchDataLoader
         return [
             'proposalId' => $key['proposal']->getId(),
             'stepId' => isset($key['step']) ? $key['step']->getId() : null,
+            'visibleStepIds' => $key['visibleStepIds'] ?? null,
             'args' => $key['args']->getArrayCopy(),
             'includeUnpublished' => $key['includeUnpublished'],
             'includeNotAccounted' => $key['includeNotAccounted'],

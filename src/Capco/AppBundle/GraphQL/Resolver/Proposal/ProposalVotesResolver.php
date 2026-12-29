@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\GraphQL\Resolver\Proposal;
 
+use Capco\AppBundle\Entity\Interfaces\VotableStepInterface;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\GraphQL\ConnectionBuilder;
@@ -24,38 +25,49 @@ class ProposalVotesResolver implements QueryInterface
         \ArrayObject $context,
         ?User $viewer = null
     ) {
-        $includeNotAccounted = true === $args->offsetGet(offset: 'includeNotAccounted');
+        $disableAcl = $context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl');
+        $canIncludeRestrictedVotes = $disableAcl || $viewer?->isSuperAdmin();
+        $includeNotAccounted
+            = $canIncludeRestrictedVotes && true === $args->offsetGet(offset: 'includeNotAccounted');
         $includeUnpublished
-            = true === $args->offsetGet(offset: 'includeUnpublished')
-            || ($context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl'));
+            = $disableAcl || ($canIncludeRestrictedVotes && true === $args->offsetGet(offset: 'includeUnpublished'));
         $includeSecretBallot
-            = true === $args->offsetGet(offset: 'includeSecretBallot')
-            || ($context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl'));
-        $step = null;
-        if ($args->offsetExists(offset: 'stepId') && $args->offsetGet(offset: 'stepId')) {
-            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $args->offsetGet(offset: 'stepId'), userOrAnon: $viewer, context: $context);
-        }
+            = $disableAcl || ($canIncludeRestrictedVotes && true === $args->offsetGet(offset: 'includeSecretBallot'));
+        $key = compact('proposal', 'args', 'includeUnpublished', 'includeNotAccounted');
+        $stepId = $args->offsetGet(offset: 'stepId');
+        if (null !== $stepId) {
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer, context: $context);
 
-        if ($step instanceof AbstractStep) {
-            if (!$this->resolveSecretBallot(step: $step, viewer: $viewer, includeSecretBallot: $includeSecretBallot)) {
+            if (!$step instanceof AbstractStep || (!$includeSecretBallot && !$step->canResolverDisplayBallot(viewer: $viewer))) {
                 return ConnectionBuilder::empty(extraFields: ['totalPointsCount' => 0]);
             }
 
-            return $this->proposalVotesDataLoader->load(
-                key: compact('proposal', 'step', 'args', 'includeUnpublished', 'includeNotAccounted')
-            );
+            $key['step'] = $step;
+        } elseif (!$includeSecretBallot) {
+            $key['visibleStepIds'] = $this->getVisibleStepIds(proposal: $proposal, viewer: $viewer);
+            if ([] === $key['visibleStepIds']) {
+                return ConnectionBuilder::empty(extraFields: ['totalPointsCount' => 0]);
+            }
         }
 
-        return $this->proposalVotesDataLoader->load(
-            key: compact('proposal', 'args', 'includeUnpublished', 'includeNotAccounted')
-        );
+        return $this->proposalVotesDataLoader->load(key: $key);
     }
 
-    private function resolveSecretBallot(
-        AbstractStep $step,
-        $viewer,
-        bool $includeSecretBallot = false
-    ): bool {
-        return $includeSecretBallot || $step->canResolverDisplayBallot(viewer: $viewer);
+    /** @return list<string> */
+    private function getVisibleStepIds(Proposal $proposal, ?User $viewer): array
+    {
+        $ids = [];
+        foreach ($proposal->getProject()?->getRealSteps() ?? [] as $step) {
+            if (!$step instanceof VotableStepInterface || !$step->canResolverDisplayBallot(viewer: $viewer)) {
+                continue;
+            }
+
+            $id = $step->getId();
+            if (null !== $id) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
     }
 }
