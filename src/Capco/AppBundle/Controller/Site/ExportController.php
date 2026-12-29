@@ -34,6 +34,7 @@ use Capco\AppBundle\Repository\AbstractStepRepository;
 use Capco\AppBundle\Repository\EventRepository;
 use Capco\AppBundle\Security\EventVoter;
 use Capco\AppBundle\Security\ProjectVoter;
+use Capco\AppBundle\Security\ProposalFormVoter;
 use Capco\AppBundle\Security\QuestionnaireVoter;
 use Capco\AppBundle\Service\ExportOnDemandAvailability;
 use Capco\AppBundle\Service\ExportOnDemandManager;
@@ -403,35 +404,26 @@ class ExportController extends Controller
      */
     public function downloadProposalFormCsvModelAction(Request $request, string $stepId): Response
     {
-        /** @var CollectStep|SelectionStep $step */
         $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $this->getUser());
-        $output = new NullOutput();
+        if (!$step instanceof CollectStep) {
+            throw new AccessDeniedException();
+        }
 
-        $proposalFormId = $step->getProposalFormId();
         $proposalForm = $step->getProposalForm();
-
-        /** * @var User $viewer  */
-        $viewer = $this->getUser();
-
-        if (!$viewer) {
+        if (null === $proposalForm) {
             throw new AccessDeniedException();
         }
 
-        $viewerIsNotProjectOwner = $viewer->isOnlyProjectAdmin() && $proposalForm->getProject()->getOwner() !== $viewer;
-        $isMemberOrga = $viewer->isOrganizationMember();
-
-        if (!$proposalForm || ($viewerIsNotProjectOwner && !$isMemberOrga)) {
-            throw new AccessDeniedException();
-        }
+        $this->denyAccessUnlessGranted(attribute: ProposalFormVoter::IMPORT_PROPOSALS, subject: $proposalForm);
 
         $this->runCommands(
             commands: [
                 'capco:import-proposals:generate-header-csv' => [
-                    'proposal-form' => $proposalFormId,
+                    'proposal-form' => $proposalForm->getId(),
                     '--isCliModel' => false,
                 ],
             ],
-            output: $output
+            output: new NullOutput()
         );
 
         $filename

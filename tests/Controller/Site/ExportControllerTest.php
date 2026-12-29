@@ -44,6 +44,97 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
      *
      * @preserveGlobalState disabled
      *
+     * @dataProvider proposalCsvModelUsers
+     *
+     * @phpunit-status compliant
+     *
+     * @phpunit-reason Checks HTTP authorization and file generation, restoring any existing model.
+     */
+    public function testProposalCsvModelRequiresImportPermission(
+        ?string $userId,
+        string $stepId,
+        string $path,
+        int $expectedStatus
+    ): void {
+        $client = self::createClient();
+        if (null !== $userId) {
+            $user = self::getContainer()->get(id: EntityManagerInterface::class)->getRepository(User::class)->find($userId);
+            self::assertInstanceOf(User::class, $user);
+            $client->loginUser(user: $user);
+        }
+        $previous = is_file(filename: $path) ? file_get_contents(filename: $path) : null;
+        if (null !== $previous) {
+            self::assertIsString($previous);
+            unlink(filename: $path);
+        }
+
+        try {
+            $client->request(method: Request::METHOD_GET, uri: "/export-step-proposal-form-csv-model/{$stepId}");
+
+            self::assertResponseStatusCodeSame(expectedCode: $expectedStatus);
+            $response = $client->getResponse();
+            if (200 !== $expectedStatus) {
+                self::assertFalse($response->headers->has(key: 'Content-Disposition'));
+                self::assertFileDoesNotExist($path);
+
+                return;
+            }
+
+            self::assertInstanceOf(BinaryFileResponse::class, $response);
+            self::assertSame('text/csv; charset=utf-8', $response->headers->get(key: 'Content-Type'));
+            self::assertSame($path, $response->getFile()->getPathname());
+            self::assertGreaterThan(0, $response->getFile()->getSize());
+        } finally {
+            if (null !== $previous) {
+                file_put_contents(filename: $path, data: $previous);
+            } elseif (is_file(filename: $path)) {
+                unlink(filename: $path);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{?string, string, string, int}> */
+    public static function proposalCsvModelUsers(): iterable
+    {
+        $personalStep = GlobalId::toGlobalId(type: 'CollectStep', id: 'collectStepProjectWithOwner');
+        $organizationStep = GlobalId::toGlobalId(type: 'CollectStep', id: 'collectstepOrga');
+        $personalModel = '/tmp/Projet_avec_administrateur_de_projet-Budget_participatif_du_projet_avec_administrateur_de_projet_vierge.csv';
+        $organizationModel = '/tmp/Rapport_d_evaluation_6_(AR6)-Collecte_step_organisation_vierge.csv';
+
+        yield 'anonymous' => [null, $personalStep, $personalModel, 302];
+
+        yield 'participant' => ['user5', $personalStep, $personalModel, 403];
+
+        yield 'other project admin' => ['userKiroule', $personalStep, $personalModel, 403];
+
+        yield 'project owner without form ownership' => [
+            'userTheo',
+            GlobalId::toGlobalId(type: 'CollectStep', id: 'collectstepSmsVoteIdf3'),
+            '/tmp/Budget_Participatif_IdF_3-Collecte_vote_par_sms_vierge.csv',
+            403,
+        ];
+
+        yield 'unrelated organization member' => ['userMickael', $organizationStep, $organizationModel, 403];
+
+        yield 'owning organization member' => ['ChristopheCassou', $organizationStep, $organizationModel, 200];
+
+        yield 'form owner' => ['userTheo', $personalStep, $personalModel, 200];
+
+        yield 'administrator' => ['userAdmin', $personalStep, $personalModel, 200];
+
+        yield 'selection cannot request a collection model' => [
+            'userAdmin',
+            GlobalId::toGlobalId(type: 'SelectionStep', id: 'selectionStepIdfVote'),
+            '/tmp/Budget_Participatif_IdF-Collecte_des_projets_Idf_(privee)_vierge.csv',
+            403,
+        ];
+    }
+
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     *
      * @dataProvider eventParticipantDownloads
      *
      * @phpunit-status compliant
