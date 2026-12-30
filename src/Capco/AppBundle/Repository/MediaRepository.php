@@ -78,7 +78,6 @@ class MediaRepository extends EntityRepository
         $qb = $this->getQueryBuilderWithoutCategory(term: $term, showProfilePictures: $showProfilePictures)
             ->setFirstResult(firstResult: $offset)
             ->setMaxResults(maxResults: $limit)
-            ->orderBy(sort: 'm.createdAt', order: 'DESC')
         ;
 
         return new Paginator(query: $qb);
@@ -105,7 +104,10 @@ class MediaRepository extends EntityRepository
         $qb = $this->createQueryBuilder(alias: 'm')
             ->leftJoin(join: 'CapcoAppBundle:CategoryImage', alias: 'ci', conditionType: 'WITH', condition: 'm.id = ci.image')
             ->andWhere('ci.image IS NULL')
+            ->andWhere('m.context IS NULL OR m.context <> :voiceContext')
+            ->setParameter(key: 'voiceContext', value: Media::VOCAL_CONTRIBUTION_CONTEXT)
             ->orderBy(sort: 'm.createdAt', order: 'DESC')
+            ->addOrderBy(sort: 'm.id', order: 'DESC')
         ;
 
         if ($term) {

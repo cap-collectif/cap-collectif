@@ -8,6 +8,10 @@ services:
         resource: '%kernel.project_dir%/src/Capco/AppBundle/Helper/*'
         exclude: '%kernel.project_dir%/src/Capco/AppBundle/Helper/{RedisStorageHelper.php}'
 
+    Capco\AppBundle\Helper\MediaSizeRetriever:
+        arguments:
+            $mediaDirectory: '%kernel.project_dir%/public/media'
+
     Capco\AppBundle\Helper\RedisStorageHelper:
         arguments: ['@snc_redis.default']
 

@@ -175,6 +175,165 @@ final class MediaPrivacyTest extends IdentityWebTestCase
         yield 'with shield' => [true];
     }
 
+    public function testMediaLibraryExcludesVoiceMessagesFromResultsAndCount(): void
+    {
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
+        $term = bin2hex(string: random_bytes(length: 8));
+        $image = $this->media()->setName(name: "{$term}.png");
+        $voice = (new Media())
+            ->setName(name: "{$term}.webm")
+            ->setContext(context: Media::VOCAL_CONTRIBUTION_CONTEXT)
+            ->setContentType(contentType: 'video/webm')
+        ;
+        $this->em->persist($voice);
+        $this->em->flush();
+        $this->login(email: $admin->getEmail());
+
+        $result = $this->graphql(
+            query: 'query($term: String!) { medias(first: 50, term: $term, showProfilePictures: false) { totalCount edges { node { id width height } } } }',
+            variables: ['term' => $term]
+        );
+
+        self::assertSame(1, $result['medias']['totalCount']);
+        self::assertCount(1, $result['medias']['edges']);
+        $node = $result['medias']['edges'][0]['node'];
+        self::assertSame($image->getId(), $node['id']);
+        self::assertSame(2, $node['width']);
+        self::assertSame(2, $node['height']);
+    }
+
+    public function testMediaLibraryPaginatesByCreationDateThenById(): void
+    {
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
+        $term = bin2hex(string: random_bytes(length: 8));
+        $createdAt = new \DateTime(datetime: '2025-01-01 12:00:00');
+        $mediaById = [];
+        for ($i = 0; $i < 3; ++$i) {
+            $media = $this->media()->setName(name: "{$term}-{$i}.png")->setCreatedAt(createdAt: $createdAt);
+            $mediaById[$media->getId()] = $media;
+        }
+        ksort(array: $mediaById);
+        [$smallestId, $middleId, $largestId] = array_keys(array: $mediaById);
+        $mediaById[$smallestId]->setCreatedAt(createdAt: new \DateTime(datetime: '2025-01-02 12:00:00'));
+        $this->em->flush();
+        $this->login(email: $admin->getEmail());
+
+        $query = <<<'GRAPHQL'
+            query ($term: String!, $after: String) {
+              medias(first: 2, after: $after, term: $term, showProfilePictures: false) {
+                edges { node { id } }
+                pageInfo { endCursor hasNextPage }
+              }
+            }
+            GRAPHQL;
+        $first = $this->graphql(query: $query, variables: ['term' => $term])['medias'];
+        self::assertCount(2, $first['edges']);
+        self::assertTrue($first['pageInfo']['hasNextPage']);
+
+        $second = $this->graphql(
+            query: $query,
+            variables: ['term' => $term, 'after' => $first['pageInfo']['endCursor']]
+        )['medias'];
+        self::assertFalse($second['pageInfo']['hasNextPage']);
+
+        $nodes = array_column(array: [...$first['edges'], ...$second['edges']], column_key: 'node');
+        self::assertSame([$smallestId, $largestId, $middleId], array_column(array: $nodes, column_key: 'id'));
+    }
+
+    public function testMediaLibraryReturnsTheCanvasSizeOfAnAnimatedImage(): void
+    {
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
+        $term = bin2hex(string: random_bytes(length: 8));
+        $image = $this->media()->setName(name: "{$term}.gif")->setContentType(contentType: 'image/gif');
+        // The last frame covers only 2 × 2 pixels of the 7 × 3 canvas.
+        $this->write(
+            path: "default/0001/01/{$image->getProviderReference()}",
+            contents: base64_decode(string: 'R0lGODlhBwADAPAAAP8AAAAAACH5BAAAAAAAIf8LTkVUU0NBUEUyLjADAQAAACwAAAAABwADAAACBISPqQUAIfkEAAAAAAAsAQABAAIAAgCAAAD/AAAAAgKEUQA7')
+        );
+        $this->em->flush();
+        $this->login(email: $admin->getEmail());
+
+        $result = $this->graphql(
+            query: 'query($term: String!) { medias(term: $term) { edges { node { width height } } } }',
+            variables: ['term' => $term]
+        );
+
+        $node = $result['medias']['edges'][0]['node'];
+        self::assertSame(7, $node['width']);
+        self::assertSame(3, $node['height']);
+    }
+
+    public function testMediaLibraryRepairsInvalidDimensionsAndReusesBothWhileTheOriginalIsReadable(): void
+    {
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
+        $term = bin2hex(string: random_bytes(length: 8));
+        $image = $this->media()->setName(name: "{$term}.png")->setWidth(width: 0)->setHeight(height: 3);
+        $this->em->flush();
+        $this->login(email: $admin->getEmail());
+
+        $first = $this->graphql(
+            query: 'query($term: String!) { medias(term: $term) { edges { node { width } } } }',
+            variables: ['term' => $term]
+        );
+        self::assertSame(2, $first['medias']['edges'][0]['node']['width']);
+
+        // Keep the file readable but make a new image probe fail.
+        $this->write(path: "default/0001/01/{$image->getProviderReference()}", contents: '');
+        $this->em->clear();
+        $second = $this->graphql(
+            query: 'query($term: String!) { medias(term: $term) { edges { node { width height } } } }',
+            variables: ['term' => $term]
+        );
+        $node = $second['medias']['edges'][0]['node'];
+        self::assertSame(2, $node['width']);
+        self::assertSame(2, $node['height']);
+    }
+
+    public function testMediaLibraryReturnsNullDimensionsForDocumentsAndUnreadableImages(): void
+    {
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
+        $term = bin2hex(string: random_bytes(length: 8));
+        // Keep readable PNG bytes to detect an unwanted image probe on a document.
+        $this->media()->setName(name: "{$term}.pdf")->setContentType(contentType: 'application/pdf');
+        $empty = $this->media()->setName(name: "{$term}-empty.png");
+        $this->write(path: "default/0001/01/{$empty->getProviderReference()}", contents: '');
+        $corrupt = $this->media()->setName(name: "{$term}.jpg")->setContentType(contentType: 'image/jpeg');
+        $this->write(path: "default/0001/01/{$corrupt->getProviderReference()}", contents: "\xFF\xD8\xFF\xE0\x00\x03\x00broken\xFF\xD9");
+        // A JPEG truncated before the frame header can yield 0 × 0 without an exception.
+        $truncated = $this->media()->setName(name: "{$term}-truncated.jpg")->setContentType(contentType: 'image/jpeg');
+        $this->write(
+            path: "default/0001/01/{$truncated->getProviderReference()}",
+            contents: base64_decode(string: '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA=')
+        );
+        $missing = (new Media())
+            ->setName(name: "{$term}.png")
+            ->setProviderReference(providerReference: "{$term}.png")
+            ->setContentType(contentType: 'image/png')
+            ->setWidth(width: 2)
+            ->setHeight(height: 2)
+        ;
+        $this->em->persist($missing);
+        $this->em->flush();
+        $this->login(email: $admin->getEmail());
+
+        $result = $this->graphql(
+            query: 'query($term: String!) { medias(term: $term) { edges { node { width height } } } }',
+            variables: ['term' => $term]
+        );
+
+        self::assertCount(5, $result['medias']['edges']);
+        foreach ($result['medias']['edges'] as $edge) {
+            self::assertNull($edge['node']['width']);
+            self::assertNull($edge['node']['height']);
+        }
+
+        $this->em->clear();
+        $stored = $this->em->find(className: Media::class, id: $truncated->getId());
+        self::assertNotNull($stored);
+        self::assertNull($stored->getWidth());
+        self::assertNull($stored->getHeight());
+    }
+
     /** @dataProvider publicReadModes */
     public function testVoiceMessagesRemainProtected(bool $shield, bool $enforce): void
     {
